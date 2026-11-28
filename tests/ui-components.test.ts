@@ -978,6 +978,31 @@ describe('PynVersionFooter', () => {
     expect(w.text()).toContain('server unknown')
     expect(w.attributes('data-mismatch')).toBe('false')
   })
+  it('renders no support link without one', () => {
+    const w = mount(PynVersionFooter, { props: { webVersion: '0.1.2', supportLink: null } })
+    expect(w.find('[data-support-link]').exists()).toBe(false)
+  })
+  it('renders the support link with the default label in a new tab', () => {
+    const w = mount(PynVersionFooter, {
+      props: { webVersion: '0.1.2', supportLink: { href: 'https://example.org/support' } },
+    })
+    const a = w.get('a[data-support-link]')
+    expect(a.attributes('href')).toBe('https://example.org/support')
+    expect(a.attributes('target')).toBe('_blank')
+    expect(a.attributes('rel')).toBe('noopener')
+    expect(a.text()).toContain('Support pyn')
+    expect(a.find('svg[aria-hidden="true"]').exists()).toBe(true)
+  })
+  it('uses a custom support label and drops a non-http href', () => {
+    const custom = mount(PynVersionFooter, {
+      props: { webVersion: '0.1.2', supportLink: { href: 'https://x.test', label: 'Tip jar' } },
+    })
+    expect(custom.get('[data-support-link]').text()).toContain('Tip jar')
+    const unsafe = mount(PynVersionFooter, {
+      props: { webVersion: '0.1.2', supportLink: { href: 'javascript:alert(1)' } },
+    })
+    expect(unsafe.find('[data-support-link]').exists()).toBe(false)
+  })
   it('compares major and minor only', () => {
     expect(versionMismatch('0.1.2', '0.1.9')).toBe(false)
     expect(versionMismatch('0.1.2', '1.1.2')).toBe(true)

@@ -19,3 +19,17 @@ export const WithRevisions: Story = {
 }
 export const Mismatch: Story = { args: { webVersion: '0.1.2', serverVersion: '0.2.0' } }
 export const ServerUnknown: Story = { args: { webVersion: '0.1.2' } }
+export const WithSupportLink: Story = {
+  args: {
+    webVersion: '0.1.2',
+    serverVersion: '0.1.2',
+    supportLink: { href: 'https://example.org/support' },
+  },
+}
+export const SupportLinkCustomLabel: Story = {
+  args: {
+    webVersion: '0.1.2',
+    serverVersion: '0.2.0',
+    supportLink: { href: 'https://example.org/support', label: 'Buy the team a coffee' },
+  },
+}

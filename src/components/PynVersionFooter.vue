@@ -1,15 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynVersionFooter.module.scss'
 import { versionMismatch } from '../utils/version'
+import type { SupportLink } from '../types/footer.types'
 
 const props = defineProps<{
   webVersion: string
   serverVersion?: string
   webRevision?: string
   serverRevision?: string
+  supportLink?: SupportLink | null
 }>()
 
+const support = computed(() => {
+  const link = props.supportLink
+  if (!link || !/^https?:\/\//i.test(link.href)) return null
+  return { href: link.href, label: link.label || 'Support pyn' }
+})
 const label = (v: string) => (v.startsWith('v') ? v : `v${v}`)
 const mismatch = computed(() => versionMismatch(props.webVersion, props.serverVersion ?? ''))
 const title = computed(() =>
@@ -28,6 +36,17 @@ const title = computed(() =>
     :title="title || undefined"
     :data-mismatch="mismatch"
   >
+    <a
+      v-if="support"
+      :class="styles.support"
+      :href="support.href"
+      target="_blank"
+      rel="noopener"
+      data-support-link
+    >
+      <PynIcon name="heart" :class="styles.supportIcon" />{{ support.label }}
+      <span :class="styles.newTab">(opens in a new tab)</span>
+    </a>
     <span>web {{ label(webVersion) }}</span>
     <span aria-hidden="true">·</span>
     <span>server {{ serverVersion ? label(serverVersion) : 'unknown' }}</span>

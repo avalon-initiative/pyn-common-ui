@@ -56,6 +56,7 @@ import {
   GitPullRequest,
   GitPullRequestClosed,
   GitPullRequestDraft,
+  Heart,
   MessageSquare,
   Pencil,
   Rows2,
@@ -124,6 +125,7 @@ export const lucideIcons: IconPack = {
   comment: MessageSquare,
   edit: Pencil,
   rows: Rows2,
+  heart: Heart,
 }
 
 const escape = (v: unknown) =>
