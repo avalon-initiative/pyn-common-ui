@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynVersionFooter.module.scss'
 import { versionMismatch } from '../utils/version'
-import type { SupportLink } from '../types/footer.types'
+import type { SupportButton, SupportLink } from '../types/footer.types'
 
 const props = defineProps<{
   webVersion: string
@@ -11,8 +11,14 @@ const props = defineProps<{
   webRevision?: string
   serverRevision?: string
   supportLink?: SupportLink | null
+  /** Shows a button that emits `support`; wins over `supportLink`. */
+  supportButton?: SupportButton | null
 }>()
+const emit = defineEmits<{ support: [] }>()
 
+const supportLabel = computed(() =>
+  props.supportButton ? props.supportButton.label || 'Support pyn' : null,
+)
 const support = computed(() => {
   const link = props.supportLink
   if (!link || !/^https?:\/\//i.test(link.href)) return null
@@ -36,8 +42,17 @@ const title = computed(() =>
     :title="title || undefined"
     :data-mismatch="mismatch"
   >
+    <button
+      v-if="supportLabel"
+      type="button"
+      :class="[styles.support, styles.supportButton]"
+      data-support-button
+      @click="emit('support')"
+    >
+      <PynIcon name="heart" :class="styles.supportIcon" />{{ supportLabel }}
+    </button>
     <a
-      v-if="support"
+      v-else-if="support"
       :class="styles.support"
       :href="support.href"
       target="_blank"

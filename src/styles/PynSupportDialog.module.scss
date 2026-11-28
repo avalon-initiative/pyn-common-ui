@@ -1,0 +1,62 @@
+@use 'mixins' as m;
+
+.intro {
+  margin: 0 0 var(--pyn-space-4);
+  color: var(--pyn-text-muted);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--pyn-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include m.narrow {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+  min-width: 12.5rem;
+}
+
+// Fixed white so the code scans in dark mode too.
+.qr {
+  display: block;
+  padding: var(--pyn-space-1);
+  background: var(--pyn-on-accent);
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius);
+
+  img {
+    display: block;
+    width: 12.5rem;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+.button {
+  @include m.button;
+  position: relative;
+  gap: var(--pyn-space-2);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+
+  &:hover {
+    filter: brightness(1.05);
+  }
+}
+
+.newTab {
+  @include m.visually-hidden;
+}

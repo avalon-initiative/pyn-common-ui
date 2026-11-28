@@ -33,3 +33,6 @@ export const SupportLinkCustomLabel: Story = {
     supportLink: { href: 'https://example.org/support', label: 'Buy the team a coffee' },
   },
 }
+export const WithSupportButton: Story = {
+  args: { webVersion: '0.1.2', serverVersion: '0.1.2', supportButton: {} },
+}

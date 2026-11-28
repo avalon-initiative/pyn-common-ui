@@ -40,6 +40,14 @@
   @include m.focus-ring;
 }
 
+.supportButton {
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
 .supportIcon {
   flex: none;
 }
