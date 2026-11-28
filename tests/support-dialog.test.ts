@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { PynSupportDialog, PynVersionFooter } from '../src/index'
 import type { SupportOption } from '../src/index'
-import { hexColor, textOn } from '../src/utils/color'
+import { contrastRatio, hexColor, textOn } from '../src/utils/color'
 
 const kofi: SupportOption = {
   label: 'Support us on Ko-fi',
@@ -35,7 +35,7 @@ describe('PynSupportDialog', () => {
     expect(a.text()).toContain('(opens in a new tab)')
     expect(a.find('svg').exists()).toBe(true)
     expect(a.attributes('style')).toContain('background: rgb(114, 164, 242)')
-    expect(a.attributes('style')).toContain('color: rgb(255, 255, 255)')
+    expect(a.attributes('style')).toContain('color: rgb(0, 0, 0)')
     w.unmount()
   })
 
@@ -107,7 +107,9 @@ describe('support colours', () => {
     expect(hexColor('#72a4f2')).toBe('#72a4f2')
     expect(hexColor('blue')).toBeNull()
     expect(hexColor(undefined)).toBeNull()
-    expect(textOn('#72a4f2')).toBe('#ffffff')
+    expect(textOn('#72a4f2')).toBe('#000000')
+    expect(contrastRatio('#72a4f2', textOn('#72a4f2'))).toBeGreaterThanOrEqual(4.5)
+    expect(textOn('#1f3a8a')).toBe('#ffffff')
     expect(textOn('#ffdd00')).toBe('#000000')
   })
 })
