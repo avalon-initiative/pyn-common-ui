@@ -5,6 +5,7 @@ import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynRepoRow.module.scss'
 import { formatAgo } from '../utils/ago'
 import { formatDate } from '../utils/datetime'
+import { languageColor } from '../utils/languages'
 import { repoIconSrc, repoPath } from '../state/repo.state'
 import type { RepoListItem } from '../types/repo.types'
 
@@ -38,7 +39,11 @@ const icon = computed(() => repoIconSrc(props.repo.icon_url, props.repo.owner_av
     </ul>
     <span :class="styles.meta">
       <span v-if="repo.language" :class="styles.language" data-language>
-        <span :class="styles.dot" aria-hidden="true" />{{ repo.language }}
+        <span
+          :class="styles.dot"
+          :style="{ backgroundColor: languageColor(repo.language) }"
+          aria-hidden="true"
+        />{{ repo.language }}
       </span>
       <span v-if="repo.star_count !== undefined" :class="styles.count" data-stars>
         <PynIcon name="star" :class="styles.countIcon" />{{ repo.star_count }}

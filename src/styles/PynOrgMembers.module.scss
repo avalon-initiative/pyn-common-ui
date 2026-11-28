@@ -39,6 +39,7 @@
 
 .form {
   @include m.form;
+  margin-top: var(--pyn-space-3);
 }
 
 .subheading {

@@ -7,7 +7,9 @@ import {
   PynPageColumns,
   PynProfileHeader,
   PynProfileLayout,
+  PynRepoAbout,
   PynRepoList,
+  PynRepoRow,
   arrangeRepos,
   initials,
   profileTabs,
@@ -317,6 +319,18 @@ describe('PynOrgHome', () => {
     const some = mount(PynOrgHome, { props: { languages: ['Rust'], topics: ['game-dev'] } })
     expect(some.find('[data-languages]').text()).toContain('Rust')
     expect(some.find('[data-topics]').text()).toContain('game-dev')
+  })
+
+  it('colours a language the same in rows, the org rail and About', () => {
+    const dot = (w: ReturnType<typeof mount>, sel: string) =>
+      (w.find(`${sel} [aria-hidden=true]`).element as HTMLElement).style.backgroundColor
+    const row = mount(PynRepoRow, { props: { repo: { ...repos[0], language: 'Rust' } } })
+    const org = mount(PynOrgHome, { props: { languages: ['Rust'] } })
+    const about = mount(PynRepoAbout, { props: { languages: [{ name: 'Rust', bytes: 1 }] } })
+    const rust = dot(about, '[data-language]')
+    expect(rust).toBe('rgb(222, 165, 132)')
+    expect(dot(row, '[data-language]')).toBe(rust)
+    expect(dot(org, '[data-languages] li')).toBe(rust)
   })
 
   it('caps the avatars at maxPeople', () => {

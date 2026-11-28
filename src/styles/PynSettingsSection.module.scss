@@ -73,8 +73,12 @@
     color: var(--pyn-danger);
   }
 
+  // Stops at the form width, like the form sections above it.
   .rows,
   .plain {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--pyn-form-max);
     padding: var(--pyn-space-4);
     border: 1px solid color-mix(in srgb, var(--pyn-danger) 45%, var(--pyn-border));
     border-radius: var(--pyn-radius);

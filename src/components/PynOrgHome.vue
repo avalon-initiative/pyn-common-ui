@@ -5,6 +5,7 @@ import PynPageColumns from './PynPageColumns.vue'
 import PynPinned from './PynPinned.vue'
 import PynRepoList from './PynRepoList.vue'
 import styles from '../styles/PynOrgHome.module.scss'
+import { languageColor } from '../utils/languages'
 import type { PersonEntry } from '../types/profile.types'
 import type { RepoListItem } from '../types/repo.types'
 
@@ -73,7 +74,11 @@ const shownPeople = computed(() => (props.people ?? []).slice(0, props.maxPeople
         <h2 id="org-languages-title" :class="styles.title">Top languages</h2>
         <ul :class="styles.languages">
           <li v-for="l in languages" :key="l" :class="styles.language">
-            <span :class="styles.dot" aria-hidden="true" />{{ l }}
+            <span
+              :class="styles.dot"
+              :style="{ backgroundColor: languageColor(l) }"
+              aria-hidden="true"
+            />{{ l }}
           </li>
         </ul>
       </section>
