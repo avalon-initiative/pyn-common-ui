@@ -122,86 +122,105 @@ function rename(name: string, newName: string) {
       :class="styles.group"
       :aria-labelledby="`branches-${g.id}`"
     >
-      <h3 :id="`branches-${g.id}`" :class="styles.heading">{{ g.title }}</h3>
-      <div :class="styles.box">
-        <table :class="styles.table">
-          <thead>
-            <tr>
-              <th scope="col">Branch</th>
-              <th scope="col" :class="styles.updated">Updated</th>
-              <th scope="col" :class="styles.num">Behind</th>
-              <th scope="col" :class="styles.num">Ahead</th>
-              <th scope="col" :class="styles.actions">
-                <span :class="styles.hidden">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="b in g.rows" :key="b.name" :data-default="b.isDefault || undefined">
-              <td :class="styles.branch">
-                <span :class="styles.chipRow">
-                  <a v-if="b.href" :href="b.href" :class="styles.chip" :title="b.name">{{
-                    b.name
-                  }}</a>
-                  <span v-else :class="styles.chip" :title="b.name">{{ b.name }}</span>
-                  <button
-                    type="button"
-                    :class="styles.icon"
-                    :aria-label="`Copy branch name ${b.name}`"
-                    :title="copied === b.name ? 'Copied' : 'Copy branch name'"
-                    @click="copy(b.name)"
-                  >
-                    <PynIcon :name="copied === b.name ? 'check' : 'copy'" />
-                  </button>
-                </span>
-              </td>
-              <td :class="styles.updated">
-                <span v-if="b.updatedAt" :class="styles.who">
-                  <PynAvatar
-                    v-if="b.updatedBy"
-                    :username="b.updatedBy.username"
-                    :name="b.updatedBy.name"
-                    :src="b.updatedBy.avatarUrl"
-                    size="sm"
-                  />{{ ago(b.updatedAt) }}
-                </span>
-                <span v-else :class="styles.none">-</span>
-              </td>
-              <template v-if="b.isDefault">
-                <td colspan="2" :class="styles.num"><span :class="styles.badge">Default</span></td>
-              </template>
-              <template v-else>
-                <td :class="styles.num" data-behind>
-                  {{ b.behind === undefined ? '-' : branchCount(b.behind, b.countsCapped) }}
+      <component
+        :is="g.collapsed ? 'details' : 'div'"
+        :open="g.collapsed ? searching || undefined : undefined"
+        :data-collapsed="g.collapsed || undefined"
+      >
+        <component :is="g.collapsed ? 'summary' : 'div'" :class="g.collapsed && styles.summary">
+          <h3 :id="`branches-${g.id}`" :class="styles.heading">
+            {{ g.title }}
+            <span v-if="g.collapsed" :class="styles.groupCount">{{ g.rows.length }}</span>
+          </h3>
+        </component>
+        <div :class="styles.box">
+          <table :class="styles.table">
+            <thead>
+              <tr>
+                <th scope="col">Branch</th>
+                <th scope="col" :class="styles.updated">Updated</th>
+                <th scope="col" :class="styles.num">Behind</th>
+                <th scope="col" :class="styles.num">Ahead</th>
+                <th scope="col" :class="styles.actions">
+                  <span :class="styles.hidden">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="b in g.rows" :key="b.name" :data-default="b.isDefault || undefined">
+                <td :class="styles.branch">
+                  <span :class="styles.chipRow">
+                    <a v-if="b.href" :href="b.href" :class="styles.chip" :title="b.name">{{
+                      b.name
+                    }}</a>
+                    <span v-else :class="styles.chip" :title="b.name">{{ b.name }}</span>
+                    <button
+                      type="button"
+                      :class="styles.icon"
+                      :aria-label="`Copy branch name ${b.name}`"
+                      :title="copied === b.name ? 'Copied' : 'Copy branch name'"
+                      @click="copy(b.name)"
+                    >
+                      <PynIcon :name="copied === b.name ? 'check' : 'copy'" />
+                    </button>
+                  </span>
                 </td>
-                <td :class="styles.num" data-ahead>
-                  {{ b.ahead === undefined ? '-' : branchCount(b.ahead, b.countsCapped) }}
+                <td :class="styles.updated">
+                  <span v-if="b.updatedAt" :class="styles.who">
+                    <PynAvatar
+                      v-if="b.updatedBy"
+                      :username="b.updatedBy.username"
+                      :name="b.updatedBy.name"
+                      :src="b.updatedBy.avatarUrl"
+                      size="sm"
+                    /><span
+                      v-if="b.updatedBy"
+                      :class="styles.author"
+                      :title="b.updatedBy.name || b.updatedBy.username"
+                      data-author
+                      >{{ b.updatedBy.username }}</span
+                    >{{ ago(b.updatedAt) }}
+                  </span>
+                  <span v-else :class="styles.none">-</span>
                 </td>
-              </template>
-              <td :class="styles.actions">
-                <span :class="styles.tools">
-                  <button
-                    v-if="canDelete && !b.isDefault"
-                    type="button"
-                    :class="styles.icon"
-                    :aria-label="`Delete branch ${b.name}`"
-                    title="Delete branch"
-                    @click="emit('delete', b.name)"
-                  >
-                    <PynIcon name="trash" />
-                  </button>
-                  <PynMenu
-                    :label="`More actions for ${b.name}`"
-                    :items="menuItems(b)"
-                    fixed
-                    @select="(id) => pick(id, b.name)"
-                    ><PynIcon name="more" /></PynMenu
-                ></span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                <template v-if="b.isDefault">
+                  <td colspan="2" :class="styles.num">
+                    <span :class="styles.badge">Default</span>
+                  </td>
+                </template>
+                <template v-else>
+                  <td :class="styles.num" data-behind>
+                    {{ b.behind === undefined ? '-' : branchCount(b.behind, b.countsCapped) }}
+                  </td>
+                  <td :class="styles.num" data-ahead>
+                    {{ b.ahead === undefined ? '-' : branchCount(b.ahead, b.countsCapped) }}
+                  </td>
+                </template>
+                <td :class="styles.actions">
+                  <span :class="styles.tools">
+                    <button
+                      v-if="canDelete && !b.isDefault"
+                      type="button"
+                      :class="styles.icon"
+                      :aria-label="`Delete branch ${b.name}`"
+                      title="Delete branch"
+                      @click="emit('delete', b.name)"
+                    >
+                      <PynIcon name="trash" />
+                    </button>
+                    <PynMenu
+                      :label="`More actions for ${b.name}`"
+                      :items="menuItems(b)"
+                      fixed
+                      @select="(id) => pick(id, b.name)"
+                      ><PynIcon name="more" /></PynMenu
+                  ></span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </component>
     </section>
     <PynBranchDialog
       v-if="canRename"

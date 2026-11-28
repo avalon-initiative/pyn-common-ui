@@ -31,6 +31,13 @@ export const WithFilters: Story = {
     stale: ['old-experiment'],
   },
 }
+/** The folded Stale branches group opened. */
+export const StaleOpen: Story = {
+  args: WithFilters.args,
+  play: async ({ canvasElement }) => {
+    canvasElement.querySelector<HTMLDetailsElement>('details[data-collapsed]')!.open = true
+  },
+}
 export const Yours: Story = {
   args: { ...WithFilters.args, view: 'yours' },
 }

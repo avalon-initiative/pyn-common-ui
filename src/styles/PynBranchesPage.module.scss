@@ -18,6 +18,29 @@
   font-weight: 600;
 }
 
+.summary {
+  margin-bottom: var(--pyn-space-2);
+  border-radius: var(--pyn-radius);
+  cursor: pointer;
+
+  &::marker,
+  &::-webkit-details-marker {
+    color: var(--pyn-text-muted);
+  }
+
+  .heading {
+    display: inline;
+    margin: 0;
+  }
+
+  @include m.focus-ring;
+}
+
+.groupCount {
+  @include m.pill;
+  font-weight: 500;
+}
+
 .box {
   @include m.flat-box;
   position: relative;
@@ -118,7 +141,7 @@ a.chip:hover {
 }
 
 .updated {
-  width: 12rem;
+  width: 15rem;
 
   @include m.narrow {
     display: none;
@@ -130,6 +153,15 @@ a.chip:hover {
   display: inline-flex;
   align-items: center;
   gap: var(--pyn-space-2);
+  max-width: 100%;
+}
+
+.author {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--pyn-text);
+  font-weight: 600;
+  text-overflow: ellipsis;
 }
 
 .none {

@@ -16,6 +16,12 @@
   @include m.button;
   gap: var(--pyn-space-2);
   font-weight: 500;
+
+  // Fades the text only, so a usable caret beside it does not look pressed.
+  &:disabled {
+    color: var(--pyn-text-muted);
+    opacity: 1;
+  }
 }
 
 .icon {
@@ -50,12 +56,43 @@
   border-radius: var(--pyn-radius) 0 0 var(--pyn-radius);
 }
 
-// On narrow screens the star button shrinks to its icon so the group stays on one row.
+// On narrow screens the icons go and the buttons tighten, so all three keep their labels and
+// counts on one row; a label truncates only when the counts are very long.
 @include m.narrow {
-  .split[data-kind='star'] {
-    .label,
-    .count {
-      @include m.visually-hidden;
-    }
+  .group {
+    flex-wrap: nowrap;
+    gap: var(--pyn-space-1);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .split {
+    min-width: 0;
+  }
+
+  .icon {
+    display: none;
+  }
+
+  .main {
+    min-width: 0;
+    padding-inline: var(--pyn-space-2);
+    gap: var(--pyn-space-1);
+  }
+
+  .label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .count {
+    padding-inline: var(--pyn-space-1);
+  }
+
+  .menu > button {
+    min-width: var(--pyn-control-md);
+    padding-inline: var(--pyn-space-1);
   }
 }

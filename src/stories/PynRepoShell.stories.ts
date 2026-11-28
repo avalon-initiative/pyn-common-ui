@@ -120,6 +120,22 @@ export const HeaderActions: Story = {
     </PynRepoShell>`,
   }),
 }
+/** Signed in: Watching and Fork with carets plus Star, which stay on one row at 390 px. */
+export const FullSocial: Story = {
+  args: {
+    social: {
+      watch: {
+        count: 3,
+        active: true,
+        text: 'Watching',
+        menu: [{ id: 'all', label: 'All activity', checked: true }],
+      },
+      fork: { count: 12 },
+      forks: [],
+      star: { count: 128, active: true },
+    },
+  },
+}
 export const SocialOnly: Story = {
   args: { social: { star: { count: 2, active: true } } },
 }

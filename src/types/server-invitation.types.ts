@@ -47,3 +47,21 @@ export interface NewAccount {
 }
 
 export type MailerKind = 'none' | 'log' | 'smtp'
+
+/** The mailer's connection check; mirrors the server's `EmailCheck`. */
+export interface EmailCheck {
+  at: string
+  error?: string | null
+}
+
+/** The newest send the mailer refused; mirrors the server's `EmailFailure`. */
+export interface EmailFailure {
+  at: string
+  error: string
+}
+
+/** Outcome of a test email; `error` says why it was not sent. */
+export interface EmailTestResult {
+  delivered: boolean
+  error?: string | null
+}

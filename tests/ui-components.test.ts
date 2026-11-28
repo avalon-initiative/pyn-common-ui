@@ -5902,6 +5902,56 @@ describe('PynEmailStatus', () => {
     const section = on.find('section')
     expect(on.find(`#${section.attributes('aria-labelledby')}`).text()).toBe('Email')
   })
+
+  const now = new Date('2026-11-28T12:00:00Z')
+  const base = { mailer: 'smtp', verification: true, now } as const
+
+  it('leaves out the delivery rows and test action unless given', () => {
+    const w = mount(PynEmailStatus, { props: base })
+    expect(w.findAll('dt').map((d) => d.text())).toEqual(['Mailer', 'Address verification'])
+    expect(w.find('[data-test-email]').exists()).toBe(false)
+  })
+
+  it('shows the check, last failure and last sent in the same list', () => {
+    const fresh = mount(PynEmailStatus, {
+      props: { ...base, lastCheck: null, lastFailure: null, lastSentAt: null },
+    })
+    expect(fresh.find('[data-check]').text()).toContain('Not checked yet')
+    expect(fresh.find('[data-failure]').text()).toContain('None')
+    expect(fresh.find('[data-sent]').text()).toContain('Nothing sent since the server started')
+    const used = mount(PynEmailStatus, {
+      props: {
+        ...base,
+        lastCheck: { at: '2026-11-28T09:00:00Z', error: 'auth rejected' },
+        lastFailure: { at: '2026-11-28T10:00:00Z', error: '550 unavailable' },
+        lastSentAt: '2026-11-28T11:00:00Z',
+      },
+    })
+    expect(used.find('[data-check]').text()).toContain('Failed 3 hours ago')
+    expect(used.find('[data-check]').text()).toContain('auth rejected')
+    expect(used.find('[data-failure]').text()).toContain('2 hours ago')
+    expect(used.find('[data-failure]').text()).toContain('550 unavailable')
+    expect(used.find('[data-sent]').text()).toContain('1 hour ago')
+    const ok = mount(PynEmailStatus, {
+      props: { ...base, lastCheck: { at: '2026-11-28T09:00:00Z' } },
+    })
+    expect(ok.find('[data-check]').text()).toContain('Passed 3 hours ago')
+  })
+
+  it('emits test and shows the result beside the button', async () => {
+    const w = mount(PynEmailStatus, { props: { ...base, canTest: true } })
+    await w.find('[data-test-email]').trigger('click')
+    expect(w.emitted('test')).toHaveLength(1)
+    expect(w.find('[data-test-result]').text()).toBe('')
+    await w.setProps({ testing: true })
+    expect(w.find('[data-test-email]').attributes('disabled')).toBeDefined()
+    expect(w.find('[data-test-result]').text()).toBe('Sending…')
+    await w.setProps({ testing: false, testResult: { delivered: true } })
+    expect(w.find('[data-test-result]').text()).toBe('Accepted for delivery.')
+    await w.setProps({ testResult: { delivered: false, error: 'refused' } })
+    expect(w.find('[data-test-result]').text()).toBe('Not sent: refused')
+    expect(w.find('[data-test-result]').attributes('role')).toBe('status')
+  })
 })
 
 describe('PynAccounts resend confirmation', () => {

@@ -530,6 +530,9 @@ export {
   reasonLabel,
 } from './state/access-session.state'
 export type {
+  EmailCheck,
+  EmailFailure,
+  EmailTestResult,
   InvitationGrantRole,
   InvitationGrantTarget,
   MailerKind,

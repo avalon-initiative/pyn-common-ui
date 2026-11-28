@@ -34,6 +34,24 @@ describe('branches page state', () => {
     ])
   })
 
+  it('ends the default view with the stale branches not shown above, folded', () => {
+    const g = branchGroups(
+      branches,
+      'branches',
+      '',
+      { yours: ['audio-pass'], active: [], stale: ['audio-pass', 'old-experiment'] },
+      'main',
+    )
+    expect(g.map((x) => [x.id, x.rows.map((b) => b.name), !!x.collapsed])).toEqual([
+      ['default', ['main'], false],
+      ['yours', ['audio-pass'], false],
+      ['stale', ['old-experiment'], true],
+    ])
+    expect(branchGroups(branches, 'stale', '', { stale: ['old-experiment'] })[0].collapsed).toBe(
+      undefined,
+    )
+  })
+
   it('filters by name, case-insensitively', () => {
     const g = branchGroups(branches, 'all', ' LEVEL ', {}, 'main')
     expect(g[0].rows.map((b) => b.name)).toEqual(['level-3-rework'])
@@ -67,6 +85,23 @@ describe('PynBranchesPage', () => {
     expect(rows[1].find('[data-behind]').text()).toBe('1')
     expect(rows[1].find('[data-ahead]').text()).toBe('4')
     expect(rows[1].text()).toContain('2 days ago')
+  })
+
+  it('folds the stale group until opened or searched', async () => {
+    const w = make({ yours: [], active: ['audio-pass'], stale: ['old-experiment'] })
+    const fold = w.find('details[data-collapsed]')
+    expect(fold.find('summary h3').text()).toBe('Stale branches 1')
+    expect(fold.attributes('open')).toBeUndefined()
+    expect(fold.text()).toContain('old-experiment')
+    await w.find('input[type=search]').setValue('old')
+    expect(w.find('details[data-collapsed]').attributes('open')).toBeDefined()
+  })
+
+  it('names the author beside the updated time', () => {
+    const rows = make().findAll('tbody tr')
+    expect(rows[1].find('[data-author]').text()).toBe('alice')
+    expect(rows[1].find('[data-author]').attributes('title')).toBe('Alice Rivera')
+    expect(rows[4].find('[data-author]').exists()).toBe(false)
   })
 
   it('emits newBranch, delete and copy', async () => {

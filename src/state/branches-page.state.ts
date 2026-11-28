@@ -4,6 +4,8 @@ export interface BranchGroup {
   id: string
   title: string
   rows: BranchListItem[]
+  /** Starts folded, as the stale group on the default view does. */
+  collapsed?: boolean
 }
 
 export interface BranchFilters {
@@ -32,7 +34,8 @@ export function availableViews(f: BranchFilters): BranchView[] {
   return views
 }
 
-/** Tables for a view: the default branch alone first, then the others grouped by what is known. */
+/** Tables for a view: the default branch alone first, then the others grouped by what is known;
+ * the default view ends with stale branches folded. */
 export function branchGroups(
   branches: BranchListItem[],
   view: BranchView,
@@ -59,9 +62,11 @@ export function branchGroups(
   const yours = named(filters.yours)
   const active = named(filters.active).filter((b) => !yours.includes(b))
   if (!filters.yours && !filters.active) return [...def, ...only('other', 'Branches', others)]
+  const stale = named(filters.stale).filter((b) => !yours.includes(b) && !active.includes(b))
   return [
     ...def,
     ...only('yours', 'Your branches', yours),
     ...only('active', 'Active branches', active),
+    ...only('stale', 'Stale branches', stale).map((g) => ({ ...g, collapsed: true })),
   ]
 }

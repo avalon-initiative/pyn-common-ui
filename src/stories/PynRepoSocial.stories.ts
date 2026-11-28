@@ -29,6 +29,10 @@ export const Active: Story = {
 }
 export const OnlyStar: Story = { args: { watch: undefined, fork: undefined } }
 export const Disabled: Story = { args: { fork: { count: 1, disabled: true } } }
+/** Fork off on one's own repository while its caret still lists the forks. */
+export const DisabledWithForks: Story = {
+  args: { fork: { count: 1, disabled: true }, forks: [{ owner: 'bob', name: 'game' }] },
+}
 
 const openFork = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
   canvasElement.querySelector<HTMLElement>('button[aria-label="Fork options"]')!.click()
