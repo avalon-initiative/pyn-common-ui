@@ -65,7 +65,7 @@ const props = defineProps<{
   tags?: TagOption[]
   tagsLoading?: boolean
   tagsError?: string
-  /** Whether the ref in view is a branch or a tag; omitted is a branch. */
+  /** Whether the ref in view is a branch, a tag or a commit id; omitted is a branch. */
   currentKind?: RefKind
   /** Other documents (CONTRIBUTING and so on) shown as tabs after README. */
   readmeOthers?: ReadmeDoc[]

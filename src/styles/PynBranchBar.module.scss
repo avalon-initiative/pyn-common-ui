@@ -29,6 +29,14 @@
   color: var(--pyn-text-muted);
 }
 
+.commit {
+  font-family: var(--pyn-font-mono);
+}
+
+.hidden {
+  @include m.visually-hidden;
+}
+
 .branches {
   @include m.control;
   gap: var(--pyn-space-1);

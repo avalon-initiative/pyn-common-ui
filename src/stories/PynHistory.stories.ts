@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynHistory from '../components/PynHistory.vue'
 import { aliciaIdentity } from './person-data'
-import { pickerTags } from './tags-page-data'
+import { pickerTags, viewedCommit } from './tags-page-data'
 
 const meta: Meta<typeof PynHistory> = {
   title: 'Repository/PynHistory',
@@ -121,4 +121,7 @@ export const TimelineWithTags: Story = {
 }
 export const TimelineOnATag: Story = {
   args: { ...TimelineWithTags.args, branch: 'v0.1.1', currentKind: 'tag' },
+}
+export const TimelineAtACommit: Story = {
+  args: { ...TimelineWithTags.args, branch: viewedCommit, currentKind: 'commit' },
 }

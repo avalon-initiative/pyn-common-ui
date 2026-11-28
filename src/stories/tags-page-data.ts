@@ -44,3 +44,6 @@ export const pickerTags: TagOption[] = [
   { name: 'v0.1.1', createdAt: '2026-09-02T12:00:00Z' },
   { name: 'v0.1.0', createdAt: '2026-08-28T12:00:00Z' },
 ]
+
+/** A full commit id the host components' stories view at. */
+export const viewedCommit = 'fac51e6a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e'

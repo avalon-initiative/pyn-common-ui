@@ -5473,7 +5473,10 @@ describe('branch-aware links', () => {
       '/acme/castle-quest/history?path=a.ts&branch=feature%2Flevels',
     )
     expect(contentUrl(r, 'a.ts', 3, b)).toBe(
-      '/v1/repos/acme/castle-quest/content?path=a.ts&revision=3&branch=feature%2Flevels',
+      '/v1/repos/acme/castle-quest/content?path=a.ts&revision=3&ref=feature%2Flevels',
+    )
+    expect(contentUrl(r, 'a.ts', undefined, 'v1.0')).toBe(
+      '/v1/repos/acme/castle-quest/content?path=a.ts&ref=v1.0',
     )
     expect(contentUrl(r, 'a.ts')).toBe('/v1/repos/acme/castle-quest/content?path=a.ts')
     expect(fileCrumbs(r, 'a/b.ts', b)[1].href).toBe(`/acme/castle-quest/tree/a${q}`)
@@ -5487,7 +5490,10 @@ describe('branch-aware links', () => {
       expect(a.attributes('href')).toContain('branch=feature%2Flevels')
     const bar = mount(PynFileBar, { props: { entry: fileEntry, ...r, now, branch: b } })
     for (const a of bar.findAll('a'))
-      expect(a.attributes('href')).toContain('branch=feature%2Flevels')
+      expect(a.attributes('href')).toMatch(/[?&](branch|ref)=feature%2Flevels/)
+    const raw = bar.findAll('a').filter((a) => a.attributes('href')!.startsWith('/v1/'))
+    expect(raw.length).toBeGreaterThan(0)
+    for (const a of raw) expect(a.attributes('href')).toContain('ref=feature%2Flevels')
     const readme = mount(PynReadme, {
       props: {
         readme: { name: 'README.md', path: 'README.md', text: '[a](docs/a.md)' },
@@ -5504,7 +5510,9 @@ describe('branch-aware links', () => {
   it('keeps the branch in markdown links and images', () => {
     const html = renderMarkdown('[a](x.md) ![i](p.png)', r, '', b)
     expect(html).toContain(`href="/acme/castle-quest/blob/x.md${q}"`)
-    expect(html).toContain('branch=feature%2Flevels')
+    expect(html).toContain(
+      'src="/v1/repos/acme/castle-quest/content?path=p.png&amp;ref=feature%2Flevels"',
+    )
     expect(renderMarkdown('[a](x.md)', r, '')).not.toContain('branch=')
   })
 
@@ -5530,7 +5538,7 @@ describe('branch-aware links', () => {
       props: { ...r, path: 'a/b.ts', entry: fileEntry, body: null, now, branch: b },
     })
     for (const a of view.findAll('a'))
-      expect(a.attributes('href')).toContain('branch=feature%2Flevels')
+      expect(a.attributes('href')).toMatch(/[?&](branch|ref)=feature%2Flevels/)
     const gone = mount(PynFileView, { props: { ...r, path: 'a/b.ts', missing: true, branch: b } })
     expect(gone.find('[role="alert"] a').attributes('href')).toBe(`/acme/castle-quest/tree/a${q}`)
     const landing = mount(PynRepoLanding, {

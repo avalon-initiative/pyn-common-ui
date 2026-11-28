@@ -21,11 +21,11 @@ const clean = (path: string) => path.replace(/^\/+|\/+$/g, '')
 export const blobPath = (r: Repo, path: string, branch?: string): string =>
   repoPath(r, `blob/${encodeSegments(clean(path))}`, branch)
 
-/** The server URL of a file's head content, or of one revision. */
-export function contentUrl(r: Repo, path: string, revision?: number, branch?: string): string {
+/** The server URL of a file's content at a ref (branch, tag or commit id), or of one revision. */
+export function contentUrl(r: Repo, path: string, revision?: number, ref?: string): string {
   const q = new URLSearchParams({ path })
   if (revision !== undefined) q.set('revision', String(revision))
-  if (branch) q.set('branch', branch)
+  if (ref) q.set('ref', ref)
   const base = `/v1/repos/${encodeURIComponent(r.owner)}/${encodeURIComponent(r.name)}`
   return `${base}/content?${q}`
 }

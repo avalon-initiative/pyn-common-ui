@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3'
 import PynFileView from '../components/PynFileView.vue'
 import { codeText, fileEntry, imageSrc, lockedEntry, readmeText, treeEntries } from './file-data'
 import { now } from './landing-data'
-import { pickerTags } from './tags-page-data'
+import { pickerTags, viewedCommit } from './tags-page-data'
 
 const meta: Meta<typeof PynFileView> = {
   title: 'File/PynFileView',
@@ -82,4 +82,7 @@ export const PanelOnATag: Story = {
     tags: pickerTags,
     tagsHref: '/acme/castle-quest/tags',
   },
+}
+export const PanelAtACommit: Story = {
+  args: { ...PanelOnATag.args, branch: viewedCommit, currentKind: 'commit' },
 }

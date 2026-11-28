@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynBranchBar from '../components/PynBranchBar.vue'
 import PynBranchPicker from '../components/PynBranchPicker.vue'
+import { viewedCommit } from './tags-page-data'
 
 const meta: Meta<typeof PynBranchPicker> = {
   title: 'Browse/PynBranchPicker',
@@ -57,6 +58,9 @@ export const WithTags: Story = {
 export const OnATag: Story = {
   args: { ...WithTags.args, current: 'v0.1.1', currentKind: 'tag' },
   play: ({ canvasElement }) => open(canvasElement),
+}
+export const AtACommit: Story = {
+  args: { ...WithTags.args, current: viewedCommit, currentKind: 'commit' },
 }
 export const NoTags: Story = {
   args: { tags: [], tagsHref: '/acme/castle-quest/tags' },

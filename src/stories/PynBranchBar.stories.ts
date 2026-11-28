@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3'
 import PynBranchBar from '../components/PynBranchBar.vue'
 import PynBreadcrumb from '../components/PynBreadcrumb.vue'
 import PynCloneMenu from '../components/PynCloneMenu.vue'
-import { pickerTags } from './tags-page-data'
+import { pickerTags, viewedCommit } from './tags-page-data'
 
 const meta: Meta<typeof PynBranchBar> = {
   title: 'Browse/PynBranchBar',
@@ -61,5 +61,9 @@ export const WithTags: Story = {
 }
 export const OnATag: Story = {
   args: { ...WithTags.args, branch: 'v0.1.1', currentKind: 'tag' },
+  render: Toolbar.render,
+}
+export const AtACommit: Story = {
+  args: { ...WithTags.args, branch: viewedCommit, currentKind: 'commit' },
   render: Toolbar.render,
 }

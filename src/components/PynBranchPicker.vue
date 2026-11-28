@@ -5,6 +5,7 @@ import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynBranchPicker.module.scss'
 import { formatAgo } from '../utils/ago'
 import { formatDateTime } from '../utils/datetime'
+import { shortCommit } from '../state/tags.state'
 import type { BranchOption } from '../types/branch.types'
 import type { RefKind, TagOption } from '../types/tag.types'
 
@@ -27,7 +28,7 @@ const props = defineProps<{
   tagsError?: string
   /** Adds a "View all tags" link at the foot of the Tags tab. */
   tagsHref?: string
-  /** Whether `current` names a branch or a tag. */
+  /** Whether `current` names a branch, a tag or a commit id. */
   currentKind?: RefKind
   /** Visible text before the name, such as `base:`; replaces the hidden "Branch:" prefix. */
   prefix?: string
@@ -56,6 +57,8 @@ const onTags = computed(() => tab.value === 'tags')
 const kind = computed<RefKind>(() => (onTags.value ? 'tag' : 'branch'))
 const currentKind = computed<RefKind>(() => props.currentKind ?? 'branch')
 const isCurrent = (name: string) => name === props.current && kind.value === currentKind.value
+const atCommit = computed(() => currentKind.value === 'commit')
+const shownName = computed(() => (atCommit.value ? shortCommit(props.current) : props.current))
 const shown = computed<(BranchOption | TagOption)[]>(() => {
   const list = onTags.value ? (props.tags ?? []) : props.branches
   const q = query.value.trim().toLowerCase()
@@ -179,13 +182,18 @@ onBeforeUnmount(() => document.removeEventListener('click', away))
         aria-haspopup="listbox"
         :aria-expanded="open"
         :aria-controls="open ? listId : undefined"
+        :aria-label="atCommit ? `Viewing commit ${shownName}` : undefined"
         @click="toggle"
         @keydown="triggerKey"
       >
-        <PynIcon :name="currentKind === 'tag' ? 'tag' : 'branch'" :class="styles.icon" />
+        <PynIcon :name="currentKind" :class="styles.icon" />
         <span v-if="prefix" :class="styles.prefix">{{ prefix }}</span>
-        <span v-else :class="styles.hidden">{{ currentKind === 'tag' ? 'Tag:' : 'Branch:' }}</span>
-        <span :class="styles.name" :title="current">{{ current }}</span>
+        <span v-else-if="!atCommit" :class="styles.hidden">{{
+          currentKind === 'tag' ? 'Tag:' : 'Branch:'
+        }}</span>
+        <span :class="[styles.name, atCommit && styles.commit]" :title="current">{{
+          shownName
+        }}</span>
         <PynIcon name="chevron" :class="styles.icon" />
       </button>
       <div

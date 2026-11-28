@@ -66,6 +66,10 @@
   white-space: nowrap;
 }
 
+.commit {
+  font-family: var(--pyn-font-mono);
+}
+
 .panel {
   @include m.floating;
   position: absolute;

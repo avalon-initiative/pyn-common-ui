@@ -4,6 +4,7 @@ import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynBranchBar.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { formatAgo } from '../utils/ago'
+import { shortCommit } from '../state/tags.state'
 import type { BranchOption } from '../types/branch.types'
 import type { RefKind, TagOption } from '../types/tag.types'
 
@@ -26,7 +27,7 @@ defineProps<{
   tags?: TagOption[]
   tagsLoading?: boolean
   tagsError?: string
-  /** Whether the ref in view is a branch or a tag; omitted is a branch. */
+  /** Whether the ref in view is a branch, a tag or a commit id; omitted is a branch. */
   currentKind?: RefKind
   /** Shows the Go to file button, which emits `goToFile`. */
   goToFile?: boolean
@@ -55,6 +56,11 @@ defineEmits<{ select: [name: string, kind: RefKind]; goToFile: [] }>()
       :now="now"
       @select="(name, kind) => $emit('select', name, kind)"
     />
+    <span v-else-if="currentKind === 'commit'" :class="styles.branch" :title="branch"
+      ><PynIcon name="commit" :class="styles.icon" /><span :class="styles.hidden"
+        >Viewing commit </span
+      ><span :class="styles.commit">{{ shortCommit(branch) }}</span></span
+    >
     <span v-else :class="styles.branch"
       ><PynIcon :name="currentKind === 'tag' ? 'tag' : 'branch'" :class="styles.icon" />{{
         branch

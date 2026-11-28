@@ -53,7 +53,7 @@ const props = withDefaults(
     tagsError?: string
     /** Where "View all tags" in the picker goes. */
     tagsHref?: string
-    /** Whether the ref in view is a branch or a tag; omitted is a branch. */
+    /** Whether the ref in view is a branch, a tag or a commit id; omitted is a branch. */
     currentKind?: RefKind
     /** Offers creating a branch from the picker. */
     creatable?: boolean

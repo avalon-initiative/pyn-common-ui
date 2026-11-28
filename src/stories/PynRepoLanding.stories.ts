@@ -5,7 +5,7 @@ import PynRepoShell from '../components/PynRepoShell.vue'
 import { repoShellTabs } from '../state/repo.state'
 import { readmeText } from './file-data'
 import { folderListing, now, repo, rootListing, summary } from './landing-data'
-import { pickerTags } from './tags-page-data'
+import { pickerTags, viewedCommit } from './tags-page-data'
 
 const meta: Meta<typeof PynRepoLanding> = {
   title: 'Browse/PynRepoLanding',
@@ -202,4 +202,7 @@ export const ToolbarTagsTab: Story = {
 }
 export const ToolbarOnATag: Story = {
   args: { ...ToolbarTagsTab.args, branch: 'v0.1.1', currentKind: 'tag' },
+}
+export const ToolbarAtACommit: Story = {
+  args: { ...ToolbarTagsTab.args, branch: viewedCommit, currentKind: 'commit' },
 }

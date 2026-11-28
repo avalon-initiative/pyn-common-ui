@@ -1,5 +1,5 @@
-/** What a picker selection names. */
-export type RefKind = 'branch' | 'tag'
+/** What a picker selection or the ref in view names; a picker never emits 'commit'. */
+export type RefKind = 'branch' | 'tag' | 'commit'
 
 /** A tag in the branch picker. */
 export interface TagOption {

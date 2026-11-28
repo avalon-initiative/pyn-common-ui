@@ -201,6 +201,30 @@ describe('branch picker hosts', () => {
     expect(picker(w).text()).toContain('Tags are not supported yet')
   })
 
+  const commit = 'fac51e6a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e'
+
+  it.each(hosts)('$label labels a commit view with its short id', async ({ c, props }) => {
+    const w = make(c, {
+      props: { ...props, branch: commit, now, branches: hostBranches, currentKind: 'commit' },
+    })
+    const trigger = picker(w).find('button')
+    expect(trigger.attributes('aria-label')).toBe('Viewing commit fac51e6')
+    const name = trigger.find(`[title="${commit}"]`)
+    expect(name.text()).toBe('fac51e6')
+    expect(name.classes().some((c) => c.includes('commit'))).toBe(true)
+    expect(trigger.findComponent({ name: 'PynIcon' }).props('name')).toBe('commit')
+    await trigger.trigger('click')
+    expect(picker(w).find('[data-tab=branches]').attributes('aria-selected')).toBe('true')
+    expect(picker(w).find('[role=option][aria-selected=true]').exists()).toBe(false)
+  })
+
+  it('labels a commit on the static label with its short id', () => {
+    const w = make(PynBranchBar, { props: { branch: commit, currentKind: 'commit' } })
+    expect(w.text()).toBe('Viewing commit fac51e6')
+    expect(w.find(`[title="${commit}"] [class*="commit"]`).text()).toBe('fac51e6')
+    expect(w.findComponent({ name: 'PynIcon' }).props('name')).toBe('commit')
+  })
+
   it('shows a tag icon on the static label of a tag', () => {
     const w = make(PynBranchBar, { props: { branch: 'v1.0', currentKind: 'tag' } })
     expect(w.text()).toContain('v1.0')
