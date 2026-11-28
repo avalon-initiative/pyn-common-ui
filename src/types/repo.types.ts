@@ -131,6 +131,8 @@ export interface AuditEntry {
   hash?: string
   previous?: string | null
   path?: string | null
+  /** Times the event names, keyed like `expires_at` (RFC 3339). */
+  times?: Record<string, string> | null
 }
 
 export interface AuditFilter {

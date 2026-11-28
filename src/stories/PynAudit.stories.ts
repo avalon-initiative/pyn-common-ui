@@ -89,3 +89,31 @@ export const WithIdentities: Story = {
     filter,
   },
 }
+
+export const WithTimes: Story = {
+  args: {
+    entries: [
+      {
+        id: 3,
+        at: '2026-10-08T11:00:00Z',
+        actor: 'bob',
+        hash: 'a'.repeat(64),
+        action: 'checkout',
+        detail: 'lease 8h',
+        path: 'Content/a.umap',
+        times: { expires_at: '2026-10-08T19:00:00Z' },
+      },
+      {
+        id: 2,
+        at: '2026-10-08T10:00:00Z',
+        actor: 'alice',
+        hash: 'a'.repeat(64),
+        action: 'repo_deleted',
+        detail: 'alice/old-game',
+        times: { purge_at: '2026-11-07T10:00:00Z', written_at: '2026-10-08T09:59:58Z' },
+      },
+      ...entries.slice(2),
+    ],
+    filter,
+  },
+}

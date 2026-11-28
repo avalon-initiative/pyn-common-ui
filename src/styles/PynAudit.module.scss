@@ -39,6 +39,27 @@
   font-size: 0.875rem;
 }
 
+.times {
+  @include m.muted;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-half) var(--pyn-space-3);
+  margin-top: var(--pyn-space-half);
+}
+
+.time {
+  display: flex;
+  gap: var(--pyn-space-1);
+
+  dt {
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
 .meta,
 .empty {
   @include m.muted;

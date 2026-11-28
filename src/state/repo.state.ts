@@ -28,6 +28,19 @@ export const AUDIT_ACTIONS = [
   'repo_deleted',
 ] as const
 
+export const AUDIT_TIME_LABELS: Record<string, string> = {
+  expires_at: 'Expires',
+  purge_at: 'Purge after',
+  written_at: 'Written',
+}
+
+/** Label for an audit entry's `times` key; unknown keys drop `_at` and title-case ("locked_at" -> "Locked"). */
+export function auditTimeLabel(key: string): string {
+  if (AUDIT_TIME_LABELS[key]) return AUDIT_TIME_LABELS[key]
+  const words = key.replace(/_at$/, '').split('_').filter(Boolean)
+  return words.map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')
+}
+
 export const repoSlug = (r: { owner: string; name: string }) => `${r.owner}/${r.name}`
 
 /** Image a repository picture shows: the icon, else the owner's avatar, null for initials; undefined when neither is given. */

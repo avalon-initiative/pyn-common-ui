@@ -4,7 +4,7 @@ import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynAudit.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { commitSubject } from '../utils/commit-message'
-import { AUDIT_ACTIONS } from '../state/repo.state'
+import { AUDIT_ACTIONS, auditTimeLabel } from '../state/repo.state'
 import type { AuditEntry, AuditFilter } from '../types/repo.types'
 
 const props = defineProps<{
@@ -44,6 +44,14 @@ const form = reactive<AuditFilter>({
           <span :class="styles.action">{{ e.action }}</span>
           <span v-if="e.path" :class="styles.path"> {{ e.path }}</span>
           <div :class="styles.meta">{{ commitSubject(e.detail) }}</div>
+          <dl v-if="e.times && Object.keys(e.times).length" :class="styles.times">
+            <div v-for="(value, key) in e.times" :key="key" :class="styles.time">
+              <dt>{{ auditTimeLabel(String(key)) }}</dt>
+              <dd>
+                <time :datetime="value">{{ formatDateTime(value) }}</time>
+              </dd>
+            </div>
+          </dl>
         </div>
         <div :class="styles.meta">
           <PynPerson :name="e.actor" :current="e.actor_current" :identity="e.actor_public" /> ·

@@ -343,6 +343,8 @@ export {
 export type { NavItem } from './state/shell.state'
 export {
   AUDIT_ACTIONS,
+  AUDIT_TIME_LABELS,
+  auditTimeLabel,
   MAX_LOCKS_MAX,
   MAX_LOCKS_MIN,
   PERMISSIONS,

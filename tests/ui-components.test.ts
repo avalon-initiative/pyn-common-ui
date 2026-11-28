@@ -191,6 +191,8 @@ import {
   treePath,
   ungrantedTeams,
   validExpiry,
+  auditTimeLabel,
+  formatDateTime,
 } from '../src'
 import type { SetupForm } from '../src'
 import { accounts, adminAccounts } from '../src/stories/admin-data'
@@ -1967,6 +1969,35 @@ describe('PynAudit', () => {
     const w = mount(PynAudit, { props: { entries, plain: true } })
     expect(w.find('form').exists()).toBe(false)
     expect(w.text()).toContain('Oct 08 2026')
+  })
+
+  it('shows each structured time with its label', () => {
+    const e = {
+      ...entries[0],
+      times: { expires_at: '2026-10-08T19:00:00Z', locked_at: '2026-10-08T10:00:00Z' },
+    }
+    const w = mount(PynAudit, { props: { entries: [e], plain: true } })
+    expect(w.findAll('dt').map((d) => d.text())).toEqual(['Expires', 'Locked'])
+    const times = w.findAll('dd time')
+    expect(times[0].attributes('datetime')).toBe('2026-10-08T19:00:00Z')
+    expect(times[0].text()).toBe(formatDateTime('2026-10-08T19:00:00Z'))
+  })
+
+  it('renders no times list when times is absent or empty', () => {
+    for (const times of [undefined, null, {}]) {
+      const w = mount(PynAudit, { props: { entries: [{ ...entries[0], times }], plain: true } })
+      expect(w.find('dl').exists()).toBe(false)
+    }
+  })
+})
+
+describe('auditTimeLabel', () => {
+  it('maps known keys and title-cases unknown ones without _at', () => {
+    expect(auditTimeLabel('expires_at')).toBe('Expires')
+    expect(auditTimeLabel('purge_at')).toBe('Purge after')
+    expect(auditTimeLabel('written_at')).toBe('Written')
+    expect(auditTimeLabel('lease_ended_at')).toBe('Lease Ended')
+    expect(auditTimeLabel('deadline')).toBe('Deadline')
   })
 })
 
