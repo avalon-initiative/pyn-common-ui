@@ -159,6 +159,8 @@ export interface Revision {
   created_at: string
   /** Set when this revision restored the content of an earlier one. */
   restored_from?: number | null
+  /** The commit that made this revision. */
+  commit?: string | null
 }
 
 /** A repository row of `PynRepoList`: the listing fields plus the optional extras. */
