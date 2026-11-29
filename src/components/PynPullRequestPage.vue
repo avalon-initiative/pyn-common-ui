@@ -109,6 +109,7 @@ const emit = defineEmits<{
   reply: [{ thread: number; body: string }]
   resolve: [thread: number]
   unresolve: [thread: number]
+  draft: [body: string]
 }>()
 
 const reviewable = computed(() => props.canReview && props.pull.state === 'open')
@@ -310,6 +311,7 @@ onBeforeUnmount(() => {
           @reply="emit('reply', $event)"
           @resolve="emit('resolve', $event)"
           @unresolve="emit('unresolve', $event)"
+          @draft="emit('draft', $event)"
         >
           <template #toolbar><slot name="files-toolbar" /></template>
         </PynDiffView>

@@ -154,3 +154,16 @@
   gap: var(--pyn-space-4);
   min-width: 0;
 }
+
+.elsewhere {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  margin-top: var(--pyn-space-4);
+}
+
+.elsewhereTitle {
+  margin: 0;
+  font-size: var(--pyn-text-sm);
+  font-weight: 600;
+}

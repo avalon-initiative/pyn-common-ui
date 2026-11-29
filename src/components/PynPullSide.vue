@@ -81,6 +81,7 @@ const ROW_LABEL = {
           :items="menu"
           align="end"
           fixed
+          multi
           @select="toggle"
         >
           <PynIcon name="settings" />

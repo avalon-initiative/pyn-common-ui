@@ -1,0 +1,39 @@
+@use 'mixins' as m;
+
+.pending {
+  @include m.flat-box;
+  max-width: 48rem;
+  padding: var(--pyn-space-2) var(--pyn-space-3);
+  font-family: var(--pyn-font);
+  font-size: var(--pyn-text-sm);
+  white-space: normal;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  margin: 0 0 var(--pyn-space-1);
+}
+
+.label {
+  @include m.status-label(var(--pyn-attention), var(--pyn-attention-bg));
+}
+
+.where {
+  @include m.muted;
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-xs);
+}
+
+.discard {
+  @include m.link-button;
+  margin-left: auto;
+}
+
+.body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

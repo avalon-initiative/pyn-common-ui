@@ -11,6 +11,8 @@ const props = defineProps<{
   align?: 'start' | 'end'
   /** Positions the panel against the viewport so a scrolling ancestor cannot clip it. */
   fixed?: boolean
+  /** Checked items toggle independently (`menuitemcheckbox`) and the menu stays open on a pick. */
+  multi?: boolean
 }>()
 const emit = defineEmits<{ select: [id: string] }>()
 
@@ -101,7 +103,7 @@ function onPanelKey(e: KeyboardEvent) {
 }
 
 function choose(id: string) {
-  close(true)
+  if (!props.multi) close(true)
   emit('select', id)
 }
 </script>
@@ -161,7 +163,9 @@ function choose(id: string) {
           v-else
           type="button"
           :class="styles.item"
-          :role="item.checked === undefined ? 'menuitem' : 'menuitemradio'"
+          :role="
+            item.checked === undefined ? 'menuitem' : multi ? 'menuitemcheckbox' : 'menuitemradio'
+          "
           :aria-checked="item.checked"
           tabindex="-1"
           @click="choose(item.id)"

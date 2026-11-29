@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch, type Ref } from 'vue'
 import PynCommentForm from './PynCommentForm.vue'
 import PynIcon from './PynIcon.vue'
 import PynMarkdown from './PynMarkdown.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynDiffThread.module.scss'
+import { useReveal } from '../state/reveal.state'
 import { formatAgo } from '../utils/ago'
 import type { PullThread } from '../types/pull-request.types'
 
@@ -17,6 +18,8 @@ const props = defineProps<{
   canResolve?: boolean
   /** Shows where the thread started, for one outdated or on a line not shown. */
   showLine?: boolean
+  /** Also names the file, for a thread on a path the diff does not list. */
+  showPath?: boolean
   busy?: boolean
   error?: string
 }>()
@@ -26,11 +29,28 @@ const emit = defineEmits<{ reply: [body: string]; resolve: []; unresolve: [] }>(
 
 const draft = ref('')
 const open = ref(!props.thread.resolved)
+const form = ref<InstanceType<typeof PynCommentForm> | null>(null)
+const replyButton = ref<HTMLButtonElement | null>(null)
+const toggle = ref<HTMLButtonElement | null>(null)
+const resolveButton = ref<HTMLButtonElement | null>(null)
+// The comment form exposes focus(), which is all useReveal calls.
+useReveal(
+  replying,
+  form as unknown as Ref<HTMLElement | null>,
+  replyButton,
+  () => (draft.value = ''),
+)
+
+// The button pressed goes away, so focus moves to the toggle (resolved) or the Resolve button.
+const lost = () => !document.activeElement || document.activeElement === document.body
 watch(
   () => props.thread.resolved,
-  (r) => (open.value = !r),
+  async (r) => {
+    open.value = !r
+    await nextTick()
+    if (lost()) (r ? toggle : resolveButton).value?.focus()
+  },
 )
-watch(replying, (r) => !r && (draft.value = ''))
 </script>
 
 <template>
@@ -41,8 +61,9 @@ watch(replying, (r) => !r && (draft.value = ''))
     :data-outdated="thread.outdated || undefined"
     :aria-label="`Comments on ${thread.path} line ${thread.line ?? thread.original_line}`"
   >
-    <header v-if="thread.resolved || thread.outdated || showLine" :class="styles.bar">
-      <span v-if="showLine" :class="styles.where">
+    <header v-if="thread.resolved || thread.outdated || showLine || showPath" :class="styles.bar">
+      <span v-if="showLine || showPath" :class="styles.where" data-where>
+        <template v-if="showPath">{{ thread.path }}, </template>
         {{ thread.side === 'left' ? 'Base' : 'Head' }} line
         {{ thread.line ?? thread.original_line }}
       </span>
@@ -56,6 +77,7 @@ watch(replying, (r) => !r && (draft.value = ''))
         v-if="thread.resolved"
         type="button"
         :class="styles.toggle"
+        ref="toggle"
         :aria-expanded="open"
         data-toggle
         @click="open = !open"
@@ -78,6 +100,7 @@ watch(replying, (r) => !r && (draft.value = ''))
       <div :class="styles.foot">
         <PynCommentForm
           v-if="replying"
+          ref="form"
           v-model="draft"
           label="Reply"
           placeholder="Reply…"
@@ -92,6 +115,7 @@ watch(replying, (r) => !r && (draft.value = ''))
         <template v-else>
           <button
             v-if="canReply"
+            ref="replyButton"
             type="button"
             :class="styles.reply"
             data-reply
@@ -101,6 +125,7 @@ watch(replying, (r) => !r && (draft.value = ''))
           </button>
           <button
             v-if="canResolve && !thread.resolved"
+            ref="resolveButton"
             type="button"
             :class="styles.button"
             :disabled="busy"

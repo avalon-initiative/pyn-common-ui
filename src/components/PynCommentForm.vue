@@ -23,6 +23,8 @@ const props = withDefaults(
     cancelable?: boolean
     /** Adds a second submit button with this label; it emits `altSubmit` with the text. */
     altSubmitLabel?: string
+    /** Ctrl+Enter sends `altSubmit` instead of `submit`. */
+    altOnEnter?: boolean
     /** A heading above the form, such as "Add a comment". */
     heading?: string
     /** Frames the text area and its help in a bordered card. */
@@ -55,6 +57,11 @@ defineExpose({ focus: () => area.value?.focus() })
 function submit() {
   if (canSubmit.value) emit('submit', body.value)
 }
+function onEnter() {
+  if (props.altOnEnter && props.altSubmitLabel) {
+    if (canSubmit.value) emit('altSubmit', body.value)
+  } else submit()
+}
 </script>
 
 <template>
@@ -76,7 +83,7 @@ function submit() {
         :rows="rows"
         :maxlength="maxlength"
         :disabled="disabled || busy"
-        @submit="submit"
+        @submit="onEnter"
       />
     </div>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>

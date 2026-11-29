@@ -201,6 +201,12 @@ export interface DiffDiscussion {
   composing?: DiffLineRef | null
   /** The thread whose reply form is open. */
   replying?: number | null
+  /** The open comment form's text, kept by the app so a reload does not lose it; see the `draft` event. */
+  draft?: string
+  /** The thread being resolved or reopened; `error` shows on it. */
+  acting?: number | null
+  /** The owner is frozen: nothing may be resolved, whoever started the thread. */
+  frozen?: boolean
   busy?: boolean
   error?: string
   /** The repository, for links in the comments' Markdown. */

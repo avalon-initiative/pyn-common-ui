@@ -298,33 +298,6 @@
   border-top: 1px solid var(--pyn-border);
 }
 
-.composer,
-.pending {
+.composer {
   max-width: 48rem;
-}
-
-.pending {
-  @include m.flat-box;
-  padding: var(--pyn-space-2) var(--pyn-space-3);
-}
-
-.pendingHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 0 var(--pyn-space-1);
-}
-
-.pendingLabel {
-  @include m.status-label(var(--pyn-attention), var(--pyn-attention-bg));
-}
-
-.discard {
-  @include m.link-button;
-}
-
-.pendingBody {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }

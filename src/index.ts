@@ -665,6 +665,7 @@ export type {
   ExpandDirection,
   SplitRow,
 } from './types/diff.types'
+export { default as PynDiffPending } from './components/PynDiffPending.vue'
 export { default as PynDiffThread } from './components/PynDiffThread.vue'
 export { default as PynPullReviews } from './components/PynPullReviews.vue'
 export { default as PynReviewForm } from './components/PynReviewForm.vue'
@@ -678,6 +679,7 @@ export {
   reviewSummary,
   reviewerRows,
   threadCounts,
+  unlisted,
 } from './state/review.state'
 export type { ReviewerRow } from './state/review.state'
 export { default as PynMergeBox } from './components/PynMergeBox.vue'

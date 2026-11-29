@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import PynCommentForm from './PynCommentForm.vue'
+import PynDiffPending from './PynDiffPending.vue'
 import PynDiffStat from './PynDiffStat.vue'
 import PynDiffThread from './PynDiffThread.vue'
 import PynIcon from './PynIcon.vue'
@@ -27,7 +28,7 @@ import type {
   DiffSide,
   SplitRow,
 } from '../types/diff.types'
-import type { DiffDiscussion, PullLineComment } from '../types/pull-request.types'
+import type { DiffDiscussion, PullLineComment, PullThread } from '../types/pull-request.types'
 
 const props = withDefaults(
   defineProps<{
@@ -53,23 +54,72 @@ const emit = defineEmits<{
   reply: [{ thread: number; body: string }]
   resolve: [thread: number]
   unresolve: [thread: number]
+  draft: [body: string]
 }>()
 
 const d = computed(() => props.discussion)
 const placed = computed(() => placeThreads(props.file, d.value?.threads ?? []))
-const pending = computed(() => placePending(props.file.path, d.value?.pending))
+const pending = computed(() => placePending(props.file, d.value?.pending))
 const composingKey = computed(() => {
   const c = d.value?.composing
   return c && c.path === props.file.path ? lineKey(c.side, c.line) : ''
 })
-const draft = ref('')
-watch(composingKey, () => (draft.value = ''))
+const shown = computed(() => new Set(hunks.value.flatMap((h) => h.items.flatMap((i) => i.keys))))
+// A form on a line the diff no longer shows moves below the file, keeping its text.
+const composingRest = computed(() => !!composingKey.value && !shown.value.has(composingKey.value))
+// The text lives with the app when it passes `discussion.draft`, so a reload keeps it.
+const localDraft = ref('')
+const draft = computed({
+  get: () => d.value?.draft ?? localDraft.value,
+  set: (v: string) => {
+    localDraft.value = v
+    emit('draft', v)
+  },
+})
+const root = ref<HTMLElement | null>(null)
+const composer = ref<{ focus: () => void } | null>(null)
+const setComposer = (el: unknown) => (composer.value = el as { focus: () => void } | null)
+watch(composingKey, async (now, before) => {
+  localDraft.value = ''
+  await nextTick()
+  if (now) composer.value?.focus()
+  else if (before && (!document.activeElement || document.activeElement === document.body))
+    root.value?.querySelector<HTMLElement>(`[data-add-comment][data-key="${before}"]`)?.focus()
+})
+const threadError = (t: PullThread) =>
+  d.value && (d.value.replying === t.id || d.value.acting === t.id) ? d.value.error : undefined
+const composerError = computed(() =>
+  d.value?.replying == null && d.value?.acting == null ? d.value?.error : undefined,
+)
+const threadProps = (t: PullThread, showLine = false) => ({
+  thread: t,
+  owner: d.value!.owner,
+  name: d.value!.name,
+  now: props.now,
+  showLine,
+  canReply: d.value!.canReply,
+  canResolve: mayResolve(t, d.value!.me, d.value!.canResolve, d.value!.frozen),
+  replying: d.value!.replying === t.id,
+  busy: d.value!.busy,
+  error: threadError(t),
+})
+const composerProps = computed(() => ({
+  label: 'Line comment',
+  placeholder: 'Leave a comment',
+  submitLabel: 'Add single comment',
+  altSubmitLabel: d.value?.pending?.length ? 'Add review comment' : 'Start a review',
+  altOnEnter: !!d.value?.pending?.length,
+  rows: 3,
+  cancelable: true,
+  busy: d.value?.busy,
+  error: composerError.value,
+}))
 
 /** What shows under a row: its lines' threads and pending comments, and the open form. */
 function extras(keys: string[]) {
   return {
     threads: keys.flatMap((k) => placed.value.at.get(k) ?? []),
-    pending: keys.flatMap((k) => pending.value.get(k) ?? []),
+    pending: keys.flatMap((k) => pending.value.at.get(k) ?? []),
     composing: !!composingKey.value && keys.includes(composingKey.value),
   }
 }
@@ -138,6 +188,7 @@ const expand = (
 <template>
   <section
     :id="diffAnchor(file.path)"
+    ref="root"
     :class="styles.file"
     :data-viewed="viewed || undefined"
     :data-collapsed="collapsed || undefined"
@@ -242,6 +293,7 @@ const expand = (
                         :class="styles.addComment"
                         :aria-label="`Comment on ${side === 'left' ? 'base' : 'head'} line ${sideTarget(side, row[side])!.line}`"
                         data-add-comment
+                        :data-key="lineKey(side, sideTarget(side, row[side])!.line)"
                         @click="compose(sideTarget(side, row[side]))"
                       >
                         <PynIcon name="plus" />
@@ -268,6 +320,7 @@ const expand = (
                     :class="styles.addComment"
                     :aria-label="`Comment on ${rowTarget(line!)!.side === 'left' ? 'base' : 'head'} line ${rowTarget(line!)!.line}`"
                     data-add-comment
+                    :data-key="lineKey(rowTarget(line!)!.side, rowTarget(line!)!.line)"
                     @click="compose(rowTarget(line!))"
                   >
                     <PynIcon name="plus" />
@@ -287,53 +340,24 @@ const expand = (
                       <PynDiffThread
                         v-for="t in extras(keys).threads"
                         :key="t.id"
-                        :thread="t"
-                        :owner="discussion.owner"
-                        :name="discussion.name"
-                        :now="now"
-                        :can-reply="discussion.canReply"
-                        :can-resolve="mayResolve(t, discussion.me, discussion.canResolve)"
-                        :replying="discussion.replying === t.id"
-                        :busy="discussion.busy"
-                        :error="discussion.replying === t.id ? discussion.error : undefined"
+                        v-bind="threadProps(t)"
                         @update:replying="emit('replyTo', $event ? t.id : null)"
                         @reply="emit('reply', { thread: t.id, body: $event })"
                         @resolve="emit('resolve', t.id)"
                         @unresolve="emit('unresolve', t.id)"
                       />
-                      <article
+                      <PynDiffPending
                         v-for="(p, i) in extras(keys).pending"
                         :key="`p${i}`"
-                        :class="styles.pending"
-                        data-pending
-                      >
-                        <p :class="styles.pendingHead">
-                          <span :class="styles.pendingLabel">Pending</span>
-                          <button
-                            type="button"
-                            :class="styles.discard"
-                            data-discard
-                            @click="emit('discard', p)"
-                          >
-                            Remove
-                          </button>
-                        </p>
-                        <p :class="styles.pendingBody">{{ p.body }}</p>
-                      </article>
+                        :comment="p"
+                        @discard="emit('discard', p)"
+                      />
                       <PynCommentForm
                         v-if="extras(keys).composing"
+                        :ref="setComposer"
                         v-model="draft"
                         :class="styles.composer"
-                        label="Line comment"
-                        placeholder="Leave a comment"
-                        submit-label="Add single comment"
-                        :alt-submit-label="
-                          discussion.pending?.length ? 'Add review comment' : 'Start a review'
-                        "
-                        :rows="3"
-                        cancelable
-                        :busy="discussion.busy"
-                        :error="discussion.error"
+                        v-bind="composerProps"
                         @submit="submitLine('comment', $event)"
                         @alt-submit="submitLine('pend', $event)"
                         @cancel="emit('compose', null)"
@@ -362,7 +386,7 @@ const expand = (
         </table>
       </div>
       <section
-        v-if="discussion && placed.rest.length"
+        v-if="discussion && (placed.rest.length || pending.rest.length || composingRest)"
         :class="styles.rest"
         aria-label="Comments on lines not shown"
         data-rest
@@ -370,20 +394,28 @@ const expand = (
         <PynDiffThread
           v-for="t in placed.rest"
           :key="t.id"
-          :thread="t"
-          :owner="discussion.owner"
-          :name="discussion.name"
-          :now="now"
-          show-line
-          :can-reply="discussion.canReply"
-          :can-resolve="mayResolve(t, discussion.me, discussion.canResolve)"
-          :replying="discussion.replying === t.id"
-          :busy="discussion.busy"
-          :error="discussion.replying === t.id ? discussion.error : undefined"
+          v-bind="threadProps(t, true)"
           @update:replying="emit('replyTo', $event ? t.id : null)"
           @reply="emit('reply', { thread: t.id, body: $event })"
           @resolve="emit('resolve', t.id)"
           @unresolve="emit('unresolve', t.id)"
+        />
+        <PynDiffPending
+          v-for="(p, i) in pending.rest"
+          :key="`r${i}`"
+          :comment="p"
+          show-line
+          @discard="emit('discard', p)"
+        />
+        <PynCommentForm
+          v-if="composingRest"
+          :ref="setComposer"
+          v-model="draft"
+          :class="styles.composer"
+          v-bind="composerProps"
+          @submit="submitLine('comment', $event)"
+          @alt-submit="submitLine('pend', $event)"
+          @cancel="emit('compose', null)"
         />
       </section>
     </div>

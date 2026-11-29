@@ -1,6 +1,7 @@
 import type { DiffFile, DiffLine, DiffSide } from '../types/diff.types'
 import type { PublicIdentity } from '../types/profile.types'
 import type {
+  DiffDiscussion,
   PullEvent,
   PullLineComment,
   PullReviewStatus,
@@ -63,36 +64,63 @@ export function placeThreads(file: DiffFile, threads: PullThread[]) {
   return { at, rest }
 }
 
-/** Pending comments of one file by line key. */
-export function placePending(path: string, pending: PullLineComment[] | undefined) {
+/** A file's pending comments by line key; those on lines the diff no longer shows go to `rest`. */
+export function placePending(file: DiffFile, pending: PullLineComment[] | undefined) {
+  const keys = shownKeys(file)
   const at = new Map<string, PullLineComment[]>()
+  const rest: PullLineComment[] = []
   for (const c of pending ?? []) {
-    if (c.path !== path) continue
+    if (c.path !== file.path) continue
     const key = lineKey(c.side, c.line)
-    at.set(key, [...(at.get(key) ?? []), c])
+    if (!keys.has(key)) rest.push(c)
+    else at.set(key, [...(at.get(key) ?? []), c])
   }
-  return at
+  return { at, rest }
 }
 
-/** Whoever started a thread may resolve it; `canResolve` covers everyone else allowed. */
-export const mayResolve = (t: PullThread, me: string | undefined, canResolve?: boolean) =>
-  !!canResolve || (!!me && t.comments[0]?.author.user === me)
+/** Threads and pending comments on paths none of `files` has, such as a path that left the diff. */
+export function unlisted(files: DiffFile[], d: DiffDiscussion | undefined) {
+  const paths = new Set(files.map((f) => f.path))
+  return {
+    threads: (d?.threads ?? []).filter((t) => !paths.has(t.path)),
+    pending: (d?.pending ?? []).filter((c) => !paths.has(c.path)),
+  }
+}
+
+/** Whoever started a thread may resolve it, `canResolve` covers everyone else allowed; never when frozen. */
+export const mayResolve = (
+  t: PullThread,
+  me: string | undefined,
+  canResolve?: boolean,
+  frozen?: boolean,
+) => !frozen && (!!canResolve || (!!me && t.comments[0]?.author.user === me))
 
 export interface ReviewerRow {
   reviewer: PublicIdentity
   /** `requested` while the review is awaited. */
   state: PullReviewVerdict | 'requested'
+  /** The standing review of someone asked again, which still counts. */
+  standing?: PullReviewVerdict
   stale?: boolean
   review?: number
 }
 
-/** Requested reviewers first (still awaited), then each standing review. */
+/** Requested reviewers first (still awaited, with any standing review), then the other reviews. */
 export function reviewerRows(s: PullReviewStatus | undefined): ReviewerRow[] {
   if (!s) return []
-  const requested = s.requested_reviewers.map((r) => ({
-    reviewer: r.reviewer,
-    state: 'requested' as const,
-  }))
+  const byUser = new Map(s.reviewers.map((r) => [r.reviewer.user, r]))
+  const requested: ReviewerRow[] = s.requested_reviewers.map((q) => {
+    const r = byUser.get(q.reviewer.user)
+    return r
+      ? {
+          reviewer: q.reviewer,
+          state: 'requested',
+          standing: r.state,
+          stale: r.stale,
+          review: r.review,
+        }
+      : { reviewer: q.reviewer, state: 'requested' }
+  })
   const asked = new Set(requested.map((r) => r.reviewer.user))
   const given = s.reviewers
     .filter((r) => !asked.has(r.reviewer.user))

@@ -75,9 +75,12 @@ const confirm = () =>
           ><PynPerson :name="r.reviewer.user" :identity="r.reviewer" avatar size="sm"
         /></strong>
         <span :class="styles.state">{{ LABEL[r.state] }}</span>
+        <span v-if="r.standing" :class="styles.state" data-standing
+          >(still {{ LABEL[r.standing].toLowerCase() }})</span
+        >
         <span v-if="r.stale" :class="styles.stale" data-stale>on an earlier commit</span>
         <button
-          v-if="dismissible(r.state) && r.review != null"
+          v-if="dismissible(r.standing ?? r.state) && r.review != null"
           type="button"
           :class="styles.dismiss"
           :disabled="busy"

@@ -108,6 +108,10 @@ export function mergeStatus(
       title: 'This branch has conflicts',
       text: `Resolve them before merging into ${pr.base}.`,
     }
+  if (blockers.includes('reviews')) {
+    const { tone, title, text } = reviewSummary(pr.reviews!)
+    return { tone: tone === 'danger' ? 'danger' : 'attention', title, text }
+  }
   if (blockers.includes('locks')) {
     const n = pullLocksByOthers(pr.locks, me).length
     const locked = `${n} changed ${n === 1 ? 'path is' : 'paths are'} locked by someone else`
@@ -122,10 +126,6 @@ export function mergeStatus(
       title: 'Locked paths block this merge',
       text: `${locked}.`,
     }
-  }
-  if (blockers.includes('reviews')) {
-    const { tone, title, text } = reviewSummary(pr.reviews!)
-    return { tone: tone === 'danger' ? 'danger' : 'attention', title, text }
   }
   if (pr.outcome === 'up_to_date')
     return {

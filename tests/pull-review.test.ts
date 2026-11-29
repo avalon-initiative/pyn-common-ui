@@ -1,9 +1,10 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   PynCommentForm,
   PynDiffFile,
   PynDiffThread,
+  PynDiffView,
   PynMergeBox,
   PynPullRequestPage,
   PynPullReviews,
@@ -219,9 +220,10 @@ describe('PynPullSide reviewers', () => {
     const items = w.findAll('[role^=menuitem]')
     expect(items.map((i) => i.text().replace(/[^a-z]/g, ''))).toEqual(['alex', 'sam'])
     expect(items[0]!.attributes('aria-checked')).toBe('true')
+    expect(items.every((i) => i.attributes('role') === 'menuitemcheckbox')).toBe(true)
     await items[1]!.trigger('click')
     expect(w.emitted('requestReviewer')?.[0]).toEqual(['sam'])
-    await w.find('[data-section=reviewers] button[aria-haspopup=menu]').trigger('click')
+    // A multi menu stays open for the next pick.
     await w.findAll('[role^=menuitem]')[0]!.trigger('click')
     expect(w.emitted('removeReviewer')?.[0]).toEqual(['alex'])
   })
@@ -369,5 +371,142 @@ describe('PynPullRequestPage reviews', () => {
       props: { ...base, pull: { ...reviewedPull, state: 'closed' }, canReview: true },
     })
     expect(w.findComponent(PynReviewForm).exists()).toBe(false)
+  })
+})
+
+describe('review fixes', () => {
+  const pend = (line: number, path = 'Cargo.lock') => ({
+    path,
+    side: 'right' as const,
+    line,
+    body: `on ${line}`,
+  })
+
+  it('lists pending comments on lines no longer shown below the file, removable', async () => {
+    const w = make(PynDiffFile, {
+      props: {
+        file: lockfile,
+        now,
+        discussion: { ...discussion, pending: [pend(22), pend(5000)] },
+      },
+    })
+    const rest = w.find('[data-rest]')
+    expect(rest.find('[data-pending] [data-where]').text()).toContain('line 5000')
+    await rest.find('[data-discard]').trigger('click')
+    expect(w.emitted('discard')?.[0]).toEqual([pend(5000)])
+  })
+
+  it('keeps a comment form on a line not shown, with the app-held draft', () => {
+    const w = make(PynDiffFile, {
+      props: {
+        file: lockfile,
+        now,
+        discussion: {
+          ...discussion,
+          composing: { path: 'Cargo.lock', side: 'right', line: 5000 },
+          draft: 'kept',
+          error: 'New commits arrived',
+        },
+      },
+    })
+    const form = w.find('[data-rest]').findComponent(PynCommentForm)
+    expect(form.props('modelValue')).toBe('kept')
+    expect(form.props('error')).toBe('New commits arrived')
+  })
+
+  it('shows a resolve error on the thread acted on', () => {
+    const w = make(PynDiffFile, {
+      props: { file: lockfile, now, discussion: { ...discussion, acting: 1, error: 'refused' } },
+    })
+    expect(w.find('[data-thread="1"]').text()).toContain('refused')
+    expect(w.find('[data-thread="2"]').text()).not.toContain('refused')
+  })
+
+  it('lists threads and pending comments on paths the diff does not list', () => {
+    const gone = { ...pullThreads[0]!, id: 9, path: 'gone.txt' }
+    const w = make(PynDiffView, {
+      props: {
+        files: [lockfile],
+        discussion: { ...discussion, threads: [gone], pending: [pend(3, 'gone.txt')] },
+      },
+    })
+    const section = w.find('[data-elsewhere]')
+    expect(section.find('[data-thread="9"] [data-where]').text()).toContain('gone.txt')
+    expect(section.find('[data-pending]').text()).toContain('on 3')
+  })
+
+  it('names the review block even when locks could be overridden', () => {
+    const locked = {
+      ...reviewedPull,
+      locks: [{ path: 'a', owner: 'sam', acquired_at: '2026-11-01T00:00:00Z' }] as never,
+    }
+    expect(mergeStatus(locked, 'jamie', { overrideLocks: true }).title).toBe('Review required')
+  })
+
+  it('keeps the standing review of a re-requested reviewer dismissible', () => {
+    const status = {
+      ...changesRequestedStatus,
+      requested_reviewers: [{ reviewer: { user: 'riley', display_name: 'Riley Chen' } }],
+    }
+    expect(reviewerRows(status)[0]).toMatchObject({
+      state: 'requested',
+      standing: 'request_changes',
+      review: 9,
+    })
+    const w = make(PynPullReviews, { props: { status, canDismiss: true } })
+    expect(w.find('[data-reviewer=riley] [data-standing]').text()).toContain('requested changes')
+    expect(w.find('[data-reviewer=riley] [data-dismiss]').exists()).toBe(true)
+  })
+
+  it('lets nobody resolve on a frozen owner', () => {
+    expect(mayResolve(pullThreads[0]!, 'sam', true, true)).toBe(false)
+    const w = make(PynDiffFile, {
+      props: { file: lockfile, now, discussion: { ...discussion, frozen: true } },
+    })
+    expect(w.find('[data-resolve]').exists()).toBe(false)
+  })
+
+  it('adds a review comment on Ctrl+Enter while a review is pending', async () => {
+    const w = make(PynDiffFile, {
+      props: {
+        file: lockfile,
+        now,
+        discussion: { ...discussion, composing: { path: 'Cargo.lock', side: 'right', line: 21 } },
+      },
+    })
+    const form = w.findComponent(PynCommentForm)
+    await form.find('textarea').setValue('later')
+    await form.find('textarea').trigger('keydown', { key: 'Enter', ctrlKey: true })
+    expect(w.emitted('pend')?.[0]).toMatchObject([{ line: 21, body: 'later' }])
+    expect(w.emitted('comment')).toBeUndefined()
+  })
+
+  it('moves focus into the composer and back to its line button', async () => {
+    const w = make(PynDiffFile, { props: { file: lockfile, now, discussion } })
+    await w.setProps({
+      discussion: { ...discussion, composing: { path: 'Cargo.lock', side: 'right', line: 21 } },
+    })
+    await flushPromises()
+    expect(document.activeElement?.tagName).toBe('TEXTAREA')
+    ;(document.activeElement as HTMLElement).blur()
+    await w.setProps({ discussion })
+    await flushPromises()
+    expect(document.activeElement?.getAttribute('data-key')).toBe('right:21')
+  })
+
+  it('focuses the reply form, then the Reply button, and the toggle after resolving', async () => {
+    const base = { owner: 'acme', name: 'castle-quest', now, canReply: true, canResolve: true }
+    const w = make(PynDiffThread, { props: { ...base, thread: pullThreads[0]! } })
+    await w.setProps({ replying: true })
+    await flushPromises()
+    expect(document.activeElement?.tagName).toBe('TEXTAREA')
+    ;(document.activeElement as HTMLElement).blur()
+    await w.setProps({ replying: false })
+    await flushPromises()
+    expect(document.activeElement?.hasAttribute('data-reply')).toBe(true)
+    ;(document.activeElement as HTMLElement).blur()
+    await w.setProps({ thread: { ...pullThreads[0]!, resolved: true } })
+    await flushPromises()
+    expect(document.activeElement?.hasAttribute('data-toggle')).toBe(true)
   })
 })
