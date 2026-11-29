@@ -19,7 +19,8 @@ const measured = ref<{ widths: number[]; more: number; gap: number; avail: numbe
 function measure() {
   const list = probe.value
   const box = nav.value
-  if (!list || !box || !box.clientWidth) return
+  const avail = box?.getBoundingClientRect().width
+  if (!list || !avail) return
   const lis = Array.from(list.children) as HTMLElement[]
   const moreLi = lis.pop()
   if (lis.length !== props.items.length || !moreLi) return
@@ -27,13 +28,15 @@ function measure() {
     widths: lis.map((li) => li.getBoundingClientRect().width),
     more: moreLi.getBoundingClientRect().width,
     gap: parseFloat(getComputedStyle(list).columnGap) || 0,
-    avail: box.clientWidth,
+    avail,
   }
 }
 
 let observer: ResizeObserver | undefined
 onMounted(() => {
   measure()
+  // Font swaps change the probe's widths; measure again once the web fonts are in.
+  void document.fonts?.ready.then(measure)
   if (typeof ResizeObserver === 'undefined') return
   observer = new ResizeObserver(measure)
   if (nav.value) observer.observe(nav.value)
@@ -41,7 +44,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => observer?.disconnect())
 watch(
-  () => props.items.map((t) => `${t.label}|${t.count}|${t.reserveCount}`).join(),
+  () => props.items.map((t) => `${t.label}|${t.count}|${t.reserveCount}|${t.icon}`).join(),
   () => nextTick(measure),
 )
 
