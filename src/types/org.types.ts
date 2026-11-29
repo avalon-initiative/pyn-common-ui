@@ -76,6 +76,8 @@ export interface OwnerFreeze {
 /** An organization's repository defaults; null means the organization does not set it. */
 export interface OrgSettings {
   exclusive_read_only?: boolean | null
+  /** Base role a new repository of the organization starts with. */
+  base_role?: string | null
 }
 
 export type ReadOnlyChoice = 'default' | 'on' | 'off'

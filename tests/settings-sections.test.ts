@@ -93,9 +93,9 @@ describe('settings section patterns', () => {
 })
 
 describe('organization settings sections', () => {
-  it('wraps exclusive files and repository creation in titled sections', () => {
+  it('wraps repository defaults and repository creation in titled sections', () => {
     const files = mount(PynOrgSettings, { props: { settings: { exclusive_read_only: null } } })
-    expect(files.find('section h3').text()).toBe('Exclusive files')
+    expect(files.find('section h3').text()).toBe('Repository defaults')
     const policy = mount(PynOrgRepoPolicy, {
       props: {
         policy: repoPolicy,

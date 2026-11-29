@@ -5405,7 +5405,7 @@ describe('PynOrgSettings', () => {
     const w = mount(PynOrgSettings, { props: { settings: { exclusive_read_only: null } } })
     expect((w.find('select').element as HTMLSelectElement).value).toBe('default')
     await w.find('form').trigger('submit')
-    expect(w.emitted('save')?.[0]).toEqual([{ exclusive_read_only: null }])
+    expect(w.emitted('save')?.[0]).toEqual([{ exclusive_read_only: null, base_role: null }])
   })
 
   it('saves on and off as booleans', async () => {
@@ -5413,7 +5413,38 @@ describe('PynOrgSettings', () => {
     expect((w.find('select').element as HTMLSelectElement).value).toBe('on')
     await w.find('select').setValue('off')
     await w.find('form').trigger('submit')
-    expect(w.emitted('save')?.[0]).toEqual([{ exclusive_read_only: false }])
+    expect(w.emitted('save')?.[0]).toEqual([{ exclusive_read_only: false, base_role: null }])
+  })
+
+  it('saves the base role for new repositories with the other settings', async () => {
+    const w = mount(PynOrgSettings, {
+      props: { settings: { exclusive_read_only: false, base_role: 'reader' } },
+    })
+    const select = w.find('select[data-base-role]')
+    expect((select.element as HTMLSelectElement).value).toBe('reader')
+    expect(select.findAll('option').map((o) => o.text())).toEqual([
+      'None',
+      'reader',
+      'writer',
+      'maintainer',
+      'admin',
+    ])
+    expect(w.find('label:has(select[data-base-role])').text()).toContain(
+      'Base role for new repositories',
+    )
+    await select.setValue('writer')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('save')?.[0]).toEqual([{ exclusive_read_only: false, base_role: 'writer' }])
+    await select.setValue('')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('save')?.[1]).toEqual([{ exclusive_read_only: false, base_role: null }])
+  })
+
+  it('follows new settings from the app', async () => {
+    const w = mount(PynOrgSettings, { props: { settings: {} } })
+    await w.setProps({ settings: { exclusive_read_only: true, base_role: 'admin' } })
+    expect((w.find('select[data-base-role]').element as HTMLSelectElement).value).toBe('admin')
+    expect((w.find('select').element as HTMLSelectElement).value).toBe('on')
   })
 
   it('writes nothing when readonly', async () => {

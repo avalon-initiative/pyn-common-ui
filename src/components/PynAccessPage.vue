@@ -31,6 +31,7 @@ const emit = defineEmits<{
   'update:page': [page: number]
   setRole: [payload: { name: string; role: string }]
   revoke: [name: string]
+  setBaseRole: [role: string | null]
 }>()
 const tab = defineModel<AccessTab>('tab', { default: 'direct' })
 const query = defineModel<string>('query', { default: '' })
@@ -55,6 +56,7 @@ function move(i: number, step: number) {
 }
 const change = (name: string, e: Event) =>
   emit('setRole', { name, role: (e.target as HTMLSelectElement).value })
+const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElement).value || null)
 </script>
 
 <template>
@@ -83,7 +85,19 @@ const change = (name: string, e: Event) =>
       <section :class="styles.card" data-card="base-role" aria-labelledby="pyn-access-base">
         <header :class="styles.cardHead">
           <h3 id="pyn-access-base" :class="styles.cardTitle">Base role</h3>
-          <span :class="styles.pill" data-role>{{ baseRole ?? 'None' }}</span>
+          <select
+            v-if="canSetBaseRole && organization"
+            :class="styles.select"
+            :value="baseRole ?? ''"
+            aria-labelledby="pyn-access-base"
+            :disabled="busy"
+            data-base-role
+            @change="changeBase"
+          >
+            <option value="">None</option>
+            <option v-for="o in roles" :key="o" :value="o">{{ o }}</option>
+          </select>
+          <span v-else :class="styles.pill" data-role>{{ baseRole ?? 'None' }}</span>
         </header>
         <p :class="styles.cardText">
           <template v-if="baseRole">

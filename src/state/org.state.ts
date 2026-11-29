@@ -13,6 +13,9 @@ import type {
 
 export const ORG_ROLES: OrgRole[] = ['member', 'owner']
 
+/** The server's built-in repository roles, lowest first. */
+export const REPO_ROLES = ['reader', 'writer', 'maintainer', 'admin']
+
 /** The app route of an organization page; `section` is empty for the profile. */
 export function orgPath(name: string, section = ''): string {
   const base = `/${encodeURIComponent(name)}`

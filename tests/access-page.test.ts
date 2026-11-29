@@ -119,3 +119,25 @@ describe('PynAccessPage', () => {
     expect(w.find('select[aria-label="Role of bob"]').exists()).toBe(false)
   })
 })
+
+describe('PynAccessPage base role', () => {
+  it('shows the role as text without canSetBaseRole', () => {
+    const w = make({ baseRole: 'reader', organization: 'acme' })
+    expect(w.find('select[data-base-role]').exists()).toBe(false)
+    expect(w.find('[data-card="base-role"] [data-role]').text()).toBe('reader')
+  })
+  it('sets and clears the base role through a labelled select', async () => {
+    const w = make({ baseRole: null, organization: 'acme', canSetBaseRole: true })
+    const select = w.find('select[data-base-role]')
+    expect(select.attributes('aria-labelledby')).toBe('pyn-access-base')
+    expect((select.element as HTMLSelectElement).value).toBe('')
+    expect(select.findAll('option').map((o) => o.attributes('value'))).toEqual(['', ...accessRoles])
+    await select.setValue(accessRoles[0])
+    await select.setValue('')
+    expect(w.emitted('setBaseRole')).toEqual([[accessRoles[0]], [null]])
+  })
+  it('offers no select for a repository a person owns', () => {
+    const w = make({ canSetBaseRole: true })
+    expect(w.find('select[data-base-role]').exists()).toBe(false)
+  })
+})

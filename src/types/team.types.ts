@@ -68,6 +68,8 @@ export interface AccessPageProps {
   /** Role every organization member holds; absent means none. */
   baseRole?: string | null
   baseRoleHref?: string
+  /** Turns the base role card into a select emitting `setBaseRole`; only for an organization's repository. */
+  canSetBaseRole?: boolean
   directPeople?: number
   directTeams?: number
   /** Absent for a repository owned by a person: the organization card says so. */

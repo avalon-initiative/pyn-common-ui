@@ -29,6 +29,9 @@ type Story = StoryObj<typeof PynAccessPage>
 
 export const Default: Story = {}
 export const WithBaseRole: Story = { args: { baseRole: 'reader', visibility: 'public' } }
+export const SetBaseRole: Story = {
+  args: { baseRole: 'writer', canSetBaseRole: true },
+}
 export const OrganizationTab: Story = {
   args: { tab: 'organization', rows: orgRows, count: orgRows.length },
 }

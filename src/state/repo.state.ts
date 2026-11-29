@@ -21,6 +21,7 @@ export const AUDIT_ACTIONS = [
   'member_added',
   'role_changed',
   'role_permissions_changed',
+  'base_role_changed',
   'token_created',
   'token_revoked',
   'repo_created',
