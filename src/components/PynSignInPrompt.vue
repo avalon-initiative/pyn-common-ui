@@ -16,7 +16,7 @@ const id = useId()
 </script>
 
 <template>
-  <section :class="styles.prompt" :aria-labelledby="id" role="region">
+  <section :class="styles.prompt" :aria-labelledby="id">
     <div :class="styles.text">
       <component :is="`h${headingLevel}`" :id="id" :class="styles.title"
         >Sign in to continue</component

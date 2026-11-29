@@ -314,6 +314,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
       </PynMenu>
     </template>
     <PynDrawer :open="drawer" title="PYN" side="start" width="20rem" @close="drawer = false">
+      <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- delegated: closes the drawer after a link inside is activated -->
       <nav :class="styles.drawerNav" aria-label="Main" @click="drawerClick">
         <template v-for="item in drawerItems" :key="item.id">
           <hr v-if="item.separator" :class="styles.drawerRule" />
@@ -330,6 +331,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
           </button>
         </template>
       </nav>
+      <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- delegated: closes the drawer after a link inside is activated -->
       <div v-if="$slots.drawer" :class="styles.drawerExtra" @click="drawerClick">
         <slot name="drawer" />
       </div>

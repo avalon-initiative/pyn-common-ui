@@ -44,6 +44,8 @@ describe('PynFileTree', () => {
     const w = make(PynFileTree, { props })
     const current = w.find('[aria-current=page]')
     expect(current.find('a').attributes('href')).toBe('/o/n/blob/Source/useCount.ts')
+    expect(current.attributes('aria-selected')).toBe('true')
+    expect(w.findAll('[aria-selected=true]')).toHaveLength(1)
     const folder = w.findAll('[data-kind=folder] button')[0]!
     await folder.trigger('click')
     expect(w.emitted('toggle')).toEqual([['Content']])

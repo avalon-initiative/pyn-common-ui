@@ -122,6 +122,7 @@ function choose(id: string) {
     >
       <slot />
     </button>
+    <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -- arrow keys move focus among the menu items, which hold focus -->
     <div
       v-if="open"
       ref="panel"
@@ -133,7 +134,7 @@ function choose(id: string) {
     >
       <slot name="header" />
       <template v-for="item in items" :key="item.id">
-        <hr v-if="item.separator" :class="styles.separator" role="separator" />
+        <hr v-if="item.separator" :class="styles.separator" />
         <p v-else-if="item.heading" :class="styles.heading" role="presentation">
           {{ item.label }}
         </p>

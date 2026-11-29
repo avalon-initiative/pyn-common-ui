@@ -69,7 +69,9 @@ function onKeydown(e: KeyboardEvent) {
     :enter-from-class="styles.hidden"
     :leave-to-class="styles.hidden"
   >
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- delegated Escape and Tab handling for the focus trap -->
     <div v-if="open" :class="[styles.root, side === 'start' && styles.start]" @keydown="onKeydown">
+      <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- pointer-only close; Escape closes it from the keyboard -->
       <div :class="styles.backdrop" data-test="backdrop" @click="emit('close')" />
       <aside
         ref="panel"

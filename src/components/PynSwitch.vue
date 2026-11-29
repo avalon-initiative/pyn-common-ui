@@ -28,6 +28,7 @@ function onEnter() {
     :class="[styles.root, disabled && styles.disabled, attrs.class]"
     :style="attrs.style"
   >
+    <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- wrapped in a label, or named by the aria-label the caller passes through -->
     <input
       v-bind="inputAttrs()"
       v-model="model"

@@ -65,6 +65,7 @@ async function copyAddress() {
     <div :class="styles.setup">
       <h2 id="quick-setup-title" :class="styles.title">Quick setup</h2>
       <div v-if="httpsUrl" :class="styles.address">
+        <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -- arrow keys move a roving tab stop among the tabs, which hold focus -->
         <div :class="styles.toggle" role="tablist" aria-label="Clone with" @keydown="onKey">
           <button
             v-for="t in tabs"

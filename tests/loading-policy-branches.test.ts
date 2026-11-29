@@ -152,7 +152,8 @@ describe('PynSignInPrompt', () => {
 
   it('is a labelled, non-modal region with the message and a sign-in link', () => {
     const w = mount(PynSignInPrompt, { props })
-    expect(w.attributes('role')).toBe('region')
+    // A named <section> is a region without an explicit role.
+    expect(w.element.tagName).toBe('SECTION')
     expect(w.attributes('aria-modal')).toBeUndefined()
     expect(w.find('h2').text()).toBe('Sign in to continue')
     expect(w.attributes('aria-labelledby')).toBe(w.find('h2').attributes('id'))

@@ -114,6 +114,7 @@ async function confirm() {
 
     <PynSecretReveal v-if="secret" :secret="secret" @dismiss="emit('dismiss')" />
 
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- delegated Escape from the focused control inside -->
     <div
       v-if="confirming"
       :class="styles.confirm"

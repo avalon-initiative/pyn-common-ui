@@ -27,6 +27,7 @@ onBeforeUnmount(() => document.removeEventListener('click', closeOutside))
 </script>
 
 <template>
+  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- delegated Escape from the focused overflow menu inside -->
   <nav
     v-if="items.length > 1"
     ref="root"

@@ -56,6 +56,7 @@ const when = () => pullWhen(props.pull)
 
 <template>
   <header :class="styles.header">
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- delegated Escape from the focused control inside -->
     <form
       v-if="editing"
       :class="styles.editor"

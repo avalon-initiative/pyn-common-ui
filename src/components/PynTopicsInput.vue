@@ -69,6 +69,7 @@ defineExpose({ commit, focus: () => input.value?.focus() })
     <label :for="id" :class="[styles.label, hideLabel && styles.hidden]"
       >{{ label }}<span v-if="optional" :class="styles.optional"> (optional)</span></label
     >
+    <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- pointer convenience that focuses the input, which is itself focusable -->
     <div
       :class="[styles.box, disabled && styles.disabled]"
       :data-invalid="shown ? true : undefined"

@@ -77,6 +77,7 @@ function onFilter(e: Event) {
       Loading deliveries…
     </p>
 
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- delegated Escape from the focused control inside -->
     <div
       v-if="confirming"
       :class="styles.confirm"

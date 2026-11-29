@@ -48,6 +48,7 @@ async function onKey(e: KeyboardEvent) {
 <template>
   <section :class="styles.readme" aria-label="README">
     <header :class="styles.header">
+      <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -- arrow keys move a roving tab stop among the tabs, which hold focus -->
       <div :class="styles.tabs" role="tablist" aria-label="Documents" @keydown="onKey">
         <button
           v-for="(d, i) in docs"

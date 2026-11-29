@@ -37,6 +37,7 @@ const isOpen = (path: string) => props.expanded?.includes(path) ?? false
         role="treeitem"
         :aria-level="depth + 1"
         :aria-expanded="e.kind === 'folder' ? isOpen(e.path) : undefined"
+        :aria-selected="e.path === current"
         :aria-current="e.path === current ? 'page' : undefined"
         :data-kind="e.kind"
         :data-mode="e.mode"

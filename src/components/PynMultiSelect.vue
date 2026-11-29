@@ -190,6 +190,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', away))
         aria-multiselectable="true"
         :aria-label="label ?? placeholder"
       >
+        <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/interactive-supports-focus -- focus stays on the combobox input (aria-activedescendant), which handles the keys -->
         <li
           v-for="(o, i) in shown"
           :id="`${uid}-opt-${i}`"

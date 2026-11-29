@@ -196,6 +196,7 @@ onBeforeUnmount(() => document.removeEventListener('click', away))
         }}</span>
         <PynIcon name="chevron" :class="styles.icon" />
       </button>
+      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- mousedown keeps focus in the panel; it is not an action -->
       <div
         v-if="open"
         :class="styles.panel"
@@ -267,6 +268,7 @@ onBeforeUnmount(() => document.removeEventListener('click', away))
             role="listbox"
             :aria-label="onTags ? 'Tags' : 'Branches'"
           >
+            <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/interactive-supports-focus -- focus stays on the combobox input (aria-activedescendant), which handles the keys -->
             <li
               v-for="(b, i) in shown"
               :id="`${id}-opt-${i}`"

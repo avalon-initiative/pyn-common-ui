@@ -125,6 +125,7 @@ onBeforeUnmount(stop)
     >
       <PynIcon name="code" />{{ label }}<PynIcon name="chevron" :class="styles.chevron" />
     </button>
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- mousedown keeps focus in the panel; it is not an action -->
     <div
       v-if="open"
       :class="styles.panel"
@@ -134,6 +135,7 @@ onBeforeUnmount(stop)
       @mousedown="hold"
     >
       <p :class="styles.heading">Clone</p>
+      <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -- arrow keys move a roving tab stop among the tabs, which hold focus -->
       <div
         v-if="sshUrl"
         :class="styles.tabs"
