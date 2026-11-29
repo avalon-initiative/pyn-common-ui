@@ -32,8 +32,7 @@
 
 .aside {
   @include m.auth-aside;
-  flex-direction: row;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
   justify-content: center;
   margin: 0;
 }

@@ -57,8 +57,7 @@
 
 .form {
   @include m.form;
-  flex-direction: row;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
   align-items: flex-end;
 }
 

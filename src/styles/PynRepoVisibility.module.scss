@@ -2,8 +2,7 @@
 
 .row {
   @include m.danger-zone;
-  flex-direction: row;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
   align-items: center;
   justify-content: space-between;
 

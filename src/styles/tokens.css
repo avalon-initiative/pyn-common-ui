@@ -5,7 +5,7 @@
   color-scheme: light dark;
 
   /* surfaces */
-  --pyn-bg: light-dark(#ffffff, #0d1117);
+  --pyn-bg: light-dark(#fff, #0d1117);
   --pyn-bg-subtle: light-dark(#f6f8fa, #151b23);
   --pyn-bg-inset: light-dark(#f6f8fa, #010409);
   --pyn-control-bg: light-dark(#f6f8fa, #212830);
@@ -19,7 +19,7 @@
   /* text */
   --pyn-text: light-dark(#1f2328, #f0f6fc);
   --pyn-text-muted: light-dark(#59636e, #9198a1);
-  --pyn-on-accent: #ffffff;
+  --pyn-on-accent: #fff;
 
   /* roles: text color, soft tint, solid fill (white text on a fill) */
   --pyn-accent: light-dark(#0969da, #4493f8);
@@ -80,6 +80,7 @@
     sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
   --pyn-font-mono-system:
     ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
   /* Default font set; fonts.css supplies the Geist faces, the system stack covers the gap. */
   --pyn-font: 'Geist Variable', var(--pyn-font-system);
   --pyn-font-display: var(--pyn-font);
@@ -127,6 +128,7 @@
 [data-pyn-font-set='default'],
 .pyn-font-set-default {
   font-family: var(--pyn-font);
+
   --pyn-font: 'Geist Variable', var(--pyn-font-system);
   --pyn-font-display: var(--pyn-font);
   --pyn-display-ligatures: normal;
@@ -136,8 +138,10 @@
 [data-pyn-font-set='arcade'],
 .pyn-font-set-arcade {
   font-family: var(--pyn-font);
+
   --pyn-font: 'Geist Variable', var(--pyn-font-system);
   --pyn-font-display: 'Pixelify Sans Variable', var(--pyn-font);
+
   /* Pixelify Sans joins "fi" into one glyph that reads as another letter. */
   --pyn-display-ligatures: none;
   --pyn-font-mono: 'Geist Mono Variable', var(--pyn-font-mono-system);
@@ -146,6 +150,7 @@
 [data-pyn-font-set='system'],
 .pyn-font-set-system {
   font-family: var(--pyn-font);
+
   --pyn-font: var(--pyn-font-system);
   --pyn-font-display: var(--pyn-font-system);
   --pyn-display-ligatures: normal;

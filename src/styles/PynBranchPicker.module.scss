@@ -234,6 +234,7 @@
 }
 
 .create {
+  // stylelint-disable-next-line scss/at-extend-no-missing-placeholder -- .option is also used directly in the template
   @extend .option;
   width: calc(100% - 2 * var(--pyn-space-2));
   margin: 0 var(--pyn-space-2) var(--pyn-space-2);
