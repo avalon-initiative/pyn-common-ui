@@ -81,6 +81,11 @@
   color: var(--pyn-text-muted);
 }
 
+.signature {
+  margin-left: var(--pyn-space-2);
+  vertical-align: middle;
+}
+
 .row td.mode,
 .row td.lock {
   padding-inline: var(--pyn-space-2);

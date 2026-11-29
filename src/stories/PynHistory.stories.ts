@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3'
 import PynHistory from '../components/PynHistory.vue'
 import { aliciaIdentity } from './person-data'
 import { pickerTags, viewedCommit } from './tags-page-data'
+import { unknownKeySignature, verifiedSignature } from './signature-data'
 
 const meta: Meta<typeof PynHistory> = {
   title: 'Repository/PynHistory',
@@ -109,7 +110,18 @@ export const TimelineFiltered: Story = {
     range: 'week',
   },
 }
-export const WithVerified: Story = { args: { ...Timeline.args, verified: [4, 3] } }
+export const WithSignatures: Story = {
+  args: {
+    ...Timeline.args,
+    revisions: revisions.map((r) =>
+      r.id === 4
+        ? { ...r, verification: verifiedSignature }
+        : r.id === 3
+          ? { ...r, verification: unknownKeySignature }
+          : r,
+    ),
+  },
+}
 export const TimelineOneFile: Story = {
   args: { ...Timeline.args, revisions: revisions.slice(3), path: 'Content/Maps/Main.umap' },
 }

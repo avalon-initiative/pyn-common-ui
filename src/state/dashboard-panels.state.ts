@@ -1,6 +1,6 @@
 import { repoSlug } from './repo.state'
 import { activityVerb } from './tree.state'
-import type { RepoActivityEntry } from '../types/dashboard.types'
+import type { RecentActivity } from '../types/dashboard.types'
 import type { MyLock } from '../types/lock.types'
 
 const includes = (text: string, q: string) => text.toLowerCase().includes(q)
@@ -21,10 +21,7 @@ export const filterLocks = (locks: MyLock[], query: string): MyLock[] => {
   return q ? locks.filter((l) => includes(l.path, q) || includes(repoSlug(l), q)) : locks
 }
 
-export const filterActivity = (
-  entries: RepoActivityEntry[],
-  query: string,
-): RepoActivityEntry[] => {
+export const filterActivity = (entries: RecentActivity[], query: string): RecentActivity[] => {
   const q = query.trim().toLowerCase()
   return q
     ? entries.filter(
@@ -32,6 +29,7 @@ export const filterActivity = (
           includes(e.actor, q) ||
           includes(repoSlug(e), q) ||
           includes(e.path ?? '', q) ||
+          includes(e.detail ?? '', q) ||
           includes(activityVerb(e), q),
       )
     : entries

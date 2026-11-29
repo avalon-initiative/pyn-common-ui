@@ -89,14 +89,22 @@ describe('PynHistory timeline', () => {
     vi.unstubAllGlobals()
   })
 
-  it('shows a Verified badge only for the listed revisions', () => {
-    const w = mount(PynHistory, { props: { revisions: revs, verified: [3] } })
-    const badges = w.findAll('[data-verified]')
+  it('shows a signature badge from each revision, none for unsigned or older servers', () => {
+    const signed = revs.map((r) =>
+      r.id === 3
+        ? { ...r, verification: { state: 'verified' as const, signer: 'bob' } }
+        : r.id === 2
+          ? { ...r, verification: { state: 'unsigned' as const } }
+          : r,
+    )
+    const w = mount(PynHistory, { props: { revisions: signed } })
+    const badges = w.findAll('[data-signature]')
     expect(badges).toHaveLength(1)
+    expect(badges[0]!.text()).toBe('Verified')
     expect(badges[0]!.element.closest('li')!.textContent).toContain('r3')
     expect(
       mount(PynHistory, { props: { revisions: revs } })
-        .find('[data-verified]')
+        .find('[data-signature]')
         .exists(),
     ).toBe(false)
   })

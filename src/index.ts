@@ -575,12 +575,28 @@ export { default as PynRecentItems } from './components/PynRecentItems.vue'
 export { MAIN_ID, countText, defaultHrefs, ownerItems } from './state/top-bar.state'
 export type { OwnerOption, TopBarHrefs } from './types/top-bar.types'
 export type {
+  ActivityKind,
+  Announcement,
   AttentionNotice,
-  InstanceNotice,
+  CreateAnnouncementRequest,
+  RecentActivity,
   RecentItem,
   RecentKind,
-  RepoActivityEntry,
 } from './types/dashboard.types'
+export type {
+  SignatureVerification,
+  UnverifiedReason,
+  VerificationState,
+} from './types/signature.types'
+export { default as PynSignatureBadge } from './components/PynSignatureBadge.vue'
+export { default as PynAdminAnnouncements } from './components/PynAdminAnnouncements.vue'
+export {
+  ANNOUNCEMENT_LINK_MAX,
+  ANNOUNCEMENT_TITLE_MAX,
+  announcementLinkProblem,
+  announcementTitleProblem,
+} from './state/announcement.state'
+export { unverifiedReason } from './state/signature.state'
 export { default as PynTabs } from './components/PynTabs.vue'
 export { default as PynSettingsLayout } from './components/PynSettingsLayout.vue'
 export { default as PynOrgSettingsLayout } from './components/PynOrgSettingsLayout.vue'

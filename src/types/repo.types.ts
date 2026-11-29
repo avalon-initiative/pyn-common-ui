@@ -1,5 +1,6 @@
 import type { MemberSource } from './team.types'
 import type { PublicIdentity } from './profile.types'
+import type { SignatureVerification } from './signature.types'
 
 /** A small header label such as a lease length, the viewer's role or the owning organization. */
 export interface RepoFact {
@@ -161,6 +162,8 @@ export interface Revision {
   restored_from?: number | null
   /** The commit that made this revision. */
   commit?: string | null
+  /** The commit's signature state; absent from servers that predate it. */
+  verification?: SignatureVerification | null
 }
 
 /** A repository row of `PynRepoList`: the listing fields plus the optional extras. */

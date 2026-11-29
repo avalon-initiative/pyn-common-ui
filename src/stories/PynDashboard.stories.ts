@@ -17,7 +17,7 @@ import { orgInvitations, orgs } from './org-data'
 import {
   dashboardRepos,
   heldLocks,
-  instanceNotices,
+  announcements,
   notices,
   now,
   recent,
@@ -133,7 +133,7 @@ const threeColumns = (locks: string, activity: string, notes: string) => `
         <PynDashboardActivity :entries="${activity}" :now="now" viewAllHref="/_/activity" />
       </template>
       <template #side>
-        <PynDashboardNotices :notices="${notes}" :now="now" viewAllHref="/_/notices" view-all-label="View all notices" />
+        <PynDashboardNotices :announcements="${notes}" :now="now" viewAllHref="/_/notices" view-all-label="View all notices" />
       </template>
     </PynDashboard>
   </PynShell>`
@@ -149,7 +149,7 @@ const columnParts = {
 const columnSetup = () => ({
   dashboardRepos,
   heldLocks,
-  instanceNotices,
+  announcements,
   repoActivity,
   now,
   railItems,
@@ -160,7 +160,7 @@ export const ThreeColumns: Story = {
   render: () => ({
     components: columnParts,
     setup: columnSetup,
-    template: threeColumns('heldLocks', 'repoActivity', 'instanceNotices'),
+    template: threeColumns('heldLocks', 'repoActivity', 'announcements'),
   }),
 }
 
@@ -178,6 +178,6 @@ export const ThreeColumnsNarrow: Story = {
   render: () => ({
     components: columnParts,
     setup: columnSetup,
-    template: threeColumns('heldLocks', 'repoActivity', 'instanceNotices'),
+    template: threeColumns('heldLocks', 'repoActivity', 'announcements'),
   }),
 }

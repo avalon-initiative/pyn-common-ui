@@ -10,20 +10,23 @@ import { repoPath, repoSlug } from '../state/repo.state'
 import { activityVerb } from '../state/tree.state'
 import { formatDateTime } from '../utils/datetime'
 import { formatAgo } from '../utils/ago'
-import type { RepoActivityEntry } from '../types/dashboard.types'
+import type { RecentActivity } from '../types/dashboard.types'
 
-const props = withDefaults(
-  defineProps<{
-    entries: RepoActivityEntry[]
-    now?: Date
-    viewAllHref?: string
-    max?: number
-    loading?: boolean
-    error?: string
-  }>(),
-  { max: 8 },
-)
-const emit = defineEmits<{ retry: []; viewAll: [event: MouseEvent] }>()
+const props = defineProps<{
+  /** Newest first. */
+  entries: RecentActivity[]
+  now?: Date
+  viewAllHref?: string
+  /** Rows shown; omitted shows every entry. */
+  max?: number
+  loading?: boolean
+  error?: string
+  /** Shows Load more, which emits `more`; the app fetches with the page's `next_before`. */
+  hasMore?: boolean
+  /** A further page is loading. */
+  busy?: boolean
+}>()
+const emit = defineEmits<{ retry: []; viewAll: [event: MouseEvent]; more: [] }>()
 
 const query = ref('')
 const matches = computed(() => filterActivity(props.entries, query.value))
@@ -55,9 +58,11 @@ const shown = computed(() => matches.value.slice(0, props.max))
           <span>
             <strong>{{ e.actor_current || e.actor }}</strong> {{ activityVerb(e) }}
             <a v-if="e.path" :href="blobPath(e, e.path)" :class="rows.title">{{ e.path }}</a>
+            <span v-else-if="e.detail" :class="rows.detail">{{ e.detail }}</span>
           </span>
           <span :class="rows.meta">
             <a :href="repoPath(e)" :class="rows.repo">{{ repoSlug(e) }}</a> ·
+            <template v-if="e.acting_admin">acting admin {{ e.acting_admin }} · </template>
             <time :datetime="e.at" :title="formatDateTime(e.at)">{{
               formatAgo(e.at, now ?? new Date())
             }}</time>
@@ -65,8 +70,17 @@ const shown = computed(() => matches.value.slice(0, props.max))
         </span>
       </li>
     </ul>
+    <button
+      v-if="hasMore && shown.length && !query.trim()"
+      type="button"
+      :class="rows.loadMore"
+      :disabled="busy"
+      @click="emit('more')"
+    >
+      {{ busy ? 'Loading…' : 'Load more' }}
+    </button>
     <PynEmptyState
-      v-else
+      v-if="!shown.length"
       compact
       :heading-level="3"
       :title="query.trim() ? 'No matching activity' : 'No activity yet'"

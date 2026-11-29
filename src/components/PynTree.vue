@@ -4,6 +4,7 @@ import PynIcon from './PynIcon.vue'
 import PynLatestChange from './PynLatestChange.vue'
 import PynLockBadge from './PynLockBadge.vue'
 import PynModeChip from './PynModeChip.vue'
+import PynSignatureBadge from './PynSignatureBadge.vue'
 import styles from '../styles/PynTree.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { blobPath } from '../state/blob.state'
@@ -66,6 +67,11 @@ const historyHref = computed(() => {
               e.last_change.message || '(no message)'
             }}</span>
             <span v-else>No revision yet</span>
+            <PynSignatureBadge
+              v-if="e.last_change"
+              :verification="e.last_change.verification"
+              :class="styles.signature"
+            />
           </td>
           <td :class="styles.mode"><PynModeChip :mode="e.mode" /></td>
           <td v-if="hasLocks" :class="styles.lock">

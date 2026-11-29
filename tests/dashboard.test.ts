@@ -16,7 +16,7 @@ import {
 import {
   dashboardRepos,
   heldLocks,
-  instanceNotices,
+  announcements,
   manyLocks,
   notices,
   now,
@@ -279,7 +279,7 @@ describe('dashboard panels', () => {
   it('activity lists entries with repository and links, with an empty state', async () => {
     const w = mount(PynDashboardActivity, { props: { entries: repoActivity, now } })
     const rows = w.findAll('[data-activity]')
-    expect(rows).toHaveLength(4)
+    expect(rows).toHaveLength(6)
     expect(rows[0].text()).toContain('alice locked')
     expect(rows[0].text()).toContain('alice/castle-quest')
     expect(rows[0].text()).toContain('8 minutes ago')
@@ -288,13 +288,40 @@ describe('dashboard panels', () => {
     expect(empty.text()).toContain('No activity yet')
   })
 
-  it('notices form a list with View all and an empty state', async () => {
+  it('announcements form a list with View all and an empty state', async () => {
     const w = mount(PynDashboardNotices, {
-      props: { notices: instanceNotices, now, viewAllHref: '/n', max: 2 },
+      props: { announcements, now, viewAllHref: '/n', max: 2 },
     })
-    expect(w.findAll('[data-notice]')).toHaveLength(2)
+    const rows = w.findAll('[data-notice]')
+    expect(rows).toHaveLength(2)
+    expect(rows[0].find('a').attributes('href')).toBe(announcements[0].link)
+    expect(rows[0].text()).toContain('root')
+    expect(rows[1].find('a').exists()).toBe(false)
+    expect(rows[1].text()).toContain(announcements[1].title)
     expect(w.find('a[href="/n"]').text()).toContain('View all')
-    const empty = mount(PynDashboardNotices, { props: { notices: [] } })
+    const empty = mount(PynDashboardNotices, { props: { announcements: [] } })
     expect(empty.text()).toContain('Nothing new')
+  })
+
+  it('activity shows detail for events without a path, the acting admin, and Load more', async () => {
+    const w = mount(PynDashboardActivity, { props: { entries: repoActivity, now, hasMore: true } })
+    const rows = w.findAll('[data-activity]')
+    expect(rows).toHaveLength(repoActivity.length)
+    expect(rows[3].text()).toContain('bob created branch feature/audio from main')
+    expect(rows[5].text()).toContain('acting admin root')
+    const more = w.findAll('button').find((b) => b.text() === 'Load more')!
+    await more.trigger('click')
+    expect(w.emitted('more')).toHaveLength(1)
+    const busy = mount(PynDashboardActivity, {
+      props: { entries: repoActivity, hasMore: true, busy: true },
+    })
+    expect(
+      busy
+        .findAll('button')
+        .find((b) => b.text() === 'Loading…')!
+        .attributes(),
+    ).toHaveProperty('disabled')
+    const last = mount(PynDashboardActivity, { props: { entries: repoActivity } })
+    expect(last.findAll('button').some((b) => b.text() === 'Load more')).toBe(false)
   })
 })

@@ -2,6 +2,7 @@
 import PynAvatar from './PynAvatar.vue'
 import PynIcon from './PynIcon.vue'
 import PynPerson from './PynPerson.vue'
+import PynSignatureBadge from './PynSignatureBadge.vue'
 import styles from '../styles/PynLatestChange.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { formatAgo } from '../utils/ago'
@@ -31,6 +32,7 @@ defineProps<{
         :avatar="false"
     /></span>
     <span :class="styles.message">{{ change.message || '(no message)' }}</span>
+    <PynSignatureBadge :verification="change.verification" />
     <span :class="styles.rev" :title="`Revision ${change.id}`">r{{ change.id }}</span>
     <time
       :class="styles.time"

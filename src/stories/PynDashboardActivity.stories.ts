@@ -12,5 +12,7 @@ type Story = StoryObj<typeof PynDashboardActivity>
 
 export const Default: Story = {}
 export const Empty: Story = { args: { entries: [] } }
+export const MorePages: Story = { args: { hasMore: true } }
+export const LoadingMore: Story = { args: { hasMore: true, busy: true } }
 export const Loading: Story = { args: { loading: true } }
 export const Failed: Story = { args: { error: 'Could not load recent activity.' } }

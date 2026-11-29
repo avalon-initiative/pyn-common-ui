@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3'
 import PynFileBar from '../components/PynFileBar.vue'
 import { fileEntry, lockedEntry } from './file-data'
 import { now } from './landing-data'
+import { verifiedSignature } from './signature-data'
 
 const meta: Meta<typeof PynFileBar> = {
   title: 'File/PynFileBar',
@@ -30,3 +31,11 @@ export const WithStatsAndLock: Story = {
 }
 
 export const WithCopy: Story = { args: { text: 'const answer = 42\n' } }
+export const Signed: Story = {
+  args: {
+    entry: {
+      ...fileEntry,
+      last_change: { ...fileEntry.last_change!, verification: verifiedSignature },
+    },
+  },
+}

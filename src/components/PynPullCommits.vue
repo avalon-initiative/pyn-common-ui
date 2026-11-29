@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynIcon from './PynIcon.vue'
 import PynPerson from './PynPerson.vue'
+import PynSignatureBadge from './PynSignatureBadge.vue'
 import styles from '../styles/PynPullCommits.module.scss'
 import { commitDays, shortId } from '../state/pull-request.state'
 import { formatAgo } from '../utils/ago'
@@ -41,6 +42,7 @@ async function copy(id: string) {
               {{ formatAgo(c.committed_at, now ?? new Date()) }}
             </span>
           </div>
+          <PynSignatureBadge :verification="c.verification" />
           <code :class="styles.id">{{ shortId(c.id) }}</code>
           <button
             type="button"

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynTree from '../components/PynTree.vue'
 import { now, rootEntries } from './landing-data'
+import { unknownKeySignature, verifiedSignature } from './signature-data'
 
 const meta: Meta<typeof PynTree> = {
   title: 'Browse/PynTree',
@@ -28,5 +29,20 @@ export const LongNames: Story = {
       },
       ...rootEntries.slice(0, 2),
     ],
+  },
+}
+export const WithSignatures: Story = {
+  args: {
+    entries: rootEntries.map((e, i) =>
+      e.last_change && i < 2
+        ? {
+            ...e,
+            last_change: {
+              ...e.last_change,
+              verification: i === 0 ? verifiedSignature : unknownKeySignature,
+            },
+          }
+        : e,
+    ),
   },
 }

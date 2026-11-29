@@ -1,6 +1,7 @@
 import type { DiffLineRef, DiffSide } from './diff.types'
 import type { LockInfo } from './lock.types'
 import type { PublicIdentity } from './profile.types'
+import type { SignatureVerification } from './signature.types'
 
 // Provisional: pull requests are server issue pyn#696 and not built yet. The shapes follow the
 // reference layout and the server's merge types (`MergeOutcome`, `MergeFastForward`).
@@ -150,6 +151,7 @@ export interface PullCommit {
   author: PublicIdentity
   committed_at: string
   href?: string
+  verification?: SignatureVerification | null
 }
 
 export type PullEventKind =

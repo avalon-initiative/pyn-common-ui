@@ -4,11 +4,12 @@ import PynEmptyState from './PynEmptyState.vue'
 import styles from '../styles/PynDashboardNotices.module.scss'
 import { formatAgo } from '../utils/ago'
 import { formatDateTime } from '../utils/datetime'
-import type { InstanceNotice } from '../types/dashboard.types'
+import type { Announcement } from '../types/dashboard.types'
 
 withDefaults(
   defineProps<{
-    notices: InstanceNotice[]
+    /** Newest first. */
+    announcements: Announcement[]
     heading?: string
     now?: Date
     viewAllHref?: string
@@ -24,13 +25,18 @@ const id = useId()
 <template>
   <section :class="styles.panel" :aria-labelledby="id">
     <h2 :id="id" :class="styles.heading">{{ heading }}</h2>
-    <ol v-if="notices.length" :class="styles.list">
-      <li v-for="n in notices.slice(0, max)" :key="n.id" :class="styles.item" data-notice>
-        <time :class="styles.time" :datetime="n.at" :title="formatDateTime(n.at)">{{
-          formatAgo(n.at, now ?? new Date())
-        }}</time>
-        <a v-if="n.href" :href="n.href" :class="styles.title">{{ n.title }}</a>
-        <span v-else :class="styles.plain">{{ n.title }}</span>
+    <ol v-if="announcements.length" :class="styles.list">
+      <li v-for="a in announcements.slice(0, max)" :key="a.id" :class="styles.item" data-notice>
+        <span :class="styles.time"
+          ><time :datetime="a.created_at" :title="formatDateTime(a.created_at)">{{
+            formatAgo(a.created_at, now ?? new Date())
+          }}</time>
+          · {{ a.created_by }}</span
+        >
+        <a v-if="a.link" :href="a.link" :class="styles.title" rel="noopener noreferrer">{{
+          a.title
+        }}</a>
+        <span v-else :class="styles.plain">{{ a.title }}</span>
       </li>
     </ol>
     <PynEmptyState
@@ -38,7 +44,7 @@ const id = useId()
       compact
       :heading-level="3"
       title="Nothing new"
-      description="Notices from the instance administrators show up here."
+      description="Announcements from the instance administrators show up here."
     />
     <a
       v-if="viewAllHref"

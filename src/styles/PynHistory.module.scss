@@ -179,10 +179,8 @@
   font-size: var(--pyn-text-xs);
 }
 
-.verified {
-  @include m.pill;
+.signature {
   margin-right: var(--pyn-space-2);
-  color: var(--pyn-accent);
 }
 
 .icon {

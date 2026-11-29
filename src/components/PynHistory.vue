@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import PynBranchPicker from './PynBranchPicker.vue'
 import PynIcon from './PynIcon.vue'
 import PynPerson from './PynPerson.vue'
+import PynSignatureBadge from './PynSignatureBadge.vue'
 import styles from '../styles/PynHistory.module.scss'
 import { formatAgo } from '../utils/ago'
 import { copyText } from '../utils/copy'
@@ -49,8 +50,6 @@ const props = defineProps<{
   range?: HistoryRange
   /** Where a row's browse link goes; omitted hides the link. */
   browseHref?: (rev: Revision) => string
-  /** Ids of revisions that show a Verified badge. */
-  verified?: number[]
   now?: Date
 }>()
 const emit = defineEmits<{
@@ -191,9 +190,7 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
               </div>
             </div>
             <div :class="styles.actions">
-              <span v-if="verified?.includes(rev.id)" :class="styles.verified" data-verified
-                >Verified</span
-              >
+              <PynSignatureBadge :verification="rev.verification" :class="styles.signature" />
               <code :class="styles.rev" :title="`Revision ${rev.id}`">r{{ rev.id }}</code>
               <button
                 type="button"

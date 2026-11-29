@@ -40,6 +40,19 @@ const VERBS: Record<string, string> = {
   checkin: 'checked in',
   restore: 'restored',
   force_unlock: 'force-unlocked',
+  delete: 'deleted',
+  branch_created: 'created branch',
+  branch_deleted: 'deleted branch',
+  branch_renamed: 'renamed branch',
+  branch_merged: 'merged branch',
+  tag_created: 'created tag',
+  tag_deleted: 'deleted tag',
+  member_added: 'added a member',
+  role_changed: 'changed a role',
+  role_permissions_changed: 'changed role permissions',
+  team_access_set: 'set team access',
+  team_access_removed: 'removed team access',
+  base_role_changed: 'changed the base role',
 }
 
 export const activityVerb = (e: ActivityEntry) => VERBS[e.action] ?? e.action
