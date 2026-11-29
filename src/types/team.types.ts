@@ -1,7 +1,7 @@
 import type { AccessMode } from './access.types'
 import type { PublicIdentity } from './profile.types'
 
-export type MemberSource = 'direct' | 'team' | 'org_owner'
+export type MemberSource = 'direct' | 'team' | 'org_owner' | 'base'
 
 /** A repository where a team holds a role. */
 export interface TeamRepo {

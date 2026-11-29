@@ -50,6 +50,7 @@ const SOURCE_NOTES: Record<MemberSource, string> = {
   direct: '',
   team: 'Comes from a team. Change the team grant instead.',
   org_owner: 'Comes from owning the organization.',
+  base: "Comes from the repository's base role for organization members.",
 }
 
 export const sourceNote = (source: MemberSource | undefined): string =>

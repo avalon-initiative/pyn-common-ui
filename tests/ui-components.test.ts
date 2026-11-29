@@ -2031,6 +2031,7 @@ describe('PynMembers', () => {
     { name: 'bob', role: 'writer', source: 'direct' as const },
     { name: 'carol', role: 'admin', source: 'org_owner' as const },
     { name: 'dave', role: 'reader', source: 'team' as const },
+    { name: 'erin', role: 'writer', source: 'base' as const },
   ]
   const roles = ['reader', 'writer']
 
@@ -2039,10 +2040,11 @@ describe('PynMembers', () => {
     expect(w.findAll('select')).toHaveLength(1)
     await w.find('select').setValue('reader')
     expect(w.emitted('setRole')?.[0]).toEqual([{ name: 'bob', role: 'reader' }])
-    expect(w.findAll('[data-role]').map((e) => e.text())).toEqual(['admin', 'reader'])
+    expect(w.findAll('[data-role]').map((e) => e.text())).toEqual(['admin', 'reader', 'writer'])
     const notes = w.findAll('[data-source]').map((e) => e.text())
     expect(notes[0]).toContain('owning the organization')
     expect(notes[1]).toContain('team')
+    expect(notes[2]).toContain('base role')
   })
 
   it('revokes team grants and links the team', async () => {
