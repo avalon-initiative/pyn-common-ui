@@ -9,16 +9,21 @@ import PynPullCommits from './PynPullCommits.vue'
 import PynPullRequestBar from './PynPullRequestBar.vue'
 import PynPullRequestHeader from './PynPullRequestHeader.vue'
 import PynPullSide from './PynPullSide.vue'
+import PynPullReviews from './PynPullReviews.vue'
 import PynPullTimeline from './PynPullTimeline.vue'
+import PynReviewForm from './PynReviewForm.vue'
 import PynTabs from './PynTabs.vue'
 import styles from '../styles/PynPullRequestPage.module.scss'
 import { pullTabs } from '../state/pull-request.state'
-import type { DiffExpand, DiffFile, DiffLayout } from '../types/diff.types'
+import type { DiffExpand, DiffFile, DiffLayout, DiffLineRef } from '../types/diff.types'
 import type {
+  DiffDiscussion,
   PullCommit,
+  PullLineComment,
   PullEvent,
   PullMergeMethod,
   PullRequest,
+  PullReviewSubmit,
   PullTab,
 } from '../types/pull-request.types'
 
@@ -53,12 +58,35 @@ const props = withDefaults(
     canManage?: boolean
     merging?: boolean
     mergeError?: string
+    /** Line comment threads on Files changed; see `PynDiffFile`. */
+    discussion?: DiffDiscussion
+    /** Shows "Review changes" on an open pull request. */
+    canReview?: boolean
+    /** Offers Approve and Request changes in the review form. */
+    canApprove?: boolean
+    /** Why Approve and Request changes are off. */
+    approveNote?: string
+    reviewBusy?: boolean
+    reviewError?: string
+    /** Offers Dismiss on approvals and requests for changes. */
+    canDismissReviews?: boolean
+    dismissBusy?: boolean
+    dismissError?: string
+    /** Adds the reviewer menu to the sidebar. */
+    canRequestReviewers?: boolean
+    reviewerCandidates?: string[]
+    reviewersBusy?: boolean
+    reviewersError?: string
   }>(),
   { tab: 'overview', canMerge: true, canMarkReady: undefined },
 )
 const method = defineModel<PullMergeMethod>('method', { default: 'allow' })
 const layout = defineModel<DiffLayout>('layout', { default: 'unified' })
 const filter = defineModel<string>('filter', { default: '' })
+/** The review form is open; the app closes it after a successful submit. */
+const reviewing = defineModel<boolean>('reviewing', { default: false })
+/** The review whose dismiss dialog is open. */
+const dismissing = defineModel<number | null>('dismissing', { default: null })
 const emit = defineEmits<{
   merge: [method: PullMergeMethod]
   ready: []
@@ -69,7 +97,21 @@ const emit = defineEmits<{
   saveBody: [body: string]
   expand: [DiffExpand]
   'update:viewed': [paths: string[]]
+  review: [PullReviewSubmit]
+  dismiss: [{ review: number; message: string }]
+  requestReviewer: [user: string]
+  removeReviewer: [user: string]
+  compose: [line: DiffLineRef | null]
+  replyTo: [thread: number | null]
+  comment: [PullLineComment]
+  pend: [PullLineComment]
+  discard: [PullLineComment]
+  reply: [{ thread: number; body: string }]
+  resolve: [thread: number]
+  unresolve: [thread: number]
 }>()
+
+const reviewable = computed(() => props.canReview && props.pull.state === 'open')
 
 const tabs = computed(() => pullTabs(props.pull, props.basePath, props.tab))
 const timeline = computed<PullEvent[]>(() => [
@@ -165,6 +207,26 @@ onBeforeUnmount(() => {
             @merge="emit('merge', $event)"
             @ready="emit('ready')"
           />
+          <PynPullReviews
+            v-if="pull.reviews"
+            v-model:dismissing="dismissing"
+            :status="pull.reviews"
+            :now="now"
+            :can-dismiss="canDismissReviews && pull.state === 'open'"
+            :busy="dismissBusy"
+            :error="dismissError"
+            @dismiss="emit('dismiss', $event)"
+          />
+          <PynReviewForm
+            v-if="reviewable"
+            v-model:adding="reviewing"
+            :can-approve="canApprove"
+            :approve-note="approveNote"
+            :pending="discussion?.pending?.length"
+            :busy="reviewBusy"
+            :error="reviewError"
+            @submit="emit('review', $event)"
+          />
           <PynPullTimeline
             :events="timeline"
             :owner="owner"
@@ -196,8 +258,14 @@ onBeforeUnmount(() => {
           <PynPullSide
             :pull="pull"
             :can-manage="canManage"
+            :can-request-reviewers="canRequestReviewers"
+            :reviewer-candidates="reviewerCandidates"
+            :reviewers-busy="reviewersBusy"
+            :reviewers-error="reviewersError"
             @close="emit('close')"
             @reopen="emit('reopen')"
+            @request-reviewer="emit('requestReviewer', $event)"
+            @remove-reviewer="emit('removeReviewer', $event)"
           />
           <slot name="side" />
         </template>
@@ -210,21 +278,42 @@ onBeforeUnmount(() => {
         title="Checks are not supported yet"
         description="Commit statuses and checks are not available in pyn yet."
       />
-      <PynDiffView
-        v-else
-        v-model:layout="layout"
-        v-model:filter="filter"
-        :files="files ?? []"
-        :viewed="viewed"
-        :me="me"
-        :now="now"
-        :loading="filesLoading"
-        :error="filesError"
-        @update:viewed="emit('update:viewed', $event)"
-        @expand="emit('expand', $event)"
-      >
-        <template #toolbar><slot name="files-toolbar" /></template>
-      </PynDiffView>
+      <template v-else>
+        <PynReviewForm
+          v-if="reviewable"
+          v-model:adding="reviewing"
+          :class="styles.review"
+          :can-approve="canApprove"
+          :approve-note="approveNote"
+          :pending="discussion?.pending?.length"
+          :busy="reviewBusy"
+          :error="reviewError"
+          @submit="emit('review', $event)"
+        />
+        <PynDiffView
+          v-model:layout="layout"
+          v-model:filter="filter"
+          :files="files ?? []"
+          :viewed="viewed"
+          :me="me"
+          :now="now"
+          :loading="filesLoading"
+          :error="filesError"
+          :discussion="discussion"
+          @update:viewed="emit('update:viewed', $event)"
+          @expand="emit('expand', $event)"
+          @compose="emit('compose', $event)"
+          @reply-to="emit('replyTo', $event)"
+          @comment="emit('comment', $event)"
+          @pend="emit('pend', $event)"
+          @discard="emit('discard', $event)"
+          @reply="emit('reply', $event)"
+          @resolve="emit('resolve', $event)"
+          @unresolve="emit('unresolve', $event)"
+        >
+          <template #toolbar><slot name="files-toolbar" /></template>
+        </PynDiffView>
+      </template>
     </div>
   </div>
 </template>

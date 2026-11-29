@@ -13,6 +13,7 @@ import {
   pullLocksByOthers,
   segmentFill,
 } from '../state/pull-request.state'
+import { approvalCounts } from '../state/review.state'
 import type { PullMergeMethod, PullRequest } from '../types/pull-request.types'
 
 const props = withDefaults(
@@ -67,7 +68,9 @@ const ICON = {
   neutral: 'info',
   merged: 'merge',
 }
-const approvals = computed(() => props.pull.approvals)
+const approvals = computed(
+  () => props.pull.approvals ?? (props.pull.reviews && approvalCounts(props.pull.reviews)),
+)
 const threads = computed(() => props.pull.threads)
 </script>
 

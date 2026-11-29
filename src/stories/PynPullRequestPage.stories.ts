@@ -15,7 +15,11 @@ import {
   openPull,
   pullCommits,
   pullEvents,
+  discussion,
+  reviewEvents,
+  reviewedPull,
 } from './pull-request-data'
+import { lockfile } from './diff-data'
 
 const meta: Meta<typeof PynPullRequestPage> = {
   title: 'Pull requests/PynPullRequestPage',
@@ -112,5 +116,34 @@ export const ScrolledBar: Story = {
   play: async () => {
     window.scrollTo(0, 400)
     await new Promise((resolve) => setTimeout(resolve, 50))
+  },
+}
+export const Reviews: Story = {
+  args: {
+    pull: reviewedPull,
+    events: reviewEvents,
+    canReview: true,
+    canApprove: true,
+    canDismissReviews: true,
+    canRequestReviewers: true,
+    reviewerCandidates: ['alex', 'sam', 'riley'],
+  },
+}
+export const ReviewingAsAuthor: Story = {
+  args: {
+    pull: reviewedPull,
+    canReview: true,
+    reviewing: true,
+    approveNote: 'Authors cannot approve or request changes on their own pull request.',
+  },
+}
+export const FilesWithThreads: Story = {
+  args: {
+    tab: 'files',
+    pull: reviewedPull,
+    files: [lockfile],
+    discussion,
+    canReview: true,
+    canApprove: true,
   },
 }

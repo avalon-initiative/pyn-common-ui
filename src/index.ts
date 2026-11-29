@@ -660,9 +660,26 @@ export type {
   DiffLayout,
   DiffLine,
   DiffLineKind,
+  DiffLineRef,
+  DiffSide,
   ExpandDirection,
   SplitRow,
 } from './types/diff.types'
+export { default as PynDiffThread } from './components/PynDiffThread.vue'
+export { default as PynPullReviews } from './components/PynPullReviews.vue'
+export { default as PynReviewForm } from './components/PynReviewForm.vue'
+export { default as PynReviewRuleSettings } from './components/PynReviewRuleSettings.vue'
+export {
+  REVIEW_VERDICTS,
+  approvalCounts,
+  eventLine,
+  mayResolve,
+  placeThreads,
+  reviewSummary,
+  reviewerRows,
+  threadCounts,
+} from './state/review.state'
+export type { ReviewerRow } from './state/review.state'
 export { default as PynMergeBox } from './components/PynMergeBox.vue'
 export { default as PynPullCommits } from './components/PynPullCommits.vue'
 export { default as PynPullRequestBar } from './components/PynPullRequestBar.vue'
@@ -704,6 +721,17 @@ export type {
   PullRequestSummary,
   PullReviewState,
   PullTab,
+  DiffDiscussion,
+  PullLineComment,
+  PullReviewBlock,
+  PullReviewer,
+  PullReviewRequest,
+  PullReviewRule,
+  PullReviewStatus,
+  PullReviewSubmit,
+  PullReviewVerdict,
+  PullThread,
+  PullThreadComment,
 } from './types/pull-request.types'
 export { default as PynPullRequestList } from './components/PynPullRequestList.vue'
 export { matchesPullQuery, parsePullQuery } from './state/pull-request.state'

@@ -47,6 +47,16 @@ export interface DiffFile {
 
 export type DiffLayout = 'unified' | 'split'
 
+/** Which file of the diff a line counts in: `left` the base's, `right` the head's. */
+export type DiffSide = 'left' | 'right'
+
+/** One line of one side, for a line comment. */
+export interface DiffLineRef {
+  path: string
+  side: DiffSide
+  line: number
+}
+
 export type ExpandDirection = 'up' | 'down' | 'all'
 
 export interface DiffExpand {

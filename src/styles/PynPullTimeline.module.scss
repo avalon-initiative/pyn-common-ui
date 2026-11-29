@@ -79,3 +79,32 @@
   background: var(--pyn-surface-raised);
   border-radius: var(--pyn-radius-pill);
 }
+
+.who {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--pyn-space-1);
+}
+
+.verdict {
+  margin-right: var(--pyn-space-1);
+}
+
+[data-review-state='approve'] > .mark,
+[data-review-state='approve'] .verdict {
+  color: var(--pyn-success);
+}
+
+[data-review-state='request_changes'] > .mark,
+[data-review-state='request_changes'] .verdict {
+  color: var(--pyn-danger);
+}
+
+.message {
+  margin: var(--pyn-space-2) 0 0 calc(var(--pyn-space-8) + var(--pyn-space-1));
+  padding-left: var(--pyn-space-3);
+  color: var(--pyn-text-muted);
+  border-left: 2px solid var(--pyn-border);
+  font-size: var(--pyn-text-sm);
+}

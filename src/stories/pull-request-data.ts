@@ -2,10 +2,13 @@ import { diffFiles, lockedBinary } from './diff-data'
 import { lock, now } from './landing-data'
 import type { BranchOption } from '../types/branch.types'
 import type {
+  DiffDiscussion,
   PullCommit,
   PullEvent,
   PullRequest,
   PullRequestSummary,
+  PullReviewStatus,
+  PullThread,
 } from '../types/pull-request.types'
 
 const ago = (hours: number) => new Date(now.getTime() - hours * 3_600_000).toISOString()
@@ -196,3 +199,125 @@ export const pullList: PullRequestSummary[] = [
     head: 'spike/camera',
   }),
 ]
+
+export const reviewRule = {
+  required_approvals: 2,
+  dismiss_stale_approvals: false,
+  block_on_requested_changes: true,
+}
+
+export const reviewStatus: PullReviewStatus = {
+  rule: reviewRule,
+  approvals: 1,
+  stale_approvals: 0,
+  changes_requested_by: [],
+  reviewers: [
+    { reviewer: sam, state: 'approve', review: 7, submitted_at: ago(3), stale: false },
+    { reviewer: riley, state: 'comment', review: 8, submitted_at: ago(2), stale: true },
+  ],
+  requested_reviewers: [{ reviewer: { user: 'alex' }, requested_by: jamie, requested_at: ago(4) }],
+  unresolved_threads: 1,
+  blocked_by: 'pull_approvals_required',
+}
+
+export const changesRequestedStatus: PullReviewStatus = {
+  ...reviewStatus,
+  approvals: 0,
+  changes_requested_by: [riley],
+  reviewers: [
+    { reviewer: riley, state: 'request_changes', review: 9, submitted_at: ago(1), stale: false },
+  ],
+  requested_reviewers: [],
+  blocked_by: 'pull_changes_requested',
+}
+
+export const approvedStatus: PullReviewStatus = {
+  ...reviewStatus,
+  rule: { ...reviewRule, required_approvals: 1 },
+  requested_reviewers: [],
+  unresolved_threads: 0,
+  blocked_by: null,
+}
+
+export const reviewedPull: PullRequest = {
+  ...openPull,
+  approvals: undefined,
+  reviews: reviewStatus,
+}
+
+export const reviewEvents: PullEvent[] = [
+  ...pullEvents.slice(0, 1),
+  {
+    id: 'r1',
+    kind: 'review_requested',
+    actor: jamie,
+    at: ago(4),
+    subject: { user: 'alex' },
+  },
+  {
+    id: 'r2',
+    kind: 'reviewed',
+    actor: sam,
+    at: ago(3),
+    review_state: 'approve',
+    body: 'Looks good; the waves feel fair now.',
+  },
+  { id: 'r3', kind: 'reviewed', actor: riley, at: ago(2), review_state: 'request_changes' },
+  {
+    id: 'r4',
+    kind: 'review_dismissed',
+    actor: jamie,
+    at: ago(1),
+    subject: riley,
+    body: 'Addressed in the latest push.',
+  },
+]
+
+export const pullThreads: PullThread[] = [
+  {
+    id: 1,
+    path: 'Cargo.lock',
+    side: 'right',
+    line: 22,
+    original_line: 22,
+    outdated: false,
+    resolved: false,
+    comments: [
+      { id: 11, author: sam, body: 'Is the **3.0** bump on purpose?', created_at: ago(3) },
+      { id: 12, author: jamie, body: 'Yes, the new allocator needs it.', created_at: ago(2) },
+    ],
+  },
+  {
+    id: 2,
+    path: 'Cargo.lock',
+    side: 'left',
+    line: 24,
+    original_line: 24,
+    outdated: false,
+    resolved: true,
+    resolved_by: jamie,
+    resolved_at: ago(1),
+    comments: [{ id: 21, author: riley, body: 'Old checksum, fine to drop.', created_at: ago(5) }],
+  },
+  {
+    id: 3,
+    path: 'Cargo.lock',
+    side: 'right',
+    line: null,
+    original_line: 240,
+    outdated: true,
+    resolved: false,
+    comments: [{ id: 31, author: riley, body: 'This line moved.', created_at: ago(8) }],
+  },
+]
+
+export const discussion: DiffDiscussion = {
+  threads: pullThreads,
+  pending: [{ path: 'Cargo.lock', side: 'right', line: 24, body: 'Check this checksum too.' }],
+  canComment: true,
+  canReply: true,
+  canResolve: true,
+  me: 'jamie',
+  owner: 'acme',
+  name: 'castle-quest',
+}

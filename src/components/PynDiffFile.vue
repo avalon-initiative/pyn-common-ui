@@ -1,14 +1,33 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import PynCommentForm from './PynCommentForm.vue'
 import PynDiffStat from './PynDiffStat.vue'
+import PynDiffThread from './PynDiffThread.vue'
 import PynIcon from './PynIcon.vue'
 import PynLockBadge from './PynLockBadge.vue'
 import PynModeChip from './PynModeChip.vue'
 import styles from '../styles/PynDiffFile.module.scss'
 import { diffAnchor, markedLines, segments, splitRows } from '../state/diff.state'
+import {
+  lineKey,
+  mayResolve,
+  placePending,
+  placeThreads,
+  rowKeys,
+  rowTarget,
+} from '../state/review.state'
 import { copyText } from '../utils/copy'
 import { pluralize } from '../utils/plural'
-import type { DiffExpand, DiffFile, DiffLayout, DiffLine } from '../types/diff.types'
+import type {
+  DiffExpand,
+  DiffFile,
+  DiffLayout,
+  DiffLine,
+  DiffLineRef,
+  DiffSide,
+  SplitRow,
+} from '../types/diff.types'
+import type { DiffDiscussion, PullLineComment } from '../types/pull-request.types'
 
 const props = withDefaults(
   defineProps<{
@@ -17,16 +36,77 @@ const props = withDefaults(
     viewed?: boolean
     me?: string
     now?: Date
+    /** Line comment threads, pending comments and the open forms. */
+    discussion?: DiffDiscussion
   }>(),
   { layout: 'unified' },
 )
 const collapsed = defineModel<boolean>('collapsed', { default: false })
-const emit = defineEmits<{ 'update:viewed': [value: boolean]; expand: [DiffExpand] }>()
+const emit = defineEmits<{
+  'update:viewed': [value: boolean]
+  expand: [DiffExpand]
+  compose: [line: DiffLineRef | null]
+  replyTo: [thread: number | null]
+  comment: [PullLineComment]
+  pend: [PullLineComment]
+  discard: [PullLineComment]
+  reply: [{ thread: number; body: string }]
+  resolve: [thread: number]
+  unresolve: [thread: number]
+}>()
 
+const d = computed(() => props.discussion)
+const placed = computed(() => placeThreads(props.file, d.value?.threads ?? []))
+const pending = computed(() => placePending(props.file.path, d.value?.pending))
+const composingKey = computed(() => {
+  const c = d.value?.composing
+  return c && c.path === props.file.path ? lineKey(c.side, c.line) : ''
+})
+const draft = ref('')
+watch(composingKey, () => (draft.value = ''))
+
+/** What shows under a row: its lines' threads and pending comments, and the open form. */
+function extras(keys: string[]) {
+  return {
+    threads: keys.flatMap((k) => placed.value.at.get(k) ?? []),
+    pending: keys.flatMap((k) => pending.value.get(k) ?? []),
+    composing: !!composingKey.value && keys.includes(composingKey.value),
+  }
+}
+const hasExtras = (x: ReturnType<typeof extras>) =>
+  x.threads.length > 0 || x.pending.length > 0 || x.composing
+const splitKeys = (row: SplitRow) => [
+  ...(row.left?.oldNo ? [lineKey('left', row.left.oldNo)] : []),
+  ...(row.right?.newNo ? [lineKey('right', row.right.newNo)] : []),
+]
+const sideTarget = (side: DiffSide, l: DiffLine | null) => {
+  const n = side === 'left' ? l?.oldNo : l?.newNo
+  return n ? { side, line: n } : null
+}
+const compose = (t: { side: DiffSide; line: number } | null) =>
+  t && emit('compose', { path: props.file.path, ...t })
+const lineComment = (body: string): PullLineComment | null => {
+  const c = d.value?.composing
+  return c ? { path: c.path, side: c.side, line: c.line, body } : null
+}
+function submitLine(kind: 'comment' | 'pend', body: string) {
+  const c = lineComment(body)
+  if (!c) return
+  if (kind === 'comment') emit('comment', c)
+  else emit('pend', c)
+}
+
+type Item = { keys: string[] } & (
+  { split: SplitRow; line?: never } | { line: DiffLine; split?: never }
+)
 const hunks = computed(() =>
   props.file.hunks.map((h) => {
     const lines = markedLines(h)
-    return { hunk: h, lines, rows: splitRows({ ...h, lines }) }
+    const items: Item[] =
+      props.layout === 'split'
+        ? splitRows({ ...h, lines }).map((split) => ({ split, keys: splitKeys(split) }))
+        : lines.map((line) => ({ line, keys: rowKeys(line) }))
+    return { hunk: h, items }
   }),
 )
 const STATUS = { added: 'Added', modified: 'Modified', deleted: 'Deleted', renamed: 'Renamed' }
@@ -120,7 +200,7 @@ const expand = (
             <col :class="styles.numCol" />
             <col />
           </colgroup>
-          <tbody v-for="({ hunk, lines, rows }, i) in hunks" :key="i">
+          <tbody v-for="({ hunk, items }, i) in hunks" :key="i">
             <tr :class="styles.hunk" data-hunk>
               <td :class="styles.expand" :colspan="layout === 'split' ? 1 : 2">
                 <template v-if="hunk.hiddenBefore">
@@ -147,8 +227,8 @@ const expand = (
                 {{ hunk.header }}
               </td>
             </tr>
-            <template v-if="layout === 'split'">
-              <tr v-for="(row, r) in rows" :key="r" :class="styles.row" data-row>
+            <template v-for="({ split: row, line, keys }, r) in items" :key="r">
+              <tr v-if="row" :class="styles.row" data-row>
                 <template v-for="side in ['left', 'right'] as const" :key="side">
                   <td
                     :class="[styles.num, row[side] && styles[row[side]!.kind]]"
@@ -156,6 +236,16 @@ const expand = (
                   />
                   <td :class="[styles.code, row[side] ? styles[row[side]!.kind] : styles.blank]">
                     <template v-if="row[side]">
+                      <button
+                        v-if="discussion?.canComment && sideTarget(side, row[side])"
+                        type="button"
+                        :class="styles.addComment"
+                        :aria-label="`Comment on ${side === 'left' ? 'base' : 'head'} line ${sideTarget(side, row[side])!.line}`"
+                        data-add-comment
+                        @click="compose(sideTarget(side, row[side]))"
+                      >
+                        <PynIcon name="plus" />
+                      </button>
                       <span :class="styles.sign" aria-hidden="true">{{
                         sign(row[side]!)
                       }}</span><template
@@ -168,20 +258,90 @@ const expand = (
                   </td>
                 </template>
               </tr>
-            </template>
-            <template v-else>
-              <tr v-for="(line, l) in lines" :key="l" :class="styles.row" data-row>
-                <td :class="[styles.num, styles[line.kind]]" :data-line="line.oldNo" />
-                <td :class="[styles.num, styles[line.kind]]" :data-line="line.newNo" />
-                <td :class="[styles.code, styles[line.kind]]">
-                  <span :class="styles.sign" aria-hidden="true">{{ sign(line) }}</span><template
-                    v-for="(seg, s) in segments(line.text, line.marks)"
+              <tr v-else :class="styles.row" data-row>
+                <td :class="[styles.num, styles[line!.kind]]" :data-line="line!.oldNo" />
+                <td :class="[styles.num, styles[line!.kind]]" :data-line="line!.newNo" />
+                <td :class="[styles.code, styles[line!.kind]]">
+                  <button
+                    v-if="discussion?.canComment && rowTarget(line!)"
+                    type="button"
+                    :class="styles.addComment"
+                    :aria-label="`Comment on ${rowTarget(line!)!.side === 'left' ? 'base' : 'head'} line ${rowTarget(line!)!.line}`"
+                    data-add-comment
+                    @click="compose(rowTarget(line!))"
+                  >
+                    <PynIcon name="plus" />
+                  </button>
+                  <span :class="styles.sign" aria-hidden="true">{{ sign(line!) }}</span><template
+                    v-for="(seg, s) in segments(line!.text, line!.marks)"
                     :key="s"
                     ><mark v-if="seg.marked" :class="styles.mark">{{ seg.text }}</mark
                     ><template v-else>{{ seg.text }}</template></template
                   >
                 </td>
               </tr>
+              <template v-if="discussion && hasExtras(extras(keys))">
+                <tr :class="styles.extras" data-thread-row>
+                  <td :colspan="layout === 'split' ? 4 : 3">
+                    <div :class="styles.threads">
+                      <PynDiffThread
+                        v-for="t in extras(keys).threads"
+                        :key="t.id"
+                        :thread="t"
+                        :owner="discussion.owner"
+                        :name="discussion.name"
+                        :now="now"
+                        :can-reply="discussion.canReply"
+                        :can-resolve="mayResolve(t, discussion.me, discussion.canResolve)"
+                        :replying="discussion.replying === t.id"
+                        :busy="discussion.busy"
+                        :error="discussion.replying === t.id ? discussion.error : undefined"
+                        @update:replying="emit('replyTo', $event ? t.id : null)"
+                        @reply="emit('reply', { thread: t.id, body: $event })"
+                        @resolve="emit('resolve', t.id)"
+                        @unresolve="emit('unresolve', t.id)"
+                      />
+                      <article
+                        v-for="(p, i) in extras(keys).pending"
+                        :key="`p${i}`"
+                        :class="styles.pending"
+                        data-pending
+                      >
+                        <p :class="styles.pendingHead">
+                          <span :class="styles.pendingLabel">Pending</span>
+                          <button
+                            type="button"
+                            :class="styles.discard"
+                            data-discard
+                            @click="emit('discard', p)"
+                          >
+                            Remove
+                          </button>
+                        </p>
+                        <p :class="styles.pendingBody">{{ p.body }}</p>
+                      </article>
+                      <PynCommentForm
+                        v-if="extras(keys).composing"
+                        v-model="draft"
+                        :class="styles.composer"
+                        label="Line comment"
+                        placeholder="Leave a comment"
+                        submit-label="Add single comment"
+                        :alt-submit-label="
+                          discussion.pending?.length ? 'Add review comment' : 'Start a review'
+                        "
+                        :rows="3"
+                        cancelable
+                        :busy="discussion.busy"
+                        :error="discussion.error"
+                        @submit="submitLine('comment', $event)"
+                        @alt-submit="submitLine('pend', $event)"
+                        @cancel="emit('compose', null)"
+                      />
+                    </div>
+                  </td>
+                </tr>
+              </template>
             </template>
           </tbody>
           <tbody v-if="lastHidden">
@@ -201,6 +361,31 @@ const expand = (
           </tbody>
         </table>
       </div>
+      <section
+        v-if="discussion && placed.rest.length"
+        :class="styles.rest"
+        aria-label="Comments on lines not shown"
+        data-rest
+      >
+        <PynDiffThread
+          v-for="t in placed.rest"
+          :key="t.id"
+          :thread="t"
+          :owner="discussion.owner"
+          :name="discussion.name"
+          :now="now"
+          show-line
+          :can-reply="discussion.canReply"
+          :can-resolve="mayResolve(t, discussion.me, discussion.canResolve)"
+          :replying="discussion.replying === t.id"
+          :busy="discussion.busy"
+          :error="discussion.replying === t.id ? discussion.error : undefined"
+          @update:replying="emit('replyTo', $event ? t.id : null)"
+          @reply="emit('reply', { thread: t.id, body: $event })"
+          @resolve="emit('resolve', t.id)"
+          @unresolve="emit('unresolve', t.id)"
+        />
+      </section>
     </div>
   </section>
 </template>

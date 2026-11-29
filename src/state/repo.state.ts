@@ -144,6 +144,14 @@ export function repoSettingsNav(
   if (has('edit_policy')) {
     items.push({ section: 'policy', label: 'Policy', group: 'Policy and branches', icon: 'branch' })
   }
+  if (has('manage_roles')) {
+    items.push({
+      section: 'rules',
+      label: 'Rules',
+      group: 'Policy and branches',
+      icon: 'check-circle',
+    })
+  }
   // Storage sits inside the settings page, which opens for owners, admins and policy editors.
   const opens = isOwner || admin || has('edit_policy')
   if (opens && (isOwner || admin || has('manage_roles'))) {

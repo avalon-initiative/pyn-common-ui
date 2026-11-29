@@ -8,6 +8,8 @@ import {
   lockedPull,
   mergedPull,
   openPull,
+  changesRequestedStatus,
+  reviewedPull,
 } from './pull-request-data'
 
 const meta: Meta<typeof PynMergeBox> = {
@@ -41,4 +43,8 @@ export const NoReviewData: Story = {
 }
 export const CommentsWithoutThreads: Story = {
   args: { pull: { ...openPull, comments: 3, threads: undefined } },
+}
+export const ReviewRequired: Story = { args: { pull: reviewedPull } }
+export const ChangesRequested: Story = {
+  args: { pull: { ...reviewedPull, reviews: changesRequestedStatus } },
 }

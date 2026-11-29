@@ -76,3 +76,74 @@
   justify-content: flex-start;
   gap: var(--pyn-space-2);
 }
+
+.headingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pyn-space-2);
+}
+
+.gear {
+  > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--pyn-space-1);
+    color: var(--pyn-text-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--pyn-radius);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--pyn-accent);
+      background: var(--pyn-hover);
+    }
+
+    @include m.focus-ring;
+  }
+}
+
+.reviewers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-1);
+  margin: 0;
+  padding: 0;
+  font-size: var(--pyn-text-sm);
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pyn-space-2);
+  }
+}
+
+.state {
+  display: inline-flex;
+  color: var(--pyn-text-muted);
+
+  [data-state='approve'] > & {
+    color: var(--pyn-success);
+  }
+
+  [data-state='request_changes'] > & {
+    color: var(--pyn-danger);
+  }
+
+  [data-state='requested'] > & {
+    color: var(--pyn-attention);
+  }
+}
+
+.hidden {
+  @include m.visually-hidden;
+}
+
+.error {
+  @include m.error;
+  margin: 0;
+}

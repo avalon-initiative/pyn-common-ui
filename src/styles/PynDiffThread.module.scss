@@ -1,0 +1,102 @@
+@use 'mixins' as m;
+
+.thread {
+  @include m.flat-box;
+  max-width: 48rem;
+  font-family: var(--pyn-font);
+  font-size: var(--pyn-text-sm);
+  white-space: normal;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  padding: var(--pyn-space-2) var(--pyn-space-3);
+  color: var(--pyn-text-muted);
+  background: var(--pyn-surface-raised);
+  border-bottom: 1px solid var(--pyn-border);
+}
+
+.where {
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-xs);
+}
+
+.label {
+  @include m.status-label(var(--pyn-attention), var(--pyn-attention-bg));
+}
+
+.resolvedBy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pyn-space-1);
+
+  strong {
+    color: var(--pyn-text);
+  }
+}
+
+.toggle {
+  @include m.link-button;
+  margin-left: auto;
+}
+
+.comments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  padding: var(--pyn-space-3);
+  border-bottom: 1px solid var(--pyn-border);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  margin: 0 0 var(--pyn-space-2);
+}
+
+.when {
+  @include m.muted;
+}
+
+.body {
+  overflow-wrap: anywhere;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  padding: var(--pyn-space-2) var(--pyn-space-3);
+
+  > form {
+    flex: 1;
+  }
+}
+
+.reply {
+  @include m.input;
+  flex: 1;
+  min-width: 10rem;
+  color: var(--pyn-text-muted);
+  text-align: left;
+  cursor: text;
+}
+
+.button {
+  @include m.button;
+}
+
+.error {
+  @include m.error;
+  margin: 0;
+  padding: 0 var(--pyn-space-3) var(--pyn-space-2);
+}

@@ -150,6 +150,7 @@
 }
 
 .code {
+  position: relative;
   padding: 0 var(--pyn-space-2) 0 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -243,4 +244,87 @@
     justify-content: space-between;
     margin-left: 0;
   }
+}
+
+// Shown on the row's hover or its own focus, so keyboard users reach it too.
+.addComment {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--pyn-space-3));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  color: var(--pyn-on-accent);
+  background: var(--pyn-accent-fill);
+  border: 0;
+  border-radius: var(--pyn-radius-sm);
+  opacity: 0;
+  cursor: pointer;
+
+  .row:hover &,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+
+  @include m.focus-ring;
+}
+
+.extras > td {
+  padding: var(--pyn-space-2) var(--pyn-space-3);
+  background: var(--pyn-bg-subtle);
+  border-block: 1px solid var(--pyn-border);
+}
+
+.threads,
+.rest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  font-family: var(--pyn-font);
+  font-size: var(--pyn-text-sm);
+  line-height: var(--pyn-leading-body);
+  white-space: normal;
+}
+
+.rest {
+  padding: var(--pyn-space-3);
+  border-top: 1px solid var(--pyn-border);
+}
+
+.composer,
+.pending {
+  max-width: 48rem;
+}
+
+.pending {
+  @include m.flat-box;
+  padding: var(--pyn-space-2) var(--pyn-space-3);
+}
+
+.pendingHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 var(--pyn-space-1);
+}
+
+.pendingLabel {
+  @include m.status-label(var(--pyn-attention), var(--pyn-attention-bg));
+}
+
+.discard {
+  @include m.link-button;
+}
+
+.pendingBody {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

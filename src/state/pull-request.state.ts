@@ -1,3 +1,4 @@
+import { reviewSummary } from './review.state'
 import { formatDate } from '../utils/datetime'
 import type { LockInfo } from '../types/lock.types'
 import type { TabItem } from '../types/tabs.types'
@@ -63,13 +64,14 @@ export function pullTabs(
 export const pullLocksByOthers = (locks: LockInfo[] | undefined, me?: string): LockInfo[] =>
   (locks ?? []).filter((l) => l.owner !== me)
 
-export type MergeBlocker = 'draft' | 'conflicts' | 'locks'
+export type MergeBlocker = 'draft' | 'conflicts' | 'locks' | 'reviews'
 
 export function mergeBlockers(pr: PullRequest, me?: string): MergeBlocker[] {
   const out: MergeBlocker[] = []
   if (isDraft(pr)) out.push('draft')
   if (pr.outcome === 'conflicted' || pr.conflicts?.length) out.push('conflicts')
   if (pullLocksByOthers(pr.locks, me).length) out.push('locks')
+  if (pr.reviews?.blocked_by) out.push('reviews')
   return out
 }
 
@@ -121,15 +123,20 @@ export function mergeStatus(
       text: `${locked}.`,
     }
   }
+  if (blockers.includes('reviews')) {
+    const { tone, title, text } = reviewSummary(pr.reviews!)
+    return { tone: tone === 'danger' ? 'danger' : 'attention', title, text }
+  }
   if (pr.outcome === 'up_to_date')
     return {
       tone: 'neutral',
       title: 'Nothing to merge',
       text: `${pr.base} already has these changes.`,
     }
-  if (pr.review === 'requested')
+  // Without review data the summary's own review state stands in.
+  if (!pr.reviews && pr.review === 'requested')
     return { tone: 'attention', title: 'Review requested', text: 'A review has been requested.' }
-  if (pr.review === 'changes_requested')
+  if (!pr.reviews && pr.review === 'changes_requested')
     return { tone: 'danger', title: 'Changes requested', text: 'A reviewer asked for changes.' }
   return {
     tone: 'success',

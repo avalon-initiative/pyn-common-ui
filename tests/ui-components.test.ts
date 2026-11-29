@@ -4623,6 +4623,7 @@ describe('repository shell and settings', () => {
       'Roles',
       'Invitations',
       'Policy',
+      'Rules',
       'Storage',
       'Audit log',
     ])
@@ -4631,6 +4632,7 @@ describe('repository shell and settings', () => {
       'Access',
       'Access',
       'Access',
+      'Policy and branches',
       'Policy and branches',
       'Storage and audit',
       'Storage and audit',
@@ -4641,13 +4643,14 @@ describe('repository shell and settings', () => {
       'roles',
       'invites',
       'policy',
+      'rules',
       'storage',
       'audit',
     ])
     expect(sections(repoSettingsNav(['read'], true))).toEqual(['settings', 'storage'])
     expect(sections(repoSettingsNav(['read'], false, { serverAdmin: true }))).toEqual(['storage'])
     expect(sections(repoSettingsNav(['edit_policy'], false))).toEqual(['policy'])
-    expect(sections(repoSettingsNav(['manage_roles'], false))).toEqual(['roles'])
+    expect(sections(repoSettingsNav(['manage_roles'], false))).toEqual(['roles', 'rules'])
     expect(sections(repoSettingsNav(['manage_users'], false))).toEqual(['members', 'invites'])
     expect(repoSettingsPath({ owner: 'a', name: 'b' }, 'settings')).toBe('/a/b/settings')
     expect(repoSettingsPath({ owner: 'a', name: 'b' }, 'audit')).toBe('/a/b/settings/audit')
@@ -4715,6 +4718,7 @@ describe('repository shell and settings', () => {
       '/a/b/settings/members',
       '/a/b/settings/roles',
       '/a/b/settings/invites',
+      '/a/b/settings/rules',
       '/a/b/settings/audit',
     ])
     expect(w.find('[aria-current=page]').text()).toBe('Audit log')

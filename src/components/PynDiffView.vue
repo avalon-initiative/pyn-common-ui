@@ -13,7 +13,8 @@ import {
   filterDiffFiles,
   viewedText,
 } from '../state/diff.state'
-import type { DiffExpand, DiffFile, DiffLayout } from '../types/diff.types'
+import type { DiffExpand, DiffFile, DiffLayout, DiffLineRef } from '../types/diff.types'
+import type { DiffDiscussion, PullLineComment } from '../types/pull-request.types'
 
 const props = defineProps<{
   files: DiffFile[]
@@ -23,10 +24,23 @@ const props = defineProps<{
   now?: Date
   loading?: boolean
   error?: string
+  /** Line comment threads, pending comments and the open forms; see `PynDiffFile`. */
+  discussion?: DiffDiscussion
 }>()
 const layout = defineModel<DiffLayout>('layout', { default: 'unified' })
 const filter = defineModel<string>('filter', { default: '' })
-const emit = defineEmits<{ 'update:viewed': [paths: string[]]; expand: [DiffExpand] }>()
+const emit = defineEmits<{
+  'update:viewed': [paths: string[]]
+  expand: [DiffExpand]
+  compose: [line: DiffLineRef | null]
+  replyTo: [thread: number | null]
+  comment: [PullLineComment]
+  pend: [PullLineComment]
+  discard: [PullLineComment]
+  reply: [{ thread: number; body: string }]
+  resolve: [thread: number]
+  unresolve: [thread: number]
+}>()
 
 const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 40rem)').matches
 const treeShut = ref(narrow)
@@ -152,9 +166,18 @@ function toggleFolder(path: string) {
           :collapsed="isCollapsed(f.path)"
           :me="me"
           :now="now"
+          :discussion="discussion"
           @update:collapsed="setCollapsed(f.path, $event)"
           @update:viewed="setViewed(f.path, $event)"
           @expand="emit('expand', $event)"
+          @compose="emit('compose', $event)"
+          @reply-to="emit('replyTo', $event)"
+          @comment="emit('comment', $event)"
+          @pend="emit('pend', $event)"
+          @discard="emit('discard', $event)"
+          @reply="emit('reply', $event)"
+          @resolve="emit('resolve', $event)"
+          @unresolve="emit('unresolve', $event)"
         />
       </div>
     </div>
