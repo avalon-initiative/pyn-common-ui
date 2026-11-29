@@ -24,6 +24,22 @@ describe('fitTabs', () => {
     expect(r.more.map((t) => t.label)).toEqual(['C', 'D'])
   })
 
+  // Widths measured in Chromium for the repository bar: Code, Pull requests (3), Locks (2), Branches, History, Insights, Settings.
+  const repoTabs = ['Code', 'Pull requests', 'Locks', 'Branches', 'History', 'Insights', 'Settings']
+  const repoItems = repoTabs.map((label, i) => ({ label, href: `/${i}`, current: i === 0 }))
+  const repoWidths = [75, 160, 112, 103, 90, 94, 97]
+
+  it('keeps all seven repository tabs on a wide bar and only splits on a narrow one', () => {
+    expect(fitTabs(repoItems, repoWidths, 1248, 68, 8).more).toHaveLength(0)
+    expect(fitTabs(repoItems, repoWidths, 779, 68, 8).more).toHaveLength(0)
+    const narrow = fitTabs(repoItems, repoWidths, 453, 68, 8)
+    expect(narrow.shown.map((t) => t.label)).toEqual(['Code', 'Pull requests', 'Locks'])
+  })
+
+  it('fits fractional widths against a fractional bar', () => {
+    expect(fitTabs(items, [50.45, 50.45, 50.45, 50.45, 50.45], 284.4, 60, 8).more).toHaveLength(0)
+  })
+
   it('never shows fewer than one tab', () => {
     expect(fitTabs(items, widths, 10, 60, 8).shown).toHaveLength(1)
   })
@@ -53,6 +69,25 @@ describe('PynTabs measurement', () => {
     expect(w.find('[data-more]').exists()).toBe(false)
     w.unmount()
     layout.restore()
+  })
+
+  it('measures again once the web fonts are in', async () => {
+    let loaded!: () => void
+    const ready = new Promise<void>((r) => (loaded = r))
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { ready } })
+    const layout = mockTabWidths({ avail: 280, tab: 60, more: 60 })
+    const w = mount(PynTabs, { props: { items, label: 'Repository' }, attachTo: document.body })
+    await nextTick()
+    expect(w.find('[data-more]').exists()).toBe(true)
+    layout.set({ tab: 50 })
+    loaded()
+    await ready
+    await nextTick()
+    expect(w.findAll('nav > ul > li > a')).toHaveLength(5)
+    expect(w.find('[data-more]').exists()).toBe(false)
+    w.unmount()
+    layout.restore()
+    Reflect.deleteProperty(document, 'fonts')
   })
 })
 
@@ -84,6 +119,27 @@ describe('PynRepoShell facts', () => {
     })
     expect(w.find('[data-fact]').exists()).toBe(false)
     expect(w.find('[data-custom]').exists()).toBe(true)
+  })
+})
+
+describe('PynRepoShell tabs', () => {
+  it('shows every repository tab on a wide bar, with no count cap', async () => {
+    const layout = mockTabWidths({ avail: 1248, tab: 100, more: 68 })
+    const sections = ['', 'pulls', 'locks', 'branches', 'history', 'policy', 'settings']
+    const w = mount(PynRepoShell, {
+      props: {
+        owner: 'o',
+        name: 'n',
+        visibility: 'private' as const,
+        tabs: sections.map((section) => ({ section, label: section || 'Code' })),
+      },
+      attachTo: document.body,
+    })
+    await nextTick()
+    expect(w.findAll('nav[aria-label="Repository"] > ul > li > a')).toHaveLength(7)
+    expect(w.find('[data-more]').exists()).toBe(false)
+    w.unmount()
+    layout.restore()
   })
 })
 
