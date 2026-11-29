@@ -71,16 +71,7 @@
 }
 
 .draft {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--pyn-space-2);
   margin-right: auto;
-  cursor: pointer;
-
-  input {
-    margin: 0;
-    accent-color: var(--pyn-accent);
-  }
 }
 
 .cancel {

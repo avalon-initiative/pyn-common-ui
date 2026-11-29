@@ -708,6 +708,7 @@ export { default as PynPullRequestForm } from './components/PynPullRequestForm.v
 export { default as PynCommentForm } from './components/PynCommentForm.vue'
 export { default as PynTextField } from './components/PynTextField.vue'
 export { default as PynTextArea } from './components/PynTextArea.vue'
+export { default as PynSwitch } from './components/PynSwitch.vue'
 export type { TextFieldProps } from './types/text-field.types'
 export { default as PynPullSide } from './components/PynPullSide.vue'
 export { default as PynPullStateChip } from './components/PynPullStateChip.vue'

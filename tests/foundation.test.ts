@@ -95,6 +95,8 @@ const textPairs: [string, string][] = [
 const nonTextPairs: [string, string][] = [
   ['--pyn-focus', '--pyn-bg'],
   ['--pyn-border-strong', '--pyn-bg'],
+  ['--pyn-text-muted', '--pyn-control-bg-hover'],
+  ['--pyn-success-fill', '--pyn-bg'],
 ]
 
 describe('tokens.css', () => {

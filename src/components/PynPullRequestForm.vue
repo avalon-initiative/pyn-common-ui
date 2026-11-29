@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import PynBranchPicker from './PynBranchPicker.vue'
 import PynIcon from './PynIcon.vue'
+import PynSwitch from './PynSwitch.vue'
 import PynTextArea from './PynTextArea.vue'
 import PynTextField from './PynTextField.vue'
 import styles from '../styles/PynPullRequestForm.module.scss'
@@ -125,10 +126,13 @@ function submit() {
       />
       <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
       <div :class="styles.actions">
-        <label :class="styles.draft">
-          <input v-model="draft" type="checkbox" :disabled="busy" data-draft />
-          Create as draft
-        </label>
+        <PynSwitch
+          v-model="draft"
+          :class="styles.draft"
+          label="Create as draft"
+          :disabled="busy"
+          data-draft
+        />
         <a v-if="cancelHref" :href="cancelHref" :class="styles.cancel">{{
           cancelLabel ?? 'Cancel'
         }}</a>

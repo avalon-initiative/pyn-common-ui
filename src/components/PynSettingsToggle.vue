@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue'
+import PynSwitch from './PynSwitch.vue'
 import styles from '../styles/PynSettingsRow.module.scss'
 
 defineProps<{
@@ -19,14 +20,7 @@ const id = useId()
       <span v-if="help" :class="styles.help">{{ help }}</span>
     </div>
     <div :class="styles.control">
-      <input
-        :id="id"
-        v-model="model"
-        type="checkbox"
-        role="switch"
-        :class="styles.switch"
-        :disabled="disabled"
-      />
+      <PynSwitch :id="id" v-model="model" :disabled="disabled" />
     </div>
   </div>
 </template>
