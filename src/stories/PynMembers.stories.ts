@@ -16,6 +16,7 @@ const grantees = [
   { name: 'alice', role: 'admin', source: 'org_owner' as const },
   { name: 'bob', role: 'writer', source: 'direct' as const },
   { name: 'carol', role: 'reader', source: 'team' as const },
+  { name: 'dave', role: 'writer', source: 'base' as const },
 ]
 
 export const Members: Story = { args: { grantees, roles } }
