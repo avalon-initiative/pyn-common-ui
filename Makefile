@@ -23,7 +23,7 @@ format-check: ## Check formatting with Prettier
 typecheck: ## Type-check sources, tests and config
 	npm run typecheck
 
-lint: ## Lint
+lint: ## Lint scripts and templates (ESLint) and styles (Stylelint); warnings fail
 	npm run lint
 
 test: ## Component tests

@@ -928,10 +928,10 @@ describe('PynShell', () => {
 
 describe('PynShell side navigation', () => {
   it('shows the side navigation only when the side slot is given; bare is ignored', () => {
-    const slots = { top: '<b>top</b>', side: '<a href="#x">x</a>', default: 'body' }
+    const noSide = { top: '<b>top</b>', default: 'body' }
+    const slots = { ...noSide, side: '<a href="#x">x</a>' }
     const withSide = mount(PynShell, { props: { bare: true }, slots })
     expect(withSide.find('aside').exists()).toBe(true)
-    const { side: _side, ...noSide } = slots
     const without = mount(PynShell, { slots: noSide })
     expect(without.find('aside').exists()).toBe(false)
     expect(without.find('button').exists()).toBe(false)

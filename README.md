@@ -75,6 +75,11 @@ Conventions:
 - Components are named `Pyn<Name>`.
 - No `<style>` blocks in `.vue` files (lint enforces it) and `<script setup>`
   stays glue-only.
+- `make lint` fails on any warning: ESLint (with `eslint-plugin-vuejs-accessibility`'s
+  recommended rules) for scripts and templates, Stylelint (`stylelint-config-standard-scss`)
+  for styles. Raw colours (hex, named, `rgb()`/`hsl()` and the like) are allowed only in
+  `tokens.css`; everything else uses `--pyn-*` tokens. A rule is disabled per line only
+  where the markup is already correct, with the reason after `--`.
 - Icons are Lucide (ISC), drawn by `PynIcon` as 24x24 strokes using `currentColor`; see
   Icons and fonts below. Components never import Lucide directly.
 - Responsive behavior lives in each component's own stylesheet. Never fork a

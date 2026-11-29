@@ -1,6 +1,7 @@
 import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import vue from 'eslint-plugin-vue'
+import vueA11y from 'eslint-plugin-vuejs-accessibility'
 import globals from 'globals'
 
 export default tseslint.config(
@@ -9,6 +10,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   // Correctness tier only; the stylistic tiers would reformat working code.
   ...vue.configs['flat/essential'],
+  ...vueA11y.configs['flat/recommended'],
   {
     files: ['**/*.{js,mjs,cjs,ts,vue}'],
     languageOptions: {
@@ -19,7 +21,11 @@ export default tseslint.config(
       // Styling lives in a co-located .module.scss, never a <style> block.
       'vue/no-restricted-block': ['error', { element: 'style' }],
       'vue/multi-word-component-names': 'off',
-      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+      // PynPerson renders the visible name.
+      'vuejs-accessibility/anchor-has-content': ['error', { accessibleChildren: ['PynPerson'] }],
+      // A label that wraps its control is associated; the default demands an id as well.
+      'vuejs-accessibility/label-has-for': ['error', { required: { some: ['nesting', 'id'] } }],
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/triple-slash-reference': ['error', { types: 'always' }],
     },
   },
