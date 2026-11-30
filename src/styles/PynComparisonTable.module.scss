@@ -1,0 +1,138 @@
+@use 'mixins' as m;
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+}
+
+// Scrolls sideways on narrow screens; the row labels stay in view.
+.scroller {
+  overflow-x: auto;
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius-lg);
+
+  @include m.focus-ring;
+}
+
+// Fixed layout: the label column takes a set share and every plan column the same width.
+.table {
+  width: 100%;
+  min-width: calc(12rem + var(--pyn-compare-columns, 3) * 9rem);
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--pyn-text-sm);
+
+  th,
+  td {
+    padding: var(--pyn-space-3) var(--pyn-space-4);
+    text-align: left;
+    vertical-align: top;
+    border-top: 1px solid var(--pyn-border);
+  }
+}
+
+.corner,
+.rowHead {
+  width: 28%;
+}
+
+.columnHead {
+  position: sticky;
+  top: 0;
+  background: var(--pyn-bg-subtle);
+  font-size: var(--pyn-text-md);
+
+  .table thead & {
+    border-top: 0;
+  }
+}
+
+.corner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  background: var(--pyn-bg-subtle);
+
+  .table thead & {
+    border-top: 0;
+  }
+}
+
+.detail {
+  display: block;
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-xs);
+  font-weight: 400;
+}
+
+.rowHead {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--pyn-bg);
+  font-weight: 500;
+}
+
+.groupHead {
+  background: var(--pyn-bg);
+  font-family: var(--pyn-font-display);
+  font-size: var(--pyn-text-md);
+  font-variant-ligatures: var(--pyn-display-ligatures);
+  font-weight: 600;
+
+  .table & {
+    padding-top: var(--pyn-space-6);
+  }
+}
+
+// The tint is drawn over the opaque surface so the sticky header stays solid.
+.featured {
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--pyn-accent) 5%, transparent),
+      color-mix(in srgb, var(--pyn-accent) 5%, transparent)
+    ),
+    var(--pyn-bg);
+
+  &.columnHead {
+    background:
+      linear-gradient(
+        color-mix(in srgb, var(--pyn-accent) 8%, transparent),
+        color-mix(in srgb, var(--pyn-accent) 8%, transparent)
+      ),
+      var(--pyn-bg-subtle);
+    box-shadow: inset 0 3px 0 var(--pyn-accent);
+  }
+}
+
+.cell {
+  position: relative;
+}
+
+.yes {
+  display: block;
+  color: var(--pyn-success);
+}
+
+.no {
+  color: var(--pyn-text-muted);
+}
+
+.caption {
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+  color: var(--pyn-text);
+  font-weight: 600;
+  text-align: left;
+}
+
+.note {
+  margin: 0;
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-xs);
+}
+
+.hidden {
+  @include m.visually-hidden;
+}

@@ -15,6 +15,8 @@ withDefaults(
     mainId?: string
     /** Lets the content use the full width instead of the centered page column. */
     wide?: boolean
+    /** Drops the page column and padding, for full-bleed public page sections. */
+    flush?: boolean
   }>(),
   { mainId: MAIN_ID },
 )
@@ -25,14 +27,18 @@ withDefaults(
     <header :class="styles.top">
       <slot name="top" />
     </header>
+    <div v-if="$slots.banner" :class="styles.banner"><slot name="banner" /></div>
     <aside v-if="$slots.side" :class="styles.side">
       <slot name="side" />
     </aside>
-    <main :id="mainId" tabindex="-1" :class="styles.main">
-      <div v-if="breadcrumbs && breadcrumbs.length > 1" :class="styles.crumbs">
-        <PynPage :wide="wide"><PynBreadcrumbs :items="breadcrumbs" /></PynPage>
-      </div>
-      <PynPage :wide="wide" :class="styles.content"><slot /></PynPage>
+    <main :id="mainId" tabindex="-1" :class="[styles.main, flush && styles.flush]">
+      <slot v-if="flush" />
+      <template v-else>
+        <div v-if="breadcrumbs && breadcrumbs.length > 1" :class="styles.crumbs">
+          <PynPage :wide="wide"><PynBreadcrumbs :items="breadcrumbs" /></PynPage>
+        </div>
+        <PynPage :wide="wide" :class="styles.content"><slot /></PynPage>
+      </template>
     </main>
     <div v-if="$slots.footer" :class="styles.footer"><slot name="footer" /></div>
   </div>

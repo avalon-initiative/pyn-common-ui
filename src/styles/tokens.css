@@ -104,6 +104,10 @@
   --pyn-text-lg: 1.25rem;
   --pyn-text-xl: 1.5rem;
   --pyn-text-display: 2rem;
+
+  /* Public page headings: they grow with the viewport below. */
+  --pyn-text-hero: 2.5rem;
+  --pyn-text-section: 1.875rem;
   --pyn-leading-body: 1.5;
   --pyn-leading-tight: 1.25;
   --pyn-control-sm: 1.75rem;
@@ -117,9 +121,17 @@
   --pyn-form-max: 40rem;
 }
 
+@media (min-width: 40.0625rem) {
+  :root {
+    --pyn-text-hero: 3rem;
+  }
+}
+
 @media (min-width: 63.25rem) {
   :root {
     --pyn-page-gutter: 1.5rem;
+    --pyn-text-hero: 4rem;
+    --pyn-text-section: 2rem;
   }
 }
 

@@ -1,0 +1,43 @@
+@use 'mixins' as m;
+
+// In the page flow under the top bar; it never overlays content.
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pyn-space-3);
+  padding: var(--pyn-space-2) var(--pyn-page-gutter);
+  color: var(--pyn-text);
+  background: var(--pyn-accent-bg);
+  border-bottom: 1px solid color-mix(in srgb, var(--pyn-accent) 40%, transparent);
+  font-size: var(--pyn-text-sm);
+}
+
+.text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pyn-space-1) var(--pyn-space-2);
+  margin: 0;
+  text-align: center;
+}
+
+.label {
+  @include m.label;
+  color: var(--pyn-on-accent);
+  background: var(--pyn-done-fill);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.link {
+  @include m.accent-link;
+  text-decoration: underline;
+}
+
+.dismiss {
+  margin: 0;
+
+  @include m.touch-target($square: true);
+}

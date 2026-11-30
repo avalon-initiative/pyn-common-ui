@@ -1,0 +1,165 @@
+@use 'mixins' as m;
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+  padding: var(--pyn-space-6);
+  background: var(--pyn-surface);
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius-lg);
+  box-shadow: var(--pyn-shadow-resting);
+}
+
+.featured {
+  border-color: var(--pyn-accent);
+  box-shadow:
+    0 0 0 1px var(--pyn-accent),
+    var(--pyn-shadow-floating);
+}
+
+.tag {
+  @include m.label;
+  position: absolute;
+  top: calc(-1 * var(--pyn-space-3));
+  left: var(--pyn-space-6);
+}
+
+// The accent tint is translucent, so it sits on an opaque surface where it crosses the border.
+.featuredTag {
+  color: var(--pyn-accent);
+  background: linear-gradient(var(--pyn-accent-bg), var(--pyn-accent-bg)), var(--pyn-surface);
+  border-color: color-mix(in srgb, var(--pyn-accent) 40%, transparent);
+}
+
+.offerTag {
+  color: var(--pyn-on-accent);
+  background: var(--pyn-done-fill);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--pyn-text-xl);
+  line-height: var(--pyn-leading-tight);
+}
+
+.audience {
+  margin: 0;
+  color: var(--pyn-text-muted);
+
+  // Two lines reserved side by side, so the prices of a row of cards line up.
+  @media (min-width: 52rem) {
+    min-height: 3em;
+  }
+}
+
+.price {
+  min-height: 3.5rem;
+}
+
+.unavailable {
+  margin: 0;
+  color: var(--pyn-text-muted);
+}
+
+.offer {
+  margin: 0;
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-xs);
+}
+
+.action {
+  width: 100%;
+  text-decoration: none;
+}
+
+.primary {
+  @include m.button-primary;
+  align-self: stretch;
+}
+
+.secondary {
+  @include m.button;
+
+  &:disabled {
+    color: var(--pyn-text-muted);
+    opacity: 1;
+    cursor: default;
+  }
+}
+
+.features {
+  display: grid;
+  gap: var(--pyn-space-2);
+  padding-top: var(--pyn-space-4);
+  border-top: 1px solid var(--pyn-border);
+}
+
+.lead {
+  margin: 0;
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-sm);
+  font-weight: 600;
+}
+
+.list {
+  display: grid;
+  gap: var(--pyn-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  align-items: baseline;
+  gap: var(--pyn-space-2);
+}
+
+.check {
+  flex: none;
+  color: var(--pyn-success);
+  transform: translateY(0.15em);
+}
+
+.loading {
+  min-height: 26rem;
+}
+
+.bones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+}
+
+.bone {
+  @include m.skeleton;
+  height: 0.875rem;
+}
+
+.boneTitle {
+  width: 40%;
+  height: 1.5rem;
+}
+
+.bonePrice {
+  width: 60%;
+  height: 2.5rem;
+}
+
+.boneAction {
+  height: var(--pyn-control-md);
+}
+
+.hidden {
+  @include m.visually-hidden;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}

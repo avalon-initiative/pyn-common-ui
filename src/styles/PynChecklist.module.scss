@@ -1,0 +1,19 @@
+.list {
+  display: grid;
+  gap: var(--pyn-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--pyn-space-2);
+}
+
+.icon {
+  flex: none;
+  color: var(--pyn-success);
+  transform: translateY(0.15em);
+}

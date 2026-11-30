@@ -1,0 +1,87 @@
+@use 'mixins' as m;
+
+.group {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.hiddenLegend {
+  @include m.visually-hidden;
+}
+
+.track {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: var(--pyn-space-1);
+  background: var(--pyn-bg-subtle);
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius-pill);
+}
+
+.option {
+  position: relative;
+  display: inline-flex;
+}
+
+// The native radio covers its segment, so clicks, arrows and Space work as usual.
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  min-height: var(--pyn-control-md);
+  padding: 0 var(--pyn-space-4);
+  color: var(--pyn-text);
+  border-radius: var(--pyn-radius-pill);
+  font-weight: 500;
+  pointer-events: none;
+
+  @include m.touch-target;
+
+  .input:hover + & {
+    background: var(--pyn-hover);
+  }
+
+  .input:checked + & {
+    background: var(--pyn-surface);
+    box-shadow: 0 0 0 1px var(--pyn-border);
+    font-weight: 600;
+  }
+
+  .input:focus-visible + & {
+    outline: 2px solid var(--pyn-focus);
+    outline-offset: 2px;
+  }
+
+  // Forced colors drop backgrounds and shadows; an outline keeps the choice visible.
+  @media (forced-colors: active) {
+    .input:checked + & {
+      outline: 2px solid;
+    }
+  }
+}
+
+.note {
+  color: var(--pyn-success);
+  font-size: var(--pyn-text-xs);
+  font-weight: 600;
+}

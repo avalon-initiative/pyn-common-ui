@@ -1,0 +1,57 @@
+@use 'mixins' as m;
+
+.faq {
+  max-width: 52rem;
+  border-top: 1px solid var(--pyn-border);
+}
+
+.item {
+  border-bottom: 1px solid var(--pyn-border);
+}
+
+.question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pyn-space-4);
+  min-height: var(--pyn-control-touch);
+  padding: var(--pyn-space-3) 0;
+  font-size: var(--pyn-text-md);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  @include m.focus-ring;
+}
+
+.chevron {
+  flex: none;
+  color: var(--pyn-text-muted);
+  transition: transform 120ms ease;
+
+  .item[open] & {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.answer {
+  max-width: 44rem;
+  padding: 0 0 var(--pyn-space-4);
+  color: var(--pyn-text-muted);
+
+  p {
+    margin: 0 0 var(--pyn-space-2);
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+}

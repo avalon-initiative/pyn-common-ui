@@ -761,3 +761,30 @@ export { default as PynTagsPage } from './components/PynTagsPage.vue'
 export { default as PynTagDialog } from './components/PynTagDialog.vue'
 export { filterTags, isCommitId, shortCommit, tagNameProblem } from './state/tags.state'
 export type { NewTag, RefKind, TagItem, TagOption } from './types/tag.types'
+export { default as PynSiteFooter } from './components/PynSiteFooter.vue'
+export { default as PynBanner } from './components/PynBanner.vue'
+export { default as PynHero } from './components/PynHero.vue'
+export { default as PynFeatureSection } from './components/PynFeatureSection.vue'
+export { default as PynChecklist } from './components/PynChecklist.vue'
+export { default as PynSegmentedControl } from './components/PynSegmentedControl.vue'
+export { default as PynPrice } from './components/PynPrice.vue'
+export { default as PynPlanCard } from './components/PynPlanCard.vue'
+export { default as PynPlanGrid } from './components/PynPlanGrid.vue'
+export { default as PynComparisonTable } from './components/PynComparisonTable.vue'
+export { default as PynFaq } from './components/PynFaq.vue'
+export type {
+  ComparisonColumn,
+  ComparisonGroup,
+  ComparisonRow,
+  ComparisonValue,
+  FaqItem,
+  PlanAction,
+  PlanCardState,
+  PlanPrice,
+  PlanTag,
+  PlanTagTone,
+  PublicHeadingLevel,
+  SegmentOption,
+  SiteFooterColumn,
+  SiteFooterLink,
+} from './types/public-page.types'

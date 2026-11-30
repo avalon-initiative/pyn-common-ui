@@ -1,0 +1,75 @@
+@use 'mixins' as m;
+
+.footer {
+  background: var(--pyn-bg-subtle);
+  border-top: 1px solid var(--pyn-border);
+  font-size: var(--pyn-text-sm);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--pyn-space-8);
+  padding-block: var(--pyn-space-10);
+}
+
+.brand {
+  color: var(--pyn-text);
+  font-family: var(--pyn-font-display);
+  font-size: var(--pyn-text-lg);
+  font-variant-ligatures: var(--pyn-display-ligatures);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: var(--pyn-leading-tight);
+  text-decoration: none;
+
+  @include m.focus-ring;
+}
+
+.tagline {
+  max-width: 16rem;
+  margin: var(--pyn-space-2) 0 0;
+  color: var(--pyn-text-muted);
+}
+
+.title {
+  margin: 0 0 var(--pyn-space-2);
+  font-family: var(--pyn-font);
+  font-size: var(--pyn-text-sm);
+  font-weight: 600;
+}
+
+.links {
+  display: grid;
+  gap: var(--pyn-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  color: var(--pyn-text-muted);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--pyn-accent);
+    text-decoration: underline;
+  }
+
+  @include m.focus-ring;
+  @include m.touch-target($display: inline-flex);
+}
+
+.bottom {
+  border-top: 1px solid var(--pyn-border);
+}
+
+.bottomRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--pyn-space-2) var(--pyn-space-4);
+  padding-block: var(--pyn-space-3);
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-xs);
+}

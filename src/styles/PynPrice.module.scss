@@ -1,0 +1,43 @@
+@use 'mixins' as m;
+
+.price {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-1);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--pyn-space-1) var(--pyn-space-2);
+  margin: 0;
+}
+
+.amount {
+  font-family: var(--pyn-font-display);
+  font-size: var(--pyn-text-display);
+  font-variant-ligatures: var(--pyn-display-ligatures);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.regular {
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-lg);
+}
+
+.unit {
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-sm);
+}
+
+.note {
+  margin: 0;
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-xs);
+}
+
+.hidden {
+  @include m.visually-hidden;
+}

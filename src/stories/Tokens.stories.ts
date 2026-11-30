@@ -27,7 +27,7 @@ const colors = [
   'syntax-name',
 ]
 const spaces = [1, 2, 3, 4, 6, 8]
-const sizes = ['xs', 'sm', 'base', 'md', 'lg', 'xl']
+const sizes = ['xs', 'sm', 'base', 'md', 'lg', 'xl', 'display', 'section', 'hero']
 
 const meta: Meta = { title: 'Foundation/Tokens' }
 export default meta
