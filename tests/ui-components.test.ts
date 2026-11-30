@@ -199,6 +199,7 @@ import { accounts, adminAccounts } from '../src/stories/admin-data'
 import { invitations, roles, targets } from '../src/stories/server-invitation-data'
 import { emptyStatus, notices, status as twoFactorStatus } from '../src/stories/two-factor-data'
 import { codeText, fileEntry, imageSrc, lockedEntry, readmeText } from '../src/stories/file-data'
+import { signInToken } from '../src/stories/token-data'
 import {
   orgInvitations,
   orgMembers,
@@ -3446,6 +3447,13 @@ describe('PynTokens', () => {
     expect(w.findAll('button').filter((b) => b.text() === 'Revoke')).toHaveLength(1)
   })
 
+  it('names the pyn login token once', () => {
+    const w = mount(PynTokens, { props: { tokens: [signInToken], ...tokenProps } })
+    expect(w.find('strong').text()).toBe('pyn login')
+    expect(w.text()).toContain('(command-line sign-in)')
+    expect(w.text()).not.toContain('sign-in · sign-in')
+  })
+
   it('says so when there are no tokens', () => {
     const w = mount(PynTokens, { props: { tokens: [], ...tokenProps } })
     expect(w.text()).toContain('No tokens yet')
@@ -3487,6 +3495,21 @@ describe('PynTokenForm', () => {
     const w = mount(PynTokenForm, { props: tokenProps })
     expect(w.text()).toContain('30 days (Dec 18 2026) (default)')
     expect(w.text()).toContain('Expires Dec 18 2026.')
+  })
+
+  it('starts every permission at No access and metadata at Read', async () => {
+    const w = mount(PynTokenForm, { props: tokenProps })
+    await radio(w, 'all').setValue(true)
+    const selects = w.findAll<HTMLSelectElement>('fieldset select')
+    expect(selects.length).toBeGreaterThan(1)
+    for (const s of selects) {
+      const shown = s.element.options[s.element.selectedIndex]?.text.trim()
+      expect(shown).toBe(s.attributes('id')?.endsWith('metadata') ? 'Read' : 'No access')
+    }
+    await w.findAll('select')[0].setValue('acme')
+    for (const s of w.findAll<HTMLSelectElement>('fieldset select')) {
+      expect(s.element.selectedIndex).toBe(0)
+    }
   })
 
   it('warns on a token that never expires', async () => {
