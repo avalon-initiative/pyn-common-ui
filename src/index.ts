@@ -402,6 +402,7 @@ export {
 } from './state/account.state'
 export { splitPath, groupByTopLevel, MODE_HINTS, rowTime } from './state/files.state'
 export {
+  activityAction,
   activityVerb,
   ancestorFolders,
   breadcrumbs,

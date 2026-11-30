@@ -57,6 +57,12 @@ const VERBS: Record<string, string> = {
 
 export const activityVerb = (e: ActivityEntry) => VERBS[e.action] ?? e.action
 
+/** The verb as shown: capitalised when there is no actor to lead the sentence. */
+export function activityAction(e: ActivityEntry): string {
+  const verb = activityVerb(e)
+  return e.actor ? verb : verb.charAt(0).toUpperCase() + verb.slice(1)
+}
+
 /** Folders before files, each group keeping the server's order. */
 export const foldersFirst = (entries: TreeEntry[]): TreeEntry[] => [
   ...entries.filter((e) => e.kind === 'folder'),

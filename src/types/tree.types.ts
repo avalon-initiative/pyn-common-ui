@@ -38,7 +38,8 @@ export interface TreeListing {
 export interface ActivityEntry {
   id: number
   at: string
-  actor: string
+  /** Left out when the viewer may not see who acted. */
+  actor?: string | null
   /** The account's current name when it was renamed. */
   actor_current?: string | null
   actor_public?: PublicIdentity | null

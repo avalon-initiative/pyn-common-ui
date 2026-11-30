@@ -16,3 +16,14 @@ export const MorePages: Story = { args: { hasMore: true } }
 export const LoadingMore: Story = { args: { hasMore: true, busy: true } }
 export const Loading: Story = { args: { loading: true } }
 export const Failed: Story = { args: { error: 'Could not load recent activity.' } }
+/** A public repository hides the actors from outsiders. */
+export const Nameless: Story = {
+  args: {
+    entries: repoActivity.map((e) => ({
+      ...e,
+      actor: undefined,
+      actor_current: undefined,
+      actor_public: undefined,
+    })),
+  },
+}

@@ -28,3 +28,14 @@ export const WithIdentities: Story = {
     ),
   },
 }
+/** A public repository hides the actors from outsiders. */
+export const Nameless: Story = {
+  args: {
+    entries: summary.activity.map((e) => ({
+      ...e,
+      actor: undefined,
+      actor_current: undefined,
+      actor_public: undefined,
+    })),
+  },
+}

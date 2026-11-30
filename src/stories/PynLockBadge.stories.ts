@@ -26,3 +26,5 @@ export const ExpiredReadsAsAvailable: Story = { args: { lock: lock('bob', -5) } 
 export const LockedWithIdentity: Story = {
   args: { lock: { ...lock('bob', 222), identity: bobIdentity } },
 }
+/** A public repository hides the holder from outsiders. */
+export const LockedNameless: Story = { args: { lock: { ...lock('bob', 222), owner: undefined } } }

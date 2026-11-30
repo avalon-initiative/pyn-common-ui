@@ -23,6 +23,6 @@ export function lockState(
   if (!lock) return 'available'
   const left = new Date(lock.expires_at).getTime() - now.getTime()
   if (left <= 0) return 'available'
-  if (lock.owner === me) return 'mine'
+  if (me && lock.owner === me) return 'mine'
   return left < EXPIRING_SOON_MS ? 'expiring' : 'locked'
 }

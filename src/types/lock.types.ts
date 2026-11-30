@@ -3,7 +3,8 @@ import type { PublicIdentity } from './profile.types'
 /** Mirrors the server's `Lock`. */
 export interface LockInfo {
   path: string
-  owner: string
+  /** The holder; left out when the viewer may not see who holds it. */
+  owner?: string | null
   identity?: PublicIdentity | null
   acquired_at: string
   expires_at: string

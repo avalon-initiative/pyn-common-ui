@@ -19,7 +19,7 @@ const state = computed(() => lockState(props.lock, props.me, at.value))
 const held = computed(() => state.value === 'locked' || state.value === 'expiring')
 const label = computed(() => {
   if (state.value === 'available') return 'Available'
-  return state.value === 'mine' ? 'You' : props.lock!.owner
+  return state.value === 'mine' ? 'You' : props.lock!.owner || 'Locked'
 })
 const lease = computed(() =>
   state.value === 'available' ? '' : formatLease(props.lock!.expires_at, at.value),
@@ -30,7 +30,7 @@ const lease = computed(() =>
   <span :class="[styles.badge, styles[state]]" :data-state="state">
     <PynLockIcon :class="styles.icon" :open="state === 'available'" />
     <span>
-      <PynPerson v-if="held" :name="lock!.owner" :identity="lock!.identity" />
+      <PynPerson v-if="held && lock!.owner" :name="lock!.owner" :identity="lock!.identity" />
       <template v-else>{{ label }}</template>
     </span>
     <span v-if="lease" :class="styles.lease">{{ lease }}</span>
