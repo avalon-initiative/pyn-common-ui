@@ -193,6 +193,8 @@ import {
   ungrantedTeams,
   validExpiry,
   auditTimeLabel,
+  auditActionLabel,
+  splitAuditIds,
   formatDateTime,
 } from '../src'
 import type { SetupForm } from '../src'
@@ -200,6 +202,7 @@ import { accounts, adminAccounts } from '../src/stories/admin-data'
 import { invitations, roles, targets } from '../src/stories/server-invitation-data'
 import { emptyStatus, notices, status as twoFactorStatus } from '../src/stories/two-factor-data'
 import { codeText, fileEntry, imageSrc, lockedEntry, readmeText } from '../src/stories/file-data'
+import { signInToken } from '../src/stories/token-data'
 import {
   orgInvitations,
   orgMembers,
@@ -1970,9 +1973,9 @@ describe('PynAudit', () => {
         hasMore: true,
       },
     })
-    expect(w.text()).toContain('repo_created')
+    expect(w.find('[data-action=repo_created]').text()).toBe('Repo created')
     expect(w.findAll('option').map((o) => o.text())).toEqual(
-      expect.arrayContaining(['repo_created', 'repo_updated', 'repo_deleted']),
+      expect.arrayContaining(['Repo created', 'Repo updated', 'Repo deleted', 'Branch created']),
     )
     await w.find('select').setValue('repo_updated')
     await w.find('form').trigger('submit')
@@ -1982,6 +1985,35 @@ describe('PynAudit', () => {
       .find((b) => b.text().startsWith('Load older'))!
       .trigger('click')
     expect(w.emitted('more')).toHaveLength(1)
+  })
+
+  it('separates the action label from the path and keeps the code as its title', () => {
+    const e = { ...entries[0], action: 'force_unlock', path: 'levels/forest.blend', detail: '' }
+    const w = mount(PynAudit, { props: { entries: [e], plain: true } })
+    const action = w.find('[data-action=force_unlock]')
+    expect(action.text()).toBe('Force released')
+    expect(action.attributes('title')).toBe('force_unlock')
+    expect(w.find('code').text()).toBe('levels/forest.blend')
+    expect(w.text()).not.toContain('force_unlocklevels')
+  })
+
+  it('labels audit actions', () => {
+    expect(auditActionLabel('checkout')).toBe('Locked')
+    expect(auditActionLabel('checkin')).toBe('Checked in')
+    expect(auditActionLabel('release')).toBe('Released')
+    expect(auditActionLabel('branch_created')).toBe('Branch created')
+    expect(auditActionLabel('Member added directly')).toBe('Member added directly')
+  })
+
+  it('shortens object ids and keeps the full id on hover', () => {
+    const id = 'ab12'.repeat(16)
+    const e = { ...entries[0], action: 'branch_created', detail: `main at ${id}` }
+    const w = mount(PynAudit, { props: { entries: [e], plain: true } })
+    const code = w.find(`code[title="${id}"]`)
+    expect(code.text()).toBe(id.slice(0, 10))
+    expect(w.text()).toContain(`main at ${id.slice(0, 10)}`)
+    expect(w.text()).not.toContain(id)
+    expect(splitAuditIds('short abc123 stays')).toEqual([{ text: 'short abc123 stays' }])
   })
 
   it('shows only the subject of a multi-paragraph detail', () => {
@@ -2311,6 +2343,17 @@ describe('PynOrgMembers', () => {
         .find('[role=status]')
         .exists(),
     ).toBe(false)
+  })
+
+  it('lays every row out in the same name, role and action columns under a header', async () => {
+    const w = mount(PynOrgMembers, { props })
+    expect(w.find('[aria-hidden=true]').text()).toMatch(/Member\s*Role\s*Actions/)
+    const rows = w.findAll('li')
+    expect(rows).toHaveLength(orgMembers.length)
+    for (const row of rows) expect(row.element.children).toHaveLength(3)
+    await buttons(w, 'Remove')[0].trigger('click')
+    expect(rows[1].find('form').exists()).toBe(true)
+    expect(rows[1].find('select').exists()).toBe(true)
   })
 
   it('lets an owner add a member with a role', async () => {
@@ -3447,6 +3490,13 @@ describe('PynTokens', () => {
     expect(w.findAll('button').filter((b) => b.text() === 'Revoke')).toHaveLength(1)
   })
 
+  it('names the pyn login token once', () => {
+    const w = mount(PynTokens, { props: { tokens: [signInToken], ...tokenProps } })
+    expect(w.find('strong').text()).toBe('pyn login')
+    expect(w.text()).toContain('(command-line sign-in)')
+    expect(w.text()).not.toContain('sign-in · sign-in')
+  })
+
   it('says so when there are no tokens', () => {
     const w = mount(PynTokens, { props: { tokens: [], ...tokenProps } })
     expect(w.text()).toContain('No tokens yet')
@@ -3488,6 +3538,21 @@ describe('PynTokenForm', () => {
     const w = mount(PynTokenForm, { props: tokenProps })
     expect(w.text()).toContain('30 days (Dec 18 2026) (default)')
     expect(w.text()).toContain('Expires Dec 18 2026.')
+  })
+
+  it('starts every permission at No access and metadata at Read', async () => {
+    const w = mount(PynTokenForm, { props: tokenProps })
+    await radio(w, 'all').setValue(true)
+    const selects = w.findAll<HTMLSelectElement>('fieldset select')
+    expect(selects.length).toBeGreaterThan(1)
+    for (const s of selects) {
+      const shown = s.element.options[s.element.selectedIndex]?.text.trim()
+      expect(shown).toBe(s.attributes('id')?.endsWith('metadata') ? 'Read' : 'No access')
+    }
+    await w.findAll('select')[0].setValue('acme')
+    for (const s of w.findAll<HTMLSelectElement>('fieldset select')) {
+      expect(s.element.selectedIndex).toBe(0)
+    }
   })
 
   it('warns on a token that never expires', async () => {
@@ -5044,14 +5109,14 @@ describe('PynTotpEnrolment', () => {
   const copyButton = (w: ReturnType<typeof mount>) =>
     w.findAll('button').find((b) => b.text() === 'Copy key')!
 
-  it('shows the QR code and hides the key text by default', () => {
+  it('shows the QR code and the setup key as grouped text', () => {
     const w = mount(PynTotpEnrolment, { props: { enrolment } })
     expect(w.find('svg').exists()).toBe(true)
-    expect(w.text()).not.toContain('JBSW')
-    expect(w.find('code').exists()).toBe(false)
+    expect(w.text()).toContain("Can't scan?")
+    expect(w.find('[data-setup-key]').text()).toBe('JBSW Y3DP EHPK 3PXP')
   })
 
-  it('copies the key with the clipboard API and keeps it hidden', async () => {
+  it('copies the key without spaces using the clipboard API', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     const w = mount(PynTotpEnrolment, { props: { enrolment } })
@@ -5059,7 +5124,6 @@ describe('PynTotpEnrolment', () => {
     await flushPromises()
     expect(writeText).toHaveBeenCalledWith('JBSWY3DPEHPK3PXP')
     expect(w.text()).toContain('Copied')
-    expect(w.find('code').exists()).toBe(false)
     vi.unstubAllGlobals()
   })
 
@@ -5072,19 +5136,18 @@ describe('PynTotpEnrolment', () => {
     await flushPromises()
     expect(exec).toHaveBeenCalledWith('copy')
     expect(w.text()).toContain('Copied')
-    expect(w.find('code').exists()).toBe(false)
     expect(document.querySelector('textarea')).toBeNull()
     vi.unstubAllGlobals()
   })
 
-  it('reveals the key and says so when copying fails', async () => {
+  it('says so when copying fails and keeps the key on screen', async () => {
     vi.stubGlobal('navigator', {})
     document.execCommand = vi.fn().mockReturnValue(false)
     const w = mount(PynTotpEnrolment, { props: { enrolment } })
     await copyButton(w).trigger('click')
     await flushPromises()
     expect(w.find('[role="status"]').text()).toContain('Could not copy')
-    expect(w.find('code').text()).toBe('JBSW Y3DP EHPK 3PXP')
+    expect(w.find('[data-setup-key]').text()).toBe('JBSW Y3DP EHPK 3PXP')
     vi.unstubAllGlobals()
   })
 
@@ -5219,7 +5282,18 @@ describe('PynPasskeys', () => {
     expect(w.text()).toContain('Added Oct 08 2026')
     expect(w.text()).toContain('never used')
     expect(w.text()).toContain('Can be synced')
-    expect(w.text()).toContain('usb, nfc')
+    expect(w.find('[data-transports]').text()).toBe('Connections: USB, NFC')
+  })
+
+  it('names every WebAuthn transport readably', () => {
+    const key = { ...passkeys[0], transports: ['internal', 'hybrid', 'ble', 'smart-card', 'x'] }
+    const w = mount(PynPasskeys, { props: { passkeys: [key], available: true } })
+    expect(w.find('[data-transports]').text()).toBe(
+      'Connections: Built into this device, Hybrid (phone), Bluetooth, Smart card, x',
+    )
+    const one = { ...passkeys[0], transports: ['internal'] }
+    const w1 = mount(PynPasskeys, { props: { passkeys: [one], available: true } })
+    expect(w1.find('[data-transports]').text()).toBe('Connection: Built into this device')
   })
 
   it('emits add, rename and remove', async () => {
@@ -5724,6 +5798,32 @@ describe('PynSecondFactor alternatives and hints', () => {
   it('disables every alternative while busy', () => {
     const w = mount(PynSecondFactor, { props: { passkeys: true, busy: true } })
     for (const b of w.findAll('section button')) expect(b.attributes('disabled')).toBeDefined()
+  })
+
+  it('offers only the methods the account holds', () => {
+    const w = mount(PynSecondFactor, { props: { methods: ['totp', 'recovery'], passkeys: true } })
+    expect(w.text()).not.toContain('Use a passkey')
+    expect(w.findAll('section button').map((b) => b.text())).toEqual(['Use a recovery code'])
+  })
+
+  it('starts on the passkey for a passkey-only account', async () => {
+    const w = mount(PynSecondFactor, { props: { methods: ['passkey', 'recovery'] } })
+    expect(w.find('input').exists()).toBe(false)
+    expect(w.text()).not.toContain('Use an authenticator code')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Use a passkey')!
+      .trigger('click')
+    expect(w.emitted('passkey')).toHaveLength(1)
+    await w.find('section button').trigger('click')
+    await w.find('input').setValue('aaaa-bbbb')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('submit')?.[0]).toEqual([{ kind: 'recovery', code: 'aaaa-bbbb' }])
+  })
+
+  it('hides the alternatives when there are none', () => {
+    const w = mount(PynSecondFactor, { props: { methods: ['totp'] } })
+    expect(w.find('section').exists()).toBe(false)
   })
 })
 

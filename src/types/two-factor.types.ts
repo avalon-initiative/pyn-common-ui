@@ -19,6 +19,9 @@ export interface TotpEnrolment {
 
 export type SecondFactorKind = 'totp' | 'recovery'
 
+/** A way the account can pass the second step. */
+export type SecondFactorMethod = 'totp' | 'passkey' | 'recovery'
+
 export interface SecondFactorForm {
   kind: SecondFactorKind
   code: string

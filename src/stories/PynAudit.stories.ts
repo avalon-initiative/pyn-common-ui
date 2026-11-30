@@ -46,6 +46,53 @@ const entries = [
   },
 ]
 
+export const LockActivity: Story = {
+  args: {
+    filter,
+    entries: [
+      {
+        id: 5,
+        at: '2026-11-30T09:40:00Z',
+        actor: 'alice',
+        action: 'branch_created',
+        detail: `lighting at ${'3f9c0d5b7a1e48d2'.repeat(4)}`,
+      },
+      {
+        id: 4,
+        at: '2026-11-30T09:30:00Z',
+        actor: 'root',
+        action: 'force_unlock',
+        detail: 'held by bob',
+        path: 'levels/forest.blend',
+      },
+      {
+        id: 3,
+        at: '2026-11-30T09:20:00Z',
+        actor: 'bob',
+        action: 'checkin',
+        detail: 'Repaint the sky',
+        path: 'art/sky.png',
+      },
+      {
+        id: 2,
+        at: '2026-11-30T09:10:00Z',
+        actor: 'bob',
+        action: 'checkout',
+        detail: 'lease 8h',
+        path: 'levels/cave.blend',
+      },
+      {
+        id: 1,
+        at: '2026-11-30T09:00:00Z',
+        actor: 'bob',
+        action: 'release',
+        detail: '',
+        path: 'art/sky.png',
+      },
+    ],
+  },
+}
+
 export const Events: Story = { args: { entries, filter, hasMore: true } }
 export const Empty: Story = {
   args: { entries: [], filter: { ...filter, actor: 'zed' } },

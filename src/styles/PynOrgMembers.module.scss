@@ -6,18 +6,77 @@
   gap: var(--pyn-space-3);
 }
 
+.box {
+  @include m.flat-box;
+}
+
+// Shared by the header and every row so the role and action columns line up.
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9rem 6.5rem;
+  align-items: center;
+  gap: var(--pyn-space-2) var(--pyn-space-4);
+  padding: var(--pyn-row-padding-block, var(--pyn-space-2)) var(--pyn-space-4);
+
+  @include m.narrow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.head {
+  color: var(--pyn-text-muted);
+  background: var(--pyn-surface-raised);
+  border-bottom: 1px solid var(--pyn-border);
+  font-size: var(--pyn-text-sm);
+  font-weight: 600;
+
+  @include m.narrow {
+    display: none;
+  }
+}
+
 .list {
-  @include m.list;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .item {
-  @include m.item;
+  min-height: var(--pyn-row-height);
+  box-sizing: border-box;
+
+  & + & {
+    border-top: 1px solid var(--pyn-border);
+  }
 }
 
-.actions,
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  @include m.narrow {
+    grid-column: 1 / -1;
+  }
+}
+
+.role .input {
+  width: 100%;
+
+  @include m.narrow {
+    width: auto;
+  }
+}
+
+.role,
+.action {
+  display: flex;
+  min-width: 0;
+}
+
 .confirm {
   display: flex;
   flex-wrap: wrap;
+  grid-column: 1 / -1;
   align-items: center;
   gap: var(--pyn-space-2);
 }
