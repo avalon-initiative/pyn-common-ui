@@ -47,6 +47,7 @@
   font-size: var(--pyn-text-xs);
   font-weight: 500;
   line-height: 1.5rem;
+  overflow-wrap: anywhere;
 }
 
 .none {
@@ -124,9 +125,12 @@
   display: inline-flex;
   align-items: center;
   gap: var(--pyn-space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .dot {
+  flex-shrink: 0;
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
