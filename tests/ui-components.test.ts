@@ -2312,6 +2312,17 @@ describe('PynOrgMembers', () => {
     ).toBe(false)
   })
 
+  it('lays every row out in the same name, role and action columns under a header', async () => {
+    const w = mount(PynOrgMembers, { props })
+    expect(w.find('[aria-hidden=true]').text()).toMatch(/Member\s*Role\s*Actions/)
+    const rows = w.findAll('li')
+    expect(rows).toHaveLength(orgMembers.length)
+    for (const row of rows) expect(row.element.children).toHaveLength(3)
+    await buttons(w, 'Remove')[0].trigger('click')
+    expect(rows[1].find('form').exists()).toBe(true)
+    expect(rows[1].find('select').exists()).toBe(true)
+  })
+
   it('lets an owner add a member with a role', async () => {
     const w = mount(PynOrgMembers, { props: { ...props, adding: true } })
     const form = w.findAll('form').at(-1)!
