@@ -1,6 +1,7 @@
 // Component render tests for every exported component. Run with `make test`.
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
 import { copyText } from '../src/utils/copy'
 import { PYN_ICON_PACK } from '../src/state/icon-pack.state'
 import {
@@ -4107,13 +4108,20 @@ describe('PynWebhookDeliveries', () => {
   it('renders a captioned table with next attempt for pending only', () => {
     const w = mountIt()
     expect(w.find('caption').text()).toBe('Webhook deliveries')
+    expect(w.findAll('thead th').map((t) => t.text())).toEqual([
+      'Status',
+      'Response',
+      'Time',
+      'Actions',
+    ])
     const rows = w.findAll('tbody tr')
     expect(rows).toHaveLength(3)
-    expect(rows[0].findAll('td')[2].text()).toContain('2026')
-    expect(rows[1].findAll('td')[2].text()).toBe('')
-    expect(rows[0].findAll('td')[3].text()).toBe('503')
-    expect(rows[1].text()).toContain('Failed')
-    expect(rows[2].text()).toContain('Delivered')
+    expect(rows[0].find('[data-next]').text()).toContain('2026')
+    expect(rows[1].find('[data-next]').exists()).toBe(false)
+    expect(rows[0].find('[data-code]').text()).toBe('503')
+    expect(rows[0].find('[data-attempts]').text()).toMatch(/attempts?$/)
+    expect(rows[1].find('[data-finished]').text()).toContain('Failed')
+    expect(rows[2].find('[data-finished]').text()).toContain('Delivered')
     w.unmount()
   })
 
@@ -4138,7 +4146,7 @@ describe('PynWebhookDeliveries', () => {
   it('hides redeliver unless allowed', () => {
     const w = mountIt({ canRedeliver: false })
     expect(w.text()).not.toContain('Redeliver')
-    expect(w.findAll('th')).toHaveLength(7)
+    expect(w.findAll('th')).toHaveLength(3)
     w.unmount()
   })
 
@@ -4321,7 +4329,8 @@ describe('PynWebhooks', () => {
     expect(rows[0].text()).toContain('Enabled')
     expect(rows[1].text()).toContain('all events')
     expect(rows[1].text()).toContain('Disabled')
-    expect(rows[1].findAll('td')[3].text()).toBe('2')
+    expect(rows[1].findAll('td')[3].text()).toBe('2 secrets')
+    expect(rows[0].findAll('td')[3].text()).toBe('1 secret')
     expect(rows[0].attributes('aria-current')).toBeUndefined()
     expect(rows[1].attributes('aria-current')).toBe('true')
   })
@@ -4331,6 +4340,17 @@ describe('PynWebhooks', () => {
     await w.findAll('tbody tr')[0].trigger('click')
     await w.findAll('tbody tr')[1].find('button').trigger('click')
     expect(w.emitted('select')).toEqual([[1], [2]])
+  })
+
+  it('titles the section unless the page header already does', () => {
+    expect(
+      mount(PynWebhooks, { props: { webhooks: [] } })
+        .find('h2')
+        .text(),
+    ).toBe('Webhooks')
+    const bare = mount(PynWebhooks, { props: { webhooks: [], title: '' } })
+    expect(bare.find('h2').exists()).toBe(false)
+    expect(bare.find('button').text()).toBe('Create webhook')
   })
 
   it('emits create and shows empty, loading and error states', async () => {
@@ -4361,6 +4381,7 @@ describe('PynWebhookDetail', () => {
     expect(w.text()).toContain('https://hooks.example.com/ci')
     expect(w.text()).toContain('alice')
     expect(w.text()).toContain('encrypted')
+    expect(w.find('li strong').text()).toBe('Secret 101')
     expect(w.findComponent(PynWebhookDeliveries).exists()).toBe(true)
     expect(w.findAll('li')).toHaveLength(1)
     expect(byText(w, 'Rotate secret').attributes('disabled')).toBeUndefined()
@@ -5764,6 +5785,27 @@ describe('PynWebhookForm event types', () => {
     await fillBasics(w)
     await w.find('form').trigger('submit')
     expect(w.emitted('submit')![0][0]).toMatchObject({ event_types: ['checkin.created'] })
+    w.unmount()
+  })
+
+  it('closes only the event list on Escape inside a drawer, keeping the form', async () => {
+    const w = mount(PynDrawer, {
+      props: { open: true, title: 'New webhook' },
+      slots: { default: () => h(PynWebhookForm, { eventTypeOptions: options }) },
+      attachTo: document.body,
+    })
+    await w.find('input').setValue('CI')
+    await w.find('[role="combobox"]').trigger('click')
+    await w.find('[role="searchbox"]').trigger('keydown', { key: 'Escape' })
+    expect(w.find('[role="listbox"]').exists()).toBe(false)
+    expect(w.emitted('close')).toBeUndefined()
+    expect((w.find('input').element as HTMLInputElement).value).toBe('CI')
+    await w.find('[role="combobox"]').trigger('click')
+    await w.find('[role="combobox"]').trigger('keydown', { key: 'Escape' })
+    expect(w.find('[role="listbox"]').exists()).toBe(false)
+    expect(w.emitted('close')).toBeUndefined()
+    await w.find('input').trigger('keydown', { key: 'Escape' })
+    expect(w.emitted('close')).toHaveLength(1)
     w.unmount()
   })
 

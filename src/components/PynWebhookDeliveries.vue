@@ -2,6 +2,7 @@
 import { nextTick, ref, useId } from 'vue'
 import styles from '../styles/PynWebhookDeliveries.module.scss'
 import { formatDateTime } from '../utils/datetime'
+import { pluralize } from '../utils/plural'
 import {
   DELIVERY_STATUSES,
   ERROR_PREVIEW_LENGTH,
@@ -106,12 +107,8 @@ function onFilter(e: Event) {
         <thead>
           <tr>
             <th scope="col">Status</th>
-            <th scope="col">Attempts</th>
-            <th scope="col">Next attempt</th>
-            <th scope="col">Last code</th>
-            <th scope="col">Last error</th>
-            <th scope="col">Created</th>
-            <th scope="col">Finished</th>
+            <th scope="col">Response</th>
+            <th scope="col">Time</th>
             <th v-if="canRedeliver" scope="col"><span :class="styles.caption">Actions</span></th>
           </tr>
         </thead>
@@ -119,11 +116,10 @@ function onFilter(e: Event) {
           <tr v-for="d in deliveries" :key="d.id" :data-status="d.status">
             <td>
               <span :class="styles.status" :data-status="d.status">{{ d.status }}</span>
+              <div :class="styles.meta" data-attempts>{{ pluralize(d.attempts, 'attempt') }}</div>
             </td>
-            <td>{{ d.attempts }}</td>
-            <td>{{ d.status === 'pending' ? formatDateTime(d.next_attempt_at) : '' }}</td>
-            <td>{{ d.last_status_code ?? '' }}</td>
             <td :class="styles.errorCell">
+              <span v-if="d.last_status_code != null" data-code>{{ d.last_status_code }}</span>
               <template v-if="d.last_error">
                 <details
                   v-if="d.last_error.length > ERROR_PREVIEW_LENGTH || d.last_error.includes('\n')"
@@ -131,14 +127,17 @@ function onFilter(e: Event) {
                   <summary :title="d.last_error">{{ errorPreview(d.last_error) }}</summary>
                   <pre :class="styles.full">{{ d.last_error }}</pre>
                 </details>
-                <span v-else :title="d.last_error">{{ d.last_error }}</span>
+                <div v-else :title="d.last_error">{{ d.last_error }}</div>
               </template>
             </td>
-            <td>{{ formatDateTime(d.created_at) }}</td>
             <td>
-              <template v-if="finishedAt(d)"
-                >{{ finishedAt(d)!.label }} {{ formatDateTime(finishedAt(d)!.at) }}</template
-              >
+              <div>{{ formatDateTime(d.created_at) }}</div>
+              <div v-if="d.status === 'pending'" :class="styles.meta" data-next>
+                Next attempt {{ formatDateTime(d.next_attempt_at) }}
+              </div>
+              <div v-else-if="finishedAt(d)" :class="styles.meta" data-finished>
+                {{ finishedAt(d)!.label }} {{ formatDateTime(finishedAt(d)!.at) }}
+              </div>
             </td>
             <td v-if="canRedeliver">
               <button

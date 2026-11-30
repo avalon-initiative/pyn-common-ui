@@ -224,7 +224,7 @@ async function confirm() {
       <ul v-if="webhook.secrets.length" :class="styles.list">
         <li v-for="s in webhook.secrets" :key="s.id" :class="styles.item">
           <div>
-            <code>{{ s.id }}</code>
+            <strong>Secret {{ s.id }}</strong>
             <div :class="styles.meta">
               Created {{ formatDateTime(s.created_at) }} ·
               {{ s.encrypted ? 'encrypted' : 'not encrypted' }}

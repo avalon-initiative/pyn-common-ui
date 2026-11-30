@@ -87,7 +87,7 @@
 
 .errorCell {
   max-width: 24rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 
   summary {
     cursor: pointer;
