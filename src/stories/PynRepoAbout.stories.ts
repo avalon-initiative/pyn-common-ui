@@ -10,12 +10,24 @@ const meta: Meta<typeof PynRepoAbout> = {
 export default meta
 type Story = StoryObj<typeof PynRepoAbout>
 
-/** Topics are not supported yet, so the placeholder shows. */
 export const Default: Story = {}
+/** Blank fields are hidden entirely; only the heading stays. */
 export const Empty: Story = { args: { description: null } }
+/** The pencil beside the heading emits `edit`; the app opens `PynRepoAboutDialog`. */
+export const Editable: Story = {
+  args: {
+    canEdit: true,
+    links: [
+      { name: 'Site', url: 'https://castle-quest.example.com' },
+      { name: 'Docs', url: 'https://docs.castle-quest.example.com/' },
+    ],
+    topics: ['unreal', 'game'],
+  },
+}
+export const EditableEmpty: Story = { args: { description: null, canEdit: true } }
 export const Full: Story = {
   args: {
-    website: 'https://castle-quest.example.com',
+    links: [{ name: 'Site', url: 'https://castle-quest.example.com' }],
     topics: ['unreal', 'game', 'locking'],
     stars: 12,
     watching: 3,
@@ -31,7 +43,6 @@ export const Full: Story = {
 }
 export const ManyLanguages: Story = {
   args: {
-    topics: [],
     languages: [
       { name: 'Rust', bytes: 978000 },
       { name: 'Shell', bytes: 19000 },

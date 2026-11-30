@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
+import { ref } from 'vue'
 import PynBranchCompare from '../components/PynBranchCompare.vue'
 import PynRepoLanding from '../components/PynRepoLanding.vue'
 import PynRepoShell from '../components/PynRepoShell.vue'
@@ -72,11 +73,31 @@ export const WithAbout: Story = {
   args: {
     about: {
       description: 'An action game about a haunted castle.',
-      website: 'https://castle-quest.example.com',
+      links: [{ name: 'Site', url: 'https://castle-quest.example.com' }],
       topics: ['unreal', 'game'],
     },
     cloneCommand: 'pyn clone acme/castle-quest',
   },
+}
+
+/** The pencil beside About opens the edit dialog; the app closes it after a save. */
+export const EditAbout: Story = {
+  args: {
+    about: {
+      description: 'An action game about a haunted castle.',
+      links: [
+        { name: 'Site', url: 'https://castle-quest.example.com' },
+        { name: 'Docs', url: 'https://docs.castle-quest.example.com' },
+      ],
+      topics: ['unreal', 'game'],
+      canEdit: true,
+    },
+  },
+  render: (args) => ({
+    components: { PynRepoLanding },
+    setup: () => ({ args, editing: ref(false) }),
+    template: '<PynRepoLanding v-bind="args" v-model:about-editing="editing" />',
+  }),
 }
 
 const toolbarArgs = {
@@ -134,7 +155,7 @@ export const FullPage: Story = {
     ],
     about: {
       description: 'An action game about a haunted castle.',
-      website: 'https://castle-quest.example.com',
+      links: [{ name: 'Site', url: 'https://castle-quest.example.com' }],
       stars: 12,
       watching: 3,
       forks: 1,

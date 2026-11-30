@@ -327,19 +327,17 @@ describe('PynReadme tabs', () => {
 })
 
 describe('PynRepoAbout', () => {
-  it('shows placeholders for a missing description and topics', () => {
-    const w = make(PynRepoAbout, { props: {} })
-    expect(w.text()).toContain('No description provided')
-    expect(w.find('[data-topics-unsupported]').exists()).toBe(true)
-    expect(w.find('[aria-label="Repository activity"]').exists()).toBe(false)
+  it('hides a blank description, topics and links entirely', () => {
+    const w = make(PynRepoAbout, {
+      props: { description: '  ', topics: [], links: [{ name: ' ', url: '' }] },
+    })
+    expect(w.findAll('p, ul')).toHaveLength(0)
+    expect(w.find('[data-about-edit]').exists()).toBe(false)
   })
 
-  it('shows topics instead of the placeholder and nothing for an empty list', () => {
+  it('shows topics when given', () => {
     const w = make(PynRepoAbout, { props: { topics: ['unreal'] } })
     expect(w.find('[aria-label=Topics]').text()).toBe('unreal')
-    expect(w.find('[data-topics-unsupported]').exists()).toBe(false)
-    const none = make(PynRepoAbout, { props: { topics: [] } })
-    expect(none.find('[data-topics-unsupported]').exists()).toBe(false)
   })
 
   it('shows only the counts given, with singular units', () => {

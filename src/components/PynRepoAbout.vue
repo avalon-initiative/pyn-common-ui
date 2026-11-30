@@ -2,13 +2,14 @@
 import { computed } from 'vue'
 import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynRepoAbout.module.scss'
+import { linkLabel } from '../state/profile.state'
 import { languageShares } from '../utils/languages'
-import type { LanguageBytes } from '../types/repo.types'
+import type { LanguageBytes, RepoLink } from '../types/repo.types'
 
 const props = defineProps<{
   description?: string | null
-  website?: string | null
-  /** Omitted shows a not-supported placeholder; an empty list shows nothing. */
+  /** Shown as `<name>: <url>`; blank entries are skipped. */
+  links?: RepoLink[]
   topics?: string[]
   /** Counts shown as stars, watching and forks; each is hidden unless given. */
   stars?: number
@@ -16,9 +17,15 @@ const props = defineProps<{
   forks?: number
   /** Bytes per language; shown as a bar and a list of shares, hidden when omitted or empty. */
   languages?: LanguageBytes[]
+  /** Shows the pencil beside the heading, which emits `edit`. */
+  canEdit?: boolean
 }>()
+const emit = defineEmits<{ edit: [] }>()
 
 const shares = computed(() => languageShares(props.languages ?? []))
+const shownLinks = computed(() =>
+  (props.links ?? []).filter((l) => l.name.trim() && /^https?:\/\//i.test(l.url.trim())),
+)
 
 const counts = computed(() =>
   [
@@ -27,22 +34,39 @@ const counts = computed(() =>
     { icon: 'fork', n: props.forks, unit: (n: number) => (n === 1 ? 'fork' : 'forks') },
   ].filter((c): c is typeof c & { n: number } => c.n !== undefined),
 )
+
+// Safari does not focus a clicked button; the dialog returns focus to whatever had it.
+function edit(e: MouseEvent) {
+  ;(e.currentTarget as HTMLElement).focus()
+  emit('edit')
+}
 </script>
 
 <template>
   <section :class="styles.about" aria-label="About">
-    <h2 :class="styles.title">About</h2>
+    <div :class="styles.head">
+      <h2 :class="styles.title">About</h2>
+      <button
+        v-if="canEdit"
+        type="button"
+        :class="styles.edit"
+        aria-label="Edit repository details"
+        data-about-edit
+        @click="edit"
+      >
+        <PynIcon name="edit" />
+      </button>
+    </div>
     <p v-if="description?.trim()" :class="styles.description">{{ description }}</p>
-    <p v-else :class="styles.none">No description provided</p>
-    <a v-if="website?.trim()" :href="website" :class="styles.website" rel="noopener">{{
-      website
-    }}</a>
+    <ul v-if="shownLinks.length" :class="styles.links" aria-label="Links">
+      <li v-for="l in shownLinks" :key="l.url + l.name" :class="styles.link" data-about-link>
+        <span :class="styles.linkName">{{ l.name.trim() }}: </span>
+        <a :href="l.url.trim()" rel="noopener">{{ linkLabel(l.url.trim()) }}</a>
+      </li>
+    </ul>
     <ul v-if="topics?.length" :class="styles.topics" aria-label="Topics">
       <li v-for="t in topics" :key="t" :class="styles.topic">{{ t }}</li>
     </ul>
-    <p v-else-if="!topics" :class="styles.none" data-topics-unsupported>
-      <PynIcon name="info" />Topics: not supported yet
-    </p>
     <ul v-if="counts.length" :class="styles.counts" aria-label="Repository activity">
       <li v-for="c in counts" :key="c.icon" :class="styles.count">
         <PynIcon :name="c.icon" /><strong>{{ c.n }}</strong> {{ c.unit(c.n) }}

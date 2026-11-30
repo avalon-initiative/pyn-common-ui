@@ -1,0 +1,21 @@
+@use 'mixins' as m;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+}
+
+.error {
+  @include m.field-message;
+  margin: 0;
+}
+
+.cancel {
+  @include m.button;
+}
+
+.save {
+  @include m.button-primary;
+  align-self: auto;
+}

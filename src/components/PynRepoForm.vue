@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
+import PynRepoLinksInput from './PynRepoLinksInput.vue'
 import PynSettingsRow from './PynSettingsRow.vue'
 import PynTopicsInput from './PynTopicsInput.vue'
 import styles from '../styles/PynRepoForm.module.scss'
 import { MAX_LOCKS_MAX, MAX_LOCKS_MIN, parseLockLimit } from '../state/repo.state'
-import type { RepoFormValue, RepoSettings, Visibility } from '../types/repo.types'
+import type { RepoFormValue, RepoLink, RepoSettings, Visibility } from '../types/repo.types'
 
 const props = defineProps<{
   owner: string
@@ -36,8 +37,8 @@ const props = defineProps<{
   describable?: boolean
   /** Character limit of the description. */
   descriptionMax?: number
-  /** Shows a website field (steps layout) whose value is sent as `website`. */
-  websiteField?: boolean
+  /** Shows the links fields (steps layout), sent as `links` without blank entries. */
+  linksField?: boolean
   /** Shows a topics input (steps layout) whose topics are sent as `topics`. */
   topicsField?: boolean
 }>()
@@ -52,7 +53,8 @@ const emit = defineEmits<{
 const id = useId()
 const name = ref(props.repo?.name ?? '')
 const description = ref('')
-const website = ref('')
+const links = ref<RepoLink[]>([])
+const linksInput = ref<InstanceType<typeof PynRepoLinksInput> | null>(null)
 const topics = ref<string[]>([])
 const topicsInput = ref<InstanceType<typeof PynTopicsInput> | null>(null)
 const limit = computed(() => props.descriptionMax ?? 350)
@@ -77,6 +79,8 @@ const submit = () => {
     topicsInput.value.focus()
     return
   }
+  const savedLinks = props.steps && props.linksField ? linksInput.value?.check() : undefined
+  if (savedLinks === null) return
   const settings: RepoSettings = {
     name: name.value.trim(),
     // Editing keeps the current visibility; `PynRepoVisibility` in the danger zone changes it.
@@ -86,7 +90,7 @@ const submit = () => {
   const max = parseLockLimit(maxLocks.value) ?? (props.repo ? null : undefined)
   if (!byPolicy && max !== undefined) settings.max_locks_per_user = max
   if (props.steps && props.describable) settings.description = description.value.trim()
-  if (props.steps && props.websiteField) settings.website = website.value.trim()
+  if (savedLinks) settings.links = savedLinks
   if (props.steps && props.topicsField) settings.topics = [...topics.value]
   emit('submit', settings)
 }
@@ -166,19 +170,12 @@ const submit = () => {
             >{{ description.length }} / {{ limit }} characters</span
           >
         </div>
-        <div v-if="websiteField" :class="styles.cell">
-          <label :class="styles.label" :for="`${id}-website`">Website</label>
-          <input
-            :id="`${id}-website`"
-            v-model="website"
-            :class="styles.input"
-            type="url"
-            placeholder="https://example.com"
-            :disabled="readonly"
-            autocomplete="url"
-            data-website
-          />
-        </div>
+        <PynRepoLinksInput
+          v-if="linksField"
+          ref="linksInput"
+          v-model="links"
+          :disabled="readonly"
+        />
         <PynTopicsInput
           v-if="topicsField"
           ref="topicsInput"
