@@ -33,6 +33,14 @@ export const CurrentInMore: Story = {
 export const WithoutIcons: Story = {
   args: { items: items.map((t) => ({ ...t, icon: undefined })) },
 }
+/** Counter pills stay compact from one digit to several. */
+export const Counts: Story = {
+  args: {
+    items: items.map((t, i) =>
+      i === 0 ? t : { ...t, count: [3, 1, 12, 128, 0][i - 1], countLabel: undefined },
+    ),
+  },
+}
 export const ReservedCount: Story = {
   args: {
     items: items.map((t) =>

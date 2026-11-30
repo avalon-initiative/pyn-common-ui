@@ -22,6 +22,8 @@ export interface TreeEntry {
   mode: TreeMode
   last_change?: Revision | null
   lock?: LockInfo | null
+  /** Live locks on files inside a folder; shown in the lock column when above zero. */
+  locked_count?: number | null
 }
 
 export interface TreeListing {

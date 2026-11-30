@@ -2,13 +2,13 @@
 import { computed } from 'vue'
 import PynIcon from './PynIcon.vue'
 import PynLatestChange from './PynLatestChange.vue'
-import PynLockBadge from './PynLockBadge.vue'
-import PynModeChip from './PynModeChip.vue'
+import PynLockHolder from './PynLockHolder.vue'
+import PynModeBadge from './PynModeBadge.vue'
+import PynRowTime from './PynRowTime.vue'
 import PynSignatureBadge from './PynSignatureBadge.vue'
 import styles from '../styles/PynTree.module.scss'
-import { formatDateTime } from '../utils/datetime'
 import { blobPath } from '../state/blob.state'
-import { formatAgo } from '../utils/ago'
+import { rowTime } from '../state/files.state'
 import { foldersFirst, latestChange, treePath } from '../state/tree.state'
 import { repoPath } from '../state/repo.state'
 import type { Revision } from '../types/repo.types'
@@ -29,7 +29,10 @@ const props = defineProps<{
 }>()
 
 const rows = computed(() => foldersFirst(props.entries))
-const hasLocks = computed(() => props.entries.some((e) => e.lock))
+const times = computed(() => {
+  const at = props.now ?? new Date()
+  return new Map(props.entries.map((e) => [e.path, rowTime(e.lock, e.last_change?.created_at, at)]))
+})
 const header = computed(() => props.latest ?? latestChange(props.entries))
 const historyHref = computed(() => {
   const r = { owner: props.owner, name: props.name }
@@ -40,21 +43,22 @@ const historyHref = computed(() => {
 </script>
 
 <template>
-  <div v-if="entries.length" :class="styles.box" :data-locks="hasLocks || undefined">
+  <div v-if="entries.length" :class="styles.box">
     <PynLatestChange v-if="header" :change="header" :now="now" :history-href="historyHref" />
     <table :class="styles.table">
       <caption :class="styles.caption">
         Files
       </caption>
       <colgroup>
+        <col :class="styles.colMode" />
         <col :class="styles.colName" />
         <col />
-        <col :class="styles.colMode" />
-        <col v-if="hasLocks" :class="styles.colLock" />
         <col :class="styles.colTime" />
+        <col :class="styles.colLock" />
       </colgroup>
       <tbody>
         <tr v-for="e in rows" :key="e.path" :class="styles.row" :data-kind="e.kind">
+          <td :class="styles.mode"><PynModeBadge :mode="e.mode" /></td>
           <td :class="styles.name">
             <PynIcon :name="e.kind" :class="styles.icon" />
             <a
@@ -73,17 +77,11 @@ const historyHref = computed(() => {
               :class="styles.signature"
             />
           </td>
-          <td :class="styles.mode"><PynModeChip :mode="e.mode" /></td>
-          <td v-if="hasLocks" :class="styles.lock">
-            <PynLockBadge v-if="e.lock" :lock="e.lock" :me="me" :now="now" />
-          </td>
           <td :class="styles.time">
-            <time
-              v-if="e.last_change"
-              :datetime="e.last_change.created_at"
-              :title="formatDateTime(e.last_change.created_at)"
-              >{{ formatAgo(e.last_change.created_at, now ?? new Date()) }}</time
-            >
+            <PynRowTime :time="times.get(e.path)" />
+          </td>
+          <td :class="styles.lock">
+            <PynLockHolder :lock="e.lock" :me="me" :count="e.locked_count" :now="now" />
           </td>
         </tr>
       </tbody>

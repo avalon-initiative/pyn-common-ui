@@ -1,0 +1,16 @@
+import type { Meta, StoryObj } from '@storybook/vue3'
+import PynLockHolder from '../components/PynLockHolder.vue'
+import { lock, now } from './landing-data'
+
+const meta: Meta<typeof PynLockHolder> = {
+  title: 'Locks/PynLockHolder',
+  component: PynLockHolder,
+  args: { now, me: 'jamie' },
+}
+export default meta
+type Story = StoryObj<typeof PynLockHolder>
+
+export const LockedByOther: Story = { args: { lock: lock('Level02.umap', 'bob', 300) } }
+export const LockedByMe: Story = { args: { lock: lock('Level02.umap', 'jamie', 300) } }
+export const FolderCount: Story = { args: { count: 3 } }
+export const Unlocked: Story = { args: {} }

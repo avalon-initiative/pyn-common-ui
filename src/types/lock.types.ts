@@ -20,6 +20,8 @@ export interface FileRow {
   /** Head revision; absent when the path is locked but has no revision yet. */
   revision?: number | null
   lock?: LockInfo | null
+  /** When the path last changed (ISO); without it the time column falls back to the revision. */
+  last_change_at?: string | null
 }
 
 /** A lock the signed-in user holds; `owner` and `name` identify the repository. */

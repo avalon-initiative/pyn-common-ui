@@ -90,6 +90,13 @@ const textPairs: [string, string][] = [
   ['--pyn-syntax-number', '--pyn-bg'],
   ['--pyn-syntax-name', '--pyn-bg'],
   ['--pyn-syntax-comment', '--pyn-bg-inset'],
+  // Mode and lock badges in file tables, and the tooltip.
+  ['--pyn-available', '--pyn-available-bg'],
+  ['--pyn-locked', '--pyn-locked-bg'],
+  ['--pyn-mine', '--pyn-mine-bg'],
+  ['--pyn-text-muted', '--pyn-surface-raised'],
+  ['--pyn-text', '--pyn-surface-raised'],
+  ['--pyn-text', '--pyn-hover'],
 ]
 
 const nonTextPairs: [string, string][] = [

@@ -7,6 +7,11 @@ export type { FontSet } from './state/font-set.state'
 export { default as PynLockIcon } from './components/PynLockIcon.vue'
 export { default as PynModeChip } from './components/PynModeChip.vue'
 export { default as PynLockBadge } from './components/PynLockBadge.vue'
+export { default as PynModeBadge } from './components/PynModeBadge.vue'
+export { default as PynLockHolder } from './components/PynLockHolder.vue'
+export { default as PynRowTime } from './components/PynRowTime.vue'
+export { default as PynTooltip } from './components/PynTooltip.vue'
+export type { RowTime } from './state/files.state'
 export { default as PynCloneMenu } from './components/PynCloneMenu.vue'
 export { default as PynMenu } from './components/PynMenu.vue'
 export { default as PynSearch } from './components/PynSearch.vue'
@@ -395,7 +400,7 @@ export {
   externalSignInUrl,
   signInErrorMessage,
 } from './state/account.state'
-export { splitPath, groupByTopLevel } from './state/files.state'
+export { splitPath, groupByTopLevel, MODE_HINTS, rowTime } from './state/files.state'
 export {
   activityVerb,
   ancestorFolders,
