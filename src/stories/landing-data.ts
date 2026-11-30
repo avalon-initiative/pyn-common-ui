@@ -112,3 +112,48 @@ export const summary: RepoSummary = {
     { id: 7, at: ago(30), actor: 'taylor', action: 'release', path: 'Source/Player.cpp' },
   ],
 }
+
+/** About block at its limits: long words, a long link, twenty topics, many languages. */
+export const longAbout = {
+  description:
+    'A very long description for a repository that keeps going well past what fits in the rail, ' +
+    'with an unbroken identifier like CastleQuestHauntedCastleLevelStreamingSubsystemPrototype in it.',
+  website:
+    'https://castle-quest.example.com/docs/getting-started/building-from-source/windows-and-linux?ref=about-rail',
+  topics: [
+    'unreal',
+    'game',
+    'locking',
+    'level-streaming-and-world-partition-experiments',
+    'haunted-castle',
+    'cpp',
+    'blueprints',
+    'shaders',
+    'hlsl',
+    'gamedev',
+    'action',
+    'single-player',
+    'pyn',
+    'binary-assets',
+    'exclusive-checkout',
+    'open-source',
+    'windows',
+    'linux',
+    'steam-deck',
+    'averyveryverylongtopicnamewithnohyphensatallthatkeepsgoing',
+  ],
+  stars: 123456,
+  watching: 4321,
+  forks: 987,
+  languages: [
+    { name: 'C++', bytes: 812000 },
+    { name: 'C#', bytes: 96000 },
+    { name: 'HLSL', bytes: 31000 },
+    { name: 'Python', bytes: 9000 },
+    { name: 'Objective-C++', bytes: 5000 },
+    { name: 'Protocol Buffer', bytes: 3000 },
+    { name: 'Shell', bytes: 2000 },
+    { name: 'Makefile', bytes: 900 },
+    { name: 'Dockerfile', bytes: 400 },
+  ],
+}
