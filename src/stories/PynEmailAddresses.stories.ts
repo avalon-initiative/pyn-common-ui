@@ -1,32 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynEmailAddresses from '../components/PynEmailAddresses.vue'
+import { accountEmails } from './email-data'
 
 const meta: Meta<typeof PynEmailAddresses> = {
   title: 'Shell/PynEmailAddresses',
   component: PynEmailAddresses,
   args: {
-    emails: [
-      {
-        address: 'alice@example.com',
-        verified: true,
-        primary: true,
-        added_at: '2026-01-04T10:00:00Z',
-        verified_at: '2026-01-04T10:05:00Z',
-      },
-      {
-        address: 'alice@work.example',
-        verified: true,
-        primary: false,
-        added_at: '2026-03-12T09:00:00Z',
-        verified_at: '2026-03-12T09:30:00Z',
-      },
-      {
-        address: 'alice@new.example',
-        verified: false,
-        primary: false,
-        added_at: '2026-11-10T08:00:00Z',
-      },
-    ],
+    emails: accountEmails,
   },
 }
 export default meta

@@ -505,9 +505,12 @@ export { commitSubject, commitBody } from './utils/commit-message'
 export { default as PynProfileForm } from './components/PynProfileForm.vue'
 export { default as PynAvatarUpload } from './components/PynAvatarUpload.vue'
 export { default as PynEmailAddresses } from './components/PynEmailAddresses.vue'
+export { default as PynCommitEmail } from './components/PynCommitEmail.vue'
 export { default as PynUsernameChange } from './components/PynUsernameChange.vue'
 export type {
   AccountEmail,
+  CommitEmail,
+  CommitEmailChange,
   ProfileValues,
   ProfileVisibility,
   RenameForm,
