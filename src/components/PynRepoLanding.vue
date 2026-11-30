@@ -10,6 +10,7 @@ import PynLockedFiles from './PynLockedFiles.vue'
 import PynQuickSetup from './PynQuickSetup.vue'
 import PynReadme from './PynReadme.vue'
 import PynRepoAbout from './PynRepoAbout.vue'
+import PynRepoAboutDialog from './PynRepoAboutDialog.vue'
 import PynRepoDetails from './PynRepoDetails.vue'
 import PynTree from './PynTree.vue'
 import styles from '../styles/PynRepoLanding.module.scss'
@@ -17,7 +18,7 @@ import { breadcrumbs, treePath } from '../state/tree.state'
 import type { BranchSummary } from '../types/branch.types'
 import type { RefKind, TagOption } from '../types/tag.types'
 import type { ReadmeDoc } from '../types/blob.types'
-import type { LanguageBytes, RepoInfo } from '../types/repo.types'
+import type { LanguageBytes, RepoAboutValue, RepoInfo, RepoLink } from '../types/repo.types'
 import type { RepoSummary, TreeListing } from '../types/tree.types'
 
 const props = defineProps<{
@@ -69,23 +70,35 @@ const props = defineProps<{
   currentKind?: RefKind
   /** Other documents (CONTRIBUTING and so on) shown as tabs after README. */
   readmeOthers?: ReadmeDoc[]
-  /** About block; shown when given (an empty object shows the placeholders), above the toolbar on narrow screens. */
+  /** About block; shown when given, above the toolbar on narrow screens. `canEdit` adds the edit dialog. */
   about?: {
     description?: string | null
-    website?: string | null
+    links?: RepoLink[]
     topics?: string[]
     stars?: number
     watching?: number
     forks?: number
     languages?: LanguageBytes[]
+    canEdit?: boolean
   }
+  aboutBusy?: boolean
+  aboutError?: string
 }>()
 
 const emit = defineEmits<{
   select: [name: string, kind: RefKind]
   goToFile: []
   download: []
+  aboutSave: [value: RepoAboutValue]
+  aboutCancel: []
 }>()
+/** Whether the About edit dialog is open; the pencil opens it, Cancel closes it, the app closes it after a save. */
+const aboutEditing = defineModel<boolean>('aboutEditing', { default: false })
+
+function cancelAbout() {
+  aboutEditing.value = false
+  emit('aboutCancel')
+}
 
 const crumbs = computed(() => breadcrumbs(props.repo, props.path, props.branch))
 const toolbarBranches = computed(() =>
@@ -103,7 +116,7 @@ const emptyRepo = computed(
   <PynPageColumns :sticky="false" side-label="Repository summary">
     <div :class="styles.main">
       <div v-if="about" :class="styles.aboveToolbar">
-        <PynRepoAbout v-bind="about" />
+        <PynRepoAbout v-bind="about" @edit="aboutEditing = true" />
       </div>
       <PynBranchBar
         v-if="summary && !emptyRepo"
@@ -171,7 +184,12 @@ const emptyRepo = computed(
       />
     </div>
     <template v-if="summary" #side>
-      <PynRepoAbout v-if="about" v-bind="about" :class="styles.railAbout" />
+      <PynRepoAbout
+        v-if="about"
+        v-bind="about"
+        :class="styles.railAbout"
+        @edit="aboutEditing = true"
+      />
       <PynRepoDetails
         :owner="repo.owner"
         :visibility="repo.visibility"
@@ -199,5 +217,16 @@ const emptyRepo = computed(
       />
       <PynActivity :entries="summary.activity" :max="activityMax" :now="now" />
     </template>
+    <PynRepoAboutDialog
+      v-if="about?.canEdit"
+      :open="aboutEditing"
+      :description="about.description"
+      :topics="about.topics"
+      :links="about.links"
+      :busy="aboutBusy"
+      :error="aboutError"
+      @save="emit('aboutSave', $event)"
+      @cancel="cancelAbout"
+    />
   </PynPageColumns>
 </template>
