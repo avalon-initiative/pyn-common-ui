@@ -154,6 +154,9 @@ export interface PullCommit {
   verification?: SignatureVerification | null
 }
 
+/** How comments are listed; matches the account preference `comment_order`. */
+export type CommentOrder = 'oldest_first' | 'newest_first'
+
 export type PullEventKind =
   | 'comment'
   | 'merged'
@@ -211,6 +214,8 @@ export interface DiffDiscussion {
   frozen?: boolean
   busy?: boolean
   error?: string
+  /** How each thread lists its comments; oldest first when not given. */
+  order?: CommentOrder
   /** The repository, for links in the comments' Markdown. */
   owner: string
   name: string

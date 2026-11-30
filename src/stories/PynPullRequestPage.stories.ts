@@ -147,3 +147,10 @@ export const FilesWithThreads: Story = {
     canApprove: true,
   },
 }
+/** The person's preference: the description stays on top, the rest runs newest first. */
+export const NewestFirst: Story = {
+  args: { ...Reviews.args, order: 'newest_first' },
+}
+export const FilesNewestFirst: Story = {
+  args: { ...FilesWithThreads.args, order: 'newest_first' },
+}

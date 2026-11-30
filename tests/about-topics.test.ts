@@ -97,32 +97,42 @@ describe('topics input', () => {
   })
 })
 
-describe('PynRepoForm website and topics', () => {
+describe('PynRepoForm links and topics', () => {
   const make = (props: Record<string, unknown> = {}) =>
     mount(PynRepoForm, { props: { owner: 'alice', steps: true, ...props } })
 
   it('sends neither without the fields', async () => {
     const w = make()
-    expect(w.find('[data-website]').exists()).toBe(false)
+    expect(w.find('[data-link-row]').exists()).toBe(false)
     await w.find('input:not([readonly])').setValue('game')
     await w.find('form').trigger('submit')
     const sent = w.emitted('submit')![0][0] as object
-    expect('website' in sent || 'topics' in sent).toBe(false)
+    expect('links' in sent || 'topics' in sent).toBe(false)
   })
 
-  it('sends the website and topics, including a topic still being typed', async () => {
-    const w = make({ websiteField: true, topicsField: true })
+  it('sends the links and topics, including a topic still being typed', async () => {
+    const w = make({ linksField: true, topicsField: true })
     await w.find('input:not([readonly])').setValue('game')
-    await w.find('[data-website]').setValue(' https://game.example ')
+    await w.find('[data-link-field=name] input').setValue(' Site ')
+    await w.find('[data-link-field=url] input').setValue(' https://game.example ')
     const topic = w.findComponent(PynTopicsInput).find('input')
     await topic.setValue('rust')
     await topic.trigger('keydown', { key: 'Enter' })
     await topic.setValue('gamedev')
     await w.find('form').trigger('submit')
     expect(w.emitted('submit')![0][0]).toMatchObject({
-      website: 'https://game.example',
+      links: [{ name: 'Site', url: 'https://game.example' }],
       topics: ['rust', 'gamedev'],
     })
+  })
+
+  it('does not submit while a link is half filled', async () => {
+    const w = make({ linksField: true })
+    await w.find('input:not([readonly])').setValue('game')
+    await w.find('[data-link-field=name] input').setValue('Docs')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('submit')).toBeUndefined()
+    expect(w.find('[data-link-field=url]').text()).toContain('Enter a URL.')
   })
 
   it('does not submit while a typed topic is invalid', async () => {

@@ -65,10 +65,23 @@ export interface RepoSettings {
   max_locks_per_user?: number | null
   /** Present only when the form shows the description field. */
   description?: string
-  /** Present only when the form shows the website field. */
-  website?: string
+  /** Present only when the form shows the links field; blank entries are dropped. */
+  links?: RepoLink[]
   /** Present only when the form shows the topics field. */
   topics?: string[]
+}
+
+/** A named link in About, shown as `<name>: <url>`. */
+export interface RepoLink {
+  name: string
+  url: string
+}
+
+/** What the About edit dialog saves. */
+export interface RepoAboutValue {
+  description: string
+  topics: string[]
+  links: RepoLink[]
 }
 
 /** Bytes of one language at the default branch head. */
