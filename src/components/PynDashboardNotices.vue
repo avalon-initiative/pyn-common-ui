@@ -18,10 +18,16 @@ withDefaults(
     loading?: boolean
     /** Replaces the list and is announced, with a Try again button that emits `retry`. */
     error?: string
+    /** The announcement page each title links to (clicks emit `open`); without it, titles link to `link`. */
+    announcementHref?: (announcement: Announcement) => string
   }>(),
   { heading: 'Latest from this instance', viewAllLabel: 'View all', max: 4 },
 )
-const emit = defineEmits<{ retry: []; viewAll: [event: MouseEvent] }>()
+const emit = defineEmits<{
+  retry: []
+  viewAll: [event: MouseEvent]
+  open: [announcement: Announcement, event: MouseEvent]
+}>()
 const id = useId()
 </script>
 
@@ -41,10 +47,19 @@ const id = useId()
           }}</time>
           · {{ a.created_by }}</span
         >
-        <a v-if="a.link" :href="a.link" :class="styles.title" rel="noopener noreferrer">{{
+        <a
+          v-if="announcementHref"
+          :href="announcementHref(a)"
+          :class="styles.title"
+          data-notice-title
+          @click="emit('open', a, $event)"
+          >{{ a.title }}</a
+        >
+        <a v-else-if="a.link" :href="a.link" :class="styles.title" rel="noopener noreferrer">{{
           a.title
         }}</a>
         <span v-else :class="styles.plain">{{ a.title }}</span>
+        <p v-if="a.excerpt" :class="styles.excerpt" data-notice-excerpt>{{ a.excerpt }}</p>
       </li>
     </ol>
     <PynEmptyState

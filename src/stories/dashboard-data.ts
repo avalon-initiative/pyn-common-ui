@@ -152,6 +152,13 @@ export const repoActivity: RecentActivity[] = [
   },
 ]
 
+export const announcementBody = `Pushes and locks pause for about **twenty minutes** while the database is upgraded.
+
+- Clones and the web pages stay readable.
+- Leases held across the window are extended.
+
+Questions go to the [status page](https://status.example.com).`
+
 export const announcements: Announcement[] = [
   {
     id: 3,
@@ -159,6 +166,10 @@ export const announcements: Announcement[] = [
     link: 'https://status.example.com/maintenance',
     created_by: 'root',
     created_at: '2026-10-08T07:00:00Z',
+    excerpt: 'Pushes and locks pause for about **twenty minutes** while the database is upgraded.',
+    body: null,
+    expires_at: '2026-10-11T07:00:00Z',
+    expired: false,
   },
   {
     id: 2,
@@ -166,6 +177,10 @@ export const announcements: Announcement[] = [
     link: null,
     created_by: 'root',
     created_at: '2026-10-07T12:00:00Z',
+    excerpt: null,
+    body: null,
+    expires_at: null,
+    expired: false,
   },
   {
     id: 1,
@@ -173,5 +188,12 @@ export const announcements: Announcement[] = [
     link: 'https://pyn.example.com/settings/usage',
     created_by: 'ops',
     created_at: '2026-10-05T09:00:00Z',
+    excerpt: 'Each owner sees what their repositories hold and how close they are to the limit.',
+    body: null,
+    expires_at: '2026-10-06T09:00:00Z',
+    expired: true,
   },
 ]
+
+/** The first announcement as read by id, with its body. */
+export const announcement: Announcement = { ...announcements[0]!, body: announcementBody }

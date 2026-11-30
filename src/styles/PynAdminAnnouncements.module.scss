@@ -88,3 +88,53 @@
   @include m.muted;
   font-size: var(--pyn-text-sm);
 }
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+}
+
+.expired {
+  @include m.label;
+}
+
+.rowActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--pyn-space-2);
+}
+
+.expiry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  margin-bottom: var(--pyn-space-2);
+  padding: 0;
+  color: var(--pyn-text);
+  font-size: var(--pyn-text-base);
+  font-weight: 600;
+}
+
+.amount {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-2);
+}
+
+.number {
+  width: 7rem;
+}
+
+.unit {
+  width: auto;
+}

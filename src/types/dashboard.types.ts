@@ -26,12 +26,35 @@ export interface Announcement {
   link: string | null
   created_by: string
   created_at: string
+  /** The start of the body as one line of plain text; null when there is no body. */
+  excerpt?: string | null
+  /** The whole Markdown body; null in a list page and when there is none. */
+  body?: string | null
+  /** Null when it stays until deleted. */
+  expires_at?: string | null
+  /** Only administrators see an expired announcement. */
+  expired?: boolean
 }
 
 export interface CreateAnnouncementRequest {
   title: string
+  /** Markdown; left out for none. */
+  body?: string
   /** Null or left out for none. */
   link?: string | null
+  /** 1 to 8760. Left out: the server's 7-day default; `null`: never expires. */
+  expires_in_hours?: number | null
+}
+
+/** Fields left out stay as they are. */
+export interface UpdateAnnouncementRequest {
+  title?: string
+  /** `null` removes the body. */
+  body?: string | null
+  /** `null` removes the link. */
+  link?: string | null
+  /** 1 to 8760 hours from now, which also revives an expired one; `null` removes the expiry. */
+  expires_in_hours?: number | null
 }
 
 export type ActivityKind = 'push' | 'branch' | 'tag' | 'lock' | 'access'

@@ -625,6 +625,7 @@ export type {
   RecentActivity,
   RecentItem,
   RecentKind,
+  UpdateAnnouncementRequest,
 } from './types/dashboard.types'
 export type {
   SignatureVerification,
@@ -633,12 +634,23 @@ export type {
 } from './types/signature.types'
 export { default as PynSignatureBadge } from './components/PynSignatureBadge.vue'
 export { default as PynAdminAnnouncements } from './components/PynAdminAnnouncements.vue'
+export { default as PynAnnouncement } from './components/PynAnnouncement.vue'
 export {
+  ANNOUNCEMENT_BODY_MAX,
+  ANNOUNCEMENT_EXPIRY_DEFAULT_HOURS,
+  ANNOUNCEMENT_EXPIRY_MAX_HOURS,
   ANNOUNCEMENT_LINK_MAX,
   ANNOUNCEMENT_TITLE_MAX,
+  announcementBodyProblem,
+  announcementExpiryProblem,
   announcementLinkProblem,
   announcementTitleProblem,
+  expiryFields,
+  expiryHours,
+  expiryText,
+  hoursLeft,
 } from './state/announcement.state'
+export type { ExpiryUnit } from './state/announcement.state'
 export { unverifiedReason } from './state/signature.state'
 export { default as PynTabs } from './components/PynTabs.vue'
 export { default as PynSettingsLayout } from './components/PynSettingsLayout.vue'

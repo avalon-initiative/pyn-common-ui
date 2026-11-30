@@ -5,8 +5,9 @@ import { renderMarkdown } from '../state/markdown.state'
 
 const props = defineProps<{
   source: string
-  owner: string
-  name: string
+  /** With `name`, the repository relative links and images resolve in; without, they stay unresolved. */
+  owner?: string
+  name?: string
   /** Folder of the document, for resolving relative links and images. */
   dir?: string
   /** Branch the links and images keep; omitted is the default branch. */
@@ -16,7 +17,7 @@ const props = defineProps<{
 const html = computed(() =>
   renderMarkdown(
     props.source,
-    { owner: props.owner, name: props.name },
+    props.owner && props.name ? { owner: props.owner, name: props.name } : null,
     props.dir ?? '',
     props.branch,
   ),

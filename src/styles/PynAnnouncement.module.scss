@@ -1,0 +1,71 @@
+@use 'mixins' as m;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+  min-width: 0;
+}
+
+.back {
+  @include m.accent-link;
+  align-self: flex-start;
+  gap: var(--pyn-space-1);
+  font-size: var(--pyn-text-sm);
+
+  @include m.touch-target($display: inline-flex);
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  padding-bottom: var(--pyn-space-3);
+  border-bottom: 1px solid var(--pyn-border);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--pyn-text-display);
+  font-weight: 400;
+  line-height: var(--pyn-leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.expired {
+  @include m.label;
+  margin-left: var(--pyn-space-2);
+  vertical-align: middle;
+}
+
+.meta {
+  @include m.muted;
+  margin: 0;
+  font-size: var(--pyn-text-sm);
+}
+
+.author {
+  color: var(--pyn-text);
+}
+
+.body {
+  @include m.flat-box;
+  padding: var(--pyn-space-4);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  margin: 0;
+  min-width: 0;
+}
+
+.external {
+  @include m.accent-link;
+  overflow-wrap: anywhere;
+}

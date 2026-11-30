@@ -303,6 +303,20 @@ describe('dashboard panels', () => {
     expect(empty.text()).toContain('Nothing new')
   })
 
+  it('announcements link titles to their page, emit open, and show the excerpt', async () => {
+    const w = mount(PynDashboardNotices, {
+      props: { announcements, now, announcementHref: (a) => `/_/announcements/${a.id}` },
+    })
+    const rows = w.findAll('[data-notice]')
+    const title = rows[1].find('[data-notice-title]')
+    expect(title.attributes('href')).toBe('/_/announcements/2')
+    expect(title.attributes('rel')).toBeUndefined()
+    await title.trigger('click')
+    expect(w.emitted('open')![0][0]).toEqual(announcements[1])
+    expect(rows[0].find('[data-notice-excerpt]').text()).toBe(announcements[0].excerpt)
+    expect(rows[1].find('[data-notice-excerpt]').exists()).toBe(false)
+  })
+
   it('announcements show loading, and an error with Try again in place of the list', async () => {
     const loading = mount(PynDashboardNotices, { props: { announcements, loading: true } })
     expect(loading.find('[role=status]').text()).toBe('Loading…')

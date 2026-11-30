@@ -89,14 +89,23 @@ function externalImage(img: Element, src: string): Node {
   return a
 }
 
-/** Safe HTML for markdown; relative links open in the viewer, relative images load from the server, external ones become text. */
-export function renderMarkdown(source: string, repo: Repo, dir: string, branch?: string): string {
+/**
+ * Safe HTML for markdown; relative links open in the viewer, relative images load from the server, external ones become
+ * text. Without a repository, relative links stay as written and relative images become text too.
+ */
+export function renderMarkdown(
+  source: string,
+  repo: Repo | null,
+  dir: string,
+  branch?: string,
+): string {
   const raw = marked.parse(source, { async: false })
   const doc = DOMPurify.sanitize(raw, { RETURN_DOM_FRAGMENT: true, FORBID_ATTR: ['style'] })
   for (const a of doc.querySelectorAll('a[href]')) {
     const href = a.getAttribute('href') ?? ''
     const path = resolveRelative(dir, href)
     if (path !== null) {
+      if (!repo) continue
       const folder = href.endsWith('/') || path === ''
       a.setAttribute('href', folder ? treePath(repo, path, branch) : blobPath(repo, path, branch))
     } else if (!href.startsWith('#')) {
@@ -111,7 +120,7 @@ export function renderMarkdown(source: string, repo: Repo, dir: string, branch?:
   for (const img of doc.querySelectorAll('img')) {
     const src = (img.getAttribute('src') ?? '').trim()
     const path = resolveRelative(dir, src)
-    if (path !== null) img.setAttribute('src', contentUrl(repo, path, undefined, branch))
+    if (path !== null && repo) img.setAttribute('src', contentUrl(repo, path, undefined, branch))
     else img.replaceWith(externalImage(img, src))
   }
   assignHeadingIds(doc)
