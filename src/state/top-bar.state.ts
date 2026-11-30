@@ -34,6 +34,10 @@ export const locksText = (n: number, expiring?: boolean) =>
 export const notificationsText = (n: number | undefined) =>
   n && n > 0 ? pluralize(n, 'notification') : 'Notifications'
 
+/** The bell's accessible name, such as "Notifications, 1 unread". */
+export const bellLabel = (n: number | undefined) =>
+  n && n > 0 ? `Notifications, ${n} unread` : 'Notifications'
+
 /** Owner switcher entries: the person first, then organizations, then create. */
 export function ownerItems(owners: OwnerOption[], current: string, newOrg: string): MenuItem[] {
   const entry = (o: OwnerOption): MenuItem => ({

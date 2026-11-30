@@ -93,7 +93,6 @@ const dismissing = defineModel<number | null>('dismissing', { default: null })
 const emit = defineEmits<{
   merge: [method: PullMergeMethod]
   ready: []
-  close: []
   reopen: []
   editTitle: []
   saveTitle: [title: string]
@@ -272,7 +271,6 @@ onBeforeUnmount(() => {
             :reviewer-candidates="reviewerCandidates"
             :reviewers-busy="reviewersBusy"
             :reviewers-error="reviewersError"
-            @close="emit('close')"
             @reopen="emit('reopen')"
             @request-reviewer="emit('requestReviewer', $event)"
             @remove-reviewer="emit('removeReviewer', $event)"

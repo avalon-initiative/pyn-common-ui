@@ -2339,7 +2339,7 @@ describe('PynOrgMembers', () => {
     const w = mount(PynOrgMembers, { props: { ...props, self: 'bob', owner: false } })
     expect(w.findAll('select')).toHaveLength(0)
     expect(w.findAll('button').map((b) => b.text())).toEqual(['Leave'])
-    expect(w.text()).not.toContain('Add an existing account')
+    expect(w.text()).not.toContain('Invite an existing account')
   })
 
   it('shows the server error', () => {
@@ -3345,6 +3345,13 @@ describe('PynIdentities', () => {
     })
     expect(w.text()).toContain('Nothing linked yet')
     expect(w.find('[role=alert]').text()).toBe('only way in')
+  })
+
+  it('explains when the server has no external sign-in', () => {
+    const w = mount(PynIdentities, { props: { identities: [], provider: null } })
+    expect(w.find('[data-no-provider]').text()).toContain('no external sign-in')
+    expect(w.find('button').exists()).toBe(false)
+    expect(w.text()).not.toContain('Nothing linked yet')
   })
 })
 

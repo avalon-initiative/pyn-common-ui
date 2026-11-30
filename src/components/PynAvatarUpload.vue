@@ -2,10 +2,11 @@
 import { computed, ref } from 'vue'
 import styles from '../styles/PynAvatarUpload.module.scss'
 import { imageProblem } from '../state/account-settings.state'
+import { initials } from '../state/profile.state'
 
 const props = withDefaults(
   defineProps<{
-    /** Name the initial comes from when there is no image. */
+    /** Name the initials come from when there is no image. */
     name?: string
     /** The current image; `remove` is offered only with it. */
     src?: string | null
@@ -25,7 +26,7 @@ const emit = defineEmits<{ upload: [File]; remove: [] }>()
 
 const localError = ref('')
 const shown = computed(() => props.src || props.fallbackSrc || '')
-const initial = computed(() => (props.name || '?')[0]!.toUpperCase())
+const initial = computed(() => initials(props.name || ''))
 
 function pick(event: Event) {
   const input = event.target as HTMLInputElement

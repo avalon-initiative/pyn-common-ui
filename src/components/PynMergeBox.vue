@@ -13,7 +13,7 @@ import {
   pullLocksByOthers,
   segmentFill,
 } from '../state/pull-request.state'
-import { approvalCounts } from '../state/review.state'
+import { approvalCounts, approvalsText } from '../state/review.state'
 import type { PullMergeMethod, PullRequest } from '../types/pull-request.types'
 
 const props = withDefaults(
@@ -148,7 +148,6 @@ const threads = computed(() => props.pull.threads)
     <div v-if="open" :class="styles.segments">
       <div :class="styles.segment" data-segment="checks">
         <h3 :class="styles.heading">Checks</h3>
-        <span :class="styles.bar" data-empty />
         <p :class="styles.note">Not supported yet</p>
       </div>
       <div :class="styles.segment" data-segment="comments">
@@ -159,7 +158,7 @@ const threads = computed(() => props.pull.threads)
             {{ pull.comments }} {{ pull.comments === 1 ? 'comment' : 'comments' }}</span
           >
         </h3>
-        <span :class="styles.bar" :data-empty="!threads?.total || undefined"
+        <span v-if="threads?.total" :class="styles.bar" data-bar
           ><span :style="{ width: `${segmentFill(threads?.resolved ?? 0, threads?.total ?? 0)}%` }"
         /></span>
         <p v-if="!threads" :class="styles.note">
@@ -168,11 +167,11 @@ const threads = computed(() => props.pull.threads)
       </div>
       <div :class="styles.segment" data-segment="approvals">
         <h3 :class="styles.heading">
-          Approvals<span v-if="approvals" :class="styles.note">
-            {{ Math.max(approvals.required - approvals.approved, 0) }} pending</span
+          Approvals<span v-if="approvals" :class="styles.note" data-approvals>
+            {{ approvalsText(approvals) }}</span
           >
         </h3>
-        <span :class="styles.bar" :data-empty="!approvals?.required || undefined"
+        <span v-if="approvals?.required" :class="styles.bar" data-bar
           ><span
             :style="{
               width: `${segmentFill(approvals?.approved ?? 0, approvals?.required ?? 0)}%`,

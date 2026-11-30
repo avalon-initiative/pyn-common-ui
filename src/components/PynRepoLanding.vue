@@ -44,6 +44,8 @@ const props = defineProps<{
   hideRailBranches?: boolean
   /** Most activity entries the rail lists; defaults to 5. */
   activityMax?: number
+  /** Where the rail's Recent activity "View all" links to. */
+  activityHref?: string
   /** Toolbar count for the Branches link; defaults to the length of `branches`. */
   branchCount?: number
   branchesLoading?: boolean
@@ -215,7 +217,7 @@ const emptyRepo = computed(
         :me="me"
         :now="now"
       />
-      <PynActivity :entries="summary.activity" :max="activityMax" :now="now" />
+      <PynActivity :entries="summary.activity" :max="activityMax" :href="activityHref" :now="now" />
     </template>
     <PynRepoAboutDialog
       v-if="about?.canEdit"

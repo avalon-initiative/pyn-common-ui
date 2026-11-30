@@ -4,7 +4,7 @@ import PynDismissButton from './PynDismissButton.vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynNotificationsBell.module.scss'
-import { countText, notificationsText } from '../state/top-bar.state'
+import { bellLabel, countText, notificationsText } from '../state/top-bar.state'
 import { formatAgo } from '../utils/ago'
 import { formatDateTime } from '../utils/datetime'
 import type { BellEntry } from '../types/top-bar.types'
@@ -56,6 +56,7 @@ onBeforeUnmount(stop)
       type="button"
       :class="styles.trigger"
       aria-haspopup="dialog"
+      :aria-label="bellLabel(total)"
       :aria-expanded="open"
       data-bell
       @click="open = !open"
@@ -64,7 +65,6 @@ onBeforeUnmount(stop)
       <span v-if="countText(total)" :class="styles.badge" aria-hidden="true" data-badge>{{
         countText(total)
       }}</span>
-      <span :class="styles.hidden">{{ notificationsText(total) }}</span>
     </button>
     <div
       v-if="open"

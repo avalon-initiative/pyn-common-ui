@@ -449,6 +449,18 @@ describe('PynActivity cap', () => {
     ).toHaveLength(3)
   })
 
+  it('links View all only with an href', () => {
+    expect(make(PynActivity, { props: { entries } }).find('a').exists()).toBe(false)
+    const w = make(PynActivity, { props: { entries, href: '/o/r/activity' } })
+    expect(w.find('a').text()).toBe('View all')
+    expect(w.find('a').attributes('href')).toBe('/o/r/activity')
+  })
+
+  it('uses the same two-letter initials as the avatar', () => {
+    const w = make(PynActivity, { props: { entries: [{ ...entry(1), actor: 'qa-dave' }] } })
+    expect(w.find('[data-initials]').text()).toBe('QD')
+  })
+
   it('forwards activityMax from the landing', () => {
     const w = make(PynRepoLanding, {
       props: {

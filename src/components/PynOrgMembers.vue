@@ -22,7 +22,7 @@ const emit = defineEmits<{
   add: [NewOrgMember]
   cancel: []
 }>()
-/** Add form open; Add member shows while closed. The app closes it after a success. */
+/** Invite form open; Invite member shows while closed. The app closes it after a success. */
 const adding = defineModel<boolean>('adding', { default: false })
 
 const form = reactive<NewOrgMember>({ user: '', role: 'member' })
@@ -95,7 +95,8 @@ const change = (user: string, e: Event) =>
     <p v-if="error && !(owner && adding)" :class="styles.error" role="alert">{{ error }}</p>
 
     <form v-if="owner && adding" :class="styles.form" @submit.prevent="add">
-      <h3 :class="styles.subheading">Add an existing account</h3>
+      <h3 :class="styles.subheading">Invite an existing account</h3>
+      <p :class="styles.note" data-invite-note>They become a member once they accept.</p>
       <label :class="styles.field"
         >User name
         <input
@@ -114,7 +115,7 @@ const change = (user: string, e: Event) =>
       </label>
       <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
       <div :class="styles.formActions">
-        <button type="submit" :class="styles.primary" :disabled="busy">Add</button>
+        <button type="submit" :class="styles.primary" :disabled="busy">Invite</button>
         <button type="button" :class="styles.quiet" @click="cancel">Cancel</button>
       </div>
     </form>
@@ -125,7 +126,7 @@ const change = (user: string, e: Event) =>
       :class="styles.primary"
       @click="adding = true"
     >
-      Add member
+      Invite member
     </button>
   </section>
 </template>

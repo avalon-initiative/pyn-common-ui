@@ -6,6 +6,7 @@ import styles from '../styles/PynActivity.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { formatAgo } from '../utils/ago'
 import { activityAction } from '../state/tree.state'
+import { initials } from '../state/profile.state'
 import type { ActivityEntry } from '../types/tree.types'
 
 const props = withDefaults(
@@ -14,6 +15,8 @@ const props = withDefaults(
     /** Most entries listed. */
     max?: number
     now?: Date
+    /** Where "View all" goes; the link is omitted without it. */
+    href?: string
   }>(),
   { max: 5 },
 )
@@ -22,7 +25,10 @@ const shown = computed(() => props.entries.slice(0, Math.max(0, props.max)))
 
 <template>
   <section :class="styles.card" aria-labelledby="activity-title">
-    <h2 id="activity-title" :class="styles.title">Recent activity</h2>
+    <div :class="styles.head">
+      <h2 id="activity-title" :class="styles.title">Recent activity</h2>
+      <a v-if="href" :href="href" :class="styles.more">View all</a>
+    </div>
     <ul v-if="entries.length" :class="styles.list">
       <li v-for="e in shown" :key="e.id" :class="styles.item">
         <template v-if="e.actor">
@@ -33,8 +39,8 @@ const shown = computed(() => props.entries.slice(0, Math.max(0, props.max)))
             :src="e.actor_public.avatar_url"
             size="sm"
           />
-          <span v-else :class="styles.avatar" aria-hidden="true">{{
-            e.actor.slice(0, 1).toUpperCase()
+          <span v-else :class="styles.avatar" aria-hidden="true" data-initials>{{
+            initials(e.actor)
           }}</span>
         </template>
         <div>

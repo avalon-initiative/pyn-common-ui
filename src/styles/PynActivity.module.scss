@@ -6,8 +6,26 @@
   gap: var(--pyn-space-3);
 }
 
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
 .title {
   @include m.side-title;
+}
+
+.more {
+  color: var(--pyn-accent);
+  font-size: var(--pyn-text-sm);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  @include m.focus-ring;
 }
 
 .list {

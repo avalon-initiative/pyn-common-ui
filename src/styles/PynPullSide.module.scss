@@ -64,15 +64,8 @@
   @include m.muted;
 }
 
-.action,
-.danger {
+.action {
   @include m.button;
-  justify-content: flex-start;
-  gap: var(--pyn-space-2);
-}
-
-.danger {
-  @include m.button-danger;
   justify-content: flex-start;
   gap: var(--pyn-space-2);
 }
