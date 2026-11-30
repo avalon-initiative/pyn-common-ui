@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import styles from '../styles/PynSecondFactor.module.scss'
-import type { SecondFactorForm, SecondFactorKind } from '../types/two-factor.types'
+import type {
+  SecondFactorForm,
+  SecondFactorKind,
+  SecondFactorMethod,
+} from '../types/two-factor.types'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
+    /** Methods the account holds; unset means authenticator and recovery, plus `passkeys`. */
+    methods?: SecondFactorMethod[]
     passkeys?: boolean
     busy?: boolean
     error?: string
@@ -14,23 +20,49 @@ withDefaults(
     helpHint?: string
   }>(),
   {
+    methods: undefined,
     recoveryHint: 'Recovery codes were shown once when two-step verification was turned on.',
   },
 )
 const emit = defineEmits<{ submit: [SecondFactorForm]; passkey: []; cancel: [] }>()
 
-const kind = ref<SecondFactorKind>('totp')
-const code = ref('')
-const recovery = computed(() => kind.value === 'recovery')
+const ORDER: SecondFactorMethod[] = ['totp', 'passkey', 'recovery']
+const offered = computed(() =>
+  ORDER.filter((m) =>
+    props.methods ? props.methods.includes(m) : m !== 'passkey' || props.passkeys,
+  ),
+)
+const first = () => offered.value[0] ?? 'recovery'
 
-function toggle() {
-  kind.value = recovery.value ? 'totp' : 'recovery'
+const view = ref<SecondFactorMethod>(first())
+const code = ref('')
+const recovery = computed(() => view.value === 'recovery')
+const others = computed(() => offered.value.filter((m) => m !== view.value))
+
+watch(offered, (list) => {
+  if (!list.includes(view.value)) show(first())
+})
+
+function show(method: SecondFactorMethod) {
+  view.value = method
   code.value = ''
+}
+
+function choose(method: SecondFactorMethod) {
+  if (method === 'passkey') emit('passkey')
+  else show(method)
 }
 
 function send() {
   const value = code.value.trim()
-  if (value) emit('submit', { kind: kind.value, code: value })
+  if (view.value !== 'passkey' && value)
+    emit('submit', { kind: view.value as SecondFactorKind, code: value })
+}
+
+const LABELS: Record<SecondFactorMethod, string> = {
+  totp: 'Use an authenticator code',
+  passkey: 'Use a passkey',
+  recovery: 'Use a recovery code',
 }
 </script>
 
@@ -40,45 +72,49 @@ function send() {
     <h2 :class="styles.title">Two-step verification</h2>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <form :class="styles.card" @submit.prevent="send">
-      <p :class="styles.note">
-        {{
-          recovery
-            ? 'Enter one of your recovery codes. Each works once.'
-            : 'Enter the six-digit code from your authenticator app.'
-        }}
-      </p>
-      <label :class="styles.field"
-        >{{ recovery ? 'Recovery code' : 'Authentication code' }}
-        <input
-          v-model="code"
-          :class="styles.input"
-          :inputmode="recovery ? 'text' : 'numeric'"
-          :autocomplete="recovery ? 'off' : 'one-time-code'"
-          required
-          :disabled="busy"
-        />
-      </label>
-      <button type="submit" :class="styles.primary" :disabled="busy">
-        {{ busy ? 'Verifying…' : 'Verify' }}
-      </button>
-      <section :class="styles.alternatives" aria-labelledby="pyn-second-factor-other">
+      <template v-if="view === 'passkey'">
+        <p :class="styles.note">Use a passkey or security key registered to this account.</p>
+        <button type="button" :class="styles.primary" :disabled="busy" @click="emit('passkey')">
+          {{ busy ? 'Verifying…' : 'Use a passkey' }}
+        </button>
+      </template>
+      <template v-else>
+        <p :class="styles.note">
+          {{
+            recovery
+              ? 'Enter one of your recovery codes. Each works once.'
+              : 'Enter the six-digit code from your authenticator app.'
+          }}
+        </p>
+        <label :class="styles.field"
+          >{{ recovery ? 'Recovery code' : 'Authentication code' }}
+          <input
+            v-model="code"
+            :class="styles.input"
+            :inputmode="recovery ? 'text' : 'numeric'"
+            :autocomplete="recovery ? 'off' : 'one-time-code'"
+            required
+            :disabled="busy"
+          />
+        </label>
+        <button type="submit" :class="styles.primary" :disabled="busy">
+          {{ busy ? 'Verifying…' : 'Verify' }}
+        </button>
+      </template>
+      <section
+        v-if="others.length"
+        :class="styles.alternatives"
+        aria-labelledby="pyn-second-factor-other"
+      >
         <h3 id="pyn-second-factor-other" :class="styles.heading">Other ways to verify</h3>
         <ul :class="styles.options">
-          <li v-if="recovery" :class="styles.option">
-            <button type="button" :class="styles.choice" :disabled="busy" @click="toggle">
-              Use an authenticator code
+          <li v-for="m in others" :key="m" :class="styles.option">
+            <button type="button" :class="styles.choice" :disabled="busy" @click="choose(m)">
+              {{ LABELS[m] }}
             </button>
-          </li>
-          <li v-if="passkeys" :class="styles.option">
-            <button type="button" :class="styles.choice" :disabled="busy" @click="emit('passkey')">
-              Use a passkey
-            </button>
-          </li>
-          <li v-if="!recovery" :class="styles.option">
-            <button type="button" :class="styles.choice" :disabled="busy" @click="toggle">
-              Use a recovery code
-            </button>
-            <p :class="styles.hint" data-recovery-hint>{{ recoveryHint }}</p>
+            <p v-if="m === 'recovery'" :class="styles.hint" data-recovery-hint>
+              {{ recoveryHint }}
+            </p>
           </li>
         </ul>
       </section>

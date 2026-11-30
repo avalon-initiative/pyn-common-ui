@@ -250,3 +250,12 @@
 .hidden {
   @include m.visually-hidden;
 }
+
+.actions .quiet + .quiet {
+  margin-left: var(--pyn-space-2);
+}
+
+.usage {
+  @include m.muted;
+  margin-bottom: var(--pyn-space-3);
+}

@@ -145,6 +145,7 @@ describe('PynMergeBox', () => {
   it('merges with the chosen method', async () => {
     const w = make(PynMergeBox, { props: { pull: openPull, me: 'jamie', now } })
     expect(w.find('[data-segment=checks]').text()).toContain('Not supported yet')
+    expect(w.find('[data-segment=checks] [data-bar]').exists()).toBe(false)
     await w.find('[data-merge]').trigger('click')
     expect(w.emitted('merge')![0]).toEqual(['allow'])
   })
@@ -167,8 +168,17 @@ describe('PynMergeBox', () => {
     const w = make(PynMergeBox, { props: { pull: emptyPull } })
     expect(w.find('[data-segment=comments]').text()).toContain('Not supported yet')
     expect(w.find('[data-segment=approvals]').text()).toContain('Not supported yet')
+    expect(w.find('[data-bar]').exists()).toBe(false)
     const d = make(PynMergeBox, { props: { pull: openPull } })
     expect(d.find('[data-segment=comments]').text()).not.toContain('Not supported yet')
+  })
+
+  it('words approvals as given against required', () => {
+    const none = make(PynMergeBox, {
+      props: { pull: { ...emptyPull, approvals: { approved: 1, required: 0 } } },
+    })
+    expect(none.find('[data-approvals]').text()).toBe('1 approval, none required')
+    expect(none.find('[data-segment=approvals] [data-bar]').exists()).toBe(false)
   })
 
   it('counts comments when there are no review threads', () => {
@@ -244,10 +254,10 @@ describe('PynPullSide', () => {
     expect(w.find('[data-section=participants]').text()).toContain('2 participants')
   })
 
-  it('closes or reopens only for a manager, never a merged pull request', async () => {
+  it('reopens only for a manager, leaving close to the comment box', async () => {
     const w = make(PynPullSide, { props: { pull: openPull, canManage: true } })
-    await w.find('[data-close]').trigger('click')
-    expect(w.emitted('close')).toHaveLength(1)
+    expect(w.find('[data-close]').exists()).toBe(false)
+    expect(w.find('[data-reopen]').exists()).toBe(false)
     const c = make(PynPullSide, { props: { pull: closedPull, canManage: true } })
     await c.find('[data-reopen]').trigger('click')
     expect(c.emitted('reopen')).toHaveLength(1)
@@ -257,8 +267,8 @@ describe('PynPullSide', () => {
         .exists(),
     ).toBe(false)
     expect(
-      make(PynPullSide, { props: { pull: openPull } })
-        .find('[data-close]')
+      make(PynPullSide, { props: { pull: closedPull } })
+        .find('[data-reopen]')
         .exists(),
     ).toBe(false)
   })
@@ -361,12 +371,11 @@ describe('PynPullRequestPage', () => {
     expect(w.emitted('saveTitle')![0]).toEqual(['Renamed'])
   })
 
-  it('passes merge, close and reopen up', async () => {
+  it('passes merge up and shows close only under the comment box', async () => {
     const w = make(PynPullRequestPage, { props: { ...base, canManage: true } })
     await w.find('[data-merge]').trigger('click')
-    await w.find('[data-close]').trigger('click')
     expect(w.emitted('merge')![0]).toEqual(['allow'])
-    expect(w.emitted('close')).toHaveLength(1)
+    expect(w.find('[data-close]').exists()).toBe(false)
   })
 })
 

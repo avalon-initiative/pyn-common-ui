@@ -42,10 +42,6 @@
   text-align: center;
 }
 
-.hidden {
-  @include m.visually-hidden;
-}
-
 .panel {
   @include m.floating;
   position: absolute;

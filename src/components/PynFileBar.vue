@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, useId } from 'vue'
 import PynIcon from './PynIcon.vue'
 import PynLatestChange from './PynLatestChange.vue'
 import PynLockBadge from './PynLockBadge.vue'
 import PynModeChip from './PynModeChip.vue'
 import styles from '../styles/PynFileBar.module.scss'
 import { baseName, contentUrl, historyLink } from '../state/blob.state'
+import { lockUsageText } from '../state/lock-limit.state'
 import { copyText } from '../utils/copy'
+import type { LockUsage } from '../types/lock.types'
 import type { TreeEntry } from '../types/tree.types'
 
 const props = defineProps<{
@@ -27,9 +29,19 @@ const props = defineProps<{
   note?: string
   /** The file's text; shows a Copy button that copies it. */
   text?: string
+  /** The viewer's locks in this repository; at the limit, Lock is disabled with the reason. */
+  lockLimit?: LockUsage
 }>()
 
 const emit = defineEmits<{ lock: []; copy: [text: string] }>()
+
+const limitId = useId()
+const atLimit = computed(
+  () => !!props.lockLimit && props.lockLimit.held.length >= props.lockLimit.limit,
+)
+const canLock = computed(
+  () => props.lockable && props.entry.mode === 'exclusive' && !props.entry.lock,
+)
 
 const copied = ref(false)
 const failed = ref(false)
@@ -94,9 +106,11 @@ onBeforeUnmount(() => clearTimeout(timer))
           <PynIcon name="download" />
         </a>
         <button
-          v-if="lockable && entry.mode === 'exclusive' && !entry.lock"
+          v-if="canLock"
           type="button"
           :class="styles.action"
+          :disabled="atLimit"
+          :aria-describedby="atLimit ? limitId : undefined"
           @click="$emit('lock')"
         >
           Lock
@@ -106,5 +120,19 @@ onBeforeUnmount(() => clearTimeout(timer))
         }}</span>
       </span>
     </div>
+    <p v-if="canLock && atLimit && lockLimit" :id="limitId" :class="styles.limit" data-lock-limit>
+      {{ lockUsageText(lockLimit.held.length, lockLimit.limit, '') }}:
+      <template v-if="lockLimit.held[0]"
+        ><a v-if="lockLimit.held[0].href" :href="lockLimit.held[0].href" :class="styles.held">{{
+          lockLimit.held[0].path
+        }}</a
+        ><span v-else :class="styles.heldPath">{{ lockLimit.held[0].path }}</span></template
+      ><template v-if="lockLimit.held.length > 1"
+        >, and
+        <a v-if="lockLimit.locksHref" :href="lockLimit.locksHref" :class="styles.held"
+          >{{ lockLimit.held.length - 1 }} more</a
+        ><template v-else>{{ lockLimit.held.length - 1 }} more</template></template
+      >. Release one to lock this file.
+    </p>
   </div>
 </template>

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import PynLockIcon from './PynLockIcon.vue'
 import styles from '../styles/PynMyLocks.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { formatLease } from '../utils/lease'
 import { myLockKey } from '../state/my-locks.state'
+import { lockUsageText } from '../state/lock-limit.state'
 import { repoPath, repoSlug } from '../state/repo.state'
 import type { MyLock, ReleaseFailure } from '../types/lock.types'
 
@@ -14,15 +15,29 @@ const props = defineProps<{
   now?: Date
   busy?: boolean
   error?: string
+  /** Shows Renew on each lock. */
+  renewable?: boolean
+  /** Lock limit of each repository by `owner/name`; adds a usage line for each listed repository that has locks here. */
+  limits?: Record<string, number>
   /** Replaces the empty message; an empty string or the `empty` slot replaces it entirely. */
   empty?: string
 }>()
-const emit = defineEmits<{ release: [MyLock]; releaseAll: [] }>()
+const emit = defineEmits<{ release: [MyLock]; renew: [MyLock]; releaseAll: [] }>()
 
 const confirming = ref(false)
 
 const failureFor = (lock: MyLock) =>
   props.failures?.find((f) => myLockKey(f.lock) === myLockKey(lock))?.message
+
+const usage = computed(() =>
+  Object.entries(props.limits ?? {})
+    .map(([repo, limit]) => ({
+      repo,
+      limit,
+      held: props.locks.filter((l) => repoSlug(l) === repo).length,
+    }))
+    .filter((u) => u.held > 0),
+)
 
 function releaseAll() {
   confirming.value = false
@@ -53,6 +68,11 @@ function releaseAll() {
           Release all
         </button>
       </div>
+      <ul v-if="usage.length" :class="styles.usage" aria-label="Lock limits">
+        <li v-for="u in usage" :key="u.repo">
+          {{ lockUsageText(u.held, u.limit, `in ${u.repo}`) }}
+        </li>
+      </ul>
       <ul :class="styles.list">
         <li v-for="lock in locks" :key="myLockKey(lock)" :class="styles.item">
           <span :class="styles.what">
@@ -67,14 +87,26 @@ function releaseAll() {
           <span :class="styles.meta" :title="`Expires ${formatDateTime(lock.expires_at)}`">{{
             formatLease(lock.expires_at, now ?? new Date())
           }}</span>
-          <button
-            type="button"
-            :class="styles.quiet"
-            :disabled="busy"
-            @click="emit('release', lock)"
-          >
-            Release
-          </button>
+          <span :class="styles.actions">
+            <button
+              v-if="renewable"
+              type="button"
+              :class="styles.quiet"
+              :disabled="busy"
+              :aria-label="`Renew ${lock.path}`"
+              @click="emit('renew', lock)"
+            >
+              Renew
+            </button>
+            <button
+              type="button"
+              :class="styles.quiet"
+              :disabled="busy"
+              @click="emit('release', lock)"
+            >
+              Release
+            </button>
+          </span>
         </li>
       </ul>
     </div>

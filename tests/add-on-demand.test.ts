@@ -115,11 +115,14 @@ describe('PynOrgMembers add', () => {
     owner: true,
   }
 
-  it('shows Add member until pressed; Cancel closes', async () => {
+  it('shows Invite member until pressed; Cancel closes', async () => {
     const w = mount(PynOrgMembers, { props })
     expect(w.find('input').exists()).toBe(false)
-    await byText(w, 'Add member')!.trigger('click')
+    await byText(w, 'Invite member')!.trigger('click')
     expect(w.find('input').exists()).toBe(true)
+    expect(w.find('h3').text()).toBe('Invite an existing account')
+    expect(w.find('[data-invite-note]').text()).toContain('once they accept')
+    expect(byText(w, 'Invite')!.attributes('type')).toBe('submit')
     await byText(w, 'Cancel')!.trigger('click')
     expect(w.find('input').exists()).toBe(false)
     expect(w.emitted('cancel')).toHaveLength(1)
@@ -130,9 +133,9 @@ describe('PynOrgMembers add', () => {
     expect(w.find('[role=alert]').text()).toBe('nope')
   })
 
-  it('has no Add member for a non-owner', () => {
+  it('has no Invite member for a non-owner', () => {
     const w = mount(PynOrgMembers, { props: { ...props, owner: false } })
-    expect(byText(w, 'Add member')).toBeUndefined()
+    expect(byText(w, 'Invite member')).toBeUndefined()
   })
 })
 

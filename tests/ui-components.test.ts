@@ -1,6 +1,7 @@
 // Component render tests for every exported component. Run with `make test`.
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
 import { copyText } from '../src/utils/copy'
 import { PYN_ICON_PACK } from '../src/state/icon-pack.state'
 import {
@@ -192,6 +193,8 @@ import {
   ungrantedTeams,
   validExpiry,
   auditTimeLabel,
+  auditActionLabel,
+  splitAuditIds,
   formatDateTime,
 } from '../src'
 import type { SetupForm } from '../src'
@@ -1970,9 +1973,9 @@ describe('PynAudit', () => {
         hasMore: true,
       },
     })
-    expect(w.text()).toContain('repo_created')
+    expect(w.find('[data-action=repo_created]').text()).toBe('Repo created')
     expect(w.findAll('option').map((o) => o.text())).toEqual(
-      expect.arrayContaining(['repo_created', 'repo_updated', 'repo_deleted']),
+      expect.arrayContaining(['Repo created', 'Repo updated', 'Repo deleted', 'Branch created']),
     )
     await w.find('select').setValue('repo_updated')
     await w.find('form').trigger('submit')
@@ -1982,6 +1985,35 @@ describe('PynAudit', () => {
       .find((b) => b.text().startsWith('Load older'))!
       .trigger('click')
     expect(w.emitted('more')).toHaveLength(1)
+  })
+
+  it('separates the action label from the path and keeps the code as its title', () => {
+    const e = { ...entries[0], action: 'force_unlock', path: 'levels/forest.blend', detail: '' }
+    const w = mount(PynAudit, { props: { entries: [e], plain: true } })
+    const action = w.find('[data-action=force_unlock]')
+    expect(action.text()).toBe('Force released')
+    expect(action.attributes('title')).toBe('force_unlock')
+    expect(w.find('code').text()).toBe('levels/forest.blend')
+    expect(w.text()).not.toContain('force_unlocklevels')
+  })
+
+  it('labels audit actions', () => {
+    expect(auditActionLabel('checkout')).toBe('Locked')
+    expect(auditActionLabel('checkin')).toBe('Checked in')
+    expect(auditActionLabel('release')).toBe('Released')
+    expect(auditActionLabel('branch_created')).toBe('Branch created')
+    expect(auditActionLabel('Member added directly')).toBe('Member added directly')
+  })
+
+  it('shortens object ids and keeps the full id on hover', () => {
+    const id = 'ab12'.repeat(16)
+    const e = { ...entries[0], action: 'branch_created', detail: `main at ${id}` }
+    const w = mount(PynAudit, { props: { entries: [e], plain: true } })
+    const code = w.find(`code[title="${id}"]`)
+    expect(code.text()).toBe(id.slice(0, 10))
+    expect(w.text()).toContain(`main at ${id.slice(0, 10)}`)
+    expect(w.text()).not.toContain(id)
+    expect(splitAuditIds('short abc123 stays')).toEqual([{ text: 'short abc123 stays' }])
   })
 
   it('shows only the subject of a multi-paragraph detail', () => {
@@ -2342,6 +2374,17 @@ describe('PynOrgMembers', () => {
     ).toBe(false)
   })
 
+  it('lays every row out in the same name, role and action columns under a header', async () => {
+    const w = mount(PynOrgMembers, { props })
+    expect(w.find('[aria-hidden=true]').text()).toMatch(/Member\s*Role\s*Actions/)
+    const rows = w.findAll('li')
+    expect(rows).toHaveLength(orgMembers.length)
+    for (const row of rows) expect(row.element.children).toHaveLength(3)
+    await buttons(w, 'Remove')[0].trigger('click')
+    expect(rows[1].find('form').exists()).toBe(true)
+    expect(rows[1].find('select').exists()).toBe(true)
+  })
+
   it('lets an owner add a member with a role', async () => {
     const w = mount(PynOrgMembers, { props: { ...props, adding: true } })
     const form = w.findAll('form').at(-1)!
@@ -2369,7 +2412,7 @@ describe('PynOrgMembers', () => {
     const w = mount(PynOrgMembers, { props: { ...props, self: 'bob', owner: false } })
     expect(w.findAll('select')).toHaveLength(0)
     expect(w.findAll('button').map((b) => b.text())).toEqual(['Leave'])
-    expect(w.text()).not.toContain('Add an existing account')
+    expect(w.text()).not.toContain('Invite an existing account')
   })
 
   it('shows the server error', () => {
@@ -3376,6 +3419,13 @@ describe('PynIdentities', () => {
     expect(w.text()).toContain('Nothing linked yet')
     expect(w.find('[role=alert]').text()).toBe('only way in')
   })
+
+  it('explains when the server has no external sign-in', () => {
+    const w = mount(PynIdentities, { props: { identities: [], provider: null } })
+    expect(w.find('[data-no-provider]').text()).toContain('no external sign-in')
+    expect(w.find('button').exists()).toBe(false)
+    expect(w.text()).not.toContain('Nothing linked yet')
+  })
 })
 
 const tokenList = [
@@ -4159,13 +4209,20 @@ describe('PynWebhookDeliveries', () => {
   it('renders a captioned table with next attempt for pending only', () => {
     const w = mountIt()
     expect(w.find('caption').text()).toBe('Webhook deliveries')
+    expect(w.findAll('thead th').map((t) => t.text())).toEqual([
+      'Status',
+      'Response',
+      'Time',
+      'Actions',
+    ])
     const rows = w.findAll('tbody tr')
     expect(rows).toHaveLength(3)
-    expect(rows[0].findAll('td')[2].text()).toContain('2026')
-    expect(rows[1].findAll('td')[2].text()).toBe('')
-    expect(rows[0].findAll('td')[3].text()).toBe('503')
-    expect(rows[1].text()).toContain('Failed')
-    expect(rows[2].text()).toContain('Delivered')
+    expect(rows[0].find('[data-next]').text()).toContain('2026')
+    expect(rows[1].find('[data-next]').exists()).toBe(false)
+    expect(rows[0].find('[data-code]').text()).toBe('503')
+    expect(rows[0].find('[data-attempts]').text()).toMatch(/attempts?$/)
+    expect(rows[1].find('[data-finished]').text()).toContain('Failed')
+    expect(rows[2].find('[data-finished]').text()).toContain('Delivered')
     w.unmount()
   })
 
@@ -4190,7 +4247,7 @@ describe('PynWebhookDeliveries', () => {
   it('hides redeliver unless allowed', () => {
     const w = mountIt({ canRedeliver: false })
     expect(w.text()).not.toContain('Redeliver')
-    expect(w.findAll('th')).toHaveLength(7)
+    expect(w.findAll('th')).toHaveLength(3)
     w.unmount()
   })
 
@@ -4373,7 +4430,8 @@ describe('PynWebhooks', () => {
     expect(rows[0].text()).toContain('Enabled')
     expect(rows[1].text()).toContain('all events')
     expect(rows[1].text()).toContain('Disabled')
-    expect(rows[1].findAll('td')[3].text()).toBe('2')
+    expect(rows[1].findAll('td')[3].text()).toBe('2 secrets')
+    expect(rows[0].findAll('td')[3].text()).toBe('1 secret')
     expect(rows[0].attributes('aria-current')).toBeUndefined()
     expect(rows[1].attributes('aria-current')).toBe('true')
   })
@@ -4383,6 +4441,17 @@ describe('PynWebhooks', () => {
     await w.findAll('tbody tr')[0].trigger('click')
     await w.findAll('tbody tr')[1].find('button').trigger('click')
     expect(w.emitted('select')).toEqual([[1], [2]])
+  })
+
+  it('titles the section unless the page header already does', () => {
+    expect(
+      mount(PynWebhooks, { props: { webhooks: [] } })
+        .find('h2')
+        .text(),
+    ).toBe('Webhooks')
+    const bare = mount(PynWebhooks, { props: { webhooks: [], title: '' } })
+    expect(bare.find('h2').exists()).toBe(false)
+    expect(bare.find('button').text()).toBe('Create webhook')
   })
 
   it('emits create and shows empty, loading and error states', async () => {
@@ -4413,6 +4482,7 @@ describe('PynWebhookDetail', () => {
     expect(w.text()).toContain('https://hooks.example.com/ci')
     expect(w.text()).toContain('alice')
     expect(w.text()).toContain('encrypted')
+    expect(w.find('li strong').text()).toBe('Secret 101')
     expect(w.findComponent(PynWebhookDeliveries).exists()).toBe(true)
     expect(w.findAll('li')).toHaveLength(1)
     expect(byText(w, 'Rotate secret').attributes('disabled')).toBeUndefined()
@@ -5075,14 +5145,14 @@ describe('PynTotpEnrolment', () => {
   const copyButton = (w: ReturnType<typeof mount>) =>
     w.findAll('button').find((b) => b.text() === 'Copy key')!
 
-  it('shows the QR code and hides the key text by default', () => {
+  it('shows the QR code and the setup key as grouped text', () => {
     const w = mount(PynTotpEnrolment, { props: { enrolment } })
     expect(w.find('svg').exists()).toBe(true)
-    expect(w.text()).not.toContain('JBSW')
-    expect(w.find('code').exists()).toBe(false)
+    expect(w.text()).toContain("Can't scan?")
+    expect(w.find('[data-setup-key]').text()).toBe('JBSW Y3DP EHPK 3PXP')
   })
 
-  it('copies the key with the clipboard API and keeps it hidden', async () => {
+  it('copies the key without spaces using the clipboard API', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     const w = mount(PynTotpEnrolment, { props: { enrolment } })
@@ -5090,7 +5160,6 @@ describe('PynTotpEnrolment', () => {
     await flushPromises()
     expect(writeText).toHaveBeenCalledWith('JBSWY3DPEHPK3PXP')
     expect(w.text()).toContain('Copied')
-    expect(w.find('code').exists()).toBe(false)
     vi.unstubAllGlobals()
   })
 
@@ -5103,19 +5172,18 @@ describe('PynTotpEnrolment', () => {
     await flushPromises()
     expect(exec).toHaveBeenCalledWith('copy')
     expect(w.text()).toContain('Copied')
-    expect(w.find('code').exists()).toBe(false)
     expect(document.querySelector('textarea')).toBeNull()
     vi.unstubAllGlobals()
   })
 
-  it('reveals the key and says so when copying fails', async () => {
+  it('says so when copying fails and keeps the key on screen', async () => {
     vi.stubGlobal('navigator', {})
     document.execCommand = vi.fn().mockReturnValue(false)
     const w = mount(PynTotpEnrolment, { props: { enrolment } })
     await copyButton(w).trigger('click')
     await flushPromises()
     expect(w.find('[role="status"]').text()).toContain('Could not copy')
-    expect(w.find('code').text()).toBe('JBSW Y3DP EHPK 3PXP')
+    expect(w.find('[data-setup-key]').text()).toBe('JBSW Y3DP EHPK 3PXP')
     vi.unstubAllGlobals()
   })
 
@@ -5250,7 +5318,18 @@ describe('PynPasskeys', () => {
     expect(w.text()).toContain('Added Oct 08 2026')
     expect(w.text()).toContain('never used')
     expect(w.text()).toContain('Can be synced')
-    expect(w.text()).toContain('usb, nfc')
+    expect(w.find('[data-transports]').text()).toBe('Connections: USB, NFC')
+  })
+
+  it('names every WebAuthn transport readably', () => {
+    const key = { ...passkeys[0], transports: ['internal', 'hybrid', 'ble', 'smart-card', 'x'] }
+    const w = mount(PynPasskeys, { props: { passkeys: [key], available: true } })
+    expect(w.find('[data-transports]').text()).toBe(
+      'Connections: Built into this device, Hybrid (phone), Bluetooth, Smart card, x',
+    )
+    const one = { ...passkeys[0], transports: ['internal'] }
+    const w1 = mount(PynPasskeys, { props: { passkeys: [one], available: true } })
+    expect(w1.find('[data-transports]').text()).toBe('Connection: Built into this device')
   })
 
   it('emits add, rename and remove', async () => {
@@ -5756,6 +5835,32 @@ describe('PynSecondFactor alternatives and hints', () => {
     const w = mount(PynSecondFactor, { props: { passkeys: true, busy: true } })
     for (const b of w.findAll('section button')) expect(b.attributes('disabled')).toBeDefined()
   })
+
+  it('offers only the methods the account holds', () => {
+    const w = mount(PynSecondFactor, { props: { methods: ['totp', 'recovery'], passkeys: true } })
+    expect(w.text()).not.toContain('Use a passkey')
+    expect(w.findAll('section button').map((b) => b.text())).toEqual(['Use a recovery code'])
+  })
+
+  it('starts on the passkey for a passkey-only account', async () => {
+    const w = mount(PynSecondFactor, { props: { methods: ['passkey', 'recovery'] } })
+    expect(w.find('input').exists()).toBe(false)
+    expect(w.text()).not.toContain('Use an authenticator code')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Use a passkey')!
+      .trigger('click')
+    expect(w.emitted('passkey')).toHaveLength(1)
+    await w.find('section button').trigger('click')
+    await w.find('input').setValue('aaaa-bbbb')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('submit')?.[0]).toEqual([{ kind: 'recovery', code: 'aaaa-bbbb' }])
+  })
+
+  it('hides the alternatives when there are none', () => {
+    const w = mount(PynSecondFactor, { props: { methods: ['totp'] } })
+    expect(w.find('section').exists()).toBe(false)
+  })
 })
 
 describe('PynPageNotFound links', () => {
@@ -5816,6 +5921,27 @@ describe('PynWebhookForm event types', () => {
     await fillBasics(w)
     await w.find('form').trigger('submit')
     expect(w.emitted('submit')![0][0]).toMatchObject({ event_types: ['checkin.created'] })
+    w.unmount()
+  })
+
+  it('closes only the event list on Escape inside a drawer, keeping the form', async () => {
+    const w = mount(PynDrawer, {
+      props: { open: true, title: 'New webhook' },
+      slots: { default: () => h(PynWebhookForm, { eventTypeOptions: options }) },
+      attachTo: document.body,
+    })
+    await w.find('input').setValue('CI')
+    await w.find('[role="combobox"]').trigger('click')
+    await w.find('[role="searchbox"]').trigger('keydown', { key: 'Escape' })
+    expect(w.find('[role="listbox"]').exists()).toBe(false)
+    expect(w.emitted('close')).toBeUndefined()
+    expect((w.find('input').element as HTMLInputElement).value).toBe('CI')
+    await w.find('[role="combobox"]').trigger('click')
+    await w.find('[role="combobox"]').trigger('keydown', { key: 'Escape' })
+    expect(w.find('[role="listbox"]').exists()).toBe(false)
+    expect(w.emitted('close')).toBeUndefined()
+    await w.find('input').trigger('keydown', { key: 'Escape' })
+    expect(w.emitted('close')).toHaveLength(1)
     w.unmount()
   })
 

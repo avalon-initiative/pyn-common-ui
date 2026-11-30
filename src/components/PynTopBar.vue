@@ -9,6 +9,7 @@ import PynMenu from './PynMenu.vue'
 import PynNotificationsBell from './PynNotificationsBell.vue'
 import styles from '../styles/PynTopBar.module.scss'
 import { matchRepos } from '../state/shell.state'
+import { initials } from '../state/profile.state'
 import { themeChoices } from '../state/theme.state'
 import {
   MAIN_ID,
@@ -333,7 +334,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
           :name="displayName"
           :src="avatarUrl"
         />
-        <span v-else :class="styles.avatar">{{ (user ?? '').slice(0, 1).toUpperCase() }}</span>
+        <span v-else :class="styles.avatar" data-initials>{{ initials(user ?? '') }}</span>
       </PynMenu>
     </template>
     <PynDrawer :open="drawer" title="PYN" side="start" width="20rem" @close="drawer = false">

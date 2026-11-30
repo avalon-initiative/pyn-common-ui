@@ -35,19 +35,21 @@ function send() {
   <form :class="styles.form" @submit.prevent="send">
     <h2 :class="styles.heading">Set up an authenticator app</h2>
     <p :class="styles.note">
-      Scan the code with an authenticator app, or copy the key into it. Then enter the six-digit
-      code the app shows.
+      Scan the code with an authenticator app, or enter the setup key below. Then enter the
+      six-digit code the app shows.
     </p>
     <PynQrCode :value="enrolment.uri" label="Authenticator app QR code" />
     <div :class="styles.manual">
-      <span :class="styles.note">Can't scan?</span>
-      <button type="button" :class="styles.button" @click="copy">
-        {{ copied ? 'Copied' : 'Copy key' }}
-      </button>
+      <p :class="styles.note">Can't scan? Enter this setup key in the app instead:</p>
+      <div :class="styles.key">
+        <code :class="styles.secret" data-setup-key>{{ groups(enrolment.secret) }}</code>
+        <button type="button" :class="styles.button" @click="copy">
+          {{ copied ? 'Copied' : 'Copy key' }}
+        </button>
+      </div>
       <p v-if="copyFailed" :class="styles.error" role="status">
-        Could not copy. Type this key into the app instead:
+        Could not copy. Type the key into the app instead.
       </p>
-      <code v-if="copyFailed" :class="styles.secret">{{ groups(enrolment.secret) }}</code>
     </div>
     <label :class="styles.field"
       >Code from the app

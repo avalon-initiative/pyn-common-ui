@@ -15,6 +15,7 @@ import PynRepoDetails from './PynRepoDetails.vue'
 import PynTree from './PynTree.vue'
 import styles from '../styles/PynRepoLanding.module.scss'
 import { breadcrumbs, treePath } from '../state/tree.state'
+import { lockLimitSource } from '../state/lock-limit.state'
 import type { BranchSummary } from '../types/branch.types'
 import type { RefKind, TagOption } from '../types/tag.types'
 import type { ReadmeDoc } from '../types/blob.types'
@@ -44,6 +45,8 @@ const props = defineProps<{
   hideRailBranches?: boolean
   /** Most activity entries the rail lists; defaults to 5. */
   activityMax?: number
+  /** Where the rail's Recent activity "View all" links to. */
+  activityHref?: string
   /** Toolbar count for the Branches link; defaults to the length of `branches`. */
   branchCount?: number
   branchesLoading?: boolean
@@ -194,6 +197,11 @@ const emptyRepo = computed(
         :owner="repo.owner"
         :visibility="repo.visibility"
         :lease-hours="repo.lease_hours"
+        :max-lease-hours="repo.max_lease_hours"
+        :max-locks="repo.max_locks_per_user"
+        :max-locks-source="
+          repo.max_locks_per_user === undefined ? undefined : lockLimitSource(repo)
+        "
         :created-at="repo.created_at"
         :updated-at="summary.updated_at"
         :files="summary.files"
@@ -215,7 +223,7 @@ const emptyRepo = computed(
         :me="me"
         :now="now"
       />
-      <PynActivity :entries="summary.activity" :max="activityMax" :now="now" />
+      <PynActivity :entries="summary.activity" :max="activityMax" :href="activityHref" :now="now" />
     </template>
     <PynRepoAboutDialog
       v-if="about?.canEdit"

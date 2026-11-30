@@ -19,6 +19,7 @@ const nine = Array.from({ length: 9 }, (_, i) => ({
 
 /** Nine entries, five shown by default. */
 export const Capped: Story = { args: { entries: nine } }
+export const WithViewAll: Story = { args: { entries: nine, href: '#activity' } }
 export const MaxTwo: Story = { args: { entries: nine, max: 2 } }
 export const Empty: Story = { args: { entries: [] } }
 export const WithIdentities: Story = {

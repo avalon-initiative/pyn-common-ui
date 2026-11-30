@@ -22,6 +22,8 @@ const identities = [
 
 export const Linked: Story = { args: { identities } }
 export const NothingLinked: Story = { args: { identities: [] } }
+/** No external sign-in configured on the server. */
+export const NoProvider: Story = { args: { identities: [], provider: null } }
 export const LastWayIn: Story = {
   args: { identities, error: 'This is the only way to sign in to the account.' },
 }
