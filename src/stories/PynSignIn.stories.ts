@@ -15,6 +15,10 @@ export const OpenServer: Story = { args: { registration: 'open' } }
 export const SignUpPage: Story = { args: { registration: 'open', initialView: 'register' } }
 /** Inside a page that has its own `<h1>`. */
 export const SecondLevelHeading: Story = { args: { headingLevel: 2 } }
+/** A link under the form for signed-out visitors, here to the public platform page. */
+export const WithInfoLink: Story = {
+  args: { registration: 'open', infoLink: { label: 'What is pyn?', href: '/platform' } },
+}
 export const ClosedServer: Story = { args: { registration: 'closed' } }
 export const AfterSetup: Story = { args: { registration: 'invite', initialUsername: 'lv' } }
 export const WrongPassword: Story = {
