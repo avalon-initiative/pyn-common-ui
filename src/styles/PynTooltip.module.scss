@@ -1,0 +1,24 @@
+.wrap {
+  display: inline-flex;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+// Fixed so table cells and cards that clip their overflow do not cut it off.
+.tip {
+  position: fixed;
+  z-index: 50;
+  max-width: 16rem;
+  padding: var(--pyn-space-1) var(--pyn-space-2);
+  color: var(--pyn-text);
+  background: var(--pyn-surface-raised);
+  border: 1px solid var(--pyn-border-strong);
+  border-radius: var(--pyn-radius-sm);
+  box-shadow: var(--pyn-shadow-floating);
+  font-size: var(--pyn-text-xs);
+  font-weight: 400;
+  line-height: var(--pyn-leading-tight);
+  white-space: normal;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - var(--pyn-space-1)));
+}

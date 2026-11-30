@@ -1441,18 +1441,18 @@ describe('PynTree', () => {
     expect(latestChange([])).toBeNull()
   })
 
-  it('keeps a lock column only when a row is locked', () => {
+  it('always reserves the lock column', () => {
     expect(tree().findAll('col')).toHaveLength(5)
     const none = mount(PynTree, { props: { entries: rootEntries.slice(0, 3), ...r, now } })
-    expect(none.findAll('col')).toHaveLength(4)
+    expect(none.findAll('col')).toHaveLength(5)
   })
 
   it('shows the holder only on locked files', () => {
     const rows = tree().findAll('tbody tr')
     const locked = rows[rows.length - 1]
-    expect(locked.find('[data-state]').text()).toContain('bob')
+    expect(locked.find('[data-holder]').text()).toContain('bob')
     expect(locked.text()).toContain('No revision yet')
-    expect(rows[0].find('[data-state]').exists()).toBe(false)
+    expect(rows[0].find('[data-holder]').exists()).toBe(false)
   })
 
   it('says so when a folder is empty', () => {
@@ -1713,7 +1713,7 @@ describe('files state', () => {
 })
 
 describe('PynFileList', () => {
-  it('shows a lock badge only for exclusive files', () => {
+  it('shows a lock badge only for locked files', () => {
     const w = mount(PynFileList, {
       props: {
         now,
@@ -1730,7 +1730,7 @@ describe('PynFileList', () => {
       },
     })
     expect(w.findAll('li')).toHaveLength(2)
-    expect(w.findAll('[data-state]')).toHaveLength(1)
+    expect(w.findAll('[data-holder]')).toHaveLength(1)
     expect(w.text()).toContain('r9')
   })
 
@@ -1752,7 +1752,7 @@ describe('PynFileList', () => {
     expect(w.text()).toContain('Content/World/')
     expect(w.text()).toContain('Main.umap')
     expect(w.text()).not.toContain('rnull')
-    expect(w.text()).toContain('Available')
+    expect(w.find('[data-holder]').exists()).toBe(false)
   })
 
   it('renders an empty state', () => {

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynTree from '../components/PynTree.vue'
-import { now, rootEntries } from './landing-data'
+import { lock, now, rootEntries } from './landing-data'
 import { unknownKeySignature, verifiedSignature } from './signature-data'
 
 const meta: Meta<typeof PynTree> = {
@@ -45,4 +45,21 @@ export const WithSignatures: Story = {
         : e,
     ),
   },
+}
+
+/** Every row state: folder with locked files, lease left for mine and others, last change otherwise. */
+export const RowStates: Story = {
+  args: {
+    entries: [
+      { ...rootEntries[0], locked_count: 3 },
+      rootEntries[2],
+      { ...rootEntries[3], mode: 'exclusive', lock: lock('Game.uproject', 'jamie', 300) },
+      rootEntries[4],
+      rootEntries[5],
+    ],
+  },
+}
+export const RowStatesNarrow: Story = {
+  ...RowStates,
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
 }

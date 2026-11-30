@@ -1,0 +1,27 @@
+@use 'mixins' as m;
+
+.badge {
+  gap: var(--pyn-space-1);
+  max-width: 100%;
+
+  @include m.focus-ring;
+}
+
+.icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+}
+
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.locked {
+  @include m.status-label(var(--pyn-locked), var(--pyn-locked-bg));
+}
+
+.mine {
+  @include m.status-label(var(--pyn-mine), var(--pyn-mine-bg));
+}
