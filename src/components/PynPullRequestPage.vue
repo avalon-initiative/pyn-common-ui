@@ -17,6 +17,7 @@ import styles from '../styles/PynPullRequestPage.module.scss'
 import { pullTabs } from '../state/pull-request.state'
 import type { DiffExpand, DiffFile, DiffLayout, DiffLineRef } from '../types/diff.types'
 import type {
+  CommentOrder,
   DiffDiscussion,
   PullCommit,
   PullLineComment,
@@ -60,6 +61,8 @@ const props = withDefaults(
     mergeError?: string
     /** Line comment threads on Files changed; see `PynDiffFile`. */
     discussion?: DiffDiscussion
+    /** How the conversation and the line threads list comments; the description stays on top. */
+    order?: CommentOrder
     /** Shows "Review changes" on an open pull request. */
     canReview?: boolean
     /** Offers Approve and Request changes in the review form. */
@@ -125,6 +128,10 @@ const timeline = computed<PullEvent[]>(() => [
   },
   ...(props.events ?? []),
 ])
+
+const threads = computed(() =>
+  props.discussion && props.order ? { ...props.discussion, order: props.order } : props.discussion,
+)
 
 // The editor closes on Cancel, on an unchanged Save, or when the saved description arrives.
 const editingBody = ref(false)
@@ -233,6 +240,8 @@ onBeforeUnmount(() => {
             :owner="owner"
             :name="name"
             :now="now"
+            :order="order"
+            pin-first
             :editable-ids="editable ? ['description'] : undefined"
             :editing-id="editingBody ? 'description' : undefined"
             @edit="editBody"
@@ -300,7 +309,7 @@ onBeforeUnmount(() => {
           :now="now"
           :loading="filesLoading"
           :error="filesError"
-          :discussion="discussion"
+          :discussion="threads"
           @update:viewed="emit('update:viewed', $event)"
           @expand="emit('expand', $event)"
           @compose="emit('compose', $event)"
