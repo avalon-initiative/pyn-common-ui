@@ -1,13 +1,16 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import PynIcon from './PynIcon.vue'
 import PynMarkdown from './PynMarkdown.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynPullTimeline.module.scss'
 import { eventLine } from '../state/review.state'
 import { formatAgo } from '../utils/ago'
-import type { PullEvent } from '../types/pull-request.types'
+import { inCommentOrder } from '../utils/comment-order'
+import type { CommentOrder, PullEvent } from '../types/pull-request.types'
 
-defineProps<{
+const props = defineProps<{
+  /** Oldest first; `order` decides how they show. */
   events: PullEvent[]
   owner: string
   name: string
@@ -16,16 +19,21 @@ defineProps<{
   editableIds?: string[]
   /** The comment whose body the `editor` slot replaces. */
   editingId?: string
+  order?: CommentOrder
+  /** Keeps the first event (the description) on top in either order. */
+  pinFirst?: boolean
 }>()
 const emit = defineEmits<{ edit: [id: string] }>()
+
+const shown = computed(() => inCommentOrder(props.events, props.order, props.pinFirst ? 1 : 0))
 
 // A review with a body reads as a comment card; a dismissal's message sits under its line.
 const isCard = (e: PullEvent) => e.kind === 'comment' || (e.kind === 'reviewed' && !!e.body?.trim())
 </script>
 
 <template>
-  <ol :class="styles.timeline" aria-label="Timeline">
-    <li v-for="e in events" :key="e.id" :data-kind="e.kind">
+  <ol :class="styles.timeline" aria-label="Timeline" :data-order="order ?? 'oldest_first'">
+    <li v-for="e in shown" :key="e.id" :data-kind="e.kind">
       <article v-if="isCard(e)" :class="styles.comment" :data-review-state="e.review_state">
         <header :class="styles.head">
           <span :class="styles.who"

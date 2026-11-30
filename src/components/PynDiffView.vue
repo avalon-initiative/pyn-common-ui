@@ -204,6 +204,7 @@ function toggleFolder(path: string) {
           :name="discussion.name"
           :now="now"
           show-path
+          :order="discussion.order"
           :can-reply="discussion.canReply"
           :can-resolve="mayResolve(t, discussion.me, discussion.canResolve, discussion.frozen)"
           :replying="discussion.replying === t.id"

@@ -24,3 +24,4 @@ export const Resolved: Story = { args: { thread: pullThreads[1]! } }
 export const Outdated: Story = { args: { thread: pullThreads[2]!, showLine: true } }
 export const Replying: Story = { args: { replying: true } }
 export const ReadOnly: Story = { args: { canReply: false, canResolve: false } }
+export const NewestFirst: Story = { args: { order: 'newest_first' } }

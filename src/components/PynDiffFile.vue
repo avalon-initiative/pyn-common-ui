@@ -102,6 +102,7 @@ const threadProps = (t: PullThread, showLine = false) => ({
   replying: d.value!.replying === t.id,
   busy: d.value!.busy,
   error: threadError(t),
+  order: d.value!.order,
 })
 const composerProps = computed(() => ({
   label: 'Line comment',

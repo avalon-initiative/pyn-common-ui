@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch, type Ref } from 'vue'
+import { computed, nextTick, ref, watch, type Ref } from 'vue'
 import PynCommentForm from './PynCommentForm.vue'
 import PynIcon from './PynIcon.vue'
 import PynMarkdown from './PynMarkdown.vue'
@@ -7,7 +7,8 @@ import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynDiffThread.module.scss'
 import { useReveal } from '../state/reveal.state'
 import { formatAgo } from '../utils/ago'
-import type { PullThread } from '../types/pull-request.types'
+import { inCommentOrder } from '../utils/comment-order'
+import type { CommentOrder, PullThread } from '../types/pull-request.types'
 
 const props = defineProps<{
   thread: PullThread
@@ -22,11 +23,13 @@ const props = defineProps<{
   showPath?: boolean
   busy?: boolean
   error?: string
+  order?: CommentOrder
 }>()
 /** Reply form open; the app closes it after a successful reply. */
 const replying = defineModel<boolean>('replying', { default: false })
 const emit = defineEmits<{ reply: [body: string]; resolve: []; unresolve: [] }>()
 
+const comments = computed(() => inCommentOrder(props.thread.comments, props.order))
 const draft = ref('')
 const open = ref(!props.thread.resolved)
 const form = ref<InstanceType<typeof PynCommentForm> | null>(null)
@@ -87,7 +90,7 @@ watch(
     </header>
     <template v-if="open">
       <ol :class="styles.comments">
-        <li v-for="c in thread.comments" :key="c.id" :class="styles.comment" data-comment>
+        <li v-for="c in comments" :key="c.id" :class="styles.comment" data-comment>
           <p :class="styles.head">
             <strong
               ><PynPerson :name="c.author.user" :identity="c.author" avatar size="sm"

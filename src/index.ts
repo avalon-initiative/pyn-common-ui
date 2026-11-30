@@ -520,6 +520,8 @@ export { default as PynProfileForm } from './components/PynProfileForm.vue'
 export { default as PynAvatarUpload } from './components/PynAvatarUpload.vue'
 export { default as PynEmailAddresses } from './components/PynEmailAddresses.vue'
 export { default as PynCommitEmail } from './components/PynCommitEmail.vue'
+export { default as PynCommentOrder } from './components/PynCommentOrder.vue'
+export { inCommentOrder } from './utils/comment-order'
 export { default as PynUsernameChange } from './components/PynUsernameChange.vue'
 export type {
   AccountEmail,
@@ -760,6 +762,7 @@ export {
   shortId,
 } from './state/pull-request.state'
 export type {
+  CommentOrder,
   PullCommit,
   PullConflict,
   PullEvent,
