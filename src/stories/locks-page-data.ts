@@ -31,3 +31,6 @@ export const locksPageLocks: LockListItem[] = [
     expires_at: '2026-11-21T08:00:00Z',
   },
 ]
+
+/** The same locks as an outsider to a public repository sees them: no holder and no lease. */
+export const outsiderLocks: LockListItem[] = locksPageLocks.map((l) => ({ path: l.path }))

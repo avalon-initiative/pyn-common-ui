@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynLockedFiles from '../components/PynLockedFiles.vue'
-import { now, summary } from './landing-data'
+import { now, outsiderLock, outsiderSummary, summary } from './landing-data'
 
 const meta: Meta<typeof PynLockedFiles> = {
   title: 'Browse/PynLockedFiles',
@@ -20,4 +20,10 @@ export const NextToExpire: Story = {
       expires_at: new Date(now.getTime() + (8 - i) * 45 * 60_000).toISOString(),
     })),
   },
+}
+/** An outsider to a public repository sees neither holders nor leases. */
+export const Outsider: Story = { args: { me: undefined, locks: outsiderSummary.locks } }
+/** Locks without a time list after the timed ones. */
+export const MixedTimes: Story = {
+  args: { locks: [outsiderLock('Content/Maps/Hidden.umap'), ...summary.locks] },
 }

@@ -34,13 +34,13 @@ export interface RowTime {
   lease: boolean
 }
 
-/** Lease left on a live lock, otherwise when the path last changed; null when neither is known. */
+/** Lease left on a live, timed lock, otherwise when the path last changed; null when neither is known. */
 export function rowTime(
   lock: LockInfo | null | undefined,
   changedAt: string | null | undefined,
   now: Date,
 ): RowTime | null {
-  if (lock && lockState(lock, undefined, now) !== 'available') {
+  if (lock?.expires_at && lockState(lock, undefined, now) !== 'available') {
     return {
       text: `${formatLease(lock.expires_at, now)} left`,
       datetime: lock.expires_at,

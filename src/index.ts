@@ -214,7 +214,7 @@ export type {
 export { formatAgo } from './utils/ago'
 export { formatWait } from './utils/wait'
 export { pluralize, pluralWord } from './utils/plural'
-export { EXPIRING_SOON_MS, formatLease, lockState } from './utils/lease'
+export { EXPIRING_SOON_MS, byExpiry, formatLease, lockState } from './utils/lease'
 export type { LockInfo, LockState } from './types/lock.types'
 export type { Crumb, TreeMode } from './types/tree.types'
 export { initials, linkLabel, profileTabs } from './state/profile.state'

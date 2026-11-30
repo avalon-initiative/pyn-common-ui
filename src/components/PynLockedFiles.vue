@@ -4,6 +4,7 @@ import PynLockBadge from './PynLockBadge.vue'
 import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynLockedFiles.module.scss'
 import { repoPath } from '../state/repo.state'
+import { byExpiry } from '../utils/lease'
 import type { LockInfo } from '../types/lock.types'
 
 const props = withDefaults(
@@ -13,14 +14,12 @@ const props = withDefaults(
     name: string
     me?: string
     now?: Date
-    /** Locks listed, soonest to expire first; the rest are behind View all. */
+    /** Locks listed, soonest to expire first and untimed last; the rest are behind View all. */
     max?: number
   }>(),
   { max: 5 },
 )
-const shown = computed(() =>
-  [...props.locks].sort((a, b) => a.expires_at.localeCompare(b.expires_at)).slice(0, props.max),
-)
+const shown = computed(() => [...props.locks].sort(byExpiry).slice(0, props.max))
 </script>
 
 <template>

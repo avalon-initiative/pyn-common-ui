@@ -3,7 +3,7 @@ import { computed, useId } from 'vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynLockIcon from './PynLockIcon.vue'
 import styles from '../styles/PynAttention.module.scss'
-import { formatLease, EXPIRING_SOON_MS } from '../utils/lease'
+import { byExpiry, formatLease, EXPIRING_SOON_MS } from '../utils/lease'
 import { repoPath, repoSlug } from '../state/repo.state'
 import type { AttentionNotice } from '../types/dashboard.types'
 import type { MyLock } from '../types/lock.types'
@@ -27,9 +27,7 @@ const emit = defineEmits<{ accept: [org: string, event: MouseEvent] }>()
 
 const uid = useId()
 const clock = computed(() => props.now ?? new Date())
-const sorted = computed(() =>
-  [...(props.locks ?? [])].sort((a, b) => a.expires_at.localeCompare(b.expires_at)),
-)
+const sorted = computed(() => [...(props.locks ?? [])].sort(byExpiry))
 const shown = computed(() => sorted.value.slice(0, props.maxLocks))
 const hidden = computed(() => sorted.value.length - shown.value.length)
 const soon = (l: MyLock) =>

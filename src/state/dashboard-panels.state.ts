@@ -1,3 +1,4 @@
+import { byExpiry } from '../utils/lease'
 import { repoSlug } from './repo.state'
 import { activityVerb } from './tree.state'
 import type { RecentActivity } from '../types/dashboard.types'
@@ -13,7 +14,7 @@ export function expiringLocks(locks: MyLock[], now: Date, withinMs: number): MyL
       const left = new Date(l.expires_at).getTime() - t
       return left > 0 && left <= withinMs
     })
-    .sort((a, b) => a.expires_at.localeCompare(b.expires_at))
+    .sort(byExpiry)
 }
 
 export const filterLocks = (locks: MyLock[], query: string): MyLock[] => {

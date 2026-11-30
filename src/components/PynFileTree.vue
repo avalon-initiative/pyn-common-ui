@@ -67,7 +67,7 @@ const isOpen = (path: string) => props.expanded?.includes(path) ?? false
             :open="!e.lock"
           />
           <span v-if="e.mode === 'exclusive'" :class="styles.hidden">{{
-            e.lock ? `Locked by ${e.lock.owner}` : 'Exclusive'
+            e.lock ? (e.lock.owner ? `Locked by ${e.lock.owner}` : 'Locked') : 'Exclusive'
           }}</span>
         </a>
       </li>

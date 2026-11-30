@@ -47,3 +47,5 @@ export const LongPaths: Story = {
 export const Nameless: Story = {
   args: { locks: locks.map((l) => ({ ...l, owner: undefined })), now },
 }
+/** An outsider to a public repository sees neither holders nor leases. */
+export const Outsider: Story = { args: { locks: locks.map((l) => ({ path: l.path })), now } }

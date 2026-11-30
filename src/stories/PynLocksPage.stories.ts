@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynLocksPage from '../components/PynLocksPage.vue'
 import { lockRowFromMine } from '../state/locks-page.state'
-import { locksPageLocks, locksPageNow } from './locks-page-data'
+import { locksPageLocks, locksPageNow, outsiderLocks } from './locks-page-data'
 
 const hrefs = {
   all: '/alice/game/locks',
@@ -32,6 +32,12 @@ export const Nameless: Story = {
 }
 export const NamelessMobile: Story = {
   args: { ...Nameless.args },
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+}
+/** An outsider to a public repository sees neither holders nor leases. */
+export const Outsider: Story = { args: { me: undefined, locks: outsiderLocks } }
+export const OutsiderMobile: Story = {
+  args: { ...Outsider.args },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
 }
 export const Searching: Story = { args: { query: 'art' } }

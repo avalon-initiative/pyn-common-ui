@@ -18,3 +18,5 @@ export const Unlocked: Story = { args: {} }
 export const LockedNameless: Story = {
   args: { lock: { ...lock('Level02.umap', '', 300), owner: undefined } },
 }
+/** An outsider to a public repository sees neither the holder nor the lease. */
+export const LockedOutsider: Story = { args: { lock: { path: 'Level02.umap' } } }

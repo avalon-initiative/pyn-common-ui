@@ -44,11 +44,16 @@ function confirm() {
           ></span>
           <span :class="styles.info">
             <PynModeChip mode="exclusive" />
-            <span :class="styles.meta" :title="`Expires ${formatDateTime(lock.expires_at)}`">
-              <template v-if="lock.owner"
-                ><PynPerson :name="lock.owner" :identity="lock.identity" /> ·
-              </template>
-              {{ formatLease(lock.expires_at, now ?? new Date()) }}</span
+            <span
+              v-if="lock.owner || lock.expires_at"
+              :class="styles.meta"
+              :title="lock.expires_at ? `Expires ${formatDateTime(lock.expires_at)}` : undefined"
+            >
+              <PynPerson v-if="lock.owner" :name="lock.owner" :identity="lock.identity" /><template
+                v-if="lock.owner && lock.expires_at"
+              >
+                · </template
+              >{{ formatLease(lock.expires_at, now ?? new Date()) }}</span
             >
           </span>
           <button

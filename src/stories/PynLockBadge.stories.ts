@@ -28,3 +28,5 @@ export const LockedWithIdentity: Story = {
 }
 /** A public repository hides the holder from outsiders. */
 export const LockedNameless: Story = { args: { lock: { ...lock('bob', 222), owner: undefined } } }
+/** An outsider to a public repository sees neither the holder nor the lease. */
+export const LockedOutsider: Story = { args: { lock: { path: 'Content/World/Dungeon.umap' } } }

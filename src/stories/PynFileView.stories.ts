@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynFileView from '../components/PynFileView.vue'
 import { codeText, fileEntry, imageSrc, lockedEntry, readmeText, treeEntries } from './file-data'
-import { now } from './landing-data'
+import { now, outsiderLock } from './landing-data'
 import { pickerTags, viewedCommit } from './tags-page-data'
 
 const meta: Meta<typeof PynFileView> = {
@@ -85,4 +85,13 @@ export const PanelOnATag: Story = {
 }
 export const PanelAtACommit: Story = {
   args: { ...PanelOnATag.args, branch: viewedCommit, currentKind: 'commit' },
+}
+/** An outsider to a public repository sees the file is locked, but not by whom or for how long. */
+export const LockedOutsider: Story = {
+  args: {
+    path: lockedEntry.path,
+    entry: { ...lockedEntry, lock: outsiderLock(lockedEntry.path) },
+    me: undefined,
+    body: { kind: 'binary' },
+  },
 }

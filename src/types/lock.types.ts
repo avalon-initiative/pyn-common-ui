@@ -6,8 +6,9 @@ export interface LockInfo {
   /** The holder; left out when the viewer may not see who holds it. */
   owner?: string | null
   identity?: PublicIdentity | null
-  acquired_at: string
-  expires_at: string
+  /** Left out, like `owner`, when the viewer may not see the lease. */
+  acquired_at?: string | null
+  expires_at?: string | null
 }
 
 export type LockState = 'available' | 'locked' | 'mine' | 'expiring'

@@ -7,7 +7,7 @@ import rows from '../styles/PynDashboardRows.module.scss'
 import { expiringLocks, filterLocks } from '../state/dashboard-panels.state'
 import { blobPath } from '../state/blob.state'
 import { repoPath, repoSlug } from '../state/repo.state'
-import { EXPIRING_SOON_MS, formatLease } from '../utils/lease'
+import { EXPIRING_SOON_MS, byExpiry, formatLease } from '../utils/lease'
 import type { MyLock } from '../types/lock.types'
 
 const props = withDefaults(
@@ -32,7 +32,7 @@ const clock = computed(() => props.now ?? new Date())
 const base = computed(() =>
   props.kind === 'expiring'
     ? expiringLocks(props.locks, clock.value, props.withinMs)
-    : [...props.locks].sort((a, b) => a.expires_at.localeCompare(b.expires_at)),
+    : [...props.locks].sort(byExpiry),
 )
 const matches = computed(() => filterLocks(base.value, query.value))
 const shown = computed(() => matches.value.slice(0, props.max))

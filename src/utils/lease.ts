@@ -3,8 +3,9 @@ import type { LockInfo, LockState } from '../types/lock.types'
 /** A lease with less than this left is shown as expiring. */
 export const EXPIRING_SOON_MS = 30 * 60 * 1000
 
-/** "3h 42m", "12m", "<1m", or "expired". */
-export function formatLease(expiresAt: string, now: Date): string {
+/** "3h 42m", "12m", "<1m", or "expired"; empty without a time. */
+export function formatLease(expiresAt: string | null | undefined, now: Date): string {
+  if (!expiresAt) return ''
   const ms = new Date(expiresAt).getTime() - now.getTime()
   if (ms <= 0) return 'expired'
   const minutes = Math.floor(ms / 60_000)
@@ -14,14 +15,23 @@ export function formatLease(expiresAt: string, now: Date): string {
   return h > 0 ? `${h}h ${m}m` : `${m}m`
 }
 
-/** What a viewer should see for a file's lock. An expired lock counts as no lock. */
+/** Soonest expiry first; locks without a time go last. */
+export function byExpiry(
+  a: { expires_at?: string | null },
+  b: { expires_at?: string | null },
+): number {
+  if (!a.expires_at || !b.expires_at) return (a.expires_at ? 0 : 1) - (b.expires_at ? 0 : 1)
+  return a.expires_at.localeCompare(b.expires_at)
+}
+
+/** What a viewer should see for a file's lock. An expired lock counts as no lock; one without a time stays held. */
 export function lockState(
   lock: LockInfo | null | undefined,
   me: string | undefined,
   now: Date,
 ): LockState {
   if (!lock) return 'available'
-  const left = new Date(lock.expires_at).getTime() - now.getTime()
+  const left = lock.expires_at ? new Date(lock.expires_at).getTime() - now.getTime() : Infinity
   if (left <= 0) return 'available'
   if (me && lock.owner === me) return 'mine'
   return left < EXPIRING_SOON_MS ? 'expiring' : 'locked'

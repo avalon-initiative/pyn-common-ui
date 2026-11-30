@@ -51,7 +51,7 @@ Theme handling is exported for the app to wire to its own control:
 `themeChoices`, `loadTheme()`, `saveTheme(choice)` and `applyTheme(choice)`
 (`system` removes the `data-theme` pin so the OS preference decides). Pure
 helpers are exported too: `formatDate`, `formatDateTime`, `formatAgo`, `formatWait`,
-`formatLease`, `lockState` and `EXPIRING_SOON_MS`.
+`formatLease`, `lockState`, `byExpiry` and `EXPIRING_SOON_MS`.
 
 ## Develop
 

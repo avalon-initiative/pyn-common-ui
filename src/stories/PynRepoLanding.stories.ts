@@ -5,7 +5,16 @@ import PynRepoLanding from '../components/PynRepoLanding.vue'
 import PynRepoShell from '../components/PynRepoShell.vue'
 import { repoShellTabs } from '../state/repo.state'
 import { readmeText } from './file-data'
-import { folderListing, longAbout, now, repo, rootListing, summary } from './landing-data'
+import {
+  folderListing,
+  longAbout,
+  now,
+  outsiderRootListing,
+  outsiderSummary,
+  repo,
+  rootListing,
+  summary,
+} from './landing-data'
 import { pickerTags, viewedCommit } from './tags-page-data'
 
 const meta: Meta<typeof PynRepoLanding> = {
@@ -235,4 +244,8 @@ export const ToolbarOnATag: Story = {
 }
 export const ToolbarAtACommit: Story = {
   args: { ...ToolbarTagsTab.args, branch: viewedCommit, currentKind: 'commit' },
+}
+/** An outsider to a public repository: locks without holders or leases, activity without actors. */
+export const Outsider: Story = {
+  args: { me: undefined, listing: outsiderRootListing, summary: outsiderSummary },
 }

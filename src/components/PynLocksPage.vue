@@ -225,13 +225,16 @@ function confirm(l: LockListItem) {
                   <span v-else :class="styles.nameless">Locked</span>
                 </td>
                 <td :class="styles.modeCol"><PynModeChip :mode="l.mode ?? 'exclusive'" /></td>
-                <td :class="styles.takenCol" :title="formatDateTime(l.acquired_at)">
-                  {{ formatAgo(l.acquired_at, at) }}
+                <td
+                  :class="styles.takenCol"
+                  :title="l.acquired_at ? formatDateTime(l.acquired_at) : undefined"
+                >
+                  {{ l.acquired_at ? formatAgo(l.acquired_at, at) : '' }}
                 </td>
-                <td :title="formatDateTime(l.expires_at)">
+                <td :title="l.expires_at ? formatDateTime(l.expires_at) : undefined">
                   <span :class="[styles.state, styles[state(l)]]" data-lease
                     >{{ STATE_LABELS[state(l)] }}
-                    <span :class="styles.lease">{{
+                    <span v-if="l.expires_at" :class="styles.lease">{{
                       state(l) === 'stale' ? 'expired' : formatLease(l.expires_at, at)
                     }}</span></span
                   >

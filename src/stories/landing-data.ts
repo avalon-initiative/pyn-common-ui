@@ -23,6 +23,9 @@ export const lock = (path: string, owner: string, minutesLeft: number): LockInfo
   expires_at: new Date(now.getTime() + minutesLeft * 60_000).toISOString(),
 })
 
+/** A lock as an outsider to a public repository sees it: no holder and no lease. */
+export const outsiderLock = (path: string): LockInfo => ({ path })
+
 const change = (id: number, path: string, author: string, message: string, hours: number) => ({
   id,
   path,
@@ -161,4 +164,18 @@ export const longAbout = {
     { name: 'Makefile', bytes: 900 },
     { name: 'Dockerfile', bytes: 400 },
   ],
+}
+
+const hideLock = <T extends { lock?: LockInfo | null }>(e: T): T =>
+  e.lock ? { ...e, lock: outsiderLock(e.lock.path) } : e
+
+/** The landing page as an outsider to a public repository sees it. */
+export const outsiderSummary: RepoSummary = {
+  ...summary,
+  locks: summary.locks.map((l) => outsiderLock(l.path)),
+  activity: summary.activity.map((a) => ({ ...a, actor: undefined })),
+}
+export const outsiderRootListing: TreeListing = {
+  path: '',
+  entries: rootEntries.map(hideLock),
 }

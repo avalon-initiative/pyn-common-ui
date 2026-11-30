@@ -154,7 +154,9 @@ const empty = computed(() => !rows.value.length)
               <span v-if="l.owner" :class="styles.muted"
                 >held by <PynPerson :name="l.owner" :identity="l.identity"
               /></span>
-              <span :class="styles.muted">expires {{ formatDateTime(l.expires_at) }}</span>
+              <span v-if="l.expires_at" :class="styles.muted"
+                >expires {{ formatDateTime(l.expires_at) }}</span
+              >
             </li>
           </ul>
         </div>

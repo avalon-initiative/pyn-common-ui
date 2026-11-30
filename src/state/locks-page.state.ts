@@ -1,9 +1,12 @@
 import { EXPIRING_SOON_MS } from '../utils/lease'
 import type { LockListItem, LockRowState, LockView, MyLock } from '../types/lock.types'
 
-/** The state a row is shown in; an expired lease is stale. */
+const leaseLeft = (l: LockListItem, now: Date) =>
+  l.expires_at ? new Date(l.expires_at).getTime() - now.getTime() : Infinity
+
+/** The state a row is shown in; an expired lease is stale, a lock without a time never is. */
 export function lockRowState(l: LockListItem, me: string | undefined, now: Date): LockRowState {
-  const left = new Date(l.expires_at).getTime() - now.getTime()
+  const left = leaseLeft(l, now)
   if (left <= 0) return 'stale'
   if (me && l.owner === me) return 'mine'
   return left < EXPIRING_SOON_MS ? 'expiring' : 'locked'
@@ -27,7 +30,7 @@ export function filterLockRows(
   const inView = (l: LockListItem) => {
     if (view === 'mine') return !!me && l.owner === me
     if (view === 'all') return true
-    const left = new Date(l.expires_at).getTime() - now.getTime()
+    const left = leaseLeft(l, now)
     return view === 'stale' ? left <= 0 : left > 0 && left < EXPIRING_SOON_MS
   }
   return locks.filter(
