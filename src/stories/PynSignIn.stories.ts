@@ -11,6 +11,10 @@ type Story = StoryObj<typeof PynSignIn>
 
 export const InviteOnlyServer: Story = {}
 export const OpenServer: Story = { args: { registration: 'open' } }
+/** The `/signup` page: opens on the register form. */
+export const SignUpPage: Story = { args: { registration: 'open', initialView: 'register' } }
+/** Inside a page that has its own `<h1>`. */
+export const SecondLevelHeading: Story = { args: { headingLevel: 2 } }
 export const ClosedServer: Story = { args: { registration: 'closed' } }
 export const AfterSetup: Story = { args: { registration: 'invite', initialUsername: 'lv' } }
 export const WrongPassword: Story = {

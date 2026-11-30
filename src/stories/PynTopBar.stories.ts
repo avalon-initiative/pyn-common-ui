@@ -36,6 +36,19 @@ const narrow = {
 export const Default: Story = {}
 export const Administrator: Story = { args: { admin: true } }
 export const SignedOut: Story = { args: { signedOut: true, user: undefined } }
+const publicLinks = [
+  { id: 'features', label: 'Features', href: '/features' },
+  { id: 'docs', label: 'Docs', href: '/docs' },
+]
+/** A build with a public home: its links sit before Explore, with Sign up beside Sign in. */
+export const SignedOutWithSignUpAndLinks: Story = {
+  args: { signedOut: true, user: undefined, signUpHref: '/signup', extraLinks: publicLinks },
+}
+export const SignedOutDrawerWithSignUpAndLinks: Story = {
+  args: { signedOut: true, user: undefined, signUpHref: '/signup', extraLinks: publicLinks },
+  parameters: narrow,
+  play: openMenu('Open navigation'),
+}
 export const SignedOutWithoutSearch: Story = {
   args: { signedOut: true, user: undefined, showSearch: false },
 }

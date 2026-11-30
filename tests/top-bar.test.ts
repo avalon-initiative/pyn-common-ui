@@ -140,6 +140,48 @@ describe('top bar structure', () => {
   })
 })
 
+describe('top bar signed out with sign up and links', () => {
+  const links = [
+    { id: 'docs', label: 'Docs', href: '/docs' },
+    { id: 'x', label: 'Discover', href: '/_/explore' },
+  ]
+  const signedOut = { signedOut: true, user: undefined, signUpHref: '/signup', extraLinks: links }
+
+  it('keeps the Sign in button without signUpHref, and makes it a link with one', () => {
+    const w = make({ signedOut: true, user: undefined })
+    const explore = w.find('[data-explore]').classes()[0]!
+    expect(w.find('[data-sign-up]').exists()).toBe(false)
+    expect(w.find('[data-extra-link]').exists()).toBe(false)
+    expect(w.find('[data-sign-in]').classes()).not.toContain(explore)
+    expect(make(signedOut).find('[data-sign-in]').classes()).toContain(explore)
+  })
+
+  it('shows Sign up after Sign in, and extra links before Explore once each', () => {
+    const w = make(signedOut)
+    const html = w.html()
+    expect(w.find('[data-sign-up]').attributes('href')).toBe('/signup')
+    expect(w.find('[data-sign-up]').text()).toBe('Sign up')
+    expect(html.indexOf('data-sign-in')).toBeLessThan(html.indexOf('data-sign-up'))
+    const extra = w.findAll('[data-extra-link]')
+    expect(extra.map((a) => a.attributes('href'))).toEqual(['/docs'])
+    expect(html.indexOf('href="/docs"')).toBeLessThan(html.indexOf('data-explore'))
+  })
+
+  it('lists extra links after Explore, then Sign in and Sign up, in the drawer', async () => {
+    const w = make(signedOut)
+    await trigger(w, 'Open navigation').trigger('click')
+    const hrefs = w.findAll('nav[aria-label="Main"] a').map((a) => a.attributes('href'))
+    expect(hrefs).toEqual(['/', '/_/explore', '/docs', '/_/sign-in', '/signup'])
+    expect(w.find('nav a[href="/signup"]').text()).toBe('Sign up')
+  })
+
+  it('leaves the signed-in bar unchanged', () => {
+    const w = make({ signUpHref: '/signup', extraLinks: links })
+    expect(w.find('[data-sign-up]').exists()).toBe(false)
+    expect(w.find('[data-extra-link]').exists()).toBe(false)
+  })
+})
+
 describe('top bar shortcuts and explore', () => {
   const pickItem = (w: ReturnType<typeof mount>, text: string) =>
     w

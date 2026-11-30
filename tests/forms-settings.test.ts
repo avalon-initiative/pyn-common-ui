@@ -8,13 +8,38 @@ import { PynSecondFactor, PynSetup, PynSettingsLayout, PynSignIn } from '../src'
 describe('PynSignIn page', () => {
   it('shows the mark, title, form box and the secondary create-account box', async () => {
     const w = mount(PynSignIn, { props: { registration: 'open' } })
-    expect(w.find('h2').text()).toBe('Sign in')
+    expect(w.find('h1').text()).toBe('Sign in')
     expect(w.find('form').exists()).toBe(true)
     const aside = w.find('p')
     expect(aside.text()).toContain('Create an account')
     await aside.find('button').trigger('click')
-    expect(w.find('h2').text()).toBe('Create an account')
+    expect(w.find('h1').text()).toBe('Create an account')
     expect(w.findAll('p').at(-1)!.text()).toContain('Sign in')
+    expect(w.emitted('update:view')).toEqual([['register']])
+  })
+
+  it('takes the heading level', () => {
+    const w = mount(PynSignIn, { props: { registration: 'open', headingLevel: 2 } })
+    expect(w.find('h2').text()).toBe('Sign in')
+    expect(w.find('h1').exists()).toBe(false)
+  })
+
+  it('opens on the register form from initialView, and follows it', async () => {
+    const w = mount(PynSignIn, { props: { registration: 'open', initialView: 'register' } })
+    expect(w.find('h1').text()).toBe('Create an account')
+    expect(w.find('input[autocomplete="new-password"]').exists()).toBe(true)
+    await w.setProps({ initialView: 'sign-in' })
+    expect(w.find('h1').text()).toBe('Sign in')
+    expect(w.emitted('update:view')).toEqual([['sign-in']])
+  })
+
+  it('keeps sign-in for initialView register until registration opens', async () => {
+    const w = mount(PynSignIn, { props: { registration: null, initialView: 'register' } })
+    expect(w.find('h1').text()).toBe('Sign in')
+    await w.setProps({ registration: 'closed' })
+    expect(w.find('h1').text()).toBe('Sign in')
+    await w.setProps({ registration: 'invite' })
+    expect(w.find('h1').text()).toBe('Create an account')
   })
 
   it('shows the error above the form and has no secondary box when registration is closed', () => {

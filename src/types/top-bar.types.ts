@@ -24,7 +24,7 @@ export interface TopBarHrefs {
   newOrg: string
 }
 
-/** An extra destination in the narrow-screen main menu. */
+/** An extra destination in the main menu, and inline in the wide bar when signed out. */
 export interface TopBarLink {
   id: string
   label: string

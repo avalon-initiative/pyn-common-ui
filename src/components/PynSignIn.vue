@@ -16,6 +16,7 @@ import type {
   RegisterForm,
   RegistrationMode,
   SignInForm,
+  SignInView,
 } from '../types/auth.types'
 
 const props = withDefaults(
@@ -46,8 +47,12 @@ const props = withDefaults(
     errorAutoDismissMs?: number
     /** Keeps the error until it is closed, for errors that need action. */
     errorPersistent?: boolean
+    /** View shown first, and again when this changes; `register` needs open or invite registration. */
+    initialView?: SignInView
+    /** Level of the page title; the component is the whole page, so it defaults to 1. */
+    headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
   }>(),
-  { passwordSignIn: true, errorAutoDismissMs: AUTO_DISMISS_MS },
+  { passwordSignIn: true, errorAutoDismissMs: AUTO_DISMISS_MS, headingLevel: 1 },
 )
 const remember = defineModel<boolean>('remember', { default: false })
 const staySignedIn = defineModel<boolean>('staySignedIn', { default: false })
@@ -60,6 +65,7 @@ const emit = defineEmits<{
   dismissError: []
   nameInput: [name: string]
   passkey: []
+  'update:view': [view: SignInView]
 }>()
 
 const nameMessageId = useId()
@@ -67,8 +73,12 @@ const confirmMessageId = useId()
 const canonicalId = useId()
 const emailHintId = useId()
 
-type View = 'sign-in' | 'register'
-const view = ref<View>('sign-in')
+const canRegister = computed(() => props.registration === 'open' || props.registration === 'invite')
+const wantedView = (): SignInView =>
+  props.initialView === 'register' && canRegister.value ? 'register' : 'sign-in'
+const view = ref<SignInView>(wantedView())
+watch(wantedView, (v) => (view.value = v))
+watch(view, (v) => emit('update:view', v))
 const adminForm = ref(false)
 const showForm = computed(() => props.passwordSignIn || adminForm.value)
 const shownError = computed(
@@ -98,7 +108,6 @@ const nameDescribedBy = computed(
       .filter(Boolean)
       .join(' ') || undefined,
 )
-const canRegister = computed(() => props.registration === 'open' || props.registration === 'invite')
 const emailRequired = computed(() => props.registration === 'open' && !!props.emailVerification)
 const showNoEmailNote = computed(
   () =>
@@ -142,7 +151,7 @@ function submit() {
   />
   <div v-else :class="styles.page">
     <span :class="styles.mark" aria-hidden="true">PYN</span>
-    <h2 :class="styles.title">{{ title }}</h2>
+    <component :is="`h${headingLevel}`" :class="styles.title">{{ title }}</component>
 
     <div
       v-if="shownError && errorFade.phase.value !== 'gone'"

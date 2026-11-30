@@ -218,6 +218,7 @@ export type {
   SetupForm,
   SetupStatus,
   SignInForm,
+  SignInView,
   SshKey,
   VerifyOutcome,
 } from './types/auth.types'

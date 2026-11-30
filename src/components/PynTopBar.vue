@@ -36,9 +36,11 @@ const props = withDefaults(
     /** Public variant: brand, search, theme and a sign-in link. */
     signedOut?: boolean
     signInHref?: string
+    /** With `signedOut`, adds a Sign up button beside Sign in and to the drawer. */
+    signUpHref?: string
     admin?: boolean
     extraAccount?: MenuItem[]
-    /** Extra destinations for the navigation drawer, after Explore, People and Organizations. */
+    /** Extra drawer destinations after Explore (and People, Organizations); signed out, also inline in the wide bar. */
     extraLinks?: TopBarLink[]
     /** The person's account and organizations, listed in the owner switcher. */
     owners?: OwnerOption[]
@@ -127,13 +129,18 @@ const account = computed<MenuItem[]>(() => [
   { id: 'sep-out', label: '', separator: true },
   { id: 'sign-out', label: 'Sign out' },
 ])
+const signedOutLinks = computed(() =>
+  props.signedOut ? withoutNamed(props.extraLinks ?? [], [exploreItem.value]) : [],
+)
 const drawerItems = computed<MenuItem[]>(() => {
   const items: MenuItem[] = [{ id: 'home', label: 'Dashboard', href: links.value.home }]
   if (props.signedOut) {
     return [
       ...items,
       exploreItem.value,
+      ...signedOutLinks.value,
       { id: 'sign-in', label: 'Sign in', href: props.signInHref ?? '/_/sign-in' },
+      ...(props.signUpHref ? [{ id: 'sign-up', label: 'Sign up', href: props.signUpHref }] : []),
       { id: 'sep', label: '', separator: true },
       ...themeItems.value,
     ]
@@ -265,12 +272,28 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
       <PynIcon name="search" />
     </button>
     <span v-if="!showSearch" :class="styles.spacer" />
+    <a
+      v-for="link in signedOutLinks"
+      :key="link.id"
+      :href="link.href"
+      :class="[styles.exploreLink, styles.wideOnly]"
+      data-extra-link
+      >{{ link.label }}</a
+    >
     <a :href="links.explore" :class="[styles.exploreLink, styles.wideOnly]" data-explore>Explore</a>
     <template v-if="signedOut">
       <PynMenu label="Theme" :items="themeItems" :class="styles.wideOnly" @select="pick"
         >Theme<PynIcon name="chevron" :class="styles.chevron"
       /></PynMenu>
-      <a :href="signInHref ?? '/_/sign-in'" :class="styles.signIn" data-sign-in>Sign in</a>
+      <a
+        :href="signInHref ?? '/_/sign-in'"
+        :class="signUpHref ? styles.exploreLink : styles.signIn"
+        data-sign-in
+        >Sign in</a
+      >
+      <a v-if="signUpHref" :href="signUpHref" :class="[styles.signIn, styles.wideOnly]" data-sign-up
+        >Sign up</a
+      >
     </template>
     <template v-else>
       <PynMenu label="Create" :items="create">

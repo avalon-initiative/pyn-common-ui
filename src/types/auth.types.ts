@@ -5,6 +5,9 @@ export type AccountStatus = 'pending_verification' | 'pending_approval' | 'activ
 export type RegistrationMode = 'open' | 'invite' | 'closed'
 export type VerifyOutcome = 'verifying' | 'verified' | 'invalid'
 
+/** The sign-in page's two forms. */
+export type SignInView = 'sign-in' | 'register'
+
 export interface SignInForm {
   username: string
   password: string
