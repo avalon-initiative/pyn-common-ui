@@ -30,13 +30,28 @@
   align-items: flex-start;
 }
 
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+}
+
 .action {
-  font-weight: 600;
+  @include m.label;
+  color: var(--pyn-text);
+  white-space: nowrap;
+}
+
+.path,
+.id {
+  font-family: var(--pyn-font-mono);
+  font-size: 0.875rem;
 }
 
 .path {
-  font-family: var(--pyn-font-mono);
-  font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 
 .times {

@@ -192,6 +192,8 @@ import {
   ungrantedTeams,
   validExpiry,
   auditTimeLabel,
+  auditActionLabel,
+  splitAuditIds,
   formatDateTime,
 } from '../src'
 import type { SetupForm } from '../src'
@@ -1969,9 +1971,9 @@ describe('PynAudit', () => {
         hasMore: true,
       },
     })
-    expect(w.text()).toContain('repo_created')
+    expect(w.find('[data-action=repo_created]').text()).toBe('Repo created')
     expect(w.findAll('option').map((o) => o.text())).toEqual(
-      expect.arrayContaining(['repo_created', 'repo_updated', 'repo_deleted']),
+      expect.arrayContaining(['Repo created', 'Repo updated', 'Repo deleted', 'Branch created']),
     )
     await w.find('select').setValue('repo_updated')
     await w.find('form').trigger('submit')
@@ -1981,6 +1983,35 @@ describe('PynAudit', () => {
       .find((b) => b.text().startsWith('Load older'))!
       .trigger('click')
     expect(w.emitted('more')).toHaveLength(1)
+  })
+
+  it('separates the action label from the path and keeps the code as its title', () => {
+    const e = { ...entries[0], action: 'force_unlock', path: 'levels/forest.blend', detail: '' }
+    const w = mount(PynAudit, { props: { entries: [e], plain: true } })
+    const action = w.find('[data-action=force_unlock]')
+    expect(action.text()).toBe('Force released')
+    expect(action.attributes('title')).toBe('force_unlock')
+    expect(w.find('code').text()).toBe('levels/forest.blend')
+    expect(w.text()).not.toContain('force_unlocklevels')
+  })
+
+  it('labels audit actions', () => {
+    expect(auditActionLabel('checkout')).toBe('Locked')
+    expect(auditActionLabel('checkin')).toBe('Checked in')
+    expect(auditActionLabel('release')).toBe('Released')
+    expect(auditActionLabel('branch_created')).toBe('Branch created')
+    expect(auditActionLabel('Member added directly')).toBe('Member added directly')
+  })
+
+  it('shortens object ids and keeps the full id on hover', () => {
+    const id = 'ab12'.repeat(16)
+    const e = { ...entries[0], action: 'branch_created', detail: `main at ${id}` }
+    const w = mount(PynAudit, { props: { entries: [e], plain: true } })
+    const code = w.find(`code[title="${id}"]`)
+    expect(code.text()).toBe(id.slice(0, 10))
+    expect(w.text()).toContain(`main at ${id.slice(0, 10)}`)
+    expect(w.text()).not.toContain(id)
+    expect(splitAuditIds('short abc123 stays')).toEqual([{ text: 'short abc123 stays' }])
   })
 
   it('shows only the subject of a multi-paragraph detail', () => {
