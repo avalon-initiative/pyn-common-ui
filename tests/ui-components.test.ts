@@ -2108,15 +2108,44 @@ describe('PynAddPerson', () => {
 })
 
 describe('PynRoles', () => {
-  const grants = [{ role: 'reader', permissions: ['read'] }]
+  const grants = [
+    { role: 'reader', permissions: ['read'] },
+    { role: 'admin', permissions: ['read', 'manage_users', 'manage_roles'] },
+  ]
+  const box = (w: ReturnType<typeof mount>, label: string) => w.get(`input[aria-label="${label}"]`)
 
-  it('emits the edited permissions', async () => {
+  it('shows plain permission names and one save for every changed role', async () => {
     const w = mount(PynRoles, { props: { grants, canEdit: true } })
-    await w.find('input[value=view_audit]').setValue(true)
+    expect(w.find('h2').text()).toBe('Roles')
+    expect(w.text()).toContain("Force releaseRemove someone else's lock, with a reason.")
+    expect(w.findAll('button[type=submit]')).toHaveLength(1)
+    expect(w.get('button[type=submit]').attributes('disabled')).toBeDefined()
+    await box(w, 'View audit log for Reader').setValue(true)
+    await box(w, 'Restore for Admin').setValue(true)
+    expect(w.get('[data-unsaved]').text()).toBe('2 unsaved changes')
+    expect(w.findAll('td[data-changed]')).toHaveLength(2)
     await w.find('form').trigger('submit')
     expect(w.emitted('save')?.[0]).toEqual([
-      { role: 'reader', permissions: ['read', 'view_audit'] },
+      [
+        { role: 'reader', permissions: ['read', 'view_audit'] },
+        { role: 'admin', permissions: ['read', 'restore', 'manage_users', 'manage_roles'] },
+      ],
     ])
+  })
+
+  it('keeps the admin management permissions locked on and discards edits', async () => {
+    const w = mount(PynRoles, { props: { grants, canEdit: true } })
+    const kept = box(w, 'Manage roles for Admin')
+    expect(kept.attributes('disabled')).toBeDefined()
+    expect((kept.element as HTMLInputElement).checked).toBe(true)
+    expect(box(w, 'Manage roles for Reader').attributes('disabled')).toBeUndefined()
+    await box(w, 'Lock files for Reader').setValue(true)
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Discard')!
+      .trigger('click')
+    expect(w.find('td[data-changed]').exists()).toBe(false)
+    expect((box(w, 'Lock files for Reader').element as HTMLInputElement).checked).toBe(false)
   })
 
   it('is read only without manage_roles', () => {

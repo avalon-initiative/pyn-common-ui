@@ -4,36 +4,116 @@
   display: flex;
   flex-direction: column;
   gap: var(--pyn-space-3);
-}
-
-.role {
-  @include m.form;
+  min-width: 0;
 }
 
 .heading {
+  @include m.settings-title;
+  margin-bottom: 0;
+}
+
+.intro,
+.note {
+  @include m.muted;
+}
+
+.note {
+  font-size: var(--pyn-text-xs);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+  min-width: 0;
+}
+
+.box {
+  @include m.flat-box;
+  overflow-x: auto;
+}
+
+.table {
+  @include m.data-table;
+
+  thead th {
+    border-bottom: 1px solid var(--pyn-border);
+  }
+
+  @include m.narrow {
+    th,
+    td {
+      padding-inline: var(--pyn-space-2);
+    }
+  }
+}
+
+.table .roleCol,
+.table .cell {
+  width: 1%;
+  text-align: center;
+}
+
+.table .permCell {
+  min-width: 12rem;
+  color: var(--pyn-text);
+  background: none;
+  font-size: var(--pyn-text-base);
+  font-weight: 400;
+  white-space: normal;
+}
+
+.name {
+  display: block;
+  font-weight: 600;
+}
+
+.description {
+  display: block;
+  margin-top: var(--pyn-space-half);
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-sm);
+}
+
+.cell[data-changed] {
+  background: var(--pyn-attention-bg);
+  box-shadow: inset 0 -2px 0 var(--pyn-attention);
+}
+
+.check {
+  width: 1rem;
+  height: 1rem;
   margin: 0;
-  font-size: 1rem;
+  accent-color: var(--pyn-accent);
+  @include m.focus-ring;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
 }
 
-.perms {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--pyn-space-2) var(--pyn-space-4);
+.actions {
+  @include m.form-actions;
 }
 
-.perm {
-  display: flex;
-  align-items: center;
-  gap: var(--pyn-space-1);
-  font-family: var(--pyn-font-mono);
-  font-size: 0.8125rem;
+.save {
+  @include m.button-primary;
 }
 
 .button {
   @include m.button;
-  align-self: flex-start;
+}
+
+.unsaved {
+  color: var(--pyn-attention);
+  font-size: var(--pyn-text-sm);
+  font-weight: 600;
 }
 
 .error {
   @include m.error;
+}
+
+.hidden {
+  @include m.visually-hidden;
 }

@@ -383,6 +383,13 @@ export { rowCountText, pageCount, pageWindow, rangeText } from './state/filter-l
 export type { FilterListControl, FilterListOption } from './types/filter-list.types'
 export type { RepoShellTab, RepoTab, RepoListSort, RepoListType } from './state/repo.state'
 export {
+  ADMIN_KEEPS,
+  PERMISSION_INFO,
+  changedGrants,
+  isKeptPermission,
+  permissionRows,
+} from './state/roles.state'
+export {
   MEMBER_CREATION,
   ORG_INVITATION_AUDIT_LABELS,
   ORG_ROLES,
