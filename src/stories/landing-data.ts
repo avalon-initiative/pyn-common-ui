@@ -118,8 +118,13 @@ export const longAbout = {
   description:
     'A very long description for a repository that keeps going well past what fits in the rail, ' +
     'with an unbroken identifier like CastleQuestHauntedCastleLevelStreamingSubsystemPrototype in it.',
-  website:
-    'https://castle-quest.example.com/docs/getting-started/building-from-source/windows-and-linux?ref=about-rail',
+  links: [
+    {
+      name: 'Building from source on Windows',
+      url: 'https://castle-quest.example.com/docs/getting-started/building-from-source/windows-and-linux?ref=about-rail',
+    },
+    { name: 'Site', url: 'https://castle-quest.example.com' },
+  ],
   topics: [
     'unreal',
     'game',

@@ -18,6 +18,18 @@ describe('PynSignIn page', () => {
     expect(w.emitted('update:view')).toEqual([['register']])
   })
 
+  it('shows the info link under the form only when given', async () => {
+    const w = mount(PynSignIn, { props: { registration: 'open' } })
+    expect(w.find('[data-info-link]').exists()).toBe(false)
+    await w.setProps({ infoLink: { label: 'What is pyn?', href: '/platform' } })
+    const link = w.find('[data-info-link]')
+    expect(link.text()).toBe('What is pyn?')
+    expect(link.attributes('href')).toBe('/platform')
+    expect(w.find('div > p:last-child').find('[data-info-link]').exists()).toBe(true)
+    await w.find('p button').trigger('click')
+    expect(w.find('[data-info-link]').exists()).toBe(true)
+  })
+
   it('takes the heading level', () => {
     const w = mount(PynSignIn, { props: { registration: 'open', headingLevel: 2 } })
     expect(w.find('h2').text()).toBe('Sign in')
