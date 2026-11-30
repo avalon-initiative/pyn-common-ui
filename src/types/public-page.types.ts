@@ -1,3 +1,5 @@
+import type { Mode } from './lock.types'
+
 /** A heading level for components that render their own heading. */
 export type PublicHeadingLevel = 1 | 2 | 3 | 4
 
@@ -76,4 +78,27 @@ export interface FaqItem {
   answer: string
   /** Stable key and the `answer` slot's selector; defaults to the question. */
   id?: string
+}
+
+/** A path in `PynModeExplainer`; `lockedBy` marks an exclusive path someone holds. */
+export interface ModePath {
+  path: string
+  mode: Mode
+  lockedBy?: string
+}
+
+export interface FeatureItem {
+  title: string
+  body: string
+  /** A `PynIcon` name. */
+  icon?: string
+  /** Not built yet: the card carries the grid's `laterLabel`. */
+  later?: boolean
+}
+
+export interface WorkflowStep {
+  title: string
+  body?: string
+  /** Lines for its `PynCommandBlock`; a `#` line is a comment. */
+  lines: string[]
 }

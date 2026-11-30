@@ -1,0 +1,42 @@
+@use 'mixins' as m;
+
+.section {
+  padding: var(--pyn-space-12) 0;
+  border-top: 1px solid var(--pyn-border);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--pyn-space-10) var(--pyn-space-6);
+  text-align: center;
+  background:
+    radial-gradient(
+      40rem 20rem at 50% 0%,
+      color-mix(in srgb, var(--pyn-accent) 8%, transparent),
+      transparent 70%
+    ),
+    var(--pyn-bg-subtle);
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius-lg);
+}
+
+.heading {
+  max-width: 24ch;
+  margin: 0 0 var(--pyn-space-3);
+  font-size: var(--pyn-text-section);
+  line-height: var(--pyn-leading-tight);
+}
+
+.lede {
+  @include m.lede;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--pyn-space-3);
+  margin-top: var(--pyn-space-6);
+}

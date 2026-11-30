@@ -9,6 +9,8 @@ const props = defineProps<{
   lines: string[]
   /** Accessible name of the block; the copy button reads "Copy <label>". */
   label: string
+  /** Shows a `$` prompt before each command, as in a terminal; it is never copied. */
+  prompt?: boolean
 }>()
 const emit = defineEmits<{ copy: [text: string] }>()
 
@@ -33,11 +35,11 @@ onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
-  <div :class="styles.block">
+  <div :class="[styles.block, prompt && styles.prompt]" :data-prompt="prompt || undefined">
     <pre :class="styles.code" :aria-label="label" tabindex="0"><code><template
       v-for="(line, i) in lines"
       :key="i"
-    ><span :class="line.trimStart().startsWith('#') ? styles.comment : undefined">{{ line }}</span
+    ><span :class="line.trimStart().startsWith('#') ? styles.comment : line.trim() ? styles.command : undefined">{{ line }}</span
 ><template v-if="i < lines.length - 1">{{ '\n' }}</template></template></code></pre>
     <button
       type="button"

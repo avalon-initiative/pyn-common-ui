@@ -1,0 +1,6 @@
+// A long command scrolls inside its block instead of widening the page.
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pyn-space-6);
+}

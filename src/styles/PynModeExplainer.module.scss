@@ -1,0 +1,80 @@
+@use 'mixins' as m;
+
+.explainer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pyn-space-4);
+  align-items: start;
+
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.window {
+  height: 100%;
+}
+
+.file {
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-sm);
+  font-weight: 500;
+}
+
+.policy {
+  margin: 0;
+  padding: var(--pyn-space-4);
+  overflow-x: auto;
+  background: var(--pyn-bg-inset);
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-sm);
+  line-height: 1.5rem;
+  @include m.syntax;
+  @include m.focus-ring;
+}
+
+.paths {
+  margin: 0;
+  padding: var(--pyn-space-2) 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pyn-space-2) var(--pyn-space-4);
+  padding: var(--pyn-space-2) var(--pyn-space-4);
+
+  & + & {
+    border-top: 1px solid var(--pyn-border);
+  }
+}
+
+.path {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-sm);
+}
+
+.marker {
+  gap: var(--pyn-space-1);
+  white-space: nowrap;
+}
+
+.icon {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.shared {
+  @include m.status-label(var(--pyn-available), var(--pyn-available-bg));
+}
+
+// A held lock reads with the same colour as its mode; the icon and text tell them apart.
+.exclusive {
+  @include m.status-label(var(--pyn-locked), var(--pyn-locked-bg));
+}

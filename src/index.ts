@@ -789,12 +789,19 @@ export { default as PynPlanGrid } from './components/PynPlanGrid.vue'
 export { default as PynComparisonTable } from './components/PynComparisonTable.vue'
 export { default as PynFaq } from './components/PynFaq.vue'
 export { default as PynWindow } from './components/PynWindow.vue'
+export { default as PynModeExplainer } from './components/PynModeExplainer.vue'
+export { default as PynFeatureGrid } from './components/PynFeatureGrid.vue'
+export { default as PynWorkflowStrip } from './components/PynWorkflowStrip.vue'
+export { default as PynInstallBlock } from './components/PynInstallBlock.vue'
+export { default as PynCallToAction } from './components/PynCallToAction.vue'
 export type {
   ComparisonColumn,
   ComparisonGroup,
   ComparisonRow,
   ComparisonValue,
   FaqItem,
+  FeatureItem,
+  ModePath,
   PlanAction,
   PlanCardState,
   PlanPrice,
@@ -804,4 +811,5 @@ export type {
   SegmentOption,
   SiteFooterColumn,
   SiteFooterLink,
+  WorkflowStep,
 } from './types/public-page.types'

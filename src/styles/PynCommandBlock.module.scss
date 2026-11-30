@@ -23,6 +23,12 @@
   color: var(--pyn-text-muted);
 }
 
+.prompt .command::before {
+  content: '$ ';
+  color: var(--pyn-text-muted);
+  user-select: none;
+}
+
 .copy {
   @include m.control;
   position: absolute;

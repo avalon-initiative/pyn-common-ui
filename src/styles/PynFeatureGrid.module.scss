@@ -1,0 +1,50 @@
+@use 'mixins' as m;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--pyn-space-6);
+  background: var(--pyn-surface);
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius-lg);
+}
+
+.later {
+  background: var(--pyn-bg-subtle);
+  border-style: dashed;
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--pyn-accent);
+  background: var(--pyn-accent-bg);
+  border-radius: var(--pyn-radius);
+  font-size: 1.25rem;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+}
+
+.title {
+  @include m.section-title;
+  font-size: var(--pyn-text-lg);
+}
+
+.tag {
+  @include m.label;
+}
+
+.body {
+  margin: 0;
+  color: var(--pyn-text-muted);
+}
