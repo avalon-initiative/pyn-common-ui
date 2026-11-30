@@ -243,6 +243,7 @@ export type {
   Passkey,
   SecondFactorForm,
   SecondFactorKind,
+  SecondFactorMethod,
   TotpEnrolment,
   TwoFactorFactor,
   TwoFactorRequired,
@@ -323,6 +324,7 @@ export {
   GRACE_DAYS_DEFAULT,
   GRACE_DAYS_MAX,
   noticeTitle,
+  transportLabel,
   validGraceDays,
 } from './state/two-factor.state'
 export type {
@@ -364,6 +366,9 @@ export {
   AUDIT_ACTIONS,
   AUDIT_TIME_LABELS,
   auditTimeLabel,
+  AUDIT_ACTION_LABELS,
+  auditActionLabel,
+  splitAuditIds,
   MAX_LOCKS_MAX,
   MAX_LOCKS_MIN,
   PERMISSIONS,
@@ -381,7 +386,13 @@ export {
 } from './state/repo.state'
 export { rowCountText, pageCount, pageWindow, rangeText } from './state/filter-list.state'
 export type { FilterListControl, FilterListOption } from './types/filter-list.types'
-export type { RepoShellTab, RepoTab, RepoListSort, RepoListType } from './state/repo.state'
+export type {
+  AuditTextPart,
+  RepoShellTab,
+  RepoTab,
+  RepoListSort,
+  RepoListType,
+} from './state/repo.state'
 export {
   MEMBER_CREATION,
   ORG_INVITATION_AUDIT_LABELS,

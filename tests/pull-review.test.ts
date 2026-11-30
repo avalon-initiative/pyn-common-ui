@@ -129,7 +129,8 @@ describe('PynMergeBox with reviews', () => {
   it('counts approvals from the review status and disables the merge', () => {
     const w = make(PynMergeBox, { props: { pull: reviewedPull, me: 'jamie', now } })
     expect(w.find('[data-status]').text()).toBe('Review required')
-    expect(w.find('[data-segment=approvals]').text()).toContain('1 pending')
+    expect(w.find('[data-approvals]').text()).toBe('1 of 2 required')
+    expect(w.find('[data-segment=approvals] [data-bar]').exists()).toBe(true)
     expect(w.find('[data-merge]').attributes('disabled')).toBeDefined()
   })
 })

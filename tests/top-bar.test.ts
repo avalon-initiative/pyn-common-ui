@@ -46,10 +46,10 @@ describe('top bar counts', () => {
     const none = make({ notifications: 0 })
     expect(none.find('[data-bell]').exists()).toBe(true)
     expect(none.find('[data-badge]').exists()).toBe(false)
-    expect(none.find('[data-bell]').text()).toBe('Notifications')
+    expect(none.find('[data-bell]').attributes('aria-label')).toBe('Notifications')
     const w = make({ notifications: 2 })
     expect(w.find('[data-badge]').text()).toBe('2')
-    expect(w.find('[data-bell]').text()).toContain('2 notifications')
+    expect(w.find('[data-bell]').attributes('aria-label')).toBe('Notifications, 2 unread')
   })
 
   it('takes destinations from the hrefs prop', () => {

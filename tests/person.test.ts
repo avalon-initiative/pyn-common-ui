@@ -191,4 +191,13 @@ describe('account in the shell', () => {
     expect(sideRich.find('img').attributes('src')).toBe('/a.png')
     expect(sideRich.text()).toContain('Alice Anders')
   })
+
+  it('PynTopBar and PynSideNav fall back to the same initials as PynAvatar', () => {
+    const top = mount(PynTopBar, { props: { user: 'qa-dave', repos: [], theme: 'light' } })
+    expect(top.find('[data-initials]').text()).toBe('QD')
+    const side = mount(PynSideNav, {
+      props: { account: 'qa-dave', items: mainNav, current: 'home', repos: [] },
+    })
+    expect(side.find('[data-initials]').text()).toBe('QD')
+  })
 })

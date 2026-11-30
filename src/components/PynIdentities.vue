@@ -5,7 +5,8 @@ import type { ExternalIdentity, ExternalProvider } from '../types/auth.types'
 
 defineProps<{
   identities: ExternalIdentity[]
-  provider: ExternalProvider
+  /** The server's external sign-in; null when none is configured. */
+  provider: ExternalProvider | null
   busy?: boolean
   error?: string
 }>()
@@ -19,8 +20,12 @@ const emit = defineEmits<{
 <template>
   <section :class="styles.page">
     <h2 :class="styles.heading">Linked sign-in</h2>
-    <p :class="styles.note">
+    <p v-if="provider" :class="styles.note">
       Link {{ provider.name }} to sign in with it. Passwords, tokens and SSH keys keep working.
+    </p>
+    <p v-else :class="styles.note" data-no-provider>
+      This server has no external sign-in, such as a company account, set up. An administrator can
+      add one; until then, sign in as you do now.
     </p>
 
     <ul v-if="identities.length" :class="styles.list">
@@ -40,10 +45,16 @@ const emit = defineEmits<{
         </button>
       </li>
     </ul>
-    <p v-else :class="styles.empty">Nothing linked yet.</p>
+    <p v-else-if="provider" :class="styles.empty">Nothing linked yet.</p>
 
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
-    <button type="button" :class="styles.primary" :disabled="busy" @click="emit('link')">
+    <button
+      v-if="provider"
+      type="button"
+      :class="styles.primary"
+      :disabled="busy"
+      @click="emit('link')"
+    >
       Link {{ provider.name }}
     </button>
   </section>

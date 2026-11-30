@@ -11,7 +11,7 @@ import type { PullRequest } from '../types/pull-request.types'
 
 const props = defineProps<{
   pull: PullRequest
-  /** Shows Close pull request (open) or Reopen (closed); both emit. */
+  /** Shows Reopen on a closed pull request; closing lives under the comment box. */
   canManage?: boolean
   /** Adds the reviewer menu to an open pull request. */
   canRequestReviewers?: boolean
@@ -21,7 +21,6 @@ const props = defineProps<{
   reviewersError?: string
 }>()
 const emit = defineEmits<{
-  close: []
   reopen: []
   requestReviewer: [user: string]
   removeReviewer: [user: string]
@@ -127,17 +126,8 @@ const ROW_LABEL = {
       </ul>
       <p v-else :class="styles.none">No participants</p>
     </section>
-    <section v-if="canManage && pull.state !== 'merged'" :class="styles.section">
-      <button
-        v-if="pull.state === 'open'"
-        type="button"
-        :class="styles.danger"
-        data-close
-        @click="emit('close')"
-      >
-        <PynIcon name="pull-closed" />Close pull request
-      </button>
-      <button v-else type="button" :class="styles.action" data-reopen @click="emit('reopen')">
+    <section v-if="canManage && pull.state === 'closed'" :class="styles.section">
+      <button type="button" :class="styles.action" data-reopen @click="emit('reopen')">
         <PynIcon name="pull-request" />Reopen pull request
       </button>
     </section>

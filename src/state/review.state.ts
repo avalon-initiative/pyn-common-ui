@@ -1,3 +1,4 @@
+import { pluralize } from '../utils/plural'
 import type { DiffFile, DiffLine, DiffSide } from '../types/diff.types'
 import type { PublicIdentity } from '../types/profile.types'
 import type {
@@ -176,6 +177,13 @@ export const approvalCounts = (s: PullReviewStatus) => ({
   approved: s.approvals,
   required: s.rule.required_approvals,
 })
+
+/** "1 of 2 required", or "1 approval, none required" without a rule. */
+export function approvalsText(a: { approved: number; required: number }): string {
+  return a.required > 0
+    ? `${a.approved} of ${a.required} required`
+    : `${pluralize(a.approved, 'approval')}, none required`
+}
 
 /** Resolved and total threads, for the merge box. */
 export const threadCounts = (threads: PullThread[]) => ({

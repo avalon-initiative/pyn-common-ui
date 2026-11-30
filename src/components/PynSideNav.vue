@@ -4,6 +4,7 @@ import PynAvatar from './PynAvatar.vue'
 import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynSideNav.module.scss'
 import { orgPath } from '../state/org.state'
+import { initials } from '../state/profile.state'
 import { repoPath, repoSlug } from '../state/repo.state'
 import type { NavItem } from '../state/shell.state'
 import type { OrgRef } from '../types/org.types'
@@ -38,7 +39,7 @@ const hasBadge = (item: NavItem) =>
         :src="avatarUrl"
         size="sm"
       />
-      <span v-else :class="styles.avatar">{{ account.slice(0, 1).toUpperCase() }}</span>
+      <span v-else :class="styles.avatar" data-initials>{{ initials(account) }}</span>
       <span :class="styles.account" :title="displayName || account">{{
         displayName || account
       }}</span>

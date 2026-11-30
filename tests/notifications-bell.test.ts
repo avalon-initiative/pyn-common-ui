@@ -25,7 +25,7 @@ describe('PynNotificationsBell entries', () => {
   it('drives the badge from the entries and ignores count', () => {
     const w = make({ entries, count: 9 })
     expect(w.find('[data-badge]').text()).toBe('2')
-    expect(w.find('[data-bell]').text()).toContain('2 notifications')
+    expect(w.find('[data-bell]').attributes('aria-label')).toBe('Notifications, 2 unread')
     expect(make({ entries: [], count: 9 }).find('[data-badge]').exists()).toBe(false)
   })
 

@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import styles from '../styles/PynPasskeys.module.scss'
 import { formatDate } from '../utils/datetime'
+import { transportLabel } from '../state/two-factor.state'
 import type { Passkey } from '../types/two-factor.types'
 
 defineProps<{
@@ -58,8 +59,9 @@ function backup(key: Passkey): string {
               Added {{ formatDate(k.created_at) }} ·
               {{ k.last_used_at ? `last used ${formatDate(k.last_used_at)}` : 'never used' }}
             </div>
-            <div v-if="k.transports.length" :class="styles.meta">
-              Connects by {{ k.transports.join(', ') }}
+            <div v-if="k.transports.length" :class="styles.meta" data-transports>
+              {{ k.transports.length > 1 ? 'Connections' : 'Connection' }}:
+              {{ k.transports.map(transportLabel).join(', ') }}
             </div>
           </div>
           <div :class="styles.actions">

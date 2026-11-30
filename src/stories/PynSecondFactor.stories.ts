@@ -12,6 +12,10 @@ type Story = StoryObj<typeof PynSecondFactor>
 export const Default: Story = {}
 /** Authenticator code, passkey and recovery code. */
 export const WithPasskeys: Story = { args: { passkeys: true } }
+/** An authenticator-only account: no passkey offered. */
+export const AuthenticatorOnly: Story = { args: { methods: ['totp', 'recovery'] } }
+/** A passkey-only account: the passkey is the first step. */
+export const PasskeyOnly: Story = { args: { methods: ['passkey', 'recovery'] } }
 export const WrongCode: Story = { args: { error: 'That code is not right.' } }
 export const CustomHints: Story = {
   args: {
