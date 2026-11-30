@@ -39,3 +39,30 @@ export const Signed: Story = {
     },
   },
 }
+export const AtLockLimit: Story = {
+  args: {
+    entry: { ...lockedEntry, lock: null },
+    lockable: true,
+    lockLimit: {
+      limit: 1,
+      held: [
+        { path: 'levels/forest.blend', href: '/acme/castle-quest/blob/main/levels/forest.blend' },
+      ],
+    },
+  },
+}
+export const AtLockLimitSeveral: Story = {
+  args: {
+    entry: { ...lockedEntry, lock: null },
+    lockable: true,
+    lockLimit: {
+      limit: 3,
+      held: [
+        { path: 'levels/forest.blend', href: '/acme/castle-quest/blob/main/levels/forest.blend' },
+        { path: 'levels/cave.blend' },
+        { path: 'art/hero.psd' },
+      ],
+      locksHref: '/acme/castle-quest/locks/mine',
+    },
+  },
+}

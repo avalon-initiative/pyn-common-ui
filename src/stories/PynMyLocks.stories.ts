@@ -52,3 +52,11 @@ export const EmptySlot: Story = {
     template: `<PynMyLocks v-bind="args"><template #empty><PynEmptyState title="No locks held" description="Custom empty state." compact /></template></PynMyLocks>`,
   }),
 }
+export const WithLimitsAndRenew: Story = {
+  args: {
+    locks,
+    now,
+    renewable: true,
+    limits: { 'alice/castle-quest': 2, 'studio/core-engine': 5 },
+  },
+}

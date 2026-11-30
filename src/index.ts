@@ -679,6 +679,8 @@ export {
   lockViews,
 } from './state/locks-page.state'
 export type { LockListItem, LockRowState, LockView } from './types/lock.types'
+export { LOCK_LIMIT_SOURCES, lockLimitSource, lockUsageText } from './state/lock-limit.state'
+export type { LockLimitSource, LockUsage } from './types/lock.types'
 export { default as PynDiffFile } from './components/PynDiffFile.vue'
 export { default as PynDiffStat } from './components/PynDiffStat.vue'
 export { default as PynDiffView } from './components/PynDiffView.vue'

@@ -15,6 +15,7 @@ import PynRepoDetails from './PynRepoDetails.vue'
 import PynTree from './PynTree.vue'
 import styles from '../styles/PynRepoLanding.module.scss'
 import { breadcrumbs, treePath } from '../state/tree.state'
+import { lockLimitSource } from '../state/lock-limit.state'
 import type { BranchSummary } from '../types/branch.types'
 import type { RefKind, TagOption } from '../types/tag.types'
 import type { ReadmeDoc } from '../types/blob.types'
@@ -194,6 +195,11 @@ const emptyRepo = computed(
         :owner="repo.owner"
         :visibility="repo.visibility"
         :lease-hours="repo.lease_hours"
+        :max-lease-hours="repo.max_lease_hours"
+        :max-locks="repo.max_locks_per_user"
+        :max-locks-source="
+          repo.max_locks_per_user === undefined ? undefined : lockLimitSource(repo)
+        "
         :created-at="repo.created_at"
         :updated-at="summary.updated_at"
         :files="summary.files"

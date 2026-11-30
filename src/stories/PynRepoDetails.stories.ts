@@ -24,3 +24,9 @@ export const Default: Story = {}
 export const Empty: Story = {
   args: { files: 0, exclusiveFiles: 0, sharedFiles: 0, updatedAt: null },
 }
+export const LockLimit: Story = {
+  args: { maxLocks: 5, maxLocksSource: 'default', maxLeaseHours: 72 },
+}
+export const LockLimitFromPolicy: Story = {
+  args: { maxLocks: 1, maxLocksSource: 'policy' },
+}

@@ -9,6 +9,7 @@ import PynPerson from './PynPerson.vue'
 import PynSettingsLayout from './PynSettingsLayout.vue'
 import styles from '../styles/PynLocksPage.module.scss'
 import { filterLockRows, lockRowKey, lockRowState, lockViews } from '../state/locks-page.state'
+import { lockUsageText } from '../state/lock-limit.state'
 import { formatAgo } from '../utils/ago'
 import { formatDateTime } from '../utils/datetime'
 import { formatLease } from '../utils/lease'
@@ -25,6 +26,10 @@ const props = withDefaults(
     hrefs?: Partial<Record<LockView, string>>
     /** Shows Force release on locks held by others. */
     canForce?: boolean
+    /** Shows Renew on the viewer's own locks. */
+    renewable?: boolean
+    /** Locks one person may hold in this repository; with `me`, shows how many the viewer holds. */
+    lockLimit?: number
     /** Adds row checkboxes, a select-all header and Release selected / Release all for the viewer's own locks. */
     bulk?: boolean
     busy?: boolean
@@ -37,6 +42,7 @@ const props = withDefaults(
 )
 const emit = defineEmits<{
   release: [lock: LockListItem]
+  renew: [lock: LockListItem]
   releaseMany: [locks: LockListItem[]]
   forceRelease: [payload: { lock: LockListItem; reason: string }]
 }>()
@@ -65,6 +71,10 @@ const columns = computed(() => 6 + (showRepo.value ? 1 : 0) + (props.bulk ? 1 : 
 const searching = computed(() => query.value.trim() !== '')
 const state = (l: LockListItem) => lockRowState(l, props.me, at.value)
 const mine = (l: LockListItem) => !!props.me && l.owner === props.me
+const held = computed(
+  () =>
+    props.locks.filter((l) => mine(l) && lockRowState(l, props.me, at.value) !== 'stale').length,
+)
 const STATE_LABELS = { mine: 'Yours', locked: 'Locked', expiring: 'Expiring', stale: 'Stale' }
 
 const EMPTY: Record<LockView, [string, string]> = {
@@ -112,6 +122,10 @@ function confirm(l: LockListItem) {
     :title="title"
     :class="styles.page"
   >
+    <p v-if="me && lockLimit !== undefined" :class="styles.usage" data-lock-usage>
+      {{ lockUsageText(held, lockLimit)
+      }}<template v-if="held >= lockLimit">. Release one to lock another file.</template>
+    </p>
     <PynListSearch v-model="query" label="Search locks" placeholder="Search locks…" />
     <PynLoading v-if="loading" label="Loading locks" variant="block" />
     <p v-else-if="error" :class="styles.error" role="alert">{{ error }}</p>
@@ -223,6 +237,16 @@ function confirm(l: LockListItem) {
                   >
                 </td>
                 <td :class="styles.actions">
+                  <button
+                    v-if="mine(l) && renewable && state(l) !== 'stale'"
+                    type="button"
+                    :class="styles.quiet"
+                    :disabled="busy"
+                    :aria-label="`Renew ${l.path}`"
+                    @click="emit('renew', l)"
+                  >
+                    Renew
+                  </button>
                   <button
                     v-if="mine(l)"
                     type="button"

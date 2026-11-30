@@ -82,3 +82,28 @@
 .hidden {
   @include m.visually-hidden;
 }
+
+.action:disabled {
+  background: var(--pyn-control-bg);
+  cursor: not-allowed;
+}
+
+.limit {
+  margin: 0;
+  padding: var(--pyn-space-2) var(--pyn-space-4);
+  color: var(--pyn-text-muted);
+  background: var(--pyn-bg-subtle);
+  border-top: 1px solid var(--pyn-border);
+  font-size: var(--pyn-text-xs);
+  overflow-wrap: anywhere;
+}
+
+.held {
+  @include m.accent-link;
+  font-family: var(--pyn-font-mono);
+}
+
+.heldPath {
+  color: var(--pyn-text);
+  font-family: var(--pyn-font-mono);
+}

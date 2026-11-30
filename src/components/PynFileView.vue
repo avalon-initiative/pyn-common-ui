@@ -14,6 +14,7 @@ import type { BranchOption } from '../types/branch.types'
 import type { RefKind, TagOption } from '../types/tag.types'
 import type { LineRange } from '../types/code.types'
 import type { FileBody } from '../types/blob.types'
+import type { LockUsage } from '../types/lock.types'
 import type { TreeEntry } from '../types/tree.types'
 
 const props = withDefaults(
@@ -34,6 +35,8 @@ const props = withDefaults(
     branch?: string
     /** Shows the Lock action on an unlocked exclusive file. */
     lockable?: boolean
+    /** The viewer's locks in this repository; at the limit, Lock is disabled with the reason. */
+    lockLimit?: LockUsage
     /** Policy rule line in the file header, e.g. "Exclusive: matches rule ..."; the `note` slot overrides it. */
     note?: string
     /** Every loaded path, flat; shows the Files panel beside the file. */
@@ -149,6 +152,7 @@ onBeforeUnmount(() => clearTimeout(timer))
             :now="now"
             :branch="branch"
             :lockable="lockable"
+            :lock-limit="lockLimit"
             :stats="
               body?.kind === 'code' || body?.kind === 'markdown' ? textStats(body.text) : undefined
             "

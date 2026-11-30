@@ -54,6 +54,8 @@ export interface RepoInfo extends RepoRef {
   max_locks_per_user?: number
   max_locks_per_user_setting?: number | null
   max_locks_set_by_policy?: boolean
+  /** The policy file's `meta.max_lease_hours`: the longest one lock may be held, renewals included. */
+  max_lease_hours?: number | null
 }
 
 /** The repository settings the form sets. */

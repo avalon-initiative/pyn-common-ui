@@ -83,3 +83,5 @@ export const PersonalMobile: Story = {
   args: { ...Personal.args, bulk: true },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
 }
+export const WithLimitAndRenew: Story = { args: { lockLimit: 5, renewable: true } }
+export const AtLimit: Story = { args: { lockLimit: 1, renewable: true, view: 'mine' } }

@@ -52,3 +52,14 @@ export interface LockListItem extends LockInfo {
 
 export type LockView = 'all' | 'mine' | 'expiring' | 'stale'
 export type LockRowState = 'mine' | 'locked' | 'expiring' | 'stale'
+
+/** Where a repository's per-person lock limit comes from: the policy file, the repository setting or the server default. */
+export type LockLimitSource = 'policy' | 'setting' | 'default'
+
+/** The viewer's locks in one repository against its limit; `href` of a held lock links to it. */
+export interface LockUsage {
+  limit: number
+  held: { path: string; href?: string }[]
+  /** Where "and N more" links when several locks are held. */
+  locksHref?: string
+}

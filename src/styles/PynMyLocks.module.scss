@@ -88,3 +88,16 @@
 .quiet {
   @include m.button;
 }
+
+.actions {
+  display: flex;
+  gap: var(--pyn-space-2);
+}
+
+.usage {
+  @include m.muted;
+  margin: 0;
+  padding: var(--pyn-space-2) var(--pyn-space-4);
+  border-bottom: 1px solid var(--pyn-border);
+  list-style: none;
+}
