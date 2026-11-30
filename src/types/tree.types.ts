@@ -12,7 +12,10 @@ export interface Crumb {
 
 export type TreeEntryKind = 'file' | 'folder'
 
-/** One path in a folder listing, with its newest revision and live lock if any. */
+/**
+ * One path in a folder listing, with its newest revision and live lock if any. Plain data, so
+ * illustrations can pass hand-written rows (see `product-picture-data.ts`).
+ */
 export interface TreeEntry {
   kind: TreeEntryKind
   /** The last path segment. */

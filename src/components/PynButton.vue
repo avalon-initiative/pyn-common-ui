@@ -6,11 +6,23 @@ import type { PynButtonProps } from '../types/PynButton.types'
 
 withDefaults(defineProps<PynButtonProps>(), {
   variant: 'primary',
+  size: 'md',
 })
 </script>
 
 <template>
-  <button type="button" :class="[styles.pynButton, styles[variant]]" :disabled="disabled">
+  <a
+    v-if="href && !disabled"
+    :href="href"
+    :class="[styles.pynButton, styles[variant], styles[size], block && styles.block]"
+    >{{ label }}</a
+  >
+  <button
+    v-else
+    type="button"
+    :class="[styles.pynButton, styles[variant], styles[size], block && styles.block]"
+    :disabled="disabled"
+  >
     {{ label }}
   </button>
 </template>

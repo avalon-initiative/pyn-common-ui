@@ -90,6 +90,10 @@ const textPairs: [string, string][] = [
   ['--pyn-syntax-number', '--pyn-bg'],
   ['--pyn-syntax-name', '--pyn-bg'],
   ['--pyn-syntax-comment', '--pyn-bg-inset'],
+  // Terminal output inside a PynWindow illustration.
+  ['--pyn-text', '--pyn-bg-inset'],
+  ['--pyn-danger', '--pyn-bg-inset'],
+  ['--pyn-success', '--pyn-bg-inset'],
   // Mode and lock badges in file tables, and the tooltip.
   ['--pyn-available', '--pyn-available-bg'],
   ['--pyn-locked', '--pyn-locked-bg'],

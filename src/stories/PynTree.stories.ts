@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynTree from '../components/PynTree.vue'
 import { lock, now, rootEntries } from './landing-data'
+import { pictureEntries, pictureNow } from './product-picture-data'
 import { unknownKeySignature, verifiedSignature } from './signature-data'
 
 const meta: Meta<typeof PynTree> = {
@@ -62,4 +63,15 @@ export const RowStates: Story = {
 export const RowStatesNarrow: Story = {
   ...RowStates,
   parameters: { viewport: { defaultViewport: 'mobile1' } },
+}
+
+/** Hand-written demo rows (`product-picture-data.ts`): no server types or data needed. */
+export const DemoRows: Story = {
+  args: {
+    entries: pictureEntries,
+    owner: 'acme',
+    name: 'skyrunner',
+    me: undefined,
+    now: pictureNow,
+  },
 }

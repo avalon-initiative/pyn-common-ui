@@ -162,7 +162,7 @@ export { default as PynViewNotice } from './components/PynViewNotice.vue'
 export { default as PynViewHeader } from './components/PynViewHeader.vue'
 export { default as PynViewStack } from './components/PynViewStack.vue'
 export { default as PynViewSummary } from './components/PynViewSummary.vue'
-export type { PynButtonProps, PynButtonVariant } from './types/PynButton.types'
+export type { PynButtonProps, PynButtonSize, PynButtonVariant } from './types/PynButton.types'
 export type { CloneKind } from './types/clone-menu.types'
 export type {
   ForkLink,
@@ -777,6 +777,7 @@ export { default as PynPlanCard } from './components/PynPlanCard.vue'
 export { default as PynPlanGrid } from './components/PynPlanGrid.vue'
 export { default as PynComparisonTable } from './components/PynComparisonTable.vue'
 export { default as PynFaq } from './components/PynFaq.vue'
+export { default as PynWindow } from './components/PynWindow.vue'
 export type {
   ComparisonColumn,
   ComparisonGroup,

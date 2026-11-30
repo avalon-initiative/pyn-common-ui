@@ -8,6 +8,8 @@
   border-radius: var(--pyn-radius);
   font: inherit;
   font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color 120ms ease,
@@ -19,6 +21,18 @@
   }
 
   @include m.focus-ring;
+}
+
+.lg {
+  min-height: var(--pyn-control-lg);
+  padding-inline: var(--pyn-space-6);
+  font-size: var(--pyn-text-md);
+
+  @include m.touch-target;
+}
+
+.block {
+  width: 100%;
 }
 
 .primary {
