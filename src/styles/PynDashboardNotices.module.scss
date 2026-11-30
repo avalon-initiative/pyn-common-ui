@@ -75,6 +75,26 @@
   font-weight: 600;
 }
 
+.status {
+  @include m.muted;
+  margin: 0;
+}
+
+.errorBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-3);
+}
+
+.error {
+  @include m.error;
+}
+
+.retry {
+  @include m.button;
+}
+
 .viewAll {
   @include m.accent-link;
   align-self: flex-start;

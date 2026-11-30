@@ -303,6 +303,24 @@ describe('dashboard panels', () => {
     expect(empty.text()).toContain('Nothing new')
   })
 
+  it('announcements show loading, and an error with Try again in place of the list', async () => {
+    const loading = mount(PynDashboardNotices, { props: { announcements, loading: true } })
+    expect(loading.find('[role=status]').text()).toBe('Loading…')
+    expect(loading.find('section').attributes('aria-busy')).toBe('true')
+    expect(loading.find('[data-notice]').exists()).toBe(false)
+    const w = mount(PynDashboardNotices, {
+      props: { announcements, error: 'Could not load announcements.', viewAllHref: '/n' },
+    })
+    expect(w.find('[role=alert]').text()).toBe('Could not load announcements.')
+    expect(w.find('[data-notice]').exists()).toBe(false)
+    expect(w.text()).not.toContain('Nothing new')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Try again')!
+      .trigger('click')
+    expect(w.emitted('retry')).toHaveLength(1)
+  })
+
   it('activity shows detail for events without a path, the acting admin, and Load more', async () => {
     const w = mount(PynDashboardActivity, { props: { entries: repoActivity, now, hasMore: true } })
     const rows = w.findAll('[data-activity]')
