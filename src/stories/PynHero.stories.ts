@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynHero from '../components/PynHero.vue'
+import PynModeText from '../components/PynModeText.vue'
 import PynViewAction from '../components/PynViewAction.vue'
 
 const media = `<div style="min-height:12rem;border:1px dashed var(--pyn-border);border-radius:var(--pyn-radius-lg)" role="img" aria-label="Sample media"></div>`
@@ -39,13 +40,14 @@ export const TextOnly: Story = {
     template: '<PynHero v-bind="args" />',
   }),
 }
-export const RichHeading: Story = {
+/** Words coloured by collaboration mode through `PynModeText` in the `heading` slot. */
+export const ModeHeading: Story = {
   render: (args) => ({
-    components: { PynHero },
+    components: { PynHero, PynModeText },
     setup: () => ({ args }),
     template: `
       <PynHero v-bind="args">
-        <template #heading><span style="color:var(--pyn-available)">Word</span> and <span style="color:var(--pyn-locked)">word</span>.</template>
+        <template #heading><PynModeText mode="shared">Merge</PynModeText> what can be merged. <PynModeText mode="exclusive">Lock</PynModeText> what shouldn't be.</template>
       </PynHero>`,
   }),
 }

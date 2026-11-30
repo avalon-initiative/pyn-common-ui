@@ -6,7 +6,7 @@ import type { PublicHeadingLevel } from '../types/public-page.types'
 
 withDefaults(
   defineProps<{
-    /** Plain heading text; the `heading` slot replaces it for rich markup. */
+    /** Plain heading text; the `heading` slot replaces it, e.g. words coloured with `PynModeText`. */
     heading?: string
     headingLevel?: PublicHeadingLevel
     eyebrow?: string

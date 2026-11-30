@@ -1,0 +1,30 @@
+@use 'mixins' as m;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-6);
+  min-width: 0;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+  min-width: 0;
+}
+
+.error {
+  @include m.field-message;
+  margin: 0;
+  font-size: var(--pyn-text-sm);
+}
+
+.actions {
+  @include m.form-actions;
+  gap: var(--pyn-space-3);
+}
+
+.note {
+  @include m.help;
+}

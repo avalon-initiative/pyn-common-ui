@@ -714,8 +714,16 @@ export { default as PynPullRequestForm } from './components/PynPullRequestForm.v
 export { default as PynCommentForm } from './components/PynCommentForm.vue'
 export { default as PynTextField } from './components/PynTextField.vue'
 export { default as PynTextArea } from './components/PynTextArea.vue'
+export { default as PynSelect } from './components/PynSelect.vue'
+export { default as PynForm } from './components/PynForm.vue'
 export { default as PynSwitch } from './components/PynSwitch.vue'
-export type { TextFieldProps } from './types/text-field.types'
+export type {
+  FieldProps,
+  SelectOption,
+  SelectProps,
+  TextFieldProps,
+  TextFieldType,
+} from './types/text-field.types'
 export { default as PynPullSide } from './components/PynPullSide.vue'
 export { default as PynPullStateChip } from './components/PynPullStateChip.vue'
 export { default as PynPullTimeline } from './components/PynPullTimeline.vue'
@@ -770,6 +778,9 @@ export { default as PynSiteFooter } from './components/PynSiteFooter.vue'
 export { default as PynBanner } from './components/PynBanner.vue'
 export { default as PynHero } from './components/PynHero.vue'
 export { default as PynFeatureSection } from './components/PynFeatureSection.vue'
+export { default as PynSection } from './components/PynSection.vue'
+export { default as PynCardGrid } from './components/PynCardGrid.vue'
+export { default as PynModeText } from './components/PynModeText.vue'
 export { default as PynChecklist } from './components/PynChecklist.vue'
 export { default as PynSegmentedControl } from './components/PynSegmentedControl.vue'
 export { default as PynPrice } from './components/PynPrice.vue'

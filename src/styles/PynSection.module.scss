@@ -1,0 +1,43 @@
+@use 'mixins' as m;
+
+.section {
+  padding: var(--pyn-space-12) 0;
+  border-top: 1px solid var(--pyn-border);
+}
+
+.subtle {
+  background: var(--pyn-bg-subtle);
+}
+
+.intro {
+  max-width: 44rem;
+  margin-bottom: var(--pyn-space-8);
+}
+
+.center {
+  margin-inline: auto;
+  text-align: center;
+  justify-content: center;
+}
+
+.eyebrow {
+  @include m.eyebrow;
+}
+
+.heading {
+  margin: 0 0 var(--pyn-space-3);
+  font-size: var(--pyn-text-section);
+  line-height: var(--pyn-leading-tight);
+}
+
+.lede {
+  @include m.lede;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-3);
+  margin-top: var(--pyn-space-8);
+}

@@ -5,6 +5,7 @@ import type {
   SegmentOption,
   SiteFooterColumn,
 } from '../types/public-page.types'
+import type { SelectOption } from '../types/text-field.types'
 
 export const footerColumns: SiteFooterColumn[] = [
   {
@@ -72,4 +73,19 @@ export const faq: FaqItem[] = [
   { question: 'Question one?', answer: 'Answer one, a sentence or two of sample text.' },
   { question: 'Question two?', answer: 'Answer two, a sentence or two of sample text.' },
   { question: 'Question three?', answer: 'Answer three, a sentence or two of sample text.' },
+]
+
+export const topics: SelectOption[] = [
+  { value: 'general', label: 'General question' },
+  { value: 'feedback', label: 'Feedback' },
+  { value: 'other', label: 'Something else' },
+]
+
+export const cards = [
+  { title: 'Card one', body: 'A sentence or two of sample text for the first card.' },
+  { title: 'Card two', body: 'A sentence or two of sample text for the second card.' },
+  { title: 'Card three', body: 'A sentence or two of sample text for the third card.' },
+  { title: 'Card four', body: 'A sentence or two of sample text for the fourth card.' },
+  { title: 'Card five', body: 'A sentence or two of sample text for the fifth card.' },
+  { title: 'Card six', body: 'A sentence or two of sample text for the sixth card.' },
 ]

@@ -477,6 +477,10 @@ $icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     font-weight: 400;
   }
 
+  .required {
+    color: var(--pyn-danger);
+  }
+
   .input {
     @include input;
     @include invalid;

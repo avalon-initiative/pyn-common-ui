@@ -25,7 +25,8 @@ defineExpose({ focus: () => area.value?.focus() })
 <template>
   <div :class="styles.field">
     <label :for="id" :class="[styles.label, hideLabel && styles.hidden]"
-      >{{ label }}<span v-if="optional" :class="styles.optional"> (optional)</span></label
+      >{{ label }}<span v-if="required" :class="styles.required" aria-hidden="true"> *</span
+      ><span v-if="optional" :class="styles.optional"> (optional)</span></label
     >
     <textarea
       :id="id"

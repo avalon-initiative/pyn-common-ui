@@ -7,6 +7,7 @@ import type { PynButtonProps } from '../types/PynButton.types'
 withDefaults(defineProps<PynButtonProps>(), {
   variant: 'primary',
   size: 'md',
+  type: 'button',
 })
 </script>
 
@@ -19,7 +20,7 @@ withDefaults(defineProps<PynButtonProps>(), {
   >
   <button
     v-else
-    type="button"
+    :type="type"
     :class="[styles.pynButton, styles[variant], styles[size], block && styles.block]"
     :disabled="disabled"
   >

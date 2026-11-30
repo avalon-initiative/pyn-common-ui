@@ -10,6 +10,8 @@ export interface PynButtonProps {
   /** Fills the width of its container. */
   block?: boolean
   disabled?: boolean
+  /** The native button type; `submit` submits the enclosing form. Ignored for links. */
+  type?: 'button' | 'submit'
   /** Renders a link (`<a href>`) styled as the button; a disabled one renders a disabled button. */
   href?: string
 }

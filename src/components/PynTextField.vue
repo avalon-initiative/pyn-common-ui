@@ -2,12 +2,12 @@
 import { computed, ref, useId } from 'vue'
 import styles from '../styles/PynTextField.module.scss'
 import { fieldDescribedBy, showsCounter } from '../state/text-field.state'
-import type { TextFieldProps } from '../types/text-field.types'
+import type { TextFieldProps, TextFieldType } from '../types/text-field.types'
 
-const props = withDefaults(
-  defineProps<TextFieldProps & { type?: 'text' | 'email' | 'url' | 'search' | 'password' }>(),
-  { type: 'text', counter: undefined },
-)
+const props = withDefaults(defineProps<TextFieldProps & { type?: TextFieldType }>(), {
+  type: 'text',
+  counter: undefined,
+})
 const value = defineModel<string>({ default: '' })
 
 const auto = useId()
@@ -24,7 +24,8 @@ defineExpose({ focus: () => input.value?.focus() })
 <template>
   <div :class="styles.field">
     <label :for="id" :class="[styles.label, hideLabel && styles.hidden]"
-      >{{ label }}<span v-if="optional" :class="styles.optional"> (optional)</span></label
+      >{{ label }}<span v-if="required" :class="styles.required" aria-hidden="true"> *</span
+      ><span v-if="optional" :class="styles.optional"> (optional)</span></label
     >
     <input
       :id="id"
