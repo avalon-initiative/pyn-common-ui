@@ -10,6 +10,7 @@ import {
   filterRepos,
   LEVEL_LABELS,
   TOKEN_EXPIRY_CHOICES,
+  TOKEN_RESOURCES,
   tokenFormProblem,
 } from '../state/token.state'
 import type { TokenAccessMode, TokenForm, TokenLevel, TokenOwnerOption } from '../types/token.types'
@@ -35,7 +36,9 @@ const form = reactive({
   customDate: '',
   mode: 'public' as TokenAccessMode,
 })
-const levels = reactive<Record<string, TokenLevel | ''>>({})
+const levels = reactive<Record<string, TokenLevel | ''>>(
+  Object.fromEntries(TOKEN_RESOURCES.map((r) => [r.resource, ''])),
+)
 const selected = ref<string[]>([])
 const query = ref('')
 const submitted = ref(false)

@@ -53,43 +53,52 @@ const change = (user: string, e: Event) =>
 
 <template>
   <section :class="styles.page">
-    <ul v-if="members.length" :class="styles.list">
-      <li v-for="m in members" :key="m.user" :class="styles.item">
-        <strong><PynPerson :name="m.user" :identity="m.identity" /></strong>
-        <form v-if="confirming === m.user" :class="styles.confirm" @submit.prevent="remove">
-          <span :class="styles.note"
-            >{{ m.user === self ? 'Leaving' : 'Removing' }} also drops direct roles on the
-            organization's repositories.</span
-          >
-          <button type="submit" :class="styles.danger" :disabled="busy">
-            {{ m.user === self ? 'Leave' : `Remove ${m.user}` }}
-          </button>
-          <button type="button" :class="styles.quiet" @click="confirming = ''">Cancel</button>
-        </form>
-        <span v-else :class="styles.actions">
-          <select
-            v-if="owner"
-            :class="styles.input"
-            :value="m.role"
-            :aria-label="`Role of ${m.user}`"
-            :disabled="busy"
-            @change="change(m.user, $event)"
-          >
-            <option v-for="r in ORG_ROLES" :key="r" :value="r">{{ r }}</option>
-          </select>
-          <span v-else :class="styles.pill" data-role>{{ m.role }}</span>
-          <button
-            v-if="canRemove(m, self, owner)"
-            type="button"
-            :class="styles.danger"
-            :disabled="busy"
-            @click="confirming = m.user"
-          >
-            {{ m.user === self ? 'Leave' : 'Remove' }}
-          </button>
-        </span>
-      </li>
-    </ul>
+    <div v-if="members.length" :class="styles.box">
+      <div :class="[styles.columns, styles.head]" aria-hidden="true">
+        <span>Member</span>
+        <span>Role</span>
+        <span>Actions</span>
+      </div>
+      <ul :class="styles.list">
+        <li v-for="m in members" :key="m.user" :class="[styles.columns, styles.item]">
+          <strong :class="styles.name"><PynPerson :name="m.user" :identity="m.identity" /></strong>
+          <span :class="styles.role">
+            <select
+              v-if="owner"
+              :class="styles.input"
+              :value="m.role"
+              :aria-label="`Role of ${m.user}`"
+              :disabled="busy"
+              @change="change(m.user, $event)"
+            >
+              <option v-for="r in ORG_ROLES" :key="r" :value="r">{{ r }}</option>
+            </select>
+            <span v-else :class="styles.pill" data-role>{{ m.role }}</span>
+          </span>
+          <span :class="styles.action">
+            <button
+              v-if="canRemove(m, self, owner) && confirming !== m.user"
+              type="button"
+              :class="styles.danger"
+              :disabled="busy"
+              @click="confirming = m.user"
+            >
+              {{ m.user === self ? 'Leave' : 'Remove' }}
+            </button>
+          </span>
+          <form v-if="confirming === m.user" :class="styles.confirm" @submit.prevent="remove">
+            <span :class="styles.note"
+              >{{ m.user === self ? 'Leaving' : 'Removing' }} also drops direct roles on the
+              organization's repositories.</span
+            >
+            <button type="submit" :class="styles.danger" :disabled="busy">
+              {{ m.user === self ? 'Leave' : `Remove ${m.user}` }}
+            </button>
+            <button type="button" :class="styles.quiet" @click="confirming = ''">Cancel</button>
+          </form>
+        </li>
+      </ul>
+    </div>
     <p v-else :class="styles.empty">No members.</p>
     <p v-if="notice" :class="styles.notice" role="status">{{ notice }}</p>
     <p v-if="error && !(owner && adding)" :class="styles.error" role="alert">{{ error }}</p>

@@ -192,6 +192,8 @@ import {
   ungrantedTeams,
   validExpiry,
   auditTimeLabel,
+  auditActionLabel,
+  splitAuditIds,
   formatDateTime,
 } from '../src'
 import type { SetupForm } from '../src'
@@ -199,6 +201,7 @@ import { accounts, adminAccounts } from '../src/stories/admin-data'
 import { invitations, roles, targets } from '../src/stories/server-invitation-data'
 import { emptyStatus, notices, status as twoFactorStatus } from '../src/stories/two-factor-data'
 import { codeText, fileEntry, imageSrc, lockedEntry, readmeText } from '../src/stories/file-data'
+import { signInToken } from '../src/stories/token-data'
 import {
   orgInvitations,
   orgMembers,
@@ -1969,9 +1972,9 @@ describe('PynAudit', () => {
         hasMore: true,
       },
     })
-    expect(w.text()).toContain('repo_created')
+    expect(w.find('[data-action=repo_created]').text()).toBe('Repo created')
     expect(w.findAll('option').map((o) => o.text())).toEqual(
-      expect.arrayContaining(['repo_created', 'repo_updated', 'repo_deleted']),
+      expect.arrayContaining(['Repo created', 'Repo updated', 'Repo deleted', 'Branch created']),
     )
     await w.find('select').setValue('repo_updated')
     await w.find('form').trigger('submit')
@@ -1981,6 +1984,35 @@ describe('PynAudit', () => {
       .find((b) => b.text().startsWith('Load older'))!
       .trigger('click')
     expect(w.emitted('more')).toHaveLength(1)
+  })
+
+  it('separates the action label from the path and keeps the code as its title', () => {
+    const e = { ...entries[0], action: 'force_unlock', path: 'levels/forest.blend', detail: '' }
+    const w = mount(PynAudit, { props: { entries: [e], plain: true } })
+    const action = w.find('[data-action=force_unlock]')
+    expect(action.text()).toBe('Force released')
+    expect(action.attributes('title')).toBe('force_unlock')
+    expect(w.find('code').text()).toBe('levels/forest.blend')
+    expect(w.text()).not.toContain('force_unlocklevels')
+  })
+
+  it('labels audit actions', () => {
+    expect(auditActionLabel('checkout')).toBe('Locked')
+    expect(auditActionLabel('checkin')).toBe('Checked in')
+    expect(auditActionLabel('release')).toBe('Released')
+    expect(auditActionLabel('branch_created')).toBe('Branch created')
+    expect(auditActionLabel('Member added directly')).toBe('Member added directly')
+  })
+
+  it('shortens object ids and keeps the full id on hover', () => {
+    const id = 'ab12'.repeat(16)
+    const e = { ...entries[0], action: 'branch_created', detail: `main at ${id}` }
+    const w = mount(PynAudit, { props: { entries: [e], plain: true } })
+    const code = w.find(`code[title="${id}"]`)
+    expect(code.text()).toBe(id.slice(0, 10))
+    expect(w.text()).toContain(`main at ${id.slice(0, 10)}`)
+    expect(w.text()).not.toContain(id)
+    expect(splitAuditIds('short abc123 stays')).toEqual([{ text: 'short abc123 stays' }])
   })
 
   it('shows only the subject of a multi-paragraph detail', () => {
@@ -2310,6 +2342,17 @@ describe('PynOrgMembers', () => {
         .find('[role=status]')
         .exists(),
     ).toBe(false)
+  })
+
+  it('lays every row out in the same name, role and action columns under a header', async () => {
+    const w = mount(PynOrgMembers, { props })
+    expect(w.find('[aria-hidden=true]').text()).toMatch(/Member\s*Role\s*Actions/)
+    const rows = w.findAll('li')
+    expect(rows).toHaveLength(orgMembers.length)
+    for (const row of rows) expect(row.element.children).toHaveLength(3)
+    await buttons(w, 'Remove')[0].trigger('click')
+    expect(rows[1].find('form').exists()).toBe(true)
+    expect(rows[1].find('select').exists()).toBe(true)
   })
 
   it('lets an owner add a member with a role', async () => {
@@ -3446,6 +3489,13 @@ describe('PynTokens', () => {
     expect(w.findAll('button').filter((b) => b.text() === 'Revoke')).toHaveLength(1)
   })
 
+  it('names the pyn login token once', () => {
+    const w = mount(PynTokens, { props: { tokens: [signInToken], ...tokenProps } })
+    expect(w.find('strong').text()).toBe('pyn login')
+    expect(w.text()).toContain('(command-line sign-in)')
+    expect(w.text()).not.toContain('sign-in · sign-in')
+  })
+
   it('says so when there are no tokens', () => {
     const w = mount(PynTokens, { props: { tokens: [], ...tokenProps } })
     expect(w.text()).toContain('No tokens yet')
@@ -3487,6 +3537,21 @@ describe('PynTokenForm', () => {
     const w = mount(PynTokenForm, { props: tokenProps })
     expect(w.text()).toContain('30 days (Dec 18 2026) (default)')
     expect(w.text()).toContain('Expires Dec 18 2026.')
+  })
+
+  it('starts every permission at No access and metadata at Read', async () => {
+    const w = mount(PynTokenForm, { props: tokenProps })
+    await radio(w, 'all').setValue(true)
+    const selects = w.findAll<HTMLSelectElement>('fieldset select')
+    expect(selects.length).toBeGreaterThan(1)
+    for (const s of selects) {
+      const shown = s.element.options[s.element.selectedIndex]?.text.trim()
+      expect(shown).toBe(s.attributes('id')?.endsWith('metadata') ? 'Read' : 'No access')
+    }
+    await w.findAll('select')[0].setValue('acme')
+    for (const s of w.findAll<HTMLSelectElement>('fieldset select')) {
+      expect(s.element.selectedIndex).toBe(0)
+    }
   })
 
   it('warns on a token that never expires', async () => {

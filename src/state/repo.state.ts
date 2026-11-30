@@ -27,7 +27,47 @@ export const AUDIT_ACTIONS = [
   'repo_created',
   'repo_updated',
   'repo_deleted',
+  'branch_created',
+  'branch_deleted',
+  'branch_renamed',
+  'branch_merged',
+  'tag_created',
+  'tag_deleted',
+  'pull_review_submitted',
+  'pull_review_dismissed',
+  'review_rule_changed',
 ] as const
+
+/** Labels where the plain wording of the code would mislead; others read as the code in words. */
+export const AUDIT_ACTION_LABELS: Record<string, string> = {
+  checkout: 'Locked',
+  release: 'Released',
+  checkin: 'Checked in',
+  restore: 'Restored',
+  force_unlock: 'Force released',
+  delete: 'Deleted',
+}
+
+/** Readable label for an audit action code ("branch_created" -> "Branch created"). */
+export function auditActionLabel(code: string): string {
+  if (AUDIT_ACTION_LABELS[code]) return AUDIT_ACTION_LABELS[code]
+  const text = code.replaceAll('_', ' ')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+export interface AuditTextPart {
+  text: string
+  /** The full object id when `text` is its shortened form. */
+  id?: string
+}
+
+/** Splits text around object ids (40+ hex characters), shortening each to its first 10. */
+export function splitAuditIds(text: string): AuditTextPart[] {
+  return text
+    .split(/\b([0-9a-f]{40,})\b/)
+    .map((part, i) => (i % 2 ? { text: part.slice(0, 10), id: part } : { text: part }))
+    .filter((p) => p.text)
+}
 
 export const AUDIT_TIME_LABELS: Record<string, string> = {
   expires_at: 'Expires',

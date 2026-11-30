@@ -45,6 +45,15 @@
   @include m.link-button;
 }
 
+.info {
+  margin: 0;
+  text-align: center;
+}
+
+.infoLink {
+  @include m.accent-link;
+}
+
 .hint {
   @include m.help;
 }
