@@ -5023,14 +5023,14 @@ describe('PynTotpEnrolment', () => {
   const copyButton = (w: ReturnType<typeof mount>) =>
     w.findAll('button').find((b) => b.text() === 'Copy key')!
 
-  it('shows the QR code and hides the key text by default', () => {
+  it('shows the QR code and the setup key as grouped text', () => {
     const w = mount(PynTotpEnrolment, { props: { enrolment } })
     expect(w.find('svg').exists()).toBe(true)
-    expect(w.text()).not.toContain('JBSW')
-    expect(w.find('code').exists()).toBe(false)
+    expect(w.text()).toContain("Can't scan?")
+    expect(w.find('[data-setup-key]').text()).toBe('JBSW Y3DP EHPK 3PXP')
   })
 
-  it('copies the key with the clipboard API and keeps it hidden', async () => {
+  it('copies the key without spaces using the clipboard API', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     const w = mount(PynTotpEnrolment, { props: { enrolment } })
@@ -5038,7 +5038,6 @@ describe('PynTotpEnrolment', () => {
     await flushPromises()
     expect(writeText).toHaveBeenCalledWith('JBSWY3DPEHPK3PXP')
     expect(w.text()).toContain('Copied')
-    expect(w.find('code').exists()).toBe(false)
     vi.unstubAllGlobals()
   })
 
@@ -5051,19 +5050,18 @@ describe('PynTotpEnrolment', () => {
     await flushPromises()
     expect(exec).toHaveBeenCalledWith('copy')
     expect(w.text()).toContain('Copied')
-    expect(w.find('code').exists()).toBe(false)
     expect(document.querySelector('textarea')).toBeNull()
     vi.unstubAllGlobals()
   })
 
-  it('reveals the key and says so when copying fails', async () => {
+  it('says so when copying fails and keeps the key on screen', async () => {
     vi.stubGlobal('navigator', {})
     document.execCommand = vi.fn().mockReturnValue(false)
     const w = mount(PynTotpEnrolment, { props: { enrolment } })
     await copyButton(w).trigger('click')
     await flushPromises()
     expect(w.find('[role="status"]').text()).toContain('Could not copy')
-    expect(w.find('code').text()).toBe('JBSW Y3DP EHPK 3PXP')
+    expect(w.find('[data-setup-key]').text()).toBe('JBSW Y3DP EHPK 3PXP')
     vi.unstubAllGlobals()
   })
 
@@ -5198,7 +5196,18 @@ describe('PynPasskeys', () => {
     expect(w.text()).toContain('Added Oct 08 2026')
     expect(w.text()).toContain('never used')
     expect(w.text()).toContain('Can be synced')
-    expect(w.text()).toContain('usb, nfc')
+    expect(w.find('[data-transports]').text()).toBe('Connections: USB, NFC')
+  })
+
+  it('names every WebAuthn transport readably', () => {
+    const key = { ...passkeys[0], transports: ['internal', 'hybrid', 'ble', 'smart-card', 'x'] }
+    const w = mount(PynPasskeys, { props: { passkeys: [key], available: true } })
+    expect(w.find('[data-transports]').text()).toBe(
+      'Connections: Built into this device, Hybrid (phone), Bluetooth, Smart card, x',
+    )
+    const one = { ...passkeys[0], transports: ['internal'] }
+    const w1 = mount(PynPasskeys, { props: { passkeys: [one], available: true } })
+    expect(w1.find('[data-transports]').text()).toBe('Connection: Built into this device')
   })
 
   it('emits add, rename and remove', async () => {
@@ -5703,6 +5712,32 @@ describe('PynSecondFactor alternatives and hints', () => {
   it('disables every alternative while busy', () => {
     const w = mount(PynSecondFactor, { props: { passkeys: true, busy: true } })
     for (const b of w.findAll('section button')) expect(b.attributes('disabled')).toBeDefined()
+  })
+
+  it('offers only the methods the account holds', () => {
+    const w = mount(PynSecondFactor, { props: { methods: ['totp', 'recovery'], passkeys: true } })
+    expect(w.text()).not.toContain('Use a passkey')
+    expect(w.findAll('section button').map((b) => b.text())).toEqual(['Use a recovery code'])
+  })
+
+  it('starts on the passkey for a passkey-only account', async () => {
+    const w = mount(PynSecondFactor, { props: { methods: ['passkey', 'recovery'] } })
+    expect(w.find('input').exists()).toBe(false)
+    expect(w.text()).not.toContain('Use an authenticator code')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Use a passkey')!
+      .trigger('click')
+    expect(w.emitted('passkey')).toHaveLength(1)
+    await w.find('section button').trigger('click')
+    await w.find('input').setValue('aaaa-bbbb')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('submit')?.[0]).toEqual([{ kind: 'recovery', code: 'aaaa-bbbb' }])
+  })
+
+  it('hides the alternatives when there are none', () => {
+    const w = mount(PynSecondFactor, { props: { methods: ['totp'] } })
+    expect(w.find('section').exists()).toBe(false)
   })
 })
 

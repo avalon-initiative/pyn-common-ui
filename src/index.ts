@@ -243,6 +243,7 @@ export type {
   Passkey,
   SecondFactorForm,
   SecondFactorKind,
+  SecondFactorMethod,
   TotpEnrolment,
   TwoFactorFactor,
   TwoFactorRequired,
@@ -323,6 +324,7 @@ export {
   GRACE_DAYS_DEFAULT,
   GRACE_DAYS_MAX,
   noticeTitle,
+  transportLabel,
   validGraceDays,
 } from './state/two-factor.state'
 export type {
