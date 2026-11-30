@@ -23,6 +23,17 @@ export const Mine: Story = { args: { view: 'mine' } }
 export const ExpiringSoon: Story = { args: { view: 'expiring' } }
 export const Stale: Story = { args: { view: 'stale', canForce: true } }
 export const SignedOut: Story = { args: { me: undefined } }
+/** A public repository hides the holders from outsiders. */
+export const Nameless: Story = {
+  args: {
+    me: undefined,
+    locks: locksPageLocks.map((l) => ({ ...l, owner: undefined, identity: undefined })),
+  },
+}
+export const NamelessMobile: Story = {
+  args: { ...Nameless.args },
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+}
 export const Searching: Story = { args: { query: 'art' } }
 export const NoMatches: Story = { args: { query: 'zzz' } }
 export const Empty: Story = { args: { locks: [] } }

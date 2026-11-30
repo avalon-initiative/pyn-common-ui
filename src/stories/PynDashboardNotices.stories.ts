@@ -17,3 +17,8 @@ type Story = StoryObj<typeof PynDashboardNotices>
 
 export const Default: Story = {}
 export const Empty: Story = { args: { announcements: [] } }
+export const Loading: Story = { args: { announcements: [], loading: true } }
+/** A failed request shows the message and a Try again button that emits `retry`. */
+export const ErrorState: Story = {
+  args: { announcements: [], error: 'Could not load announcements.' },
+}

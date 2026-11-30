@@ -64,7 +64,7 @@ const showRepo = computed(() => props.locks.some((l) => l.repo))
 const columns = computed(() => 6 + (showRepo.value ? 1 : 0) + (props.bulk ? 1 : 0))
 const searching = computed(() => query.value.trim() !== '')
 const state = (l: LockListItem) => lockRowState(l, props.me, at.value)
-const mine = (l: LockListItem) => l.owner === props.me
+const mine = (l: LockListItem) => !!props.me && l.owner === props.me
 const STATE_LABELS = { mine: 'Yours', locked: 'Locked', expiring: 'Expiring', stale: 'Stale' }
 
 const EMPTY: Record<LockView, [string, string]> = {
@@ -191,9 +191,9 @@ function confirm(l: LockListItem) {
                         >{{ part }}<wbr /></template
                     ></span>
                   </span>
-                  <span :class="styles.under"
+                  <span v-if="mine(l) || l.owner" :class="styles.under"
                     ><template v-if="mine(l)">You</template
-                    ><PynPerson v-else :name="l.owner" :identity="l.identity" :avatar="false"
+                    ><PynPerson v-else :name="l.owner!" :identity="l.identity" :avatar="false"
                   /></span>
                   <span v-if="l.repo" :class="styles.underRepo"
                     ><a v-if="l.repoHref" :href="l.repoHref" :class="styles.repo">{{ l.repo }}</a
@@ -207,7 +207,8 @@ function confirm(l: LockListItem) {
                 </td>
                 <td :class="styles.holder">
                   <template v-if="mine(l)">You</template>
-                  <PynPerson v-else :name="l.owner" :identity="l.identity" />
+                  <PynPerson v-else-if="l.owner" :name="l.owner" :identity="l.identity" />
+                  <span v-else :class="styles.nameless">Locked</span>
                 </td>
                 <td :class="styles.modeCol"><PynModeChip :mode="l.mode ?? 'exclusive'" /></td>
                 <td :class="styles.takenCol" :title="formatDateTime(l.acquired_at)">

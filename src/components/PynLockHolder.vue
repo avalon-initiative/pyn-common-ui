@@ -23,7 +23,8 @@ const badge = computed(() => {
     const mine = state.value === 'mine'
     const who = mine ? 'you' : lock.owner
     const left = formatLease(lock.expires_at, at.value)
-    return { kind: mine ? 'mine' : 'locked', text: who, hint: `Locked by ${who}, ${left} left` }
+    const hint = who ? `Locked by ${who}, ${left} left` : `Locked, ${left} left`
+    return { kind: mine ? 'mine' : 'locked', text: who || 'Locked', hint }
   }
   const n = props.count ?? 0
   if (n <= 0) return null

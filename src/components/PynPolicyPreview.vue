@@ -151,7 +151,7 @@ const empty = computed(() => !rows.value.length)
               <button type="button" :class="styles.path" @click="emit('selectPath', l.path)">
                 {{ l.path }}
               </button>
-              <span :class="styles.muted"
+              <span v-if="l.owner" :class="styles.muted"
                 >held by <PynPerson :name="l.owner" :identity="l.identity"
               /></span>
               <span :class="styles.muted">expires {{ formatDateTime(l.expires_at) }}</span>

@@ -26,7 +26,7 @@ export const filterActivity = (entries: RecentActivity[], query: string): Recent
   return q
     ? entries.filter(
         (e) =>
-          includes(e.actor, q) ||
+          includes(e.actor ?? '', q) ||
           includes(repoSlug(e), q) ||
           includes(e.path ?? '', q) ||
           includes(e.detail ?? '', q) ||

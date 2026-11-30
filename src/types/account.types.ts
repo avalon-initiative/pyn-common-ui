@@ -28,6 +28,22 @@ export interface AccountEmail {
   verified_at?: string | null
 }
 
+/** The email recorded on the account's commits; mirrors the server's `CommitEmail`. */
+export interface CommitEmail {
+  keep_private: boolean
+  private_address: string
+  /** The verified address commits carry instead; absent while the email is kept private. */
+  chosen?: string | null
+  /** The address commits carry now. */
+  address: string
+}
+
+/** Mirrors the server's `SetCommitEmailRequest`; `address` is sent only with `keep_private` false. */
+export interface CommitEmailChange {
+  keep_private: boolean
+  address?: string
+}
+
 export interface RenameForm {
   username: string
   /** Absent for an account with no password. */

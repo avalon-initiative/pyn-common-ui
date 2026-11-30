@@ -7,7 +7,7 @@ import rows from '../styles/PynDashboardRows.module.scss'
 import { filterActivity } from '../state/dashboard-panels.state'
 import { blobPath } from '../state/blob.state'
 import { repoPath, repoSlug } from '../state/repo.state'
-import { activityVerb } from '../state/tree.state'
+import { activityAction } from '../state/tree.state'
 import { formatDateTime } from '../utils/datetime'
 import { formatAgo } from '../utils/ago'
 import type { RecentActivity } from '../types/dashboard.types'
@@ -49,6 +49,7 @@ const shown = computed(() => matches.value.slice(0, props.max))
     <ul v-if="shown.length">
       <li v-for="e in shown" :key="`${repoSlug(e)}:${e.id}`" :class="rows.row" data-activity>
         <PynAvatar
+          v-if="e.actor"
           :username="e.actor_current || e.actor"
           :name="e.actor_public?.display_name"
           :src="e.actor_public?.avatar_url"
@@ -56,7 +57,10 @@ const shown = computed(() => matches.value.slice(0, props.max))
         />
         <span :class="rows.body">
           <span>
-            <strong>{{ e.actor_current || e.actor }}</strong> {{ activityVerb(e) }}
+            <template v-if="e.actor"
+              ><strong>{{ e.actor_current || e.actor }}</strong>
+            </template>
+            {{ activityAction(e) }}
             <a v-if="e.path" :href="blobPath(e, e.path)" :class="rows.title">{{ e.path }}</a>
             <span v-else-if="e.detail" :class="rows.detail">{{ e.detail }}</span>
           </span>

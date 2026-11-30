@@ -5,7 +5,7 @@ import type { LockListItem, LockRowState, LockView, MyLock } from '../types/lock
 export function lockRowState(l: LockListItem, me: string | undefined, now: Date): LockRowState {
   const left = new Date(l.expires_at).getTime() - now.getTime()
   if (left <= 0) return 'stale'
-  if (l.owner === me) return 'mine'
+  if (me && l.owner === me) return 'mine'
   return left < EXPIRING_SOON_MS ? 'expiring' : 'locked'
 }
 
@@ -25,13 +25,14 @@ export function filterLockRows(
 ): LockListItem[] {
   const q = query.trim().toLowerCase()
   const inView = (l: LockListItem) => {
-    if (view === 'mine') return l.owner === me
+    if (view === 'mine') return !!me && l.owner === me
     if (view === 'all') return true
     const left = new Date(l.expires_at).getTime() - now.getTime()
     return view === 'stale' ? left <= 0 : left > 0 && left < EXPIRING_SOON_MS
   }
   return locks.filter(
-    (l) => inView(l) && [l.path, l.owner, l.repo ?? ''].some((v) => v.toLowerCase().includes(q)),
+    (l) =>
+      inView(l) && [l.path, l.owner ?? '', l.repo ?? ''].some((v) => v.toLowerCase().includes(q)),
   )
 }
 

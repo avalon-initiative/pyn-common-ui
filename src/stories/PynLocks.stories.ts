@@ -43,3 +43,7 @@ export const LongPaths: Story = {
     ],
   },
 }
+/** A public repository hides the holders from outsiders. */
+export const Nameless: Story = {
+  args: { locks: locks.map((l) => ({ ...l, owner: undefined })), now },
+}

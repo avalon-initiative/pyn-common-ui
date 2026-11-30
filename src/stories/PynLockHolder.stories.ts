@@ -14,3 +14,7 @@ export const LockedByOther: Story = { args: { lock: lock('Level02.umap', 'bob', 
 export const LockedByMe: Story = { args: { lock: lock('Level02.umap', 'jamie', 300) } }
 export const FolderCount: Story = { args: { count: 3 } }
 export const Unlocked: Story = { args: {} }
+/** A public repository hides the holder from outsiders. */
+export const LockedNameless: Story = {
+  args: { lock: { ...lock('Level02.umap', '', 300), owner: undefined } },
+}

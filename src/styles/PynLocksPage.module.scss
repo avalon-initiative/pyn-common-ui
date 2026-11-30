@@ -110,6 +110,10 @@
   font-weight: 600;
 }
 
+.nameless {
+  color: var(--pyn-text-muted);
+}
+
 .repo {
   @include m.accent-link;
 }
