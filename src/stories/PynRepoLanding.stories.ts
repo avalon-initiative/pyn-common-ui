@@ -4,7 +4,7 @@ import PynRepoLanding from '../components/PynRepoLanding.vue'
 import PynRepoShell from '../components/PynRepoShell.vue'
 import { repoShellTabs } from '../state/repo.state'
 import { readmeText } from './file-data'
-import { folderListing, now, repo, rootListing, summary } from './landing-data'
+import { folderListing, longAbout, now, repo, rootListing, summary } from './landing-data'
 import { pickerTags, viewedCommit } from './tags-page-data'
 
 const meta: Meta<typeof PynRepoLanding> = {
@@ -152,6 +152,15 @@ export const FullPageNarrow: Story = {
   globals: { viewport: { value: 'mobile1' } },
 }
 export const AboutPlaceholders: Story = { args: { about: {} } }
+
+/** A long About rail grows with its content and scrolls with the page, as on GitHub. */
+export const LongAbout: Story = {
+  args: { ...FullPage.args, about: longAbout, activityMax: 10 },
+}
+export const LongAboutNarrow: Story = {
+  args: LongAbout.args,
+  globals: { viewport: { value: 'mobile1' } },
+}
 export const TagsLinked: Story = {
   args: { ...toolbarArgs, tagsHref: '/acme/castle-quest/tags', tagCount: 4 },
 }

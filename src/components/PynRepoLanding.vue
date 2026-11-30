@@ -100,7 +100,7 @@ const emptyRepo = computed(
 </script>
 
 <template>
-  <PynPageColumns side-label="Repository summary">
+  <PynPageColumns :sticky="false" side-label="Repository summary">
     <div :class="styles.main">
       <div v-if="about" :class="styles.aboveToolbar">
         <PynRepoAbout v-bind="about" />

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynRepoAbout from '../components/PynRepoAbout.vue'
+import { longAbout } from './landing-data'
 
 const meta: Meta<typeof PynRepoAbout> = {
   title: 'Browse/PynRepoAbout',
@@ -43,3 +44,15 @@ export const ManyLanguages: Story = {
   },
 }
 export const CountsOnly: Story = { args: { topics: [], stars: 0, watching: 0, forks: 0 } }
+
+/** Long words and links wrap and topics flow onto more lines; nothing scrolls inside the block. */
+export const LongContent: Story = {
+  args: longAbout,
+  decorators: [
+    () => ({ template: '<div style="max-width: var(--pyn-side-width)"><story /></div>' }),
+  ],
+}
+export const LongContentNarrow: Story = {
+  args: longAbout,
+  globals: { viewport: { value: 'mobile1' } },
+}
