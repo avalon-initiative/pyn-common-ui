@@ -51,6 +51,8 @@ const props = withDefaults(
     initialView?: SignInView
     /** Level of the page title; the component is the whole page, so it defaults to 1. */
     headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
+    /** A link under the form, such as "What is pyn?" to the public platform page. */
+    infoLink?: { label: string; href: string }
   }>(),
   { passwordSignIn: true, errorAutoDismissMs: AUTO_DISMISS_MS, headingLevel: 1 },
 )
@@ -284,6 +286,10 @@ function submit() {
       >
         {{ needsInvite ? 'I have an invitation' : 'Create an account' }}
       </button>
+    </p>
+
+    <p v-if="infoLink" :class="styles.info">
+      <a :href="infoLink.href" :class="styles.infoLink" data-info-link>{{ infoLink.label }}</a>
     </p>
   </div>
 </template>

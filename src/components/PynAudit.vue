@@ -4,7 +4,7 @@ import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynAudit.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { commitSubject } from '../utils/commit-message'
-import { AUDIT_ACTIONS, auditTimeLabel } from '../state/repo.state'
+import { AUDIT_ACTIONS, auditActionLabel, auditTimeLabel, splitAuditIds } from '../state/repo.state'
 import type { AuditEntry, AuditFilter } from '../types/repo.types'
 
 const props = defineProps<{
@@ -33,7 +33,9 @@ const form = reactive<AuditFilter>({
       <input v-model="form.path" :class="styles.input" placeholder="Path" aria-label="Path" />
       <select v-model="form.action" :class="styles.input" aria-label="Action">
         <option value="">Any action</option>
-        <option v-for="a in AUDIT_ACTIONS" :key="a" :value="a">{{ a }}</option>
+        <option v-for="a in AUDIT_ACTIONS" :key="a" :value="a" :title="a">
+          {{ auditActionLabel(a) }}
+        </option>
       </select>
       <button type="submit" :class="styles.button" :disabled="busy">Filter</button>
     </form>
@@ -41,9 +43,18 @@ const form = reactive<AuditFilter>({
     <ul v-if="entries.length" :class="styles.list">
       <li v-for="e in entries" :key="e.id" :class="styles.item">
         <div>
-          <span :class="styles.action">{{ e.action }}</span>
-          <span v-if="e.path" :class="styles.path"> {{ e.path }}</span>
-          <div :class="styles.meta">{{ commitSubject(e.detail) }}</div>
+          <div :class="styles.headline">
+            <span :class="styles.action" :title="e.action" :data-action="e.action">
+              {{ auditActionLabel(e.action) }}
+            </span>
+            <code v-if="e.path" :class="styles.path">{{ e.path }}</code>
+          </div>
+          <div :class="styles.meta">
+            <template v-for="(part, i) in splitAuditIds(commitSubject(e.detail))" :key="i">
+              <code v-if="part.id" :class="styles.id" :title="part.id">{{ part.text }}</code>
+              <template v-else>{{ part.text }}</template>
+            </template>
+          </div>
           <dl v-if="e.times && Object.keys(e.times).length" :class="styles.times">
             <div v-for="(value, key) in e.times" :key="key" :class="styles.time">
               <dt>{{ auditTimeLabel(String(key)) }}</dt>

@@ -59,6 +59,17 @@ export { default as PynCommandBlock } from './components/PynCommandBlock.vue'
 export { default as PynRepoSocial } from './components/PynRepoSocial.vue'
 export { default as PynWatchedRepos } from './components/PynWatchedRepos.vue'
 export { default as PynRepoAbout } from './components/PynRepoAbout.vue'
+export { default as PynRepoAboutDialog } from './components/PynRepoAboutDialog.vue'
+export { default as PynRepoLinksInput } from './components/PynRepoLinksInput.vue'
+export {
+  MAX_LINK_NAME,
+  MAX_LINK_URL_BYTES,
+  MAX_REPO_LINKS,
+  checkLinks,
+  linkNameError,
+  linkUrlError,
+} from './state/repo-links.state'
+export type { LinkErrors } from './state/repo-links.state'
 export { default as PynFileList } from './components/PynFileList.vue'
 export { default as PynDialog } from './components/PynDialog.vue'
 export { default as PynConfirmDialog } from './components/PynConfirmDialog.vue'
@@ -353,6 +364,9 @@ export {
   AUDIT_ACTIONS,
   AUDIT_TIME_LABELS,
   auditTimeLabel,
+  AUDIT_ACTION_LABELS,
+  auditActionLabel,
+  splitAuditIds,
   MAX_LOCKS_MAX,
   MAX_LOCKS_MIN,
   PERMISSIONS,
@@ -370,7 +384,13 @@ export {
 } from './state/repo.state'
 export { rowCountText, pageCount, pageWindow, rangeText } from './state/filter-list.state'
 export type { FilterListControl, FilterListOption } from './types/filter-list.types'
-export type { RepoShellTab, RepoTab, RepoListSort, RepoListType } from './state/repo.state'
+export type {
+  AuditTextPart,
+  RepoShellTab,
+  RepoTab,
+  RepoListSort,
+  RepoListType,
+} from './state/repo.state'
 export {
   MEMBER_CREATION,
   ORG_INVITATION_AUDIT_LABELS,
@@ -485,8 +505,10 @@ export type {
   LanguageShare,
   Member,
   NewUser,
+  RepoAboutValue,
   RepoFormValue,
   RepoInfo,
+  RepoLink,
   RepoListItem,
   RepoRowExtras,
   RepoSettings,
