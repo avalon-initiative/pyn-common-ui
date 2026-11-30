@@ -1,22 +1,28 @@
 <script setup lang="ts">
 import styles from '../styles/PynWebhooks.module.scss'
 import { formatDateTime } from '../utils/datetime'
+import { pluralize } from '../utils/plural'
 import { eventTypesLabel } from '../state/webhook.state'
 import type { WebhookSubscription } from '../types/webhook.types'
 
-defineProps<{
-  webhooks: WebhookSubscription[]
-  selectedId?: number
-  loading?: boolean
-  error?: string
-}>()
+withDefaults(
+  defineProps<{
+    webhooks: WebhookSubscription[]
+    selectedId?: number
+    loading?: boolean
+    error?: string
+    /** Section heading; empty when the page header already names it. */
+    title?: string
+  }>(),
+  { title: 'Webhooks' },
+)
 const emit = defineEmits<{ select: [number]; create: [] }>()
 </script>
 
 <template>
   <section :class="styles.page" :aria-busy="loading ? 'true' : undefined">
-    <div :class="styles.head">
-      <h2 :class="styles.heading">Webhooks</h2>
+    <div :class="[styles.head, !title && styles.bare]">
+      <h2 v-if="title" :class="styles.heading">{{ title }}</h2>
       <button type="button" :class="styles.primary" @click="emit('create')">Create webhook</button>
     </div>
 
@@ -59,7 +65,7 @@ const emit = defineEmits<{ select: [number]; create: [] }>()
               }}</span>
             </td>
             <td>{{ eventTypesLabel(w.event_types) }}</td>
-            <td>{{ w.secrets.length }}</td>
+            <td>{{ pluralize(w.secrets.length, 'secret') }}</td>
             <td>{{ formatDateTime(w.updated_at) }}</td>
           </tr>
         </tbody>

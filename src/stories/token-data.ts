@@ -39,3 +39,16 @@ export const tokenList: TokenInfo[] = [
     revoked_at: '2026-10-01T09:00:00Z',
   },
 ]
+
+export const signInToken: TokenInfo = {
+  id: 'cccccccccccc',
+  user: 'alice',
+  name: 'sign-in',
+  owner: 'alice',
+  repository_access: { mode: 'all' },
+  permissions: [],
+  sign_in: true,
+  created_at: '2026-11-10T09:00:00Z',
+  expires_at: '2026-12-10T09:00:00Z',
+  last_used_at: '2026-11-17T08:15:00Z',
+}

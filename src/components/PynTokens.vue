@@ -50,9 +50,9 @@ watch(
     <ul v-if="tokens.length" :class="styles.list">
       <li v-for="t in tokens" :key="t.id" :class="styles.item">
         <div>
-          <strong>{{ t.name }}</strong>
+          <strong>{{ t.sign_in ? 'pyn login' : t.name }}</strong>
+          <span v-if="t.sign_in" :class="styles.meta"> (command-line sign-in)</span>
           <span v-if="t.revoked_at" :class="styles.meta"> · revoked</span>
-          <span v-if="t.sign_in" :class="styles.meta"> · sign-in</span>
           <div v-if="t.description" :class="styles.meta">{{ t.description }}</div>
           <div :class="styles.meta">
             Owner {{ t.owner }} · {{ describeAccess(t.repository_access) }}

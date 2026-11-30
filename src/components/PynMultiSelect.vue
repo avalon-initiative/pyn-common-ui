@@ -103,8 +103,10 @@ function filterKey(e: KeyboardEvent) {
   else if (e.key === 'Enter') {
     const o = shown.value[active.value]
     if (o) choose(o.value)
-  } else if (e.key === 'Escape') close(true)
-  else if (e.key === 'Tab') close(false)
+  } else if (e.key === 'Escape') {
+    e.stopPropagation()
+    close(true)
+  } else if (e.key === 'Tab') close(false)
   else if (e.key === 'Backspace' && query.value === '') {
     const last = props.modelValue[props.modelValue.length - 1]
     if (last !== undefined) remove(last)
@@ -112,10 +114,15 @@ function filterKey(e: KeyboardEvent) {
   e.preventDefault()
 }
 
+// Escape closes only the open list, never an enclosing drawer or dialog.
 function triggerKey(e: KeyboardEvent) {
   if (!open.value && (e.key === 'ArrowDown' || e.key === 'Enter')) {
     e.preventDefault()
     void show()
+  } else if (open.value && e.key === 'Escape') {
+    e.preventDefault()
+    e.stopPropagation()
+    close(false)
   }
 }
 
