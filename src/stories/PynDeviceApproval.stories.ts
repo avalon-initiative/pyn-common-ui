@@ -20,9 +20,11 @@ export const CodeExpired: Story = {
   args: { error: 'That code has expired. Start the sign-in again on the device.' },
 }
 /** The request found for the code, seen from the same IP address. */
-export const Request: Story = { args: { request: deviceRequest, viewerIp: '203.0.113.24' } }
+export const Request: Story = { args: { request: deviceRequest } }
 /** The request came from another IP address than the viewer's. */
-export const IpMismatch: Story = { args: { request: deviceRequest, viewerIp: '198.51.100.7' } }
+export const IpMismatch: Story = {
+  args: { request: { ...deviceRequest, viewer_ip: '198.51.100.7' } },
+}
 export const NoHostname: Story = { args: { request: { ...deviceRequest, hostname: null } } }
 export const RequestPastExpiry: Story = {
   args: { request: deviceRequest, now: new Date('2026-12-01T12:10:00Z') },

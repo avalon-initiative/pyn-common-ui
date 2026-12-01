@@ -121,9 +121,11 @@ describe('PynDeviceApproval request', () => {
   })
 
   it('warns only when the request IP differs from the viewer', () => {
+    const viewer = (viewer_ip: string | null) => page({ request: { ...deviceRequest, viewer_ip } })
     expect(page().find('[data-ip-warning]').exists()).toBe(false)
-    expect(page({ viewerIp: '203.0.113.24' }).find('[data-ip-warning]').exists()).toBe(false)
-    const warning = page({ viewerIp: '198.51.100.7' }).get('[data-ip-warning]')
+    expect(viewer(null).find('[data-ip-warning]').exists()).toBe(false)
+    expect(viewer(' 203.0.113.24 ').find('[data-ip-warning]').exists()).toBe(false)
+    const warning = viewer('198.51.100.7').get('[data-ip-warning]')
     expect(warning.text()).toContain('Warning:')
     expect(warning.text()).toContain('198.51.100.7')
   })

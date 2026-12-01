@@ -17,15 +17,13 @@ const props = withDefaults(
     request?: DeviceRequest | null
     /** How the request ended; shown in place of everything else. */
     result?: DeviceApprovalResult | null
-    /** The viewer's own IP address; a different request IP adds a warning. */
-    viewerIp?: string
     now?: Date
     busy?: boolean
     error?: string
     /** Level of the page title; the component is the whole page, so it defaults to 1. */
     headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
   }>(),
-  { request: null, result: null, viewerIp: undefined, now: undefined, headingLevel: 1 },
+  { request: null, result: null, now: undefined, headingLevel: 1 },
 )
 const emit = defineEmits<{ submit: [code: string]; approve: []; deny: []; restart: [] }>()
 
@@ -80,9 +78,8 @@ const expiresIn = computed(() =>
 )
 const ipMismatch = computed(
   () =>
-    !!props.request &&
-    !!props.viewerIp &&
-    props.request.ip.trim().toLowerCase() !== props.viewerIp.trim().toLowerCase(),
+    !!props.request?.viewer_ip &&
+    props.request.ip.trim().toLowerCase() !== props.request.viewer_ip.trim().toLowerCase(),
 )
 
 const TITLES: Record<DeviceApprovalResult | 'code' | 'request', string> = {
@@ -173,8 +170,8 @@ watch(view, async (v) => {
         <PynIcon name="alert" :class="styles.icon" />
         <p :class="styles.noticeText">
           <span :class="styles.hidden">Warning: </span>This request came from {{ request.ip }}, not
-          from the address you are using ({{ viewerIp }}). Approve only if you started this sign-in
-          yourself.
+          from the address you are using ({{ request.viewer_ip }}). Approve only if you started this
+          sign-in yourself.
         </p>
       </div>
       <div :class="[styles.notice, styles.access]" data-access-notice>

@@ -8,6 +8,8 @@ export interface DeviceRequest {
   hostname?: string | null
   /** IP address the request came from. */
   ip: string
+  /** The viewer's own IP address; a different `ip` adds a warning. */
+  viewer_ip?: string | null
   created_at?: string
   expires_at: string
 }
