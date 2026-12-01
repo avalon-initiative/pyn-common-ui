@@ -1,3 +1,4 @@
+import { ref } from 'vue'
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynLocksPage from '../components/PynLocksPage.vue'
 import { lockRowFromMine } from '../state/locks-page.state'
@@ -91,3 +92,14 @@ export const PersonalMobile: Story = {
 }
 export const WithLimitAndRenew: Story = { args: { lockLimit: 5, renewable: true } }
 export const AtLimit: Story = { args: { lockLimit: 1, renewable: true, view: 'mine' } }
+export const MorePages: Story = { args: { hasMore: true } }
+export const LoadingMore: Story = { args: { hasMore: true, busy: true } }
+/** Without `hrefs`, the views switch in place through `v-model:view`. */
+export const ViewsInPlace: Story = {
+  args: { hrefs: undefined, hasMore: true },
+  render: (args) => ({
+    components: { PynLocksPage },
+    setup: () => ({ args, view: ref(args.view ?? 'all') }),
+    template: `<PynLocksPage v-bind="args" v-model:view="view" />`,
+  }),
+}

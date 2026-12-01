@@ -58,6 +58,7 @@ export { default as PynQuickSetup } from './components/PynQuickSetup.vue'
 export { default as PynCommandBlock } from './components/PynCommandBlock.vue'
 export { default as PynRepoSocial } from './components/PynRepoSocial.vue'
 export { default as PynWatchedRepos } from './components/PynWatchedRepos.vue'
+export { default as PynLoadMore } from './components/PynLoadMore.vue'
 export { default as PynRepoAbout } from './components/PynRepoAbout.vue'
 export { default as PynRepoAboutDialog } from './components/PynRepoAboutDialog.vue'
 export { default as PynRepoLinksInput } from './components/PynRepoLinksInput.vue'
@@ -218,7 +219,7 @@ export { EXPIRING_SOON_MS, byExpiry, formatLease, lockState } from './utils/leas
 export type { LockInfo, LockState } from './types/lock.types'
 export type { Crumb, TreeMode } from './types/tree.types'
 export { initials, linkLabel, profileTabs } from './state/profile.state'
-export type { ProfileView } from './state/profile.state'
+export type { ProfileList, ProfileView } from './state/profile.state'
 export { personLabel } from './state/person.state'
 export type { PersonLabel } from './state/person.state'
 export type { AvatarSize, PersonEntry, ProfileInfo, PublicIdentity } from './types/profile.types'
@@ -660,7 +661,13 @@ export { default as PynSettingsRow } from './components/PynSettingsRow.vue'
 export { default as PynSettingsToggle } from './components/PynSettingsToggle.vue'
 export { default as PynSettingsGeneral } from './components/PynSettingsGeneral.vue'
 export { default as PynRepoBranches } from './components/PynRepoBranches.vue'
-export { aheadBehind, fitTabs, groupSections, railBranches } from './state/tabs.state'
+export {
+  aheadBehind,
+  fitTabs,
+  groupSections,
+  railBranches,
+  takesViewClick,
+} from './state/tabs.state'
 export { NO_EMAIL_NOTE } from './state/account.state'
 export type { SettingsGroup, SettingsSection, TabItem } from './types/tabs.types'
 export type { BranchSummary } from './types/branch.types'

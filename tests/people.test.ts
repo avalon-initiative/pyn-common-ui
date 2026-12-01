@@ -37,7 +37,7 @@ describe('PynPeopleList', () => {
   })
 
   it('emits more from the Load more button, disabled while busy', async () => {
-    const w = mount(PynPeopleList, { props: { people, more: true } })
+    const w = mount(PynPeopleList, { props: { people, hasMore: true } })
     await w.find('button').trigger('click')
     expect(w.emitted('more')).toHaveLength(1)
     await w.setProps({ busy: true })

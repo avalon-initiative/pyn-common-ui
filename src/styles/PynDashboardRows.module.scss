@@ -71,23 +71,6 @@
   font-size: var(--pyn-text-sm);
 }
 
-.loadMore {
-  @include m.link-button;
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  padding: var(--pyn-space-3) var(--pyn-space-4);
-  border-top: 1px solid var(--pyn-border);
-  font-size: var(--pyn-text-sm);
-  text-align: left;
-
-  &:disabled {
-    color: var(--pyn-text-muted);
-    cursor: default;
-    text-decoration: none;
-  }
-}
-
 .detail {
   color: var(--pyn-text);
   overflow-wrap: anywhere;

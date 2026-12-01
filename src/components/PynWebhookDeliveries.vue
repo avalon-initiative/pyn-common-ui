@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, useId } from 'vue'
+import PynLoadMore from './PynLoadMore.vue'
 import styles from '../styles/PynWebhookDeliveries.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { pluralize } from '../utils/plural'
@@ -21,7 +22,7 @@ defineProps<{
   canRedeliver?: boolean
   redeliveringId?: string
 }>()
-const emit = defineEmits<{ filter: [string]; 'load-more': []; redeliver: [string] }>()
+const emit = defineEmits<{ filter: [string]; more: []; redeliver: [string] }>()
 
 const idPrefix = useId()
 const confirming = ref<string>()
@@ -157,14 +158,6 @@ function onFilter(e: Event) {
     </div>
     <p v-else-if="!loading" :class="styles.empty">No matching deliveries.</p>
 
-    <button
-      v-if="hasMore"
-      type="button"
-      :class="styles.button"
-      :disabled="loading"
-      @click="emit('load-more')"
-    >
-      Load more
-    </button>
+    <PynLoadMore v-if="hasMore" :busy="loading" @more="emit('more')" />
   </section>
 </template>

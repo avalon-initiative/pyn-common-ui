@@ -66,3 +66,11 @@ export function aheadBehind(b: BranchSummary): string {
   if (b.behind) parts.push(`${branchCount(b.behind, b.countsCapped)} behind`)
   return parts.join(', ')
 }
+
+/** True when a click on a view link switches the view in place: a link-less view never navigates,
+ * a linked one switches only on a plain left click so new-tab clicks still open the link. */
+export function takesViewClick(e: MouseEvent, linked: boolean): boolean {
+  if (linked) return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
+  e.preventDefault()
+  return true
+}

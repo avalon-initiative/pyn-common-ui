@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import PynLoadMore from './PynLoadMore.vue'
 import PynBranchPicker from './PynBranchPicker.vue'
 import PynIcon from './PynIcon.vue'
 import PynPerson from './PynPerson.vue'
@@ -218,14 +219,6 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
     <p v-else-if="!error" :class="styles.empty">
       {{ path ? `No revisions of ${path}.` : filter ? 'No revisions match.' : 'No revisions yet.' }}
     </p>
-    <button
-      v-if="hasMore"
-      type="button"
-      :class="styles.button"
-      :disabled="busy"
-      @click="emit('more')"
-    >
-      Load more
-    </button>
+    <PynLoadMore v-if="hasMore" :busy="busy" @more="emit('more')" />
   </section>
 </template>

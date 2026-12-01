@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import styles from '../styles/PynPeopleList.module.scss'
 import PynAvatar from './PynAvatar.vue'
-import PynButton from './PynButton.vue'
+import PynLoadMore from './PynLoadMore.vue'
 import { isWebLink, linkLabel } from '../state/profile.state'
 import type { PersonEntry } from '../types/profile.types'
 
@@ -10,8 +10,9 @@ withDefaults(
     people: PersonEntry[]
     /** Builds each entry's profile link from its account name. */
     href?: (user: string) => string
-    /** Shows the "Load more" button, for when the server returned a next page. */
-    more?: boolean
+    /** Shows Load more, which emits `more`, for when the server has a next page. */
+    hasMore?: boolean
+    /** Disables Load more while the next page loads. */
     busy?: boolean
     /** Message shown when there are no people. */
     empty?: string
@@ -54,15 +55,10 @@ const emit = defineEmits<{ more: [] }>()
       </li>
     </ul>
     <p v-else :class="styles.empty" data-empty>{{ empty ?? 'No people found.' }}</p>
-    <div v-if="more" :class="styles.more">
+    <template v-if="hasMore">
       <slot name="more" :busy="busy">
-        <PynButton
-          :label="busy ? 'Loading…' : 'Load more'"
-          variant="secondary"
-          :disabled="busy"
-          @click="emit('more')"
-        />
+        <PynLoadMore :busy="busy" @more="emit('more')" />
       </slot>
-    </div>
+    </template>
   </div>
 </template>

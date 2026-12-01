@@ -8,7 +8,7 @@ import PynPinned from './PynPinned.vue'
 import PynTabs from './PynTabs.vue'
 import { orgPath } from '../state/org.state'
 import { profileTabs } from '../state/profile.state'
-import type { ProfileView } from '../state/profile.state'
+import type { ProfileList, ProfileView } from '../state/profile.state'
 import type { OrgInfo } from '../types/org.types'
 import type { RepoListItem } from '../types/repo.types'
 import type { ActivityEntry } from '../types/tree.types'
@@ -31,7 +31,12 @@ const props = defineProps<{
   /** Recent activity; the section is hidden when omitted. */
   activityEntries?: ActivityEntry[]
   now?: Date
+  /** Shows Load more under the shown list (Stars or repositories); `more` names that list. */
+  hasMore?: boolean
+  /** Disables Load more while the next page loads. */
+  busy?: boolean
 }>()
+const emit = defineEmits<{ more: [list: ProfileList] }>()
 
 const tabs = computed(() =>
   props.username
@@ -57,7 +62,10 @@ const overview = computed(() => !props.current)
               boxed
               :repos="starredRepos ?? []"
               :now="now"
+              :has-more="hasMore"
+              :busy="busy"
               empty="No starred repositories."
+              @more="emit('more', 'starred')"
             />
           </slot>
           <template v-else>
@@ -70,7 +78,15 @@ const overview = computed(() => !props.current)
                 Repositories
               </h2>
               <slot name="repositories">
-                <PynRepoList boxed :repos="repos ?? []" :now="now" empty="No repositories to show.">
+                <PynRepoList
+                  boxed
+                  :repos="repos ?? []"
+                  :now="now"
+                  :has-more="hasMore"
+                  :busy="busy"
+                  empty="No repositories to show."
+                  @more="emit('more', 'repos')"
+                >
                   <template v-if="$slots.repositoryActions" #actions>
                     <slot name="repositoryActions" />
                   </template>

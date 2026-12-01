@@ -24,9 +24,15 @@ const props = withDefaults(
     languages?: string[]
     topics?: string[]
     now?: Date
+    /** Shows Load more under the repositories, which emits `more`. */
+    hasMore?: boolean
+    /** Disables Load more while the next page loads. */
+    busy?: boolean
   }>(),
   { maxPeople: 12, href: (user: string) => `/${user}` },
 )
+
+const emit = defineEmits<{ more: [] }>()
 
 const shownPeople = computed(() => (props.people ?? []).slice(0, props.maxPeople))
 </script>
@@ -39,7 +45,15 @@ const shownPeople = computed(() => (props.people ?? []).slice(0, props.maxPeople
       <section :class="styles.section" aria-labelledby="org-repos-title">
         <h2 id="org-repos-title" :class="styles.title">Repositories</h2>
         <slot name="repositories">
-          <PynRepoList boxed :repos="repos ?? []" :now="now" empty="No repositories to show.">
+          <PynRepoList
+            boxed
+            :repos="repos ?? []"
+            :now="now"
+            :has-more="hasMore"
+            :busy="busy"
+            empty="No repositories to show."
+            @more="emit('more')"
+          >
             <template v-if="$slots.repositoryActions" #actions>
               <slot name="repositoryActions" />
             </template>

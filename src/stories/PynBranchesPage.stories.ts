@@ -1,3 +1,4 @@
+import { ref } from 'vue'
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynBranchesPage from '../components/PynBranchesPage.vue'
 import { branchesPageBranches } from './branches-page-data'
@@ -57,4 +58,15 @@ export const Renamable: Story = {
     canvasElement.querySelector<HTMLButtonElement>('[aria-label^="More actions for"]')!.click()
     await new Promise((resolve) => setTimeout(resolve))
   },
+}
+export const MorePages: Story = { args: { ...WithFilters.args, hasMore: true } }
+export const LoadingMore: Story = { args: { ...WithFilters.args, hasMore: true, busy: true } }
+/** Without `hrefs`, the views switch in place through `v-model:view`. */
+export const ViewsInPlace: Story = {
+  args: { ...WithFilters.args, hrefs: undefined, hasMore: true },
+  render: (args) => ({
+    components: { PynBranchesPage },
+    setup: () => ({ args, view: ref(args.view ?? 'branches') }),
+    template: `<PynBranchesPage v-bind="args" v-model:view="view" />`,
+  }),
 }

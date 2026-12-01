@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynListSearch from './PynListSearch.vue'
+import PynLoadMore from './PynLoadMore.vue'
 import PynLoading from './PynLoading.vue'
 import PynLockIcon from './PynLockIcon.vue'
 import PynModeChip from './PynModeChip.vue'
@@ -10,6 +11,7 @@ import PynSettingsLayout from './PynSettingsLayout.vue'
 import styles from '../styles/PynLocksPage.module.scss'
 import { filterLockRows, lockRowKey, lockRowState, lockViews } from '../state/locks-page.state'
 import { lockUsageText } from '../state/lock-limit.state'
+import { takesViewClick } from '../state/tabs.state'
 import { formatAgo } from '../utils/ago'
 import { formatDateTime } from '../utils/datetime'
 import { formatLease } from '../utils/lease'
@@ -21,8 +23,7 @@ const props = withDefaults(
     locks: LockListItem[]
     /** The signed-in user: their locks read as "You" and the Mine view appears. */
     me?: string
-    view?: LockView
-    /** Link of each view; a view without one links to `#`. */
+    /** Link of each view; without one, choosing the view only updates `v-model:view`. */
     hrefs?: Partial<Record<LockView, string>>
     /** Shows Force release on locks held by others. */
     canForce?: boolean
@@ -32,21 +33,26 @@ const props = withDefaults(
     lockLimit?: number
     /** Adds row checkboxes, a select-all header and Release selected / Release all for the viewer's own locks. */
     bulk?: boolean
-    busy?: boolean
     loading?: boolean
     error?: string
     now?: Date
     title?: string
+    /** Shows Load more under the shown view, which emits `more` with that view. */
+    hasMore?: boolean
+    /** Disables Load more while the next page loads; also disables the release actions. */
+    busy?: boolean
   }>(),
-  { view: 'all', title: 'Locks' },
+  { title: 'Locks' },
 )
 const emit = defineEmits<{
   release: [lock: LockListItem]
   renew: [lock: LockListItem]
   releaseMany: [locks: LockListItem[]]
   forceRelease: [payload: { lock: LockListItem; reason: string }]
+  more: [view: LockView]
 }>()
 const query = defineModel<string>('query', { default: '' })
+const view = defineModel<LockView>('view', { default: 'all' })
 
 const LABELS: Record<LockView, [string, string]> = {
   all: ['All', 'list'],
@@ -64,7 +70,7 @@ const sections = computed<SettingsSection[]>(() =>
   })),
 )
 const rows = computed(() =>
-  filterLockRows(props.locks, props.view, query.value, props.me, at.value),
+  filterLockRows(props.locks, view.value, query.value, props.me, at.value),
 )
 const showRepo = computed(() => props.locks.some((l) => l.repo))
 const columns = computed(() => 6 + (showRepo.value ? 1 : 0) + (props.bulk ? 1 : 0))
@@ -105,6 +111,10 @@ function releaseMany(locks: LockListItem[]) {
   picked.value = []
 }
 
+function select(id: string, e: MouseEvent) {
+  if (takesViewClick(e, !!props.hrefs?.[id as LockView])) view.value = id as LockView
+}
+
 const forcing = ref('')
 const reason = ref('')
 function confirm(l: LockListItem) {
@@ -121,6 +131,7 @@ function confirm(l: LockListItem) {
     label="Lock views"
     :title="title"
     :class="styles.page"
+    @select="select"
   >
     <p v-if="me && lockLimit !== undefined" :class="styles.usage" data-lock-usage>
       {{ lockUsageText(held, lockLimit)
@@ -296,5 +307,6 @@ function confirm(l: LockListItem) {
         </table>
       </div>
     </template>
+    <PynLoadMore v-if="hasMore && !loading && !error" :busy="busy" @more="emit('more', view)" />
   </PynSettingsLayout>
 </template>

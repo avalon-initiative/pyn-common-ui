@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import PynFilterList from './PynFilterList.vue'
+import PynLoadMore from './PynLoadMore.vue'
 import PynRepoRow from './PynRepoRow.vue'
 import styles from '../styles/PynRepoList.module.scss'
 import { arrangeRepos, repoSlug } from '../state/repo.state'
@@ -19,9 +20,14 @@ const props = withDefaults(
     pageSize?: number
     /** Reference time for "Updated … ago". */
     now?: Date
+    /** Shows Load more, which emits `more`, for when the server has a next page. */
+    hasMore?: boolean
+    /** Disables Load more while the next page loads. */
+    busy?: boolean
   }>(),
   { pageSize: 30 },
 )
+const emit = defineEmits<{ more: [] }>()
 
 const query = ref('')
 const type = ref<RepoListType>('all')
@@ -78,10 +84,13 @@ function control(id: string, value: string) {
     :count="arranged.length"
     :page-size="pageSize"
     :controls="controls"
+    :has-more="hasMore"
+    :busy="busy"
     :filtered="query.trim() !== '' || type !== 'all'"
     :empty-title="repos.length ? undefined : 'No repositories'"
     :empty-description="repos.length ? undefined : (empty ?? 'There are no repositories to show.')"
     @control="control"
+    @more="emit('more')"
   >
     <template v-if="$slots.actions" #actions><slot name="actions" /></template>
     <template v-if="$slots.empty && !repos.length" #empty><slot name="empty" /></template>
@@ -100,6 +109,7 @@ function control(id: string, value: string) {
       <PynRepoRow v-for="repo in shown" :key="repoSlug(repo)" :repo="repo" :now="now" />
     </ul>
     <p v-else :class="styles.empty" data-no-match>No repositories match.</p>
+    <PynLoadMore v-if="hasMore" :busy="busy" @more="emit('more')" />
   </div>
   <slot v-else name="empty">
     <p v-if="empty === undefined" :class="styles.empty">

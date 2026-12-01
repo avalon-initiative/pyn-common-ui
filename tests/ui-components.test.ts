@@ -1669,7 +1669,7 @@ describe('PynHistory', () => {
     expect(w.find('[role=alert]').text()).toBe('bad glob')
   })
 
-  it('debounces the filter and emits load-more', async () => {
+  it('debounces the filter and emits more', async () => {
     vi.useFakeTimers()
     const w = mount(PynHistory, { props: { revisions: [rev(1)], hasMore: true } })
     await w.find('input').setValue(' *.ts ')
@@ -1965,7 +1965,7 @@ describe('PynAudit', () => {
     },
   ]
 
-  it('shows the repository audit actions and emits the filter and load-more', async () => {
+  it('shows the repository audit actions and emits the filter and more', async () => {
     const w = mount(PynAudit, {
       props: {
         entries,
@@ -4298,7 +4298,7 @@ describe('PynWebhookDeliveries', () => {
       .findAll('button')
       .find((b) => b.text() === 'Load more')!
       .trigger('click')
-    expect(w.emitted('load-more')).toHaveLength(1)
+    expect(w.emitted('more')).toHaveLength(1)
     w.unmount()
   })
 })

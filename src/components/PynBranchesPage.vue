@@ -5,12 +5,14 @@ import PynBranchDialog from './PynBranchDialog.vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynIcon from './PynIcon.vue'
 import PynListSearch from './PynListSearch.vue'
+import PynLoadMore from './PynLoadMore.vue'
 import PynLoading from './PynLoading.vue'
 import PynMenu from './PynMenu.vue'
 import PynSettingsLayout from './PynSettingsLayout.vue'
 import styles from '../styles/PynBranchesPage.module.scss'
 import { availableViews, branchGroups } from '../state/branches-page.state'
 import { branchCount } from '../state/branch-list.state'
+import { takesViewClick } from '../state/tabs.state'
 import { copyText } from '../utils/copy'
 import { formatAgo } from '../utils/ago'
 import type { BranchListItem, BranchView } from '../types/branch.types'
@@ -20,8 +22,7 @@ const props = withDefaults(
   defineProps<{
     branches: BranchListItem[]
     defaultBranch?: string
-    view?: BranchView
-    /** Link of each view; a view without one links to `#`. */
+    /** Link of each view; without one, choosing the view only updates `v-model:view`. */
     hrefs?: Partial<Record<BranchView, string>>
     /** Names for the Yours, Active and Stale views; a view shows only when its list is given. */
     yours?: string[]
@@ -34,16 +35,22 @@ const props = withDefaults(
     loading?: boolean
     error?: string
     now?: Date
+    /** Shows Load more under the shown view, which emits `more` with that view. */
+    hasMore?: boolean
+    /** Disables Load more while the next page loads. */
+    busy?: boolean
   }>(),
-  { view: 'branches', canCreate: true },
+  { canCreate: true },
 )
 const emit = defineEmits<{
   newBranch: []
   delete: [name: string]
   rename: [name: string, newName: string]
   copy: [name: string]
+  more: [view: BranchView]
 }>()
 const query = defineModel<string>('query', { default: '' })
+const view = defineModel<BranchView>('view', { default: 'branches' })
 
 const LABELS: Record<BranchView, [string, string]> = {
   branches: ['Branches', 'branch'],
@@ -62,7 +69,7 @@ const sections = computed<SettingsSection[]>(() =>
   })),
 )
 const groups = computed(() =>
-  branchGroups(props.branches, props.view, query.value, filters.value, props.defaultBranch),
+  branchGroups(props.branches, view.value, query.value, filters.value, props.defaultBranch),
 )
 const searching = computed(() => query.value.trim() !== '')
 const copied = ref('')
@@ -80,6 +87,10 @@ const menuItems = (b: BranchListItem) => [
   ...(props.canRename ? [{ id: 'rename', label: 'Rename' }] : []),
   { id: 'copy', label: 'Copy name' },
 ]
+
+function select(id: string, e: MouseEvent) {
+  if (takesViewClick(e, !!props.hrefs?.[id as BranchView])) view.value = id as BranchView
+}
 
 function pick(id: string, name: string) {
   if (id === 'copy') void copy(name)
@@ -99,6 +110,7 @@ function rename(name: string, newName: string) {
     label="Branch views"
     title="Branches"
     :class="styles.page"
+    @select="select"
   >
     <template v-if="canCreate" #actions>
       <button type="button" :class="styles.create" @click="emit('newBranch')">New branch</button>
@@ -222,6 +234,7 @@ function rename(name: string, newName: string) {
         </div>
       </component>
     </section>
+    <PynLoadMore v-if="hasMore && !loading && !error" :busy="busy" @more="emit('more', view)" />
     <PynBranchDialog
       v-if="canRename"
       :open="!!renaming"

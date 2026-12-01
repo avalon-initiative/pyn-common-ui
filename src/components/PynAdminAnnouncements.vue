@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useId, watch } from 'vue'
+import PynLoadMore from './PynLoadMore.vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynSwitch from './PynSwitch.vue'
 import PynTextArea from './PynTextArea.vue'
@@ -347,14 +348,6 @@ function startEdit(a: Announcement) {
       title="No announcements"
       description="Announcements appear on every signed-in user's dashboard."
     />
-    <button
-      v-if="hasMore && announcements.length"
-      type="button"
-      :class="styles.cancel"
-      :disabled="busy"
-      @click="emit('more')"
-    >
-      Load more
-    </button>
+    <PynLoadMore v-if="hasMore && announcements.length" :busy="busy" @more="emit('more')" />
   </section>
 </template>

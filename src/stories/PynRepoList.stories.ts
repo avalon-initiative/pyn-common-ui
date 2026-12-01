@@ -117,3 +117,9 @@ export const Explore: Story = {
     empty: 'No public repositories yet.',
   },
 }
+export const MorePages: Story = { args: { ...Repositories.args, hasMore: true } }
+export const LoadingMore: Story = { args: { ...Repositories.args, hasMore: true, busy: true } }
+export const BoxedMorePages: Story = {
+  args: { boxed: true, repos: rows, now, hasMore: true },
+  render: boxedRender,
+}

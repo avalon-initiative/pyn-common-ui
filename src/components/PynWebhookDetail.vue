@@ -39,7 +39,7 @@ const emit = defineEmits<{
   'retire-secret': [number]
   dismiss: []
   filter: [string]
-  'load-more': []
+  more: []
   redeliver: [string]
 }>()
 
@@ -256,7 +256,7 @@ async function confirm() {
         :can-redeliver="canRedeliver"
         :redelivering-id="redeliveringId"
         @filter="emit('filter', $event)"
-        @load-more="emit('load-more')"
+        @more="emit('more')"
         @redeliver="emit('redeliver', $event)"
       />
     </section>

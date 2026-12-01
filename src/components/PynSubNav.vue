@@ -7,6 +7,7 @@ import type { NavGroup } from '../types/shell.types'
 withDefaults(defineProps<{ groups: NavGroup[]; current: string; label?: string }>(), {
   label: 'Section',
 })
+const emit = defineEmits<{ select: [id: string, event: MouseEvent] }>()
 
 const hasBadge = (item: NavItem) =>
   item.badge !== undefined && item.badge !== '' && item.badge !== 0
@@ -22,6 +23,7 @@ const hasBadge = (item: NavItem) =>
             :href="item.href"
             :class="styles.link"
             :aria-current="item.id === current ? 'page' : undefined"
+            @click="emit('select', item.id, $event)"
           >
             <PynIcon v-if="item.icon" :name="item.icon" />{{ item.label
             }}<template v-if="hasBadge(item)">

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import PynEmptyState from './PynEmptyState.vue'
 import type { PynEmptyStateKind } from './PynEmptyState.vue'
 import PynIcon from './PynIcon.vue'
+import PynLoadMore from './PynLoadMore.vue'
 import PynLoading from './PynLoading.vue'
 import styles from '../styles/PynFilterList.module.scss'
 import { rowCountText, pageCount, pageWindow, rangeText } from '../state/filter-list.state'
@@ -34,6 +35,10 @@ const props = withDefaults(
     label?: string
     /** `inside` puts the count, selects and search in one row inside the box, under the `tabs` slot. */
     bar?: 'above' | 'inside'
+    /** Shows Load more on the last page, which emits `more`, for when the server has a next page. */
+    hasMore?: boolean
+    /** Disables Load more while the next page loads. */
+    busy?: boolean
   }>(),
   {
     bar: 'above',
@@ -49,6 +54,7 @@ const query = defineModel<string>('query', { default: '' })
 const emit = defineEmits<{
   control: [id: string, value: string]
   'update:page': [page: number]
+  more: []
 }>()
 
 const pages = computed(() => pageCount(props.count, props.pageSize))
@@ -163,6 +169,11 @@ const go = (p: number) => {
           </li>
         </ul>
       </nav>
+      <PynLoadMore
+        v-if="hasMore && !loading && !error && page >= pages"
+        :busy="busy"
+        @more="emit('more')"
+      />
     </div>
   </section>
 </template>

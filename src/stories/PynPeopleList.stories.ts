@@ -23,6 +23,6 @@ export default meta
 type Story = StoryObj<typeof PynPeopleList>
 
 export const Default: Story = {}
-export const MorePages: Story = { args: { more: true } }
-export const Busy: Story = { args: { more: true, busy: true } }
+export const MorePages: Story = { args: { hasMore: true } }
+export const Busy: Story = { args: { hasMore: true, busy: true } }
 export const Empty: Story = { args: { people: [], empty: 'Nobody matches that search.' } }

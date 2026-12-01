@@ -48,3 +48,5 @@ export const Mobile: Story = {
   args: { languages: ['Unreal'], topics: ['game-dev'] },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
 }
+export const MoreRepositories: Story = { args: { hasMore: true } }
+export const LoadingMoreRepositories: Story = { args: { hasMore: true, busy: true } }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
+import PynLoadMore from './PynLoadMore.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynAudit.module.scss'
 import { formatDateTime } from '../utils/datetime'
@@ -71,14 +72,6 @@ const form = reactive<AuditFilter>({
       </li>
     </ul>
     <p v-else :class="styles.empty">No matching events.</p>
-    <button
-      v-if="hasMore"
-      type="button"
-      :class="styles.button"
-      :disabled="busy"
-      @click="emit('more')"
-    >
-      Load older events
-    </button>
+    <PynLoadMore v-if="hasMore" :busy="busy" label="Load older events" @more="emit('more')" />
   </section>
 </template>

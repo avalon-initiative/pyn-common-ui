@@ -17,6 +17,8 @@ const props = defineProps<{
   /** A banded header, for server administration. */
   variant?: 'admin'
 }>()
+/** A section link was clicked; the event lets the host switch in place instead of navigating. */
+const emit = defineEmits<{ select: [id: string, event: MouseEvent] }>()
 
 const navId = useId()
 const open = ref(false)
@@ -52,7 +54,12 @@ watch(
           {{ currentLabel || label }}
         </button>
         <div :id="navId" :class="styles.nav" :data-open="open ? '' : undefined">
-          <PynSubNav :groups="groups" :current="current" :label="label" />
+          <PynSubNav
+            :groups="groups"
+            :current="current"
+            :label="label"
+            @select="(id, e) => emit('select', id, e)"
+          />
         </div>
       </div>
       <div :class="styles.body">

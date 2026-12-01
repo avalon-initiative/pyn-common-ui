@@ -23,6 +23,8 @@ export function isWebLink(url: string): boolean {
 }
 
 export type ProfileView = '' | 'repositories' | 'stars' | 'usage'
+/** The paged list a profile shows: its repositories or its starred ones. */
+export type ProfileList = 'repos' | 'starred'
 
 /** Profile tabs; Stars shows when `stars` is given (null: no count), Usage only on the viewer's own profile. */
 export function profileTabs(

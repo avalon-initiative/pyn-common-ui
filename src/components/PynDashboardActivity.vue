@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import PynLoadMore from './PynLoadMore.vue'
 import PynAvatar from './PynAvatar.vue'
 import PynDashboardPanel from './PynDashboardPanel.vue'
 import PynEmptyState from './PynEmptyState.vue'
@@ -74,15 +75,11 @@ const shown = computed(() => matches.value.slice(0, props.max))
         </span>
       </li>
     </ul>
-    <button
+    <PynLoadMore
       v-if="hasMore && shown.length && !query.trim()"
-      type="button"
-      :class="rows.loadMore"
-      :disabled="busy"
-      @click="emit('more')"
-    >
-      {{ busy ? 'Loading…' : 'Load more' }}
-    </button>
+      :busy="busy"
+      @more="emit('more')"
+    />
     <PynEmptyState
       v-if="!shown.length"
       compact

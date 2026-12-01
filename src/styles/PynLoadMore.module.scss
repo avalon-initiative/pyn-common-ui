@@ -1,0 +1,11 @@
+@use 'mixins' as m;
+
+.more {
+  display: flex;
+  justify-content: center;
+  padding: var(--pyn-space-4);
+}
+
+.hidden {
+  @include m.visually-hidden;
+}

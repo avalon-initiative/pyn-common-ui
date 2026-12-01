@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import PynButton from './PynButton.vue'
 import PynEmptyState from './PynEmptyState.vue'
+import PynLoadMore from './PynLoadMore.vue'
 import PynLoading from './PynLoading.vue'
 import PynRepoRow from './PynRepoRow.vue'
 import PynRepoSocial from './PynRepoSocial.vue'
@@ -85,14 +85,7 @@ const label = (w: WatchedRepoItem) => `Watch ${repoSlug(w.repo)}`
           </template>
         </PynRepoRow>
       </ul>
-      <div v-if="hasMore" :class="styles.more">
-        <PynButton
-          :label="busy ? 'Loading…' : 'Load more'"
-          variant="secondary"
-          :disabled="busy"
-          @click="emit('more')"
-        />
-      </div>
+      <PynLoadMore v-if="hasMore" :busy="busy" @more="emit('more')" />
     </template>
   </section>
 </template>
