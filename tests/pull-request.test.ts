@@ -34,6 +34,7 @@ import {
   mergedPull,
   openPull,
   pullCommits,
+  severalLockedPull,
   pullEvents,
   pullList,
   prBranches,
@@ -77,10 +78,10 @@ describe('pull request state', () => {
     expect(mergeStatus(draftPull).title).toBe('This pull request is still a draft')
   })
 
-  it('says a lock override is coming when the viewer may merge over locks', () => {
-    const s = mergeStatus(lockedPull, 'jamie', { overrideLocks: true })
-    expect(s.title).toBe('Merging will override locks')
-    expect(s.text).toContain('1 changed path is locked by someone else')
+  it('says locks block the merge for every viewer', () => {
+    const s = mergeStatus(lockedPull, 'jamie')
+    expect(s.title).toBe('Locked paths block this merge')
+    expect(s.text).toBe('1 changed path is locked by someone else.')
   })
 
   it('counts, dates and groups', () => {
@@ -209,29 +210,82 @@ describe('PynMergeBox', () => {
     expect(author.find('[data-ready]').exists()).toBe(true)
   })
 
-  it('merges over locks after a confirm, keeping the locks listed', async () => {
-    const w = make(PynMergeBox, {
-      props: { pull: lockedPull, me: 'jamie', now, canOverrideLocks: true },
-    })
-    expect(w.findAll('[data-lock]')).toHaveLength(1)
-    expect(w.find('[data-override-warning]').exists()).toBe(true)
-    const button = w.find('[data-merge]')
-    expect(button.attributes('disabled')).toBeUndefined()
-    expect(button.text()).toBe('Merge over locks')
-    await button.trigger('click')
-    expect(w.emitted('merge')).toBeUndefined()
-    const confirm = w.find('[role=dialog]').findAll('button').at(-1)!
-    expect(confirm.text()).toBe('Merge over locks')
-    await confirm.trigger('click')
-    expect(w.emitted('merge')![0]).toEqual(['allow'])
-    expect(w.find('[role=dialog]').exists()).toBe(false)
+  it('lists lock holders read-only without the force-unlock permission', () => {
+    const w = make(PynMergeBox, { props: { pull: severalLockedPull, me: 'jamie', now } })
+    expect(w.findAll('[data-lock]')).toHaveLength(2)
+    expect(w.find('[data-lock]').text()).toContain('sam')
+    expect(w.find('[data-force]').exists()).toBe(false)
+    expect(w.find('[data-force-all]').exists()).toBe(false)
+    expect(w.find('[data-merge]').attributes('disabled')).toBeDefined()
   })
 
-  it('still blocks conflicts when it may override locks', () => {
+  it('force unlocks one path after a reason, keeping the merge blocked', async () => {
     const w = make(PynMergeBox, {
-      props: { pull: { ...conflictedPull, locks: lockedPull.locks }, canOverrideLocks: true },
+      props: { pull: lockedPull, me: 'jamie', now, canForceUnlock: true },
     })
+    expect(w.find('[data-status]').text()).toBe('Locked paths block this merge')
     expect(w.find('[data-merge]').attributes('disabled')).toBeDefined()
+    expect(w.find('[data-force-all]').exists()).toBe(false)
+    await w.find('button[aria-label="Force unlock Content/Levels/Level01.umap"]').trigger('click')
+    const form = w.find('[data-lock] [data-reason-form]')
+    expect(document.activeElement).toBe(form.find('input').element)
+    await form
+      .find('input[aria-label="Reason for unlocking Content/Levels/Level01.umap"]')
+      .setValue(' away ')
+    await form.trigger('submit')
+    expect(w.emitted('forceUnlock')![0]).toEqual([
+      { path: 'Content/Levels/Level01.umap', reason: 'away' },
+    ])
+    expect(w.find('[data-reason-form]').exists()).toBe(false)
+    expect(w.emitted('merge')).toBeUndefined()
+  })
+
+  it('needs a reason and can be cancelled', async () => {
+    const w = make(PynMergeBox, {
+      props: { pull: lockedPull, me: 'jamie', now, canForceUnlock: true },
+    })
+    await w.find('[data-force]').trigger('click')
+    await w.find('[data-reason-form] input').setValue('   ')
+    await w.find('[data-reason-form]').trigger('submit')
+    expect(w.emitted('forceUnlock')).toBeUndefined()
+    await w.find('[data-reason-form] button[type=button]').trigger('click')
+    expect(w.find('[data-reason-form]').exists()).toBe(false)
+    expect(w.find('[data-force]').exists()).toBe(true)
+  })
+
+  it('force unlocks every blocking path at once when several block', async () => {
+    const w = make(PynMergeBox, {
+      props: { pull: severalLockedPull, me: 'jamie', now, canForceUnlock: true },
+    })
+    expect(w.findAll('[data-force]')).toHaveLength(2)
+    await w.find('[data-force-all]').trigger('click')
+    expect(w.find('[data-force-all]').exists()).toBe(false)
+    const form = w.find('[data-reason-form]')
+    expect(form.find('button[type=submit]').text()).toBe('Force unlock all')
+    await form.find('input').setValue('end of sprint')
+    await form.trigger('submit')
+    expect(w.emitted('forceUnlockAll')![0]).toEqual([
+      {
+        paths: ['Content/Levels/Level01.umap', 'Content/Levels/Level03.umap'],
+        reason: 'end of sprint',
+      },
+    ])
+  })
+
+  it('disables force unlock while busy and shows its error', () => {
+    const w = make(PynMergeBox, {
+      props: {
+        pull: severalLockedPull,
+        me: 'jamie',
+        now,
+        canForceUnlock: true,
+        unlockBusy: true,
+        unlockError: 'Lock changed hands',
+      },
+    })
+    expect(w.find('[data-force]').attributes('disabled')).toBeDefined()
+    expect(w.find('[data-force-all]').attributes('disabled')).toBeDefined()
+    expect(w.find('[data-locks] [role=alert]').text()).toBe('Lock changed hands')
   })
 
   it('has no merge button once merged or for a read-only viewer', () => {
@@ -310,6 +364,25 @@ describe('PynPullRequestPage', () => {
     expect(w.find('nav[aria-label="Pull request"] [aria-current=page]').text()).toContain(
       'Overview',
     )
+  })
+
+  it('passes force unlock through from the merge box', async () => {
+    const w = make(PynPullRequestPage, {
+      props: { ...base, pull: severalLockedPull, canForceUnlock: true, unlockError: 'Denied' },
+    })
+    expect(w.find('[data-locks] [role=alert]').text()).toBe('Denied')
+    await w.find('[data-force]').trigger('click')
+    await w.find('[data-reason-form] input').setValue('stuck')
+    await w.find('[data-reason-form]').trigger('submit')
+    expect(w.emitted('forceUnlock')![0]).toEqual([
+      { path: 'Content/Levels/Level01.umap', reason: 'stuck' },
+    ])
+    await w.find('[data-force-all]').trigger('click')
+    await w.find('[data-reason-form] input').setValue('stuck')
+    await w.find('[data-reason-form]').trigger('submit')
+    expect(w.emitted('forceUnlockAll')![0]).toEqual([
+      { paths: ['Content/Levels/Level01.umap', 'Content/Levels/Level03.umap'], reason: 'stuck' },
+    ])
   })
 
   it('shows the description placeholder for an empty body', () => {

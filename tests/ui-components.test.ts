@@ -56,6 +56,7 @@ import {
   PynLockIcon,
   PynLockedFiles,
   PynLocks,
+  PynReasonForm,
   PynMarkdown,
   PynMembers,
   PynMenu,
@@ -1950,6 +1951,33 @@ describe('PynLocks', () => {
 
   it('says when nothing is held', () => {
     expect(mount(PynLocks, { props: { locks: [], now } }).text()).toContain('No locks are held')
+  })
+})
+
+describe('PynReasonForm', () => {
+  const label = 'Reason for unlocking a.umap'
+
+  it('emits the trimmed reason and refuses a blank one', async () => {
+    const w = mount(PynReasonForm, { props: { label }, attachTo: document.body })
+    const input = w.find(`input[aria-label="${label}"]`)
+    expect(document.activeElement).toBe(input.element)
+    expect(input.attributes('required')).toBeDefined()
+    await input.setValue('  ')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('confirm')).toBeUndefined()
+    await input.setValue(' left ')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('confirm')?.[0]).toEqual(['left'])
+    expect(w.find('button[type=submit]').text()).toBe('Force unlock')
+    w.unmount()
+  })
+
+  it('cancels and disables the confirm while busy', async () => {
+    const w = mount(PynReasonForm, { props: { label, busy: true, confirmLabel: 'Unlock' } })
+    expect(w.find('button[type=submit]').attributes('disabled')).toBeDefined()
+    expect(w.find('button[type=submit]').text()).toBe('Unlock')
+    await w.find('button[type=button]').trigger('click')
+    expect(w.emitted('cancel')).toHaveLength(1)
   })
 })
 

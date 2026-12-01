@@ -7,6 +7,7 @@ import PynLoading from './PynLoading.vue'
 import PynLockIcon from './PynLockIcon.vue'
 import PynModeChip from './PynModeChip.vue'
 import PynPerson from './PynPerson.vue'
+import PynReasonForm from './PynReasonForm.vue'
 import PynSettingsLayout from './PynSettingsLayout.vue'
 import styles from '../styles/PynLocksPage.module.scss'
 import { filterLockRows, lockRowKey, lockRowState, lockViews } from '../state/locks-page.state'
@@ -119,11 +120,9 @@ function select(id: string, e: MouseEvent) {
 }
 
 const forcing = ref('')
-const reason = ref('')
-function confirm(l: LockListItem) {
-  emit('forceRelease', { lock: l, reason: reason.value.trim() })
+function confirm(lock: LockListItem, reason: string) {
+  emit('forceRelease', { lock, reason })
   forcing.value = ''
-  reason.value = ''
 }
 </script>
 
@@ -288,21 +287,13 @@ function confirm(l: LockListItem) {
               </tr>
               <tr v-if="forcing === lockRowKey(l)" :class="styles.reasonRow">
                 <td :colspan="columns">
-                  <form :class="styles.reason" @submit.prevent="confirm(l)">
-                    <input
-                      v-model="reason"
-                      :class="styles.input"
-                      :aria-label="`Reason for releasing ${l.path}`"
-                      placeholder="Reason"
-                      required
-                    />
-                    <button type="submit" :class="styles.danger" :disabled="busy">
-                      Force release
-                    </button>
-                    <button type="button" :class="styles.quiet" @click="forcing = ''">
-                      Cancel
-                    </button>
-                  </form>
+                  <PynReasonForm
+                    :label="`Reason for releasing ${l.path}`"
+                    confirm-label="Force release"
+                    :busy="busy"
+                    @confirm="confirm(l, $event)"
+                    @cancel="forcing = ''"
+                  />
                 </td>
               </tr>
             </template>

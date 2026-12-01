@@ -436,12 +436,12 @@ describe('review fixes', () => {
     expect(section.find('[data-pending]').text()).toContain('on 3')
   })
 
-  it('names the review block even when locks could be overridden', () => {
+  it('names the review block ahead of locks', () => {
     const locked = {
       ...reviewedPull,
       locks: [{ path: 'a', owner: 'sam', acquired_at: '2026-11-01T00:00:00Z' }] as never,
     }
-    expect(mergeStatus(locked, 'jamie', { overrideLocks: true }).title).toBe('Review required')
+    expect(mergeStatus(locked, 'jamie').title).toBe('Review required')
   })
 
   it('keeps the standing review of a re-requested reviewer dismissible', () => {

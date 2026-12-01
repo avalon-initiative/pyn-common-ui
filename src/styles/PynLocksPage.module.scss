@@ -196,18 +196,6 @@
   background: var(--pyn-bg-subtle);
 }
 
-.reason {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--pyn-space-2);
-}
-
-.input {
-  @include m.input;
-  flex: 1 1 14rem;
-}
-
 .failure {
   display: block;
   margin-top: var(--pyn-space-1);

@@ -10,6 +10,7 @@ import {
   openPull,
   changesRequestedStatus,
   reviewedPull,
+  severalLockedPull,
 } from './pull-request-data'
 
 const meta: Meta<typeof PynMergeBox> = {
@@ -32,12 +33,28 @@ export const ReadOnlyViewer: Story = { args: { canMerge: false } }
 export const Busy: Story = { args: { busy: true } }
 export const Draft: Story = { args: { pull: draftPull } }
 export const DraftReadOnly: Story = { args: { pull: draftPull, canMerge: false } }
-export const OverrideLocks: Story = { args: { pull: lockedPull, canOverrideLocks: true } }
-export const OverrideLocksConfirm: Story = {
-  args: { pull: lockedPull, canOverrideLocks: true },
+export const ForceUnlock: Story = { args: { pull: lockedPull, canForceUnlock: true } }
+export const ForceUnlockReason: Story = {
+  args: { pull: lockedPull, canForceUnlock: true },
   play: ({ canvasElement }) =>
-    canvasElement.querySelector<HTMLButtonElement>('[data-merge]')!.click(),
+    canvasElement.querySelector<HTMLButtonElement>('[data-force]')!.click(),
 }
+export const ForceUnlockAll: Story = {
+  args: { pull: severalLockedPull, canForceUnlock: true },
+  play: ({ canvasElement }) =>
+    canvasElement.querySelector<HTMLButtonElement>('[data-force-all]')!.click(),
+}
+export const ForceUnlockBusy: Story = {
+  args: { pull: severalLockedPull, canForceUnlock: true, unlockBusy: true },
+}
+export const ForceUnlockError: Story = {
+  args: {
+    pull: severalLockedPull,
+    canForceUnlock: true,
+    unlockError: 'Could not unlock Content/Levels/Level03.umap: the lock changed hands.',
+  },
+}
+export const LocksReadOnly: Story = { args: { pull: severalLockedPull, canMerge: false } }
 export const NoReviewData: Story = {
   args: { pull: { ...openPull, approvals: undefined, threads: undefined } },
 }

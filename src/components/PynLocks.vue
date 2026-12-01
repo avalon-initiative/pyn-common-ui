@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import PynLockIcon from './PynLockIcon.vue'
 import PynPerson from './PynPerson.vue'
 import PynModeChip from './PynModeChip.vue'
+import PynReasonForm from './PynReasonForm.vue'
 import styles from '../styles/PynLocks.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { formatLease } from '../utils/lease'
@@ -18,12 +19,10 @@ defineProps<{
 const emit = defineEmits<{ forceUnlock: [{ path: string; reason: string }] }>()
 
 const forcing = ref('')
-const reason = ref('')
 
-function confirm() {
-  emit('forceUnlock', { path: forcing.value, reason: reason.value.trim() })
+function confirm(reason: string) {
+  emit('forceUnlock', { path: forcing.value, reason })
   forcing.value = ''
-  reason.value = ''
 }
 </script>
 
@@ -64,11 +63,15 @@ function confirm() {
           >
             Force unlock
           </button>
-          <form v-else-if="forcing === lock.path" :class="styles.reason" @submit.prevent="confirm">
-            <input v-model="reason" :class="styles.input" placeholder="Reason" required />
-            <button type="submit" :class="styles.danger" :disabled="busy">Unlock</button>
-            <button type="button" :class="styles.quiet" @click="forcing = ''">Cancel</button>
-          </form>
+          <PynReasonForm
+            v-else-if="forcing === lock.path"
+            :class="styles.reason"
+            :label="`Reason for unlocking ${lock.path}`"
+            confirm-label="Unlock"
+            :busy="busy"
+            @confirm="confirm"
+            @cancel="forcing = ''"
+          />
         </li>
       </ul>
     </div>

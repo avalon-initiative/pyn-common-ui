@@ -60,8 +60,10 @@ const props = withDefaults(
     canMerge?: boolean
     /** Offers "Ready for review" on a draft; defaults to `canMerge`. */
     canMarkReady?: boolean
-    /** Lets the merge go over other people's locks after a confirm. */
-    canOverrideLocks?: boolean
+    /** Offers Force unlock on the locks that block the merge; see `PynMergeBox`. */
+    canForceUnlock?: boolean
+    unlockBusy?: boolean
+    unlockError?: string
     canManage?: boolean
     merging?: boolean
     mergeError?: string
@@ -99,6 +101,8 @@ const dismissing = defineModel<number | null>('dismissing', { default: null })
 const emit = defineEmits<{
   merge: [method: PullMergeMethod]
   ready: []
+  forceUnlock: [{ path: string; reason: string }]
+  forceUnlockAll: [{ paths: string[]; reason: string }]
   /** Asks for the events that follow `events[eventsMoreAt - 1]`, oldest first. */
   moreEvents: []
   reopen: []
@@ -216,11 +220,15 @@ onBeforeUnmount(() => {
             :now="now"
             :can-merge="canMerge"
             :can-mark-ready="canMarkReady"
-            :can-override-locks="canOverrideLocks"
+            :can-force-unlock="canForceUnlock"
             :busy="merging"
             :error="mergeError"
+            :unlock-busy="unlockBusy"
+            :unlock-error="unlockError"
             @merge="emit('merge', $event)"
             @ready="emit('ready')"
+            @force-unlock="emit('forceUnlock', $event)"
+            @force-unlock-all="emit('forceUnlockAll', $event)"
           />
           <PynPullReviews
             v-if="pull.reviews"

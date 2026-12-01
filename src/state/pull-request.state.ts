@@ -81,12 +81,8 @@ export interface MergeStatus {
   text: string
 }
 
-/** The merge box heading; `overrideLocks` is for a viewer who may merge over other people's locks. */
-export function mergeStatus(
-  pr: PullRequest,
-  me?: string,
-  options: { overrideLocks?: boolean } = {},
-): MergeStatus {
+/** The merge box heading. */
+export function mergeStatus(pr: PullRequest, me?: string): MergeStatus {
   if (pr.state === 'merged')
     return {
       tone: 'merged',
@@ -114,17 +110,10 @@ export function mergeStatus(
   }
   if (blockers.includes('locks')) {
     const n = pullLocksByOthers(pr.locks, me).length
-    const locked = `${n} changed ${n === 1 ? 'path is' : 'paths are'} locked by someone else`
-    if (options.overrideLocks)
-      return {
-        tone: 'attention',
-        title: 'Merging will override locks',
-        text: `${locked}. You may merge anyway; the merge ignores their locks.`,
-      }
     return {
       tone: 'attention',
       title: 'Locked paths block this merge',
-      text: `${locked}.`,
+      text: `${n} changed ${n === 1 ? 'path is' : 'paths are'} locked by someone else.`,
     }
   }
   if (pr.outcome === 'up_to_date')

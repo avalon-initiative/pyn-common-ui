@@ -92,7 +92,7 @@ export const Draft: Story = {
     </PynPullRequestPage>`,
   }),
 }
-export const OverrideLocks: Story = { args: { pull: lockedPull, canOverrideLocks: true } }
+export const ForceUnlock: Story = { args: { pull: lockedPull, canForceUnlock: true } }
 export const EditingDescription: Story = {
   play: ({ canvasElement }) =>
     canvasElement.querySelector<HTMLButtonElement>('[data-kind=comment] [data-edit]')!.click(),

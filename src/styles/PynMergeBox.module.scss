@@ -114,22 +114,27 @@
   border-top: 1px solid var(--pyn-border);
 }
 
-.warning {
+.locksHead {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--pyn-space-2);
+}
+
+.danger {
+  @include m.button(var(--pyn-danger));
+}
+
+// Full width under the row (or the heading) it belongs to.
+.reason {
+  flex-basis: 100%;
+  margin-block: var(--pyn-space-2);
+}
+
+.unlockError {
+  @include m.error;
   margin: var(--pyn-space-2) 0 0;
-  font-size: var(--pyn-text-sm);
-}
-
-.warningIcon {
-  flex: none;
-  margin-top: var(--pyn-space-half);
-  color: var(--pyn-attention);
-}
-
-.confirmText {
-  margin: 0;
 }
 
 .heading {
@@ -227,11 +232,4 @@
     height: 100%;
     background: var(--pyn-success-fill);
   }
-}
-
-// Red split button when the merge goes over other people's locks.
-.override .merge,
-.override .methods button,
-.override .merge:hover:not(:disabled) {
-  background: var(--pyn-danger-fill);
 }

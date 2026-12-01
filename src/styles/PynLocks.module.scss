@@ -74,17 +74,10 @@
 }
 
 .reason {
-  display: flex;
-  gap: var(--pyn-space-2);
-
   @include m.narrow {
     grid-column: 1 / -1;
     grid-row: 3;
   }
-}
-
-.input {
-  @include m.input;
 }
 
 .danger {
@@ -96,10 +89,6 @@
     grid-column: 2;
     grid-row: 1;
   }
-}
-
-.quiet {
-  @include m.button;
 }
 
 .error {

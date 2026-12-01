@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynIcon from './PynIcon.vue'
 import PynLockBadge from './PynLockBadge.vue'
 import PynMenu from './PynMenu.vue'
+import PynReasonForm from './PynReasonForm.vue'
 import styles from '../styles/PynMergeBox.module.scss'
 import {
   MERGE_METHODS,
@@ -26,35 +26,46 @@ const props = withDefaults(
     canMerge?: boolean
     /** Offers "Ready for review" on a draft; defaults to `canMerge`. */
     canMarkReady?: boolean
-    /** Lets the merge go over other people's locks, after a confirm; the locks stay listed. */
-    canOverrideLocks?: boolean
+    /** Offers Force unlock on each lock held by others, and Force unlock all when several are. */
+    canForceUnlock?: boolean
     busy?: boolean
     error?: string
+    unlockBusy?: boolean
+    unlockError?: string
   }>(),
   { canMerge: true, canMarkReady: undefined },
 )
 const method = defineModel<PullMergeMethod>('method', { default: 'allow' })
-const emit = defineEmits<{ merge: [method: PullMergeMethod]; ready: [] }>()
+const emit = defineEmits<{
+  merge: [method: PullMergeMethod]
+  ready: []
+  forceUnlock: [{ path: string; reason: string }]
+  forceUnlockAll: [{ paths: string[]; reason: string }]
+}>()
 
-const status = computed(() =>
-  mergeStatus(props.pull, props.me, { overrideLocks: props.canOverrideLocks }),
-)
-const blockers = computed(() =>
-  mergeBlockers(props.pull, props.me).filter((b) => !(b === 'locks' && props.canOverrideLocks)),
-)
-const blocked = computed(() => blockers.value.length > 0)
+const status = computed(() => mergeStatus(props.pull, props.me))
+const blocked = computed(() => mergeBlockers(props.pull, props.me).length > 0)
 const others = computed(() => pullLocksByOthers(props.pull.locks, props.me))
 const draft = computed(() => isDraft(props.pull))
 const canReady = computed(() => props.canMarkReady ?? props.canMerge)
-const overriding = computed(() => props.canOverrideLocks && others.value.length > 0)
-const confirming = ref(false)
-function merge() {
-  if (overriding.value) confirming.value = true
-  else emit('merge', method.value)
+/** The path whose reason form is open. */
+const forcing = ref('')
+const forcingAll = ref(false)
+function startForce(path: string) {
+  forcing.value = path
+  forcingAll.value = false
 }
-function confirmMerge() {
-  confirming.value = false
-  emit('merge', method.value)
+function startForceAll() {
+  forcing.value = ''
+  forcingAll.value = true
+}
+function confirmForce(path: string, reason: string) {
+  emit('forceUnlock', { path, reason })
+  forcing.value = ''
+}
+function confirmForceAll(reason: string) {
+  emit('forceUnlockAll', { paths: others.value.map((l) => l.path), reason })
+  forcingAll.value = false
 }
 const open = computed(() => props.pull.state === 'open')
 const current = computed(() => MERGE_METHODS.find((m) => m.id === method.value)!)
@@ -94,20 +105,16 @@ const threads = computed(() => props.pull.threads)
         </button>
       </div>
       <div v-else-if="open && !draft && canMerge" :class="styles.actions">
-        <span :class="[styles.split, overriding && styles.override]">
+        <span :class="styles.split">
           <button
             type="button"
             :class="styles.merge"
             :disabled="blocked || busy"
-            :title="
-              overriding ? 'Merge although other people hold locks on changed paths' : current.hint
-            "
-            :data-override="overriding || undefined"
+            :title="current.hint"
             data-merge
-            @click="merge"
+            @click="emit('merge', method)"
           >
-            <PynIcon v-if="overriding" name="lock-open" />
-            {{ busy ? 'Merging…' : overriding ? 'Merge over locks' : current.label }}
+            {{ busy ? 'Merging…' : current.label }}
           </button>
           <PynMenu
             :class="styles.methods"
@@ -131,17 +138,53 @@ const threads = computed(() => props.pull.threads)
       </li>
     </ul>
     <section v-if="open && others.length" :class="styles.locks" data-locks aria-label="Locks">
-      <h3 :class="styles.heading">Locked by others</h3>
-      <p v-if="overriding && canMerge" :class="styles.warning" data-override-warning>
-        <PynIcon name="alert" :class="styles.warningIcon" />
-        You may merge over these locks. Whoever holds them may still be editing these files, and
-        their next check-in can conflict with this merge.
-      </p>
+      <div :class="styles.locksHead">
+        <h3 :class="styles.heading">Locked by others</h3>
+        <button
+          v-if="canForceUnlock && others.length > 1 && !forcingAll"
+          type="button"
+          :class="styles.danger"
+          :disabled="unlockBusy"
+          data-force-all
+          @click="startForceAll"
+        >
+          Force unlock all
+        </button>
+      </div>
+      <PynReasonForm
+        v-if="canForceUnlock && forcingAll"
+        :class="styles.reason"
+        :label="`Reason for unlocking all ${others.length} paths`"
+        confirm-label="Force unlock all"
+        :busy="unlockBusy"
+        @confirm="confirmForceAll"
+        @cancel="forcingAll = false"
+      />
+      <p v-if="unlockError" :class="styles.unlockError" role="alert">{{ unlockError }}</p>
       <ul :class="styles.list">
         <li v-for="l in others" :key="l.path" :class="styles.row" data-lock>
           <PynIcon name="file" :class="styles.mark" />
           <span :class="styles.path">{{ l.path }}</span>
           <PynLockBadge :lock="l" :me="me" :now="now" />
+          <button
+            v-if="canForceUnlock && forcing !== l.path"
+            type="button"
+            :class="styles.danger"
+            :disabled="unlockBusy"
+            :aria-label="`Force unlock ${l.path}`"
+            data-force
+            @click="startForce(l.path)"
+          >
+            Force unlock
+          </button>
+          <PynReasonForm
+            v-else-if="canForceUnlock"
+            :class="styles.reason"
+            :label="`Reason for unlocking ${l.path}`"
+            :busy="unlockBusy"
+            @confirm="confirmForce(l.path, $event)"
+            @cancel="forcing = ''"
+          />
         </li>
       </ul>
     </section>
@@ -180,18 +223,5 @@ const threads = computed(() => props.pull.threads)
         <p v-if="!approvals" :class="styles.note">Not supported yet</p>
       </div>
     </div>
-    <PynConfirmDialog
-      :open="confirming"
-      title="Merge over locks?"
-      confirm-label="Merge over locks"
-      danger
-      @close="confirming = false"
-      @confirm="confirmMerge"
-    >
-      <p :class="styles.confirmText">
-        {{ others.length }} changed {{ others.length === 1 ? 'path is' : 'paths are' }} locked by
-        someone else. The merge goes ahead over their locks.
-      </p>
-    </PynConfirmDialog>
   </section>
 </template>

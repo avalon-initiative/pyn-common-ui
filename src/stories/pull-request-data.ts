@@ -57,6 +57,12 @@ export const lockedPull: PullRequest = {
   ],
 }
 
+export const severalLockedPull: PullRequest = {
+  ...lockedPull,
+  locked: 2,
+  locks: [...lockedPull.locks!, lock('Content/Levels/Level03.umap', 'riley', 15)],
+}
+
 export const conflictedPull: PullRequest = {
   ...openPull,
   outcome: 'conflicted',
