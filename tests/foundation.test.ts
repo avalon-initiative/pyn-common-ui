@@ -90,6 +90,13 @@ const textPairs: [string, string][] = [
   ['--pyn-syntax-number', '--pyn-bg'],
   ['--pyn-syntax-name', '--pyn-bg'],
   ['--pyn-syntax-comment', '--pyn-bg-inset'],
+  // Status text on controls (menus, buttons, inputs).
+  ['--pyn-text-muted', '--pyn-control-bg'],
+  ['--pyn-accent', '--pyn-control-bg'],
+  ['--pyn-success', '--pyn-control-bg'],
+  ['--pyn-attention', '--pyn-control-bg'],
+  ['--pyn-danger', '--pyn-control-bg'],
+  ['--pyn-done', '--pyn-control-bg'],
   // Terminal output inside a PynWindow illustration.
   ['--pyn-text', '--pyn-bg-inset'],
   ['--pyn-danger', '--pyn-bg-inset'],
