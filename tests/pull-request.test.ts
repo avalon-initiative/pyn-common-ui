@@ -371,6 +371,20 @@ describe('PynPullRequestPage', () => {
     expect(w.emitted('saveTitle')![0]).toEqual(['Renamed'])
   })
 
+  it('passes the timeline load more through, after the description', async () => {
+    const w = make(PynPullRequestPage, {
+      props: { ...base, hasMoreEvents: true, eventsMoreAt: 1, hiddenEvents: 5, eventsBusy: false },
+    })
+    const kinds = w.findAll('ol[aria-label=Timeline] > li').map((li) => li.attributes('data-kind'))
+    expect(kinds).toEqual(['comment', 'comment', 'more', 'closed', 'reopened'])
+    const button = w.find('[data-kind=more] button')
+    expect(button.text()).toBe('Load 5 more')
+    await button.trigger('click')
+    expect(w.emitted('moreEvents')).toHaveLength(1)
+    await w.setProps({ eventsBusy: true })
+    expect(w.find('[data-kind=more] button').attributes('disabled')).toBeDefined()
+  })
+
   it('passes merge up and shows close only under the comment box', async () => {
     const w = make(PynPullRequestPage, { props: { ...base, canManage: true } })
     await w.find('[data-merge]').trigger('click')

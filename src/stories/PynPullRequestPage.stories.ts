@@ -154,3 +154,7 @@ export const NewestFirst: Story = {
 export const FilesNewestFirst: Story = {
   args: { ...FilesWithThreads.args, order: 'newest_first' },
 }
+/** A long conversation: the first and newest events show, the middle loads on request. */
+export const HiddenEvents: Story = {
+  args: { ...Reviews.args, hasMoreEvents: true, eventsMoreAt: 1, hiddenEvents: 120 },
+}

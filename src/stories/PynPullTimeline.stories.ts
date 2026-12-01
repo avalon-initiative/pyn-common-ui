@@ -29,3 +29,11 @@ type Story = StoryObj<typeof PynPullTimeline>
 export const OldestFirst: Story = { args: { order: 'oldest_first' } }
 /** The description stays on top; everything after it runs newest first. */
 export const NewestFirst: Story = { args: { order: 'newest_first' } }
+/** Only the first page is loaded: "Load more" follows the newest loaded event. */
+export const MoreAtEnd: Story = { args: { events: [description, ...pullEvents], hasMore: true } }
+/** The first and the newest events are loaded; the middle is hidden behind "Load 37 more". */
+export const HiddenMiddle: Story = { args: { hasMore: true, moreAt: 2, hiddenCount: 37 } }
+export const HiddenMiddleNewestFirst: Story = {
+  args: { ...HiddenMiddle.args, order: 'newest_first' },
+}
+export const LoadingMore: Story = { args: { ...HiddenMiddle.args, busy: true } }

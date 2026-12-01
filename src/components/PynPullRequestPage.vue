@@ -39,8 +39,14 @@ const props = withDefaults(
     me?: string
     now?: Date
     commits?: PullCommit[]
-    /** Comments and state changes after the description. */
+    /** Comments and state changes after the description, oldest first. */
     events?: PullEvent[]
+    /** Events are missing; see `PynPullTimeline`'s `hasMore`. Emits `moreEvents`. */
+    hasMoreEvents?: boolean
+    /** The missing events go before `events[eventsMoreAt]`; defaults to the end. */
+    eventsMoreAt?: number
+    hiddenEvents?: number
+    eventsBusy?: boolean
     files?: DiffFile[]
     viewed?: string[]
     filesLoading?: boolean
@@ -93,6 +99,8 @@ const dismissing = defineModel<number | null>('dismissing', { default: null })
 const emit = defineEmits<{
   merge: [method: PullMergeMethod]
   ready: []
+  /** Asks for the events that follow `events[eventsMoreAt - 1]`, oldest first. */
+  moreEvents: []
   reopen: []
   editTitle: []
   saveTitle: [title: string]
@@ -241,9 +249,14 @@ onBeforeUnmount(() => {
             :now="now"
             :order="order"
             pin-first
+            :has-more="hasMoreEvents"
+            :more-at="eventsMoreAt === undefined ? undefined : eventsMoreAt + 1"
+            :hidden-count="hiddenEvents"
+            :busy="eventsBusy"
             :editable-ids="editable ? ['description'] : undefined"
             :editing-id="editingBody ? 'description' : undefined"
             @edit="editBody"
+            @more="emit('moreEvents')"
           >
             <template #editor>
               <PynCommentForm

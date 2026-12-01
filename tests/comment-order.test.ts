@@ -5,6 +5,7 @@ import {
   PynDiffThread,
   PynPullRequestPage,
   PynPullTimeline,
+  gapInCommentOrder,
   inCommentOrder,
 } from '../src'
 import { lockfile } from '../src/stories/diff-data'
@@ -37,6 +38,60 @@ describe('inCommentOrder', () => {
     expect(inCommentOrder(items, 'newest_first')).toEqual([4, 3, 2, 1])
     expect(inCommentOrder(items, 'newest_first', 1)).toEqual([1, 4, 3, 2])
     expect(items).toEqual([1, 2, 3, 4])
+  })
+})
+
+describe('gapInCommentOrder', () => {
+  it('places a gap before items[at] in either order, never above the pinned items', () => {
+    // [d, a, b, c] newest first with d pinned shows [d, c, b, a].
+    expect(gapInCommentOrder(4, 2)).toBe(2)
+    expect(gapInCommentOrder(4, 4)).toBe(4)
+    expect(gapInCommentOrder(4, 2, 'newest_first', 1)).toBe(3)
+    expect(gapInCommentOrder(4, 4, 'newest_first', 1)).toBe(1)
+    expect(gapInCommentOrder(4, 0, 'newest_first', 1)).toBe(4)
+    expect(gapInCommentOrder(4, 0, 'oldest_first', 1)).toBe(1)
+    expect(gapInCommentOrder(0, 0, 'newest_first', 1)).toBe(0)
+  })
+})
+
+describe('PynPullTimeline load more', () => {
+  const events = [
+    { id: 'd', kind: 'comment' as const, actor: pullEvents[0]!.actor, at: pullEvents[0]!.at },
+    ...pullEvents,
+  ]
+
+  it('shows no load more without hasMore', () => {
+    const w = make(PynPullTimeline, { props: { ...repo, events, moreAt: 1 } })
+    expect(w.find('[data-kind=more]').exists()).toBe(false)
+  })
+
+  it('puts load more after the newest loaded event by default', async () => {
+    const w = make(PynPullTimeline, { props: { ...repo, events, pinFirst: true, hasMore: true } })
+    expect(kinds(w)).toEqual(['comment', 'comment', 'closed', 'reopened', 'more'])
+    await w.find('[data-kind=more] button').trigger('click')
+    expect(w.emitted('more')).toHaveLength(1)
+    await w.setProps({ order: 'newest_first' })
+    expect(kinds(w)).toEqual(['comment', 'more', 'reopened', 'closed', 'comment'])
+  })
+
+  it('hides the middle at moreAt with the count in the label', async () => {
+    const w = make(PynPullTimeline, {
+      props: { ...repo, events, pinFirst: true, hasMore: true, moreAt: 2, hiddenCount: 37 },
+    })
+    expect(kinds(w)).toEqual(['comment', 'comment', 'more', 'closed', 'reopened'])
+    expect(w.find('[data-kind=more] button').text()).toBe('Load 37 more')
+    await w.setProps({ order: 'newest_first' })
+    expect(kinds(w)).toEqual(['comment', 'reopened', 'closed', 'more', 'comment'])
+  })
+
+  it('disables the button and announces loading while busy', () => {
+    const w = make(PynPullTimeline, {
+      props: { ...repo, events, hasMore: true, moreAt: 2, busy: true },
+    })
+    const button = w.find('[data-kind=more] button')
+    expect(button.attributes('disabled')).toBeDefined()
+    expect(button.text()).toBe('Loading…')
+    expect(w.find('[data-kind=more] [role=status]').text()).toBe('Loading more')
   })
 })
 
