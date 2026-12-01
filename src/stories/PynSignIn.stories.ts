@@ -19,6 +19,15 @@ export const SecondLevelHeading: Story = { args: { headingLevel: 2 } }
 export const WithInfoLink: Story = {
   args: { registration: 'open', infoLink: { label: 'What is pyn?', href: '/platform' } },
 }
+/** A host replaces the default logo through the `logo` slot. */
+export const CustomLogo: Story = {
+  render: (args) => ({
+    components: { PynSignIn },
+    setup: () => ({ args }),
+    template:
+      '<PynSignIn v-bind="args"><template #logo><strong>Acme Code</strong></template></PynSignIn>',
+  }),
+}
 export const ClosedServer: Story = { args: { registration: 'closed' } }
 export const AfterSetup: Story = { args: { registration: 'invite', initialUsername: 'lv' } }
 export const WrongPassword: Story = {

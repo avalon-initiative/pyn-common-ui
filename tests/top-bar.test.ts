@@ -55,7 +55,7 @@ describe('top bar counts', () => {
   it('takes destinations from the hrefs prop', () => {
     const w = make({ locksHeld: 1, hrefs: { locks: '/me/locks', home: '/home' } })
     expect(w.find('[data-locks]').attributes('href')).toBe('/me/locks')
-    expect(w.find('a[href="/home"]').text()).toBe('PYN')
+    expect(w.find('a[href="/home"]').attributes('aria-label')).toBe('PYN home')
   })
 })
 

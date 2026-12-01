@@ -5,6 +5,7 @@ import PynDrawer from './PynDrawer.vue'
 import PynGlobalSearch from './PynGlobalSearch.vue'
 import type { SearchResult } from '../types/search.types'
 import PynIcon from './PynIcon.vue'
+import PynLogo from './PynLogo.vue'
 import PynMenu from './PynMenu.vue'
 import PynNotificationsBell from './PynNotificationsBell.vue'
 import styles from '../styles/PynTopBar.module.scss'
@@ -228,7 +229,17 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
     >
       <PynIcon name="menu" />
     </button>
-    <a :href="links.home" :class="[styles.brand, repo && styles.compactBrand]">PYN</a>
+    <a
+      :href="links.home"
+      :class="[styles.brand, repo && styles.compactBrand]"
+      aria-label="PYN home"
+      data-brand
+    >
+      <slot name="brand">
+        <PynLogo compact decorative size="2rem" />
+        <span :class="styles.wordmark" data-wordmark>PYN</span>
+      </slot>
+    </a>
     <div v-if="!signedOut && owner" :class="[styles.crumb, !repo && styles.wideOnly]">
       <PynMenu :label="`Switch owner, ${owner}`" :items="switcher" align="start">
         <span :class="styles.owner" :title="owner" data-owner>{{ owner }}</span>

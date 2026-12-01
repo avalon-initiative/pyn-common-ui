@@ -104,6 +104,14 @@ export const NarrowDrawerWithRepositories: Story = {
   ...NavigationDrawerWithRepositories,
   parameters: narrow,
 }
+/** A host replaces the default mark and wordmark through the `brand` slot. */
+export const CustomBrand: Story = {
+  render: (args) => ({
+    components: { PynTopBar },
+    setup: () => ({ args }),
+    template: '<PynTopBar v-bind="args"><template #brand>Acme Code</template></PynTopBar>',
+  }),
+}
 export const AccountMenuOpen: Story = { args: { admin: true }, play: openMenu('Account menu') }
 export const Narrow: Story = { parameters: narrow }
 export const RepositoryPage: Story = { args: { currentOwner: 'studio', repo: 'castle-quest' } }
