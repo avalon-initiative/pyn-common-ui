@@ -71,7 +71,7 @@ Conventions:
   plain `tokens.css` and `global.css`, and `_mixins.scss` (library-internal,
   pulled in with `@use 'mixins' as m;` and never shipped on its own); `src/stories/` holds `.stories.ts` and the shared `*-data.ts` fixtures they use;
   `src/types/` holds `*.types.ts`; `src/state/` holds extracted script logic
-  that is not markup; `src/utils/` holds pure helpers.
+  that is not markup; `src/utils/` holds pure helpers; `src/assets/logo/` holds the logo SVGs.
 - Components are named `Pyn<Name>`.
 - No `<style>` blocks in `.vue` files (lint enforces it) and `<script setup>`
   stays glue-only.
@@ -240,6 +240,28 @@ Font sets are tokens: `--pyn-font` (body), `--pyn-font-display` (h1 to h3 and th
 The faces ship in the package as `fonts.css` (latin subset, variable woff2 in `fonts/`, about 65 KB in all, fetched only when a set uses a face). Import it once next to `tokens.css`: `import '@avalon-initiative/pyn-common-ui/fonts.css'`; the files are served from the host's own origin, with no CDN request. The system set downloads nothing. A host can instead bring its own faces: skip `fonts.css`, declare its own `@font-face` rules and set the three tokens (for example on `:root` or in its own `[data-pyn-font-set='mine']` block). The library does not read configuration; selecting a set is the host's job. `fontSets` lists the shipped ids and labels for a settings screen.
 
 Licences are listed in `NOTICE`: Lucide is ISC; Geist, Geist Mono and Pixelify Sans are SIL OFL 1.1 (licence texts in `fonts/LICENSE-*.txt`). Storybook has a Font set toolbar item and `Foundations/Font sets` stories; `Shell/PynIcon` has a pack-override story.
+
+## Logo
+
+`PynLogo` draws the PYN logo: `variant` is `mark` (default), `full` (mark and wordmark, `layout`
+`horizontal` or `stacked`) or `icon` (the simplified mark on a navy tile); `size` is the height (a
+number of pixels or a CSS length); `compact` swaps in the simplified mark and drops the wordmark,
+for favicon and header sizes. The full logo follows the theme (`data-theme`, else the OS); `tone`
+pins it to a `light` or `dark` background. It is announced as "PYN" unless `decorative` hides it.
+
+The images are the SVG files in `src/assets/logo/`, inlined into the bundle as data URLs and also
+shipped as plain files for favicons and READMEs, for example
+`@avalon-initiative/pyn-common-ui/logo/pyn-icon.svg`:
+
+| File                                                          | Use                                          |
+| ------------------------------------------------------------- | -------------------------------------------- |
+| `pyn-mark.svg`                                                | the mark                                     |
+| `pyn-mark-small.svg`                                          | simplified mark for small sizes              |
+| `pyn-icon.svg`                                                | simplified mark on a tile: favicon, app icon |
+| `pyn-logo-horizontal-light.svg`, `pyn-logo-stacked-light.svg` | mark and wordmark on light backgrounds       |
+| `pyn-logo-horizontal-dark.svg`, `pyn-logo-stacked-dark.svg`   | mark and wordmark on dark backgrounds        |
+
+Replacing a file under the same name updates the component and the shipped file together.
 
 ## License
 

@@ -868,3 +868,5 @@ export type {
 export { default as PynCard } from './components/PynCard.vue'
 export { default as PynLockList } from './components/PynLockList.vue'
 export type { CommandLine, CommandLineKind } from './types/command-block.types'
+export { default as PynLogo } from './components/PynLogo.vue'
+export type { LogoLayout, LogoTone, LogoVariant } from './types/logo.types'

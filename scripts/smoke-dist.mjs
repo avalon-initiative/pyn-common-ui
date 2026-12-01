@@ -171,6 +171,12 @@ const lock = await renderToString(
 )
 if (!lock.includes('<path')) throw new Error(`PynIcon did not draw a Lucide icon: ${lock}`)
 
+const logo = await renderToString(
+  createSSRApp({ render: () => h(built.PynLogo, { variant: 'full' }) }),
+)
+if (!logo.includes('aria-label="PYN"') || !logo.includes('src="data:image/svg+xml'))
+  throw new Error(`PynLogo did not render inlined SVGs: ${logo}`)
+
 const targets = Object.values(pkg.exports).flatMap((v) =>
   typeof v === 'string' ? [v] : Object.values(v),
 )
