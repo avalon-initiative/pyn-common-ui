@@ -4,8 +4,9 @@
   @include m.auth-page;
 }
 
-.mark {
-  @include m.auth-mark;
+.logo {
+  display: flex;
+  justify-content: center;
 }
 
 .title {

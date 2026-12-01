@@ -40,6 +40,9 @@
   letter-spacing: 0.08em;
   line-height: var(--pyn-leading-tight);
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
   margin-right: var(--pyn-space-1);
   padding: var(--pyn-space-1) 0;
 
@@ -50,6 +53,17 @@
 
 .compactBrand {
   @include m.narrow {
+    display: none;
+  }
+}
+
+// The link's aria-label names it, so the wordmark can drop out where space is short.
+.wordmark {
+  @include m.narrow {
+    display: none;
+  }
+
+  .compactBrand & {
     display: none;
   }
 }

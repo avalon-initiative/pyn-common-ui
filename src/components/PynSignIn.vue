@@ -3,6 +3,7 @@ import { computed, ref, useId, watch } from 'vue'
 import styles from '../styles/PynSignIn.module.scss'
 import PynAccountNotice from './PynAccountNotice.vue'
 import PynDismissButton from './PynDismissButton.vue'
+import PynLogo from './PynLogo.vue'
 import { AUTO_DISMISS_MS, useAutoDismiss } from '../state/auto-dismiss.state'
 import {
   EMAIL_OPTIONAL_HINT,
@@ -152,7 +153,9 @@ function submit() {
     @back="emit('dismiss')"
   />
   <div v-else :class="styles.page">
-    <span :class="styles.mark" aria-hidden="true">PYN</span>
+    <div :class="styles.logo" data-logo>
+      <slot name="logo"><PynLogo variant="full" decorative :size="40" /></slot>
+    </div>
     <component :is="`h${headingLevel}`" :class="styles.title">{{ title }}</component>
 
     <div
