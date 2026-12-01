@@ -1,0 +1,37 @@
+@use 'mixins' as m;
+
+.list {
+  @include m.flat-list;
+}
+
+.row {
+  @include m.table-row(true);
+  gap: var(--pyn-space-3);
+  padding-block: var(--pyn-space-2);
+}
+
+.holder {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--pyn-text-muted);
+}
+
+.path {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  @include m.muted;
+}

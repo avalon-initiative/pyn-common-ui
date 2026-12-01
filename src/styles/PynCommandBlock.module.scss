@@ -52,3 +52,17 @@
 .status {
   @include m.visually-hidden;
 }
+
+.typed::before {
+  content: '$ ';
+  color: var(--pyn-text-muted);
+  user-select: none;
+}
+
+.error {
+  color: var(--pyn-danger);
+}
+
+.success {
+  color: var(--pyn-success);
+}
