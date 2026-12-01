@@ -108,6 +108,9 @@ const nonTextPairs: [string, string][] = [
   ['--pyn-border-strong', '--pyn-bg'],
   ['--pyn-text-muted', '--pyn-control-bg-hover'],
   ['--pyn-success-fill', '--pyn-bg'],
+  // PynCard accent borders.
+  ['--pyn-available', '--pyn-bg'],
+  ['--pyn-locked', '--pyn-bg'],
 ]
 
 describe('tokens.css', () => {

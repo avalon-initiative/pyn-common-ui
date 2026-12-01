@@ -3,10 +3,11 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynCommandBlock.module.scss'
 import { copyText } from '../utils/copy'
+import type { CommandLine } from '../types/command-block.types'
 
 const props = defineProps<{
-  /** One command per line; a line starting with `#` is a comment and is not copied. */
-  lines: string[]
+  /** One command per line, a `#` line being an uncopied comment; a `CommandLine` marks terminal output. */
+  lines: (string | CommandLine)[]
   /** Accessible name of the block; the copy button reads "Copy <label>". */
   label: string
   /** Shows a `$` prompt before each command, as in a terminal; it is never copied. */
@@ -18,7 +19,23 @@ const copied = ref(false)
 const failed = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
 
-const commands = computed(() => props.lines.filter((l) => !l.trimStart().startsWith('#')))
+const isComment = (l: string) => l.trimStart().startsWith('#')
+const commands = computed(() =>
+  props.lines.flatMap((l) =>
+    typeof l === 'string' ? (isComment(l) ? [] : [l]) : l.kind === 'prompt' ? [l.text] : [],
+  ),
+)
+
+const KIND_CLASS = {
+  prompt: [styles.command, styles.typed],
+  output: undefined,
+  error: styles.error,
+  success: styles.success,
+}
+function lineClass(l: string | CommandLine) {
+  if (typeof l !== 'string') return KIND_CLASS[l.kind]
+  return isComment(l) ? styles.comment : l.trim() ? styles.command : undefined
+}
 
 async function copy() {
   const text = commands.value.join('\n')
@@ -39,7 +56,10 @@ onBeforeUnmount(() => clearTimeout(timer))
     <pre :class="styles.code" :aria-label="label" tabindex="0"><code><template
       v-for="(line, i) in lines"
       :key="i"
-    ><span :class="line.trimStart().startsWith('#') ? styles.comment : line.trim() ? styles.command : undefined">{{ line }}</span
+    ><span
+        :class="lineClass(line)"
+        :data-kind="typeof line === 'string' ? undefined : line.kind"
+      >{{ typeof line === 'string' ? line : line.text }}</span
 ><template v-if="i < lines.length - 1">{{ '\n' }}</template></template></code></pre>
     <button
       type="button"

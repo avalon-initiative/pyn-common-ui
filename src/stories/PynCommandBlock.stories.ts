@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynCommandBlock from '../components/PynCommandBlock.vue'
+import { terminalLines } from './public-cards-data'
 
 const meta: Meta<typeof PynCommandBlock> = {
   title: 'Browse/PynCommandBlock',
@@ -21,3 +22,5 @@ type Story = StoryObj<typeof PynCommandBlock>
 
 export const Default: Story = {}
 export const SingleCommand: Story = { args: { lines: ['pyn clone acme/game'] } }
+/** Terminal output: typed commands after `$`, then plain, error and success lines. Only commands are copied. */
+export const TerminalOutput: Story = { args: { label: 'terminal', lines: terminalLines } }
