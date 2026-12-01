@@ -145,6 +145,16 @@ export { default as PynQrCode } from './components/PynQrCode.vue'
 export { default as PynTotpEnrolment } from './components/PynTotpEnrolment.vue'
 export { default as PynRecoveryCodes } from './components/PynRecoveryCodes.vue'
 export { default as PynSecondFactor } from './components/PynSecondFactor.vue'
+export { default as PynDeviceApproval } from './components/PynDeviceApproval.vue'
+export {
+  DEVICE_CODE_ALPHABET,
+  DEVICE_CODE_LENGTH,
+  deviceCodeStrays,
+  formatExpiresIn,
+  isDeviceCode,
+  normalizeDeviceCode,
+} from './state/device-code.state'
+export type { DeviceApprovalResult, DeviceRequest } from './types/device.types'
 export { default as PynPasskeys } from './components/PynPasskeys.vue'
 export { default as PynPasswordPrompt } from './components/PynPasswordPrompt.vue'
 export { default as PynTwoFactor } from './components/PynTwoFactor.vue'
