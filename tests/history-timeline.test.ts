@@ -1,7 +1,8 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PynHistory } from '../src'
-import { groupByDay } from '../src/state/history.state'
+import { exclusivePaths, groupByCommit, groupByDay, shortHash } from '../src/state/history.state'
+import type { Revision } from '../src'
 
 const rev = (id: number, created_at: string, author = 'alice') => ({
   id,
@@ -17,6 +18,8 @@ const revs = [
   rev(1, '2026-10-08T12:00:00Z'),
 ]
 const now = new Date('2026-10-09T12:00:00Z')
+const H1 = '2d1461c8a9f3b7e05c6d4a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5'
+const H2 = '9f0e1d2c3b4a5968778695a4b3c2d1e0f9e8d7c6b5a4938271605f4e3d2c1b0a'
 const branches = [{ name: 'main', isDefault: true }, { name: 'dev' }]
 
 afterEach(() => vi.restoreAllMocks())
@@ -24,7 +27,7 @@ afterEach(() => vi.restoreAllMocks())
 describe('groupByDay', () => {
   it('groups consecutive revisions by calendar day, keeping order', () => {
     const days = groupByDay(revs)
-    expect(days.map((d) => d.revisions.map((r) => r.id))).toEqual([[4, 3], [2], [1]])
+    expect(days.map((d) => d.items.map((r) => r.id))).toEqual([[4, 3], [2], [1]])
     expect(days[0]!.day).toBe('Oct 08 2026')
     expect(groupByDay([])).toEqual([])
   })
@@ -38,7 +41,7 @@ describe('PynHistory timeline', () => {
       'Changes on Oct 06 2026',
       'Changes on Oct 08 2026',
     ])
-    expect(w.findAll('li')).toHaveLength(4)
+    expect(w.findAll('ul:not([aria-label]) > li')).toHaveLength(4)
     expect(w.text()).toContain('r4')
   })
 
@@ -74,18 +77,29 @@ describe('PynHistory timeline', () => {
     expect(w.emitted('selectBranch')).toEqual([['dev', 'branch']])
   })
 
-  it('copies the short revision and links to browse at it', async () => {
+  it('copies the full commit hash and links the short one to the commit', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     const w = mount(PynHistory, {
-      props: { revisions: [revs[0]!], browseHref: (r: { id: number }) => `/o/n?rev=${r.id}` },
+      props: {
+        revisions: [{ ...revs[0]!, commit: H1 }],
+        browseHref: (r: Revision) => `/o/n/tree/${r.commit}`,
+        commitHref: (c: string) => `/o/n/commit/${c}`,
+      },
     })
-    await w.find('button[aria-label="Copy r4"]').trigger('click')
-    await vi.waitFor(() => expect(w.emitted('copy')).toHaveLength(1))
-    expect(writeText).toHaveBeenCalledWith('r4')
-    expect(w.find('a[aria-label^="Browse"]').attributes('href')).toBe('/o/n?rev=4')
-    const bare = mount(PynHistory, { props: { revisions: [revs[0]!] } })
-    expect(bare.find('a[aria-label^="Browse"]').exists()).toBe(false)
+    await w.find('button[aria-label="Copy commit 2d1461c8a9"]').trigger('click')
+    await vi.waitFor(() => expect(w.emitted('copy')).toEqual([[H1]]))
+    expect(writeText).toHaveBeenCalledWith(H1)
+    const link = w.find(`a[href="/o/n/commit/${H1}"]`)
+    expect(link.text()).toBe('2d1461c8a9')
+    await link.trigger('click')
+    expect(w.emitted('commit')).toEqual([[H1]])
+    expect(w.find('a[aria-label="Browse the repository at 2d1461c8a9"]').attributes('href')).toBe(
+      `/o/n/tree/${H1}`,
+    )
+    const bare = mount(PynHistory, { props: { revisions: [{ ...revs[0]!, commit: H1 }] } })
+    expect(bare.find('a').exists()).toBe(false)
+    expect(bare.find('li code').text()).toBe('2d1461c8a9')
     vi.unstubAllGlobals()
   })
 
@@ -107,5 +121,92 @@ describe('PynHistory timeline', () => {
         .find('[data-signature]')
         .exists(),
     ).toBe(false)
+  })
+})
+
+describe('commit rows', () => {
+  const at = '2026-10-08T11:00:00Z'
+  const r = (id: number, path: string, commit: string, mode: 'shared' | 'exclusive') => ({
+    id,
+    path,
+    author: 'alice',
+    message: 'Change',
+    created_at: at,
+    commit,
+    mode,
+  })
+
+  it('shortens a hash to the 10 characters pyn log prints', () => {
+    expect(shortHash(H1)).toBe('2d1461c8a9')
+  })
+
+  it('groups consecutive revisions of one commit, and each legacy revision alone', () => {
+    const groups = groupByCommit([
+      r(3, 'a.ts', H1, 'shared'),
+      r(2, 'b.umap', H1, 'exclusive'),
+      r(1, 'a.ts', H2, 'shared'),
+      { id: 7, path: 'x', author: 'a', message: 'm', created_at: at },
+      { id: 6, path: 'y', author: 'a', message: 'm', created_at: at },
+    ])
+    expect(groups.map((g) => [g.commit, g.revisions.length])).toEqual([
+      [H1, 2],
+      [H2, 1],
+      [null, 1],
+      [null, 1],
+    ])
+  })
+
+  it('marks a path exclusive by its newest listed revision', () => {
+    const set = exclusivePaths([
+      r(3, 'm.umap', H1, 'exclusive'),
+      r(2, 'm.umap', H2, 'shared'),
+      r(5, 'a.ts', H1, 'shared'),
+      r(4, 'a.ts', H2, 'exclusive'),
+    ])
+    expect([...set]).toEqual(['m.umap'])
+  })
+
+  it('lists the changed paths under one row per commit, rN only on exclusive ones', () => {
+    const w = mount(PynHistory, {
+      props: {
+        revisions: [
+          r(4, 'Source/Game.ts', H1, 'shared'),
+          { ...r(3, 'Maps/Main.umap', H1, 'exclusive'), restored_from: 1 },
+          r(2, 'Maps/Main.umap', H2, 'exclusive'),
+        ],
+      },
+    })
+    const rows = w.findAll('ul[aria-label="Changed paths"]')
+    expect(rows).toHaveLength(2)
+    const changes = rows[0]!.findAll('li').map((l) => l.text())
+    expect(changes[0]).toBe('Source/Game.ts')
+    expect(changes[1]).toContain('Maps/Main.umap')
+    expect(changes[1]).toContain('r3')
+    expect(changes[1]).toContain('restored from r1')
+    expect(w.findAll('button[aria-label^="Copy commit"]')).toHaveLength(2)
+    expect(w.text()).not.toContain('r4')
+  })
+
+  it('shows rN in the per-path view only when the newest listed revision is exclusive', () => {
+    const converted = mount(PynHistory, {
+      props: {
+        path: 'm.umap',
+        revisions: [r(2, 'm.umap', H1, 'exclusive'), r(1, 'm.umap', H2, 'shared')],
+      },
+    })
+    expect(converted.find('ul[aria-label="Changed paths"]').exists()).toBe(false)
+    expect(converted.findAll('li code').map((c) => c.text())).toEqual([
+      '2d1461c8a9',
+      'r2',
+      '9f0e1d2c3b',
+      'r1',
+    ])
+    const shared = mount(PynHistory, {
+      props: {
+        path: 'a.ts',
+        revisions: [r(2, 'a.ts', H1, 'shared'), r(1, 'a.ts', H2, 'exclusive')],
+      },
+    })
+    expect(shared.findAll('li code').map((c) => c.text())).toEqual(['2d1461c8a9', '9f0e1d2c3b'])
   })
 })

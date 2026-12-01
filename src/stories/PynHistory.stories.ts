@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynHistory from '../components/PynHistory.vue'
+import type { Revision } from '../types/repo.types'
 import { aliciaIdentity } from './person-data'
 import { pickerTags, viewedCommit } from './tags-page-data'
 import { unknownKeySignature, verifiedSignature } from './signature-data'
@@ -12,7 +13,15 @@ const meta: Meta<typeof PynHistory> = {
 export default meta
 type Story = StoryObj<typeof PynHistory>
 
-const revisions = [
+const C = {
+  restore: '2d1461c8a9f3b7e05c6d4a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5',
+  wall: '7b3e9a0c41d2f5e6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4',
+  gate: 'c05f2e8d17a94b3c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c',
+  lighting: '41a8d6e2b0c9f7e5d3c1b9a7f5e3d1c0b2a4968778695a4b3c2d1e0f9e8d7c6b',
+  first: 'e9c7a5b3d1f0e2c4a6b8d0f2e4c6a8b0d2f4e6c8a0b2d4f6e8c0a2b4d6f8e0a2',
+}
+
+const revisions: Revision[] = [
   {
     id: 5,
     path: 'Content/Maps/Main.umap',
@@ -20,6 +29,8 @@ const revisions = [
     message: 'Restore r1',
     created_at: '2026-10-08T11:00:00Z',
     restored_from: 1,
+    commit: C.restore,
+    mode: 'exclusive',
   },
   {
     id: 4,
@@ -27,6 +38,8 @@ const revisions = [
     author: 'bob',
     message: 'Retouch the wall texture',
     created_at: '2026-10-08T09:30:00Z',
+    commit: C.wall,
+    mode: 'exclusive',
   },
   {
     id: 3,
@@ -34,6 +47,17 @@ const revisions = [
     author: 'alice',
     message: 'Spawn the player at the gate',
     created_at: '2026-10-07T16:20:00Z',
+    commit: C.gate,
+    mode: 'shared',
+  },
+  {
+    id: 6,
+    path: 'Source/Player.ts',
+    author: 'alice',
+    message: 'Spawn the player at the gate',
+    created_at: '2026-10-07T16:20:00Z',
+    commit: C.gate,
+    mode: 'shared',
   },
   {
     id: 2,
@@ -41,6 +65,8 @@ const revisions = [
     author: 'bob',
     message: 'Add lighting',
     created_at: '2026-10-07T10:00:00Z',
+    commit: C.lighting,
+    mode: 'exclusive',
   },
   {
     id: 1,
@@ -48,8 +74,58 @@ const revisions = [
     author: 'alice',
     message: 'First pass',
     created_at: '2026-10-06T09:00:00Z',
+    commit: C.first,
+    mode: 'exclusive',
   },
 ]
+
+const commitHref = (commit: string) => `/acme/castle-quest/commit/${commit}`
+
+/** A commit touching only shared paths: hash only, no revision numbers. */
+export const SharedOnly: Story = {
+  args: { revisions: revisions.filter((r) => r.commit === C.gate), commitHref },
+}
+/** A commit touching only exclusive paths: each path shows its rN. */
+export const ExclusiveOnly: Story = {
+  args: {
+    revisions: [
+      { ...revisions[1]!, id: 8, commit: C.restore, message: 'Rework the castle walls' },
+      {
+        ...revisions[0]!,
+        id: 7,
+        commit: C.restore,
+        message: 'Rework the castle walls',
+        restored_from: null,
+      },
+    ],
+    commitHref,
+  },
+}
+/** One commit over shared and exclusive paths, including a restore. */
+export const Mixed: Story = {
+  args: {
+    revisions: [
+      { ...revisions[2]!, id: 9, commit: C.restore, message: 'Gate pass with the old map' },
+      { ...revisions[0]!, commit: C.restore, message: 'Gate pass with the old map' },
+    ],
+    commitHref,
+  },
+}
+/** A path converted to exclusive: its older shared rows show rN too, since restore names them. */
+export const ConvertedPath: Story = {
+  args: {
+    path: 'Source/Game.ts',
+    commitHref,
+    revisions: [
+      { ...revisions[2]!, id: 7, commit: C.restore, mode: 'exclusive', message: 'Lock the game' },
+      revisions[2]!,
+    ],
+  },
+}
+/** Revisions from a server that predates commit ids: rN is the only id. */
+export const WithoutCommits: Story = {
+  args: { revisions: revisions.map((r) => ({ ...r, commit: undefined, mode: undefined })) },
+}
 
 export const WithBody: Story = {
   args: {
@@ -69,7 +145,10 @@ export const Filtered: Story = {
   args: { revisions: revisions.filter((r) => r.path.endsWith('.uasset')), filter: '*.uasset' },
 }
 export const OneFile: Story = {
-  args: { revisions: revisions.slice(3), path: 'Content/Maps/Main.umap' },
+  args: {
+    revisions: revisions.filter((r) => r.path === 'Content/Maps/Main.umap'),
+    path: 'Content/Maps/Main.umap',
+  },
 }
 export const Loading: Story = { args: { revisions: [], loading: true } }
 export const Empty: Story = { args: { revisions: [] } }
@@ -99,7 +178,8 @@ export const Timeline: Story = {
     users: ['alice', 'bob'],
     user: '',
     range: 'all',
-    browseHref: (rev) => `/acme/castle-quest/blob/${rev.path}?revision=${rev.id}`,
+    browseHref: (rev) => `/acme/castle-quest/tree/${rev.commit}`,
+    commitHref,
   },
 }
 export const TimelineFiltered: Story = {
@@ -123,7 +203,11 @@ export const WithSignatures: Story = {
   },
 }
 export const TimelineOneFile: Story = {
-  args: { ...Timeline.args, revisions: revisions.slice(3), path: 'Content/Maps/Main.umap' },
+  args: {
+    ...Timeline.args,
+    revisions: revisions.filter((r) => r.path === 'Content/Maps/Main.umap'),
+    path: 'Content/Maps/Main.umap',
+  },
 }
 export const OnDefaultBranch: Story = {
   args: { ...Timeline.args, branch: undefined, newBranchButton: true },
