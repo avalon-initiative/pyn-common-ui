@@ -1,0 +1,134 @@
+@use 'mixins' as m;
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--pyn-space-2) var(--pyn-space-3);
+}
+
+.title {
+  flex: 1 1 20rem;
+  margin: 0;
+  font-size: var(--pyn-text-xl);
+  font-weight: 600;
+  line-height: var(--pyn-leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.untitled {
+  color: var(--pyn-text-muted);
+  font-style: italic;
+}
+
+.browse {
+  @include m.button;
+  gap: var(--pyn-space-2);
+  flex: none;
+  text-decoration: none;
+}
+
+.body {
+  margin: 0;
+  color: var(--pyn-text);
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pyn-space-2) var(--pyn-space-4);
+  padding: var(--pyn-space-2) var(--pyn-space-3);
+  background: var(--pyn-bg-subtle);
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius);
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-1) var(--pyn-space-2);
+  margin: 0;
+  color: var(--pyn-text-muted);
+}
+
+.who strong {
+  color: var(--pyn-text);
+}
+
+.ids {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-1) var(--pyn-space-4);
+  margin: 0;
+  color: var(--pyn-text-muted);
+}
+
+.id {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+
+  dd {
+    margin: 0;
+  }
+}
+
+.hashes {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pyn-space-1);
+}
+
+.hash {
+  color: var(--pyn-text);
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-sm);
+}
+
+.hashLink {
+  border-radius: var(--pyn-radius);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--pyn-accent);
+    text-decoration: underline;
+  }
+
+  @include m.focus-ring;
+}
+
+.copy {
+  @include m.control;
+  justify-content: center;
+  min-width: var(--pyn-control-sm);
+  padding: 0;
+  color: var(--pyn-text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--pyn-radius);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--pyn-text);
+    background: var(--pyn-hover);
+  }
+
+  @include m.touch-target($square: true);
+  @include m.focus-ring;
+}
