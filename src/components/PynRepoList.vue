@@ -17,6 +17,8 @@ const props = withDefaults(
     filterable?: boolean
     /** Uses the filter-list pattern: count, find field, Type and Sort selects, `actions` slot, paging. */
     boxed?: boolean
+    /** Repositories on the server, for the boxed count header when only some are loaded. */
+    total?: number
     pageSize?: number
     /** Reference time for "Updated … ago". */
     now?: Date
@@ -82,6 +84,7 @@ function control(id: string, value: string) {
     placeholder="Find a repository…"
     label="Repositories"
     :count="arranged.length"
+    :total="total"
     :page-size="pageSize"
     :controls="controls"
     :has-more="hasMore"

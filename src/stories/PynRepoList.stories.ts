@@ -120,6 +120,6 @@ export const Explore: Story = {
 export const MorePages: Story = { args: { ...Repositories.args, hasMore: true } }
 export const LoadingMore: Story = { args: { ...Repositories.args, hasMore: true, busy: true } }
 export const BoxedMorePages: Story = {
-  args: { boxed: true, repos: rows, now, hasMore: true },
+  args: { boxed: true, repos: rows, now, hasMore: true, total: 48 },
   render: boxedRender,
 }

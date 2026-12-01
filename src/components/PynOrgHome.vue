@@ -12,6 +12,8 @@ import type { RepoListItem } from '../types/repo.types'
 const props = withDefaults(
   defineProps<{
     repos?: RepoListItem[]
+    /** Repositories on the server, for the count header; defaults to the loaded rows. */
+    repositoryCount?: number
     /** People shown as avatars in the right rail; the section is hidden without any. */
     people?: PersonEntry[]
     /** Most avatars shown before the "View all" link. */
@@ -48,6 +50,7 @@ const shownPeople = computed(() => (props.people ?? []).slice(0, props.maxPeople
           <PynRepoList
             boxed
             :repos="repos ?? []"
+            :total="repositoryCount"
             :now="now"
             :has-more="hasMore"
             :busy="busy"

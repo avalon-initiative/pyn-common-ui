@@ -92,7 +92,7 @@ export const PersonalMobile: Story = {
 }
 export const WithLimitAndRenew: Story = { args: { lockLimit: 5, renewable: true } }
 export const AtLimit: Story = { args: { lockLimit: 1, renewable: true, view: 'mine' } }
-export const MorePages: Story = { args: { hasMore: true } }
+export const MorePages: Story = { args: { hasMore: true, lockLimit: 50, heldCount: 34 } }
 export const LoadingMore: Story = { args: { hasMore: true, busy: true } }
 /** Without `hrefs`, the views switch in place through `v-model:view`. */
 export const ViewsInPlace: Story = {
