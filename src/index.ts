@@ -865,3 +865,5 @@ export type {
   SiteFooterLink,
   WorkflowStep,
 } from './types/public-page.types'
+export { default as PynLogo } from './components/PynLogo.vue'
+export type { LogoLayout, LogoTone, LogoVariant } from './types/logo.types'

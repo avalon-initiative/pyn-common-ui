@@ -26,12 +26,19 @@
     "./style.css": "./dist/style.css",
     "./tokens.css": "./dist/tokens.css",
     "./global.css": "./dist/global.css",
-    "./fonts.css": "./dist/fonts.css"
+    "./fonts.css": "./dist/fonts.css",
+    "./logo/pyn-mark.svg": "./dist/logo/pyn-mark.svg",
+    "./logo/pyn-mark-small.svg": "./dist/logo/pyn-mark-small.svg",
+    "./logo/pyn-icon.svg": "./dist/logo/pyn-icon.svg",
+    "./logo/pyn-logo-horizontal-light.svg": "./dist/logo/pyn-logo-horizontal-light.svg",
+    "./logo/pyn-logo-horizontal-dark.svg": "./dist/logo/pyn-logo-horizontal-dark.svg",
+    "./logo/pyn-logo-stacked-light.svg": "./dist/logo/pyn-logo-stacked-light.svg",
+    "./logo/pyn-logo-stacked-dark.svg": "./dist/logo/pyn-logo-stacked-dark.svg"
   },
   "scripts": {
     "build": "vite build && npm run build:types && npm run build:assets",
     "build:types": "vue-tsc -p tsconfig.build.json",
-    "build:assets": "cp src/styles/tokens.css src/styles/global.css dist/ && node scripts/build-fonts.mjs dist",
+    "build:assets": "cp src/styles/tokens.css src/styles/global.css dist/ && cp -r src/assets/logo dist/ && node scripts/build-fonts.mjs dist",
     "typecheck": "vue-tsc --noEmit",
     "lint": "npm run lint:js && npm run lint:css",
     "lint:js": "eslint --max-warnings 0 .",

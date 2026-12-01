@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1030 1060" role="img" aria-label="PYN"><title>PYN</title><defs>
+<linearGradient id="pyn-stem" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="200" y2="960"><stop offset="0" stop-color="#d4f0ff"/><stop offset=".42" stop-color="#19b8ff"/><stop offset="1" stop-color="#0a55ff"/></linearGradient>
+<linearGradient id="pyn-bowl" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="760" y2="760"><stop offset="0" stop-color="#0fd4ff"/><stop offset=".55" stop-color="#1694ff"/><stop offset="1" stop-color="#0a48ff"/></linearGradient>
+<linearGradient id="pyn-pin" gradientUnits="userSpaceOnUse" x1="0" y1="165" x2="0" y2="560"><stop offset="0" stop-color="#f6faff"/><stop offset=".6" stop-color="#bfe6ff"/><stop offset="1" stop-color="#5cbcff"/></linearGradient>
+<clipPath id="pyn-cut"><rect x="222" y="0" width="900" height="1010"/></clipPath>
+</defs><g><path fill="url(#pyn-stem)" d="M12 128 168 10v958L60 858V300l-48-30Z"/>
+<path fill="url(#pyn-bowl)" d="M220 5h400a250 303 0 0 1 0 607H415L222 780V522q0-30 30-30h123l65 103 65-103h35a165 187 0 0 0 0-374H220Z"/>
+<g fill="#f2f8ff"><rect x="305" y="150" width="273" height="90" rx="45"/><path d="M350 240h184l20 80 32 48q10 42-28 42H322q-38 0-28-42l32-48Z"/><path d="M385 405h110l-55 175Z"/></g>
+<g fill="none" stroke="#19bfff" stroke-width="92" clip-path="url(#pyn-cut)"><path d="M140 1020 455 712h340l60-55M290 878h460l50 50h60"/></g>
+<circle fill="#19bfff" cx="915" cy="625" r="88"/><circle fill="#19bfff" cx="930" cy="928" r="88"/></g></svg>
