@@ -71,5 +71,5 @@ export const MoreRepositories: Story = {
   args: { current: 'repositories', hasMore: true, repositoryCount: 48 },
 }
 export const MoreStars: Story = {
-  args: { starCount: 57, starredRepos: starred, current: 'stars', hasMore: true, busy: true },
+  args: { stars: 57, starredRepos: starred, current: 'stars', hasMore: true, busy: true },
 }

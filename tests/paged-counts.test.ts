@@ -14,9 +14,9 @@ const tab = (w: VueWrapper<any>, label: string) =>
     .text()
 
 describe('PynProfileLayout counts', () => {
-  it('takes repositoryCount and starCount over the loaded lists', () => {
+  it('takes repositoryCount over the loaded list, and the Stars count from stars', () => {
     const w = mount(PynProfileLayout, {
-      props: { username: 'alice', repos, starredRepos: starred, repositoryCount: 42, starCount: 9 },
+      props: { username: 'alice', repos, starredRepos: starred, repositoryCount: 42, stars: 9 },
     })
     expect(tab(w, 'Repositories')).toBe('42')
     expect(tab(w, 'Stars')).toBe('9')
@@ -29,9 +29,9 @@ describe('PynProfileLayout counts', () => {
     expect(tab(w, 'Stars')).toBe('3')
   })
 
-  it('shows starCount in the Stars list header', () => {
+  it('heads the Stars list with the stars count', () => {
     const w = mount(PynProfileLayout, {
-      props: { username: 'alice', current: 'stars', starredRepos: starred, starCount: 9 },
+      props: { username: 'alice', current: 'stars', starredRepos: starred, stars: 9 },
     })
     expect(w.text()).toContain('9 repositories')
   })
