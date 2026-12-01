@@ -20,12 +20,14 @@ const props = defineProps<{
   current?: ProfileView
   /** Adds the Usage tab, for the viewer's own profile. */
   self?: boolean
-  /** Adds the Stars tab with this count, or without a count when null; the tab is hidden when omitted. */
+  /** Adds the Stars tab with this count, also heading the starred list, or without a count when null; the tab is hidden when omitted. */
   stars?: number | null
   /** Rows of the Stars tab; the `starred` slot replaces them. */
   starredRepos?: RepoListItem[]
   /** Shown in the repositories lists; the `repositories` slot replaces them. */
   repos?: RepoListItem[]
+  /** Repositories tab and list count; defaults to the loaded `repos`. */
+  repositoryCount?: number
   /** Organizations shared with the viewer; the section is hidden when empty. */
   orgs?: OrgInfo[]
   /** Recent activity; the section is hidden when omitted. */
@@ -42,7 +44,7 @@ const tabs = computed(() =>
   props.username
     ? profileTabs(props.username, {
         current: props.current,
-        repos: props.repos?.length,
+        repos: props.repositoryCount ?? props.repos?.length,
         stars: props.stars,
         self: props.self,
       })
@@ -61,6 +63,7 @@ const overview = computed(() => !props.current)
             <PynRepoList
               boxed
               :repos="starredRepos ?? []"
+              :total="stars ?? undefined"
               :now="now"
               :has-more="hasMore"
               :busy="busy"
@@ -81,6 +84,7 @@ const overview = computed(() => !props.current)
                 <PynRepoList
                   boxed
                   :repos="repos ?? []"
+                  :total="repositoryCount"
                   :now="now"
                   :has-more="hasMore"
                   :busy="busy"

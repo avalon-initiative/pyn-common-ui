@@ -67,7 +67,9 @@ export const Mobile: Story = {
   args: { stars: 2, starredRepos: starred },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
 }
-export const MoreRepositories: Story = { args: { current: 'repositories', hasMore: true } }
+export const MoreRepositories: Story = {
+  args: { current: 'repositories', hasMore: true, repositoryCount: 48 },
+}
 export const MoreStars: Story = {
-  args: { stars: 2, starredRepos: starred, current: 'stars', hasMore: true, busy: true },
+  args: { stars: 57, starredRepos: starred, current: 'stars', hasMore: true, busy: true },
 }

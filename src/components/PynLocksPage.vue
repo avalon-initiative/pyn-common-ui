@@ -31,6 +31,8 @@ const props = withDefaults(
     renewable?: boolean
     /** Locks one person may hold in this repository; with `me`, shows how many the viewer holds. */
     lockLimit?: number
+    /** Locks the viewer holds here, for the limit line when only some locks are loaded. */
+    heldCount?: number
     /** Adds row checkboxes, a select-all header and Release selected / Release all for the viewer's own locks. */
     bulk?: boolean
     loading?: boolean
@@ -79,6 +81,7 @@ const state = (l: LockListItem) => lockRowState(l, props.me, at.value)
 const mine = (l: LockListItem) => !!props.me && l.owner === props.me
 const held = computed(
   () =>
+    props.heldCount ??
     props.locks.filter((l) => mine(l) && lockRowState(l, props.me, at.value) !== 'stale').length,
 )
 const STATE_LABELS = { mine: 'Yours', locked: 'Locked', expiring: 'Expiring', stale: 'Stale' }

@@ -13,6 +13,8 @@ const props = withDefaults(
   defineProps<{
     /** Total number of rows across every page. */
     count: number
+    /** Rows on the server when only some are loaded; the header shows it while no search or filter applies. */
+    total?: number
     /** Singular and plural of the row name, for the count header. */
     noun?: string
     plural?: string
@@ -61,7 +63,13 @@ const pages = computed(() => pageCount(props.count, props.pageSize))
 const numbers = computed(() => pageWindow(props.page, pages.value))
 const isFiltered = computed(() => props.filtered ?? query.value.trim() !== '')
 const inside = computed(() => props.bar === 'inside')
-const heading = computed(() => rowCountText(props.count, props.noun, props.plural))
+const heading = computed(() =>
+  rowCountText(
+    isFiltered.value ? props.count : (props.total ?? props.count),
+    props.noun,
+    props.plural,
+  ),
+)
 const go = (p: number) => {
   if (p >= 1 && p <= pages.value && p !== props.page) emit('update:page', p)
 }
