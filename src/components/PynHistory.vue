@@ -10,8 +10,15 @@ import { copyText } from '../utils/copy'
 import { formatDateTime } from '../utils/datetime'
 import { commitBody, commitSubject } from '../utils/commit-message'
 import { pickerBranch } from '../state/branch-picker.state'
-import { FILTER_DEBOUNCE_MS, HISTORY_RANGES, groupByDay } from '../state/history.state'
-import type { HistoryRange } from '../state/history.state'
+import {
+  FILTER_DEBOUNCE_MS,
+  HISTORY_RANGES,
+  exclusivePaths,
+  groupByCommit,
+  groupByDay,
+  shortHash,
+} from '../state/history.state'
+import type { CommitGroup, HistoryRange } from '../state/history.state'
 import type { BranchOption } from '../types/branch.types'
 import type { RefKind, TagOption } from '../types/tag.types'
 import type { Revision } from '../types/repo.types'
@@ -48,8 +55,10 @@ const props = defineProps<{
   user?: string
   /** Shows the time range filter. */
   range?: HistoryRange
-  /** Where a row's browse link goes; omitted hides the link. */
+  /** Where a commit's browse link goes, given its first listed revision; omitted hides the link. */
   browseHref?: (rev: Revision) => string
+  /** Where a commit's short hash links; omitted shows it as plain text. */
+  commitHref?: (commit: string) => string
   now?: Date
 }>()
 const emit = defineEmits<{
@@ -60,12 +69,18 @@ const emit = defineEmits<{
   newBranch: []
   selectUser: [user: string]
   selectRange: [range: HistoryRange]
-  copy: [rev: Revision]
+  copy: [commit: string]
+  commit: [commit: string]
 }>()
 
 const typed = ref(props.filter ?? '')
 const pickerName = computed(() => pickerBranch(props.branch, props.branches ?? []))
-const copied = ref<number | null>(null)
+const copied = ref<string | null>(null)
+const days = computed(() => groupByDay(groupByCommit(props.revisions)))
+const exclusive = computed(() => exclusivePaths(props.revisions))
+// Without a commit hash the revision number is the only id left.
+const showRev = (rev: Revision) => !rev.commit || exclusive.value.has(rev.path)
+const head = (c: CommitGroup) => c.revisions[0]!
 let timer: ReturnType<typeof setTimeout> | undefined
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -78,10 +93,10 @@ onBeforeUnmount(() => {
   clearTimeout(copyTimer)
 })
 
-async function copy(rev: Revision) {
-  if (!(await copyText(`r${rev.id}`))) return
-  copied.value = rev.id
-  emit('copy', rev)
+async function copy(commit: string) {
+  if (!(await copyText(commit))) return
+  copied.value = commit
+  emit('copy', commit)
   clearTimeout(copyTimer)
   copyTimer = setTimeout(() => (copied.value = null), 2000)
 }
@@ -161,52 +176,82 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <p v-if="loading && !revisions.length" :class="styles.empty">Loading history…</p>
     <div v-else-if="revisions.length" :class="styles.timeline">
-      <section v-for="group in groupByDay(revisions)" :key="group.day" :class="styles.day">
+      <section v-for="group in days" :key="group.day" :class="styles.day">
         <h3 :class="styles.dayTitle">
           <PynIcon name="commit" :class="styles.dayIcon" />Changes on {{ group.day }}
         </h3>
         <ul :class="styles.list">
-          <li v-for="rev in group.revisions" :key="`${rev.id}:${rev.path}`" :class="styles.item">
+          <li v-for="c in group.items" :key="c.key" :class="styles.item">
             <div :class="styles.main">
-              <div :class="styles.message">{{ commitSubject(rev.message) }}</div>
-              <details v-if="commitBody(rev.message)" :class="styles.body">
+              <div :class="styles.message">{{ commitSubject(head(c).message) }}</div>
+              <details v-if="commitBody(head(c).message)" :class="styles.body">
                 <summary :class="styles.bodyToggle">Description</summary>
-                <pre :class="styles.bodyText">{{ commitBody(rev.message) }}</pre>
+                <pre :class="styles.bodyText">{{ commitBody(head(c).message) }}</pre>
               </details>
               <div :class="styles.meta">
                 <PynPerson
-                  :name="rev.author"
-                  :current="rev.author_current"
-                  :identity="rev.author_public"
+                  :name="head(c).author"
+                  :current="head(c).author_current"
+                  :identity="head(c).author_public"
                 />
                 authored
-                <time :datetime="rev.created_at" :title="formatDateTime(rev.created_at)">{{
-                  formatAgo(rev.created_at, now ?? new Date())
+                <time :datetime="c.created_at" :title="formatDateTime(c.created_at)">{{
+                  formatAgo(c.created_at, now ?? new Date())
                 }}</time>
-                <span :class="styles.path">{{ rev.path }}</span>
-                <span v-if="rev.restored_from != null" :class="styles.pill"
-                  >restored from r{{ rev.restored_from }}</span
+                <span v-if="path && head(c).restored_from != null" :class="styles.pill"
+                  >restored from r{{ head(c).restored_from }}</span
                 >
               </div>
+              <ul v-if="!path" :class="styles.paths" aria-label="Changed paths">
+                <li
+                  v-for="rev in c.revisions"
+                  :key="`${rev.id}:${rev.path}`"
+                  :class="styles.change"
+                >
+                  <span :class="styles.path">{{ rev.path }}</span>
+                  <code v-if="showRev(rev)" :class="styles.rev" :title="`Revision ${rev.id}`"
+                    >r{{ rev.id }}</code
+                  >
+                  <span v-if="rev.restored_from != null" :class="styles.pill"
+                    >restored from r{{ rev.restored_from }}</span
+                  >
+                </li>
+              </ul>
             </div>
             <div :class="styles.actions">
-              <PynSignatureBadge :verification="rev.verification" :class="styles.signature" />
-              <code :class="styles.rev" :title="`Revision ${rev.id}`">r{{ rev.id }}</code>
-              <button
-                type="button"
-                :class="styles.icon"
-                :aria-label="`Copy r${rev.id}`"
-                :title="copied === rev.id ? 'Copied' : 'Copy revision'"
-                @click="copy(rev)"
+              <PynSignatureBadge :verification="head(c).verification" :class="styles.signature" />
+              <template v-if="c.commit">
+                <a
+                  v-if="commitHref"
+                  :href="commitHref(c.commit)"
+                  :class="[styles.hash, styles.hashLink]"
+                  :title="`View commit ${c.commit}`"
+                  @click="emit('commit', c.commit)"
+                  >{{ shortHash(c.commit) }}</a
+                >
+                <code v-else :class="styles.hash" :title="c.commit">{{ shortHash(c.commit) }}</code>
+                <button
+                  type="button"
+                  :class="styles.icon"
+                  :aria-label="`Copy commit ${shortHash(c.commit)}`"
+                  :title="copied === c.commit ? 'Copied' : 'Copy the full commit hash'"
+                  @click="copy(c.commit)"
+                >
+                  <PynIcon :name="copied === c.commit ? 'check' : 'copy'" />
+                </button>
+              </template>
+              <code
+                v-if="path && showRev(head(c))"
+                :class="styles.rev"
+                :title="`Revision ${head(c).id}`"
+                >r{{ head(c).id }}</code
               >
-                <PynIcon :name="copied === rev.id ? 'check' : 'copy'" />
-              </button>
               <a
                 v-if="browseHref"
-                :href="browseHref(rev)"
+                :href="browseHref(head(c))"
                 :class="styles.icon"
-                :aria-label="`Browse the repository at r${rev.id}`"
-                title="Browse the repository at this revision"
+                :aria-label="`Browse the repository at ${c.commit ? shortHash(c.commit) : `r${head(c).id}`}`"
+                title="Browse the repository at this commit"
               >
                 <PynIcon name="code" />
               </a>

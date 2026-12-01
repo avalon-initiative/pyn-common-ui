@@ -172,11 +172,48 @@
   gap: var(--pyn-space-1);
 }
 
+.paths {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-1);
+  margin: var(--pyn-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-1) var(--pyn-space-2);
+  color: var(--pyn-text-muted);
+}
+
 .rev {
-  margin-right: var(--pyn-space-1);
   color: var(--pyn-text-muted);
   font-family: var(--pyn-font-mono);
   font-size: var(--pyn-text-xs);
+}
+
+.hash {
+  color: var(--pyn-text);
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-sm);
+}
+
+.hashLink {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--pyn-radius);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--pyn-accent);
+    text-decoration: underline;
+  }
+
+  @include m.touch-target;
+  @include m.focus-ring;
 }
 
 .signature {

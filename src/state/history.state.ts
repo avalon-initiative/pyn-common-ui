@@ -9,22 +9,60 @@ export function historyQuery(path: string, filter: string): Record<string, strin
   return filter ? { filter } : {}
 }
 
-export interface RevisionDay {
+export interface DayGroup<T> {
   /** "Oct 08 2026" in the browser's timezone. */
   day: string
+  items: T[]
+}
+
+/** Consecutive items on the same calendar day, in the given order. */
+export function groupByDay<T extends { created_at: string }>(items: T[]): DayGroup<T>[] {
+  const days: DayGroup<T>[] = []
+  for (const item of items) {
+    const day = formatDate(item.created_at)
+    const last = days[days.length - 1]
+    if (last?.day === day) last.items.push(item)
+    else days.push({ day, items: [item] })
+  }
+  return days
+}
+
+/** The revisions one commit made; `commit` is null for revisions from servers that predate it. */
+export interface CommitGroup {
+  key: string
+  commit: string | null
+  created_at: string
   revisions: Revision[]
 }
 
-/** Consecutive revisions on the same calendar day, in the given order. */
-export function groupByDay(revisions: Revision[]): RevisionDay[] {
-  const days: RevisionDay[] = []
+/** The commit hash as `pyn log` prints it: the first 10 hex characters. */
+export const shortHash = (commit: string) => commit.slice(0, 10)
+
+/** Consecutive revisions of the same commit, in the given order. */
+export function groupByCommit(revisions: Revision[]): CommitGroup[] {
+  const commits: CommitGroup[] = []
   for (const rev of revisions) {
-    const day = formatDate(rev.created_at)
-    const last = days[days.length - 1]
-    if (last?.day === day) last.revisions.push(rev)
-    else days.push({ day, revisions: [rev] })
+    const last = commits[commits.length - 1]
+    if (rev.commit && last?.commit === rev.commit) last.revisions.push(rev)
+    else
+      commits.push({
+        key: rev.commit ?? `r${rev.id}:${rev.path}`,
+        commit: rev.commit ?? null,
+        created_at: rev.created_at,
+        revisions: [rev],
+      })
   }
-  return days
+  return commits
+}
+
+/** Paths whose newest listed revision is exclusive; they show `rN` on every row, as `pyn log` does. */
+export function exclusivePaths(revisions: Revision[]): Set<string> {
+  const newest = new Map<string, Revision>()
+  for (const rev of revisions) {
+    const seen = newest.get(rev.path)
+    if (!seen || rev.id > seen.id) newest.set(rev.path, rev)
+  }
+  return new Set([...newest.values()].filter((r) => r.mode === 'exclusive').map((r) => r.path))
 }
 
 export type HistoryRange = 'all' | 'day' | 'week' | 'month' | 'year'
