@@ -29,6 +29,40 @@ const safeDecode = (s: string) => {
   }
 }
 
+// Allowlist for untrusted Markdown: no styles, forms, dialogs, SVG or media that loads on its own.
+const TAGS = (
+  'a abbr b blockquote br caption center cite code dd del details dfn div dl dt em figcaption ' +
+  'figure h1 h2 h3 h4 h5 h6 hr i img input ins kbd li mark ol p picture pre q rp rt ruby s samp ' +
+  'small span strike strong sub summary sup table tbody td tfoot th thead tr tt u ul var wbr'
+).split(' ')
+const ATTRS = (
+  'align alt checked class colspan datetime dir disabled height href lang open reversed rowspan ' +
+  'src start title type valign value width'
+).split(' ')
+// Only highlighter classes survive, so authored markup cannot borrow the app's own.
+const CODE_CLASS = /^(hljs-[\w-]+|language-[\w#+.-]+|[a-z]+_{1,2})$/
+
+function sanitize(raw: string): DocumentFragment {
+  const doc = DOMPurify.sanitize(raw, {
+    RETURN_DOM_FRAGMENT: true,
+    ALLOWED_TAGS: TAGS,
+    ALLOWED_ATTR: ATTRS,
+    ALLOW_DATA_ATTR: false,
+  })
+  for (const el of doc.querySelectorAll('[class]')) {
+    const code = el.localName === 'code' || el.localName === 'span'
+    const kept = code ? [...el.classList].filter((c) => CODE_CLASS.test(c)) : []
+    if (kept.length) el.setAttribute('class', kept.join(' '))
+    else el.removeAttribute('class')
+  }
+  // The only form control left is an inert task-list checkbox.
+  for (const input of doc.querySelectorAll('input')) {
+    if (input.getAttribute('type') === 'checkbox') input.setAttribute('disabled', '')
+    else input.remove()
+  }
+  return doc
+}
+
 /** Joins a repo-relative link onto the folder holding the document; null if not repo-relative. */
 export function resolveRelative(dir: string, href: string): string | null {
   if (!href || href.startsWith('#') || SCHEME.test(href)) return null
@@ -100,7 +134,7 @@ export function renderMarkdown(
   branch?: string,
 ): string {
   const raw = marked.parse(source, { async: false })
-  const doc = DOMPurify.sanitize(raw, { RETURN_DOM_FRAGMENT: true, FORBID_ATTR: ['style'] })
+  const doc = sanitize(raw)
   for (const a of doc.querySelectorAll('a[href]')) {
     const href = a.getAttribute('href') ?? ''
     const path = resolveRelative(dir, href)
@@ -112,10 +146,6 @@ export function renderMarkdown(
       a.setAttribute('target', '_blank')
       a.setAttribute('rel', 'noopener noreferrer')
     }
-  }
-  for (const el of doc.querySelectorAll('source, [srcset]')) {
-    if (el.localName === 'source') el.remove()
-    else el.removeAttribute('srcset')
   }
   for (const img of doc.querySelectorAll('img')) {
     const src = (img.getAttribute('src') ?? '').trim()

@@ -1097,6 +1097,47 @@ describe('markdown state', () => {
     expect(html).not.toMatch(/<script|onerror|javascript:|style=/i)
   })
 
+  it.each([
+    ['a later style element', '# hi\n\n<style>*{display:none}</style>', /<style|display:none/],
+    ['an inline style element', 'x <style>*{display:none}</style>', /<style|display:none/],
+    ['an SVG style element', '<svg><style>*{display:none}</style></svg>', /<svg|<style|display/],
+    ['an authored class', '<div class="x _app_1ab">a</div> <span class="x">b</span>', /class=/],
+    ['a form', '<form action="https://e.com" method="post">a</form>', /<form|action|method/],
+    ['a password field', 'x <input type="password">', /<input|password/],
+    ['an untyped field', 'x <input value="a">', /<input/],
+    ['a button', 'x <button formaction="https://e.com">go</button>', /<button|formaction/],
+    [
+      'other controls',
+      '<select><option>a</option></select><textarea>b</textarea>',
+      /<sel|<opt|<tex/,
+    ],
+    ['an open dialog', '<dialog open>a</dialog>', /<dialog/],
+    ['a download link', '<a href="https://e.com" download="x.exe">a</a>', /download/],
+    ['a video', '<video poster="https://e.com/p.png" src="https://e.com/v"></video>', /e\.com/],
+    ['audio', '<audio src="https://e.com/a.mp3" autoplay></audio>', /e\.com|<audio/],
+    ['an SVG image', '<svg><image href="https://e.com/i.png"/></svg>', /e\.com/],
+    ['an SVG xlink', '<svg><use xlink:href="https://e.com/i.svg#a"/></svg>', /e\.com/],
+    [
+      'a table background',
+      '<table background="https://e.com/b.png"><tr><td>a</td></tr></table>',
+      /e\.com/,
+    ],
+    ['a data attribute', '<div data-markdown="x">a</div>', /data-/],
+  ])('drops %s', (_, source, forbidden) => {
+    expect(render(source)).not.toMatch(forbidden)
+  })
+
+  it('keeps highlighter classes, inert task boxes and common README markup', () => {
+    const html = render(
+      '```ts\nclass A extends B {}\n```\n\n- [x] done\n\n<details open><summary>s</summary><p align="center">p</p></details>',
+    )
+    expect(html).toContain('class="language-typescript"')
+    expect(html).toContain('class="hljs-title class_')
+    expect(html).toMatch(/<input[^>]*type="checkbox"/)
+    expect(html).toContain('disabled')
+    expect(html).toContain('<details open=""><summary>s</summary><p align="center">')
+  })
+
   it('resolves relative links and images against the document folder', () => {
     const html = render('[n](Notes.md) [up](../a.md) [d](docs/) ![i](img/a.png)', 'x/y')
     expect(html).toContain('href="/acme/castle-quest/blob/x/y/Notes.md"')
