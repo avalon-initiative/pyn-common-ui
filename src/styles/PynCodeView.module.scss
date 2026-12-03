@@ -23,6 +23,14 @@
   min-width: 100%;
 }
 
+.capped {
+  @include m.muted;
+  margin: 0;
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+  border-top: 1px solid var(--pyn-border);
+  font-size: var(--pyn-text-sm);
+}
+
 .line {
   display: block;
   padding: 0 var(--pyn-space-4) 0 0;

@@ -12,6 +12,8 @@ type Story = StoryObj<typeof PynMarkdown>
 
 export const Document: Story = {}
 
+export const TooLarge: Story = { args: { source: '# Big\n'.repeat(30_000) } }
+
 export const HeadingAnchors: Story = {
   args: { source: '[Jump to Setup](#setup)\n\n## Usage\n\nText.\n\n## Setup\n\n## Setup\n' },
 }

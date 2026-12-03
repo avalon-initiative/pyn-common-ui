@@ -100,11 +100,14 @@ function assignHeadingIds(doc: DocumentFragment) {
     el.removeAttribute('name')
   }
   const used = new Set<string>()
+  const next = new Map<string, number>()
   for (const h of doc.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
     const base = slugify(h.textContent ?? '')
     if (!base) continue
     let id = base
-    for (let n = 1; used.has(id) || isTaken(id); n++) id = `${base}-${n}`
+    let n = next.get(base) ?? 1
+    while (used.has(id) || isTaken(id)) id = `${base}-${n++}`
+    next.set(base, n)
     used.add(id)
     h.id = id
   }
@@ -123,6 +126,13 @@ function externalImage(img: Element, src: string): Node {
   return a
 }
 
+/** Longer sources are shown unformatted; parsing time grows with the square of some inputs. */
+export const MARKDOWN_LIMIT = 128 * 1024
+
+const plainText = (source: string) =>
+  '<p data-capped><em>Shown as plain text: too large or complex to format.</em></p>' +
+  `<pre><code>${highlight(source, null)}</code></pre>`
+
 /**
  * Safe HTML for markdown; relative links open in the viewer, relative images load from the server, external ones become
  * text. Without a repository, relative links stay as written and relative images become text too.
@@ -133,6 +143,16 @@ export function renderMarkdown(
   dir: string,
   branch?: string,
 ): string {
+  if (source.length > MARKDOWN_LIMIT) return plainText(source)
+  try {
+    return render(source, repo, dir, branch)
+  } catch {
+    // Deep nesting overflows the parser's stack.
+    return plainText(source)
+  }
+}
+
+function render(source: string, repo: Repo | null, dir: string, branch?: string): string {
   const raw = marked.parse(source, { async: false })
   const doc = sanitize(raw)
   for (const a of doc.querySelectorAll('a[href]')) {

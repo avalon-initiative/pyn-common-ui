@@ -75,6 +75,27 @@ export function segments(text: string, marks?: [number, number][]): TextSegment[
   return out
 }
 
+/** A file with more diff lines than this waits for "Load diff". */
+export const DIFF_FILE_LINES = 1500
+/** Diff lines the diff view renders on its own across all files. */
+export const DIFF_TOTAL_LINES = 6000
+/** A file with more diff lines than this is never rendered. */
+export const DIFF_MAX_LINES = 20_000
+
+export const diffLineCount = (file: DiffFile) => file.hunks.reduce((n, h) => n + h.lines.length, 0)
+
+/** Paths left unrendered: over the per-file limit, or past what the total budget still holds. */
+export function deferredPaths(files: DiffFile[]): Set<string> {
+  const out = new Set<string>()
+  let total = 0
+  for (const f of files) {
+    const n = diffLineCount(f)
+    if (n > DIFF_FILE_LINES || total + n > DIFF_TOTAL_LINES) out.add(f.path)
+    else total += n
+  }
+  return out
+}
+
 export const diffTotals = (files: DiffFile[]) => ({
   files: files.length,
   additions: files.reduce((n, f) => n + f.additions, 0),

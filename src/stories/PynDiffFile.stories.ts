@@ -18,6 +18,7 @@ export const Split: Story = { args: { layout: 'split' } }
 export const WithExpandControls: Story = { args: { file: lockfile } }
 export const Added: Story = { args: { file: addedFile } }
 export const Renamed: Story = { args: { file: renamedFile } }
+export const LoadDiff: Story = { args: { deferred: true } }
 export const Binary: Story = { args: { file: binaryFile } }
 export const LockHeldByOther: Story = { args: { file: lockedBinary('sam') } }
 export const Viewed: Story = { args: { viewed: true, collapsed: true } }

@@ -9,6 +9,7 @@ import PynIcon from './PynIcon.vue'
 import PynLoading from './PynLoading.vue'
 import styles from '../styles/PynDiffView.module.scss'
 import {
+  deferredPaths,
   diffAnchor,
   diffTotals,
   diffTreeEntries,
@@ -60,6 +61,7 @@ const expanded = computed(() =>
     .filter((e) => e.kind === 'folder' && !closedFolders.value.includes(e.path))
     .map((e) => e.path),
 )
+const deferred = computed(() => deferredPaths(props.files))
 const totals = computed(() => diffTotals(props.files))
 const viewedCount = computed(() => props.files.filter((f) => props.viewed?.includes(f.path)).length)
 const isViewed = (path: string) => props.viewed?.includes(path) ?? false
@@ -170,6 +172,7 @@ function toggleFolder(path: string) {
           :layout="layout"
           :viewed="isViewed(f.path)"
           :collapsed="isCollapsed(f.path)"
+          :deferred="deferred.has(f.path)"
           :me="me"
           :now="now"
           :discussion="discussion"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import styles from '../styles/PynCodeView.module.scss'
-import { highlightLines } from '../state/code.state'
+import { capLines, highlightLines } from '../state/code.state'
 import { clickLine, inRange, lineHash } from '../state/lines.state'
 import type { LineRange } from '../types/code.types'
 
@@ -15,7 +15,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ select: [range: LineRange] }>()
 
-const lines = computed(() => highlightLines(props.text, props.language ?? null))
+const shown = computed(() => capLines(props.text))
+const lines = computed(() => highlightLines(shown.value.text, props.language ?? null))
 
 function pick(e: MouseEvent, line: number) {
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey) return
@@ -44,5 +45,9 @@ function pick(e: MouseEvent, line: number) {
       :aria-label="`Line ${i + 1}`"
       @click="pick($event, i + 1)"
     /><span v-html="html || ' '" /></span></code></pre>
+    <p v-if="shown.capped" :class="styles.capped" data-capped>
+      Showing the first {{ lines.length.toLocaleString('en-US') }} of
+      {{ shown.total.toLocaleString('en-US') }} lines. Download the file to read the rest.
+    </p>
   </div>
 </template>

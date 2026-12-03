@@ -157,3 +157,16 @@ export function highlightLines(text: string, language: string | null): string[] 
   if (!text.endsWith('\n')) lines.push(cur)
   return lines
 }
+
+/** Most lines the code view renders. */
+export const LINE_LIMIT = 20_000
+
+/** The first `max` lines of the text, and how many lines the whole of it has. */
+export function capLines(text: string, max: number = LINE_LIMIT) {
+  let total = 0
+  let cut = text.length
+  for (let i = text.indexOf('\n'); i !== -1; i = text.indexOf('\n', i + 1))
+    if (++total === max) cut = i + 1
+  if (text && !text.endsWith('\n')) total++
+  return { text: total > max ? text.slice(0, cut) : text, total, capped: total > max }
+}

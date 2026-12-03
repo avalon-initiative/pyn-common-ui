@@ -472,6 +472,8 @@ export {
 export type { FileKind } from './state/blob.state'
 export {
   HIGHLIGHT_LIMIT,
+  LINE_LIMIT,
+  capLines,
   fileExtension,
   highlight,
   highlightLines,
@@ -479,7 +481,7 @@ export {
   languageFromTag,
 } from './state/code.state'
 export { clickLine, inRange, lineHash, parseLineHash } from './state/lines.state'
-export { renderMarkdown, resolveRelative, slugify } from './state/markdown.state'
+export { MARKDOWN_LIMIT, renderMarkdown, resolveRelative, slugify } from './state/markdown.state'
 export { FILTER_DEBOUNCE_MS, historyQuery, shortHash } from './state/history.state'
 export { authoredAt, distinctCommitter } from './state/commit.state'
 export type { Commit, CommitPerson } from './types/commit.types'
@@ -736,6 +738,9 @@ export { default as PynDiffFile } from './components/PynDiffFile.vue'
 export { default as PynDiffStat } from './components/PynDiffStat.vue'
 export { default as PynDiffView } from './components/PynDiffView.vue'
 export {
+  DIFF_FILE_LINES,
+  DIFF_MAX_LINES,
+  DIFF_TOTAL_LINES,
   diffAnchor,
   diffTotals,
   diffTreeEntries,

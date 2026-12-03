@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import PynButton from './PynButton.vue'
 import PynCommentForm from './PynCommentForm.vue'
 import PynDiffPending from './PynDiffPending.vue'
 import PynDiffStat from './PynDiffStat.vue'
@@ -8,7 +9,15 @@ import PynIcon from './PynIcon.vue'
 import PynLockBadge from './PynLockBadge.vue'
 import PynModeChip from './PynModeChip.vue'
 import styles from '../styles/PynDiffFile.module.scss'
-import { diffAnchor, markedLines, segments, splitRows } from '../state/diff.state'
+import {
+  DIFF_FILE_LINES,
+  DIFF_MAX_LINES,
+  diffAnchor,
+  diffLineCount,
+  markedLines,
+  segments,
+  splitRows,
+} from '../state/diff.state'
 import {
   lineKey,
   mayResolve,
@@ -39,6 +48,8 @@ const props = withDefaults(
     now?: Date
     /** Line comment threads, pending comments and the open forms. */
     discussion?: DiffDiscussion
+    /** Waits for "Load diff" even under the per-file limit; a parent's line budget sets it. */
+    deferred?: boolean
   }>(),
   { layout: 'unified' },
 )
@@ -58,6 +69,20 @@ const emit = defineEmits<{
 }>()
 
 const d = computed(() => props.discussion)
+const lineCount = computed(() => diffLineCount(props.file))
+const tooLong = computed(() => lineCount.value > DIFF_MAX_LINES)
+// Once rendered a file stays rendered, so expanding context never hides it.
+const opened = ref(false)
+const held = computed(
+  () => tooLong.value || (!opened.value && (props.deferred || lineCount.value > DIFF_FILE_LINES)),
+)
+watch(
+  held,
+  (h) => {
+    if (!h && lineCount.value) opened.value = true
+  },
+  { immediate: true },
+)
 const placed = computed(() => placeThreads(props.file, d.value?.threads ?? []))
 const pending = computed(() => placePending(props.file, d.value?.pending))
 const composingKey = computed(() => {
@@ -151,7 +176,7 @@ type Item = { keys: string[] } & (
   { split: SplitRow; line?: never } | { line: DiffLine; split?: never }
 )
 const hunks = computed(() =>
-  props.file.hunks.map((h) => {
+  (held.value ? [] : props.file.hunks).map((h) => {
     const lines = markedLines(h)
     const items: Item[] =
       props.layout === 'split'
@@ -160,6 +185,15 @@ const hunks = computed(() =>
     return { hunk: h, items }
   }),
 )
+// With the table held back, every thread and pending comment lists below the file.
+const restThreads = computed(() => [
+  ...(held.value ? [...placed.value.at.values()].flat() : []),
+  ...placed.value.rest,
+])
+const restPending = computed(() => [
+  ...(held.value ? [...pending.value.at.values()].flat() : []),
+  ...pending.value.rest,
+])
 const STATUS = { added: 'Added', modified: 'Modified', deleted: 'Deleted', renamed: 'Renamed' }
 const message = computed(() => {
   if (props.file.binary) return 'Binary file not shown'
@@ -239,6 +273,19 @@ const expand = (
     </header>
     <div v-if="!collapsed">
       <p v-if="message" :class="styles.message" data-message>{{ message }}</p>
+      <div v-else-if="held" :class="styles.message" data-held>
+        <p :class="styles.heldText">
+          {{ tooLong ? 'Diff too large to show' : 'Large diff not rendered' }}
+          ({{ pluralize(lineCount, 'line') }}).
+        </p>
+        <PynButton
+          v-if="!tooLong"
+          variant="secondary"
+          label="Load diff"
+          :aria-label="`Load diff of ${file.path}`"
+          @click="opened = true"
+        />
+      </div>
       <div v-else :class="styles.scroll">
         <table :class="styles.diff" :data-layout="layout">
           <colgroup v-if="layout === 'split'">
@@ -387,13 +434,13 @@ const expand = (
         </table>
       </div>
       <section
-        v-if="discussion && (placed.rest.length || pending.rest.length || composingRest)"
+        v-if="discussion && (restThreads.length || restPending.length || composingRest)"
         :class="styles.rest"
         aria-label="Comments on lines not shown"
         data-rest
       >
         <PynDiffThread
-          v-for="t in placed.rest"
+          v-for="t in restThreads"
           :key="t.id"
           v-bind="threadProps(t, true)"
           @update:replying="emit('replyTo', $event ? t.id : null)"
@@ -402,7 +449,7 @@ const expand = (
           @unresolve="emit('unresolve', t.id)"
         />
         <PynDiffPending
-          v-for="(p, i) in pending.rest"
+          v-for="(p, i) in restPending"
           :key="`r${i}`"
           :comment="p"
           show-line
