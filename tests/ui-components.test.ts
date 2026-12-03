@@ -335,6 +335,43 @@ describe('PynIcon and PynLockIcon', () => {
     expect(w.find('line').exists()).toBe(true)
   })
 
+  const drawn = (icon: unknown) =>
+    mount(PynIcon, {
+      props: { name: 'home' },
+      global: { provide: { [PYN_ICON_PACK as symbol]: { home: icon } } },
+    }).find('g').element.innerHTML
+
+  it('keeps only shapes and paint from string pack entries', () => {
+    const html = drawn(
+      '<style>*{display:none}</style><script>x()</script><path d="M0 0" onload="x()" style="a:b" class="c" id="app"/>' +
+        '<image href="https://e.com/i.png"/><a href="https://e.com"><circle r="1"/></a>' +
+        '<foreignObject><img src="x" onerror="x()"></foreignObject><rect fill="url(https://e.com/p)" width="2"/>' +
+        '<g transform="scale(2)"><circle r="3" onclick="x()"/></g><p><img src=x onerror=x()>',
+    )
+    expect(html).toBe(
+      '<path d="M0 0"></path><rect width="2"></rect><g transform="scale(2)"><circle r="3"></circle></g>',
+    )
+  })
+
+  it('keeps only allowed names from node pack entries', () => {
+    const html = drawn([
+      ['style', {}],
+      ['img src=x onerror=x()', {}],
+      ['path', { d: '"><script>', onload: 'x()', 'r="1" onclick': '1', href: '#a' }],
+      ['circle', { fill: 'u\\72l(https://e.com)', r: 1 }],
+      [
+        'g',
+        {},
+        [
+          ['foreignObject', {}],
+          ['line', { x1: 1 }],
+        ],
+      ],
+    ])
+    expect(html).not.toMatch(/<style|<img|<script|onload|onclick|href|e\.com|foreign/i)
+    expect(html).toContain('<circle r="1"></circle><g><line x1="1"></line></g>')
+  })
+
   it('opens the lock shackle', () => {
     expect(mount(PynLockIcon).attributes('data-open')).toBeUndefined()
     expect(mount(PynLockIcon, { props: { open: true } }).attributes('data-open')).toBe('')

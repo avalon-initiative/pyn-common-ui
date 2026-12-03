@@ -62,7 +62,7 @@ import {
   Pencil,
   Rows2,
 } from '@lucide/icons'
-import type { IconPack, IconSource } from '../types/icon.types'
+import type { IconNode, IconPack, IconSource } from '../types/icon.types'
 
 /** Bundled Lucide icons keyed by pyn name; a name that is not here draws nothing unless a pack has it. */
 export const lucideIcons: IconPack = {
@@ -133,18 +133,55 @@ export const lucideIcons: IconPack = {
 const escape = (v: unknown) =>
   String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
-/** Serializes an icon source to SVG inner markup; Lucide's `key` attribute is dropped. */
-export function iconMarkup(source: IconSource | undefined): string {
-  if (!source) return ''
-  if (typeof source === 'string') return source
-  const nodes = 'node' in source ? source.node : source
+// Shapes and paint only: no styles, handlers, links, ids or external references.
+const TAGS = new Set('circle ellipse g line path polygon polyline rect title'.split(' '))
+const ATTRS = new Set(
+  (
+    'clip-rule cx cy d fill fill-opacity fill-rule height opacity pathLength points r rx ry ' +
+    'stroke stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin ' +
+    'stroke-miterlimit stroke-opacity stroke-width transform vector-effect width x x1 x2 y y1 y2'
+  ).split(' '),
+)
+// Paint values go through the CSS parser, so `url()` and escapes that could spell it are refused.
+const UNSAFE_VALUE = /url\s*\(|\\/i
+
+function attributes(pairs: [string, unknown][]): string {
+  return pairs
+    .filter(([k, v]) => ATTRS.has(k) && !UNSAFE_VALUE.test(String(v)))
+    .map(([k, v]) => ` ${k}="${escape(v)}"`)
+    .join('')
+}
+
+function fromElement(el: Element): string {
+  if (!TAGS.has(el.localName)) return ''
+  const inner =
+    el.localName === 'title'
+      ? escape(el.textContent ?? '')
+      : [...el.children].map(fromElement).join('')
+  const attrs = attributes([...el.attributes].map((a) => [a.name, a.value]))
+  return `<${el.localName}${attrs}>${inner}</${el.localName}>`
+}
+
+/** Rebuilds string markup from an inert parse, keeping only allowed elements. */
+function fromString(markup: string): string {
+  const doc = new DOMParser().parseFromString(`<svg>${markup}</svg>`, 'text/html')
+  return [...(doc.querySelector('svg')?.children ?? [])].map(fromElement).join('')
+}
+
+function fromNodes(nodes: IconNode): string {
+  if (!Array.isArray(nodes)) return ''
   return nodes
     .map(([tag, attrs, children]) => {
-      const a = Object.entries(attrs)
-        .filter(([k]) => k !== 'key')
-        .map(([k, v]) => ` ${k}="${escape(v)}"`)
-        .join('')
-      return `<${tag}${a}>${children ? iconMarkup(children) : ''}</${tag}>`
+      if (!TAGS.has(tag)) return ''
+      const a = attributes(Object.entries(attrs ?? {}))
+      return `<${tag}${a}>${children ? fromNodes(children) : ''}</${tag}>`
     })
     .join('')
+}
+
+/** Serializes an icon source to allowlisted SVG inner markup, whoever supplied it. */
+export function iconMarkup(source: IconSource | undefined): string {
+  if (!source) return ''
+  if (typeof source === 'string') return fromString(source)
+  return fromNodes('node' in source ? source.node : source)
 }

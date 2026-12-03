@@ -224,7 +224,7 @@ CLI device sign-in: `PynDeviceApproval` is the `/login/device` page, laid out li
 
 `PynIcon` (`name` in, SVG out) is the only icon wrapper. Every existing name maps to the nearest Lucide icon from `@lucide/icons`, bundled tree-shaken (only the icons in `src/utils/icons.ts` ship; `lock-open` is also available). `PynLockIcon` stays a local glyph because its lock states are not a Lucide icon.
 
-An icon pack is a name-to-SVG map that wins over the bundled set; a name missing from the pack falls back to Lucide, and a name in neither draws an empty SVG. A value is SVG inner markup (a string, trusted: host configuration only), Lucide-style element nodes (`[['path', { d }]]`) or a Lucide icon object. A host provides it once:
+An icon pack is a name-to-SVG map that wins over the bundled set; a name missing from the pack falls back to Lucide, and a name in neither draws an empty SVG. A value is SVG inner markup (a string), Lucide-style element nodes (`[['path', { d }]]`) or a Lucide icon object. Only shapes (`path`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `rect`, `g`, `title`) with geometry and paint attributes are drawn; styles, classes, ids, links, handlers and `url()` values are dropped. A host provides it once:
 
 ```ts
 import { PYN_ICON_PACK } from '@avalon-initiative/pyn-common-ui'
