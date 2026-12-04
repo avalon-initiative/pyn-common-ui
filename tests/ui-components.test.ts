@@ -1,9 +1,10 @@
 // Component render tests for every exported component. Run with `make test`.
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import { copyText } from '../src/utils/copy'
 import { PYN_ICON_PACK } from '../src/state/icon-pack.state'
+import { currentSession, sessionList } from '../src/stories/session-data'
 import {
   PynAccountDelete,
   PynAccountNotice,
@@ -42,6 +43,7 @@ import {
   PynInvites,
   PynKeys,
   PynPasskeys,
+  PynSessionList,
   PynPasswordPrompt,
   PynTwoFactor,
   PynNotices,
@@ -6542,5 +6544,95 @@ describe('PynMenu fixed clamp', () => {
       { width: 200, height: 120 },
     )
     expect(at.top).toBe(740 - 4 - 120)
+  })
+})
+
+describe('PynSessionList', () => {
+  const open = (props: Record<string, unknown> = {}) => {
+    const w = mount(PynSessionList, {
+      props: { sessions: sessionList, ...props },
+      global: { stubs: { transition: true } },
+      attachTo: document.body,
+    })
+    mounted.push(w)
+    return w
+  }
+  const mounted: { unmount: () => void }[] = []
+  afterEach(() => mounted.splice(0).forEach((w) => w.unmount()))
+
+  const dialog = (w: ReturnType<typeof open>) => w.find('[role="dialog"]')
+  const press = (w: { findAll: ReturnType<typeof open>['findAll'] }, text: string) =>
+    w
+      .findAll('button')
+      .find((b) => b.text() === text)!
+      .trigger('click')
+
+  it('lists dates and marks the current session', () => {
+    const w = open()
+    const rows = w.findAll('li')
+    expect(rows).toHaveLength(3)
+    expect(rows[0].text()).toContain('This session')
+    expect(rows[1].text()).not.toContain('This session')
+    expect(rows[0].findAll('time').map((t) => t.attributes('datetime'))).toEqual([
+      currentSession.created_at,
+      currentSession.last_used_at,
+      currentSession.expires_at,
+    ])
+    expect(rows[0].find('button').attributes('aria-label')).toBe('Sign out of this session')
+    expect(rows[1].find('button').attributes('aria-label')).toMatch(/^End session signed in /)
+  })
+
+  it('confirms before ending one session', async () => {
+    const w = open()
+    await press(w.findAll('li')[1] as never, 'End session')
+    expect(w.emitted('update:ending')?.[0]).toEqual([sessionList[1].id])
+    expect(w.emitted('end')).toBeUndefined()
+    await press(dialog(w) as never, 'End session')
+    expect(w.emitted('end')).toEqual([[{ id: sessionList[1].id, current: false }]])
+  })
+
+  it('says ending the current session signs out', async () => {
+    const w = open({ ending: currentSession.id })
+    expect(dialog(w).text()).toContain('sign in again')
+    await press(dialog(w) as never, 'Sign out')
+    expect(w.emitted('end')).toEqual([[{ id: currentSession.id, current: true }]])
+  })
+
+  it('confirms and cancels signing out everywhere', async () => {
+    const w = open()
+    await press(w, 'Sign out everywhere')
+    await press(dialog(w) as never, 'Cancel')
+    expect(w.emitted('endAll')).toBeUndefined()
+    expect(dialog(w).exists()).toBe(false)
+    await press(w, 'Sign out everywhere')
+    await press(dialog(w) as never, 'Sign out everywhere')
+    expect(w.emitted('endAll')).toHaveLength(1)
+  })
+
+  it('closes the confirmation and keeps focus when the session disappears', async () => {
+    const w = open()
+    await press(w.findAll('li')[1] as never, 'End session')
+    await flushPromises()
+    await w.setProps({ sessions: [currentSession] })
+    await flushPromises()
+    expect(dialog(w).exists()).toBe(false)
+    expect(w.emitted('update:ending')?.at(-1)).toEqual([null])
+    expect(document.activeElement).toBe(w.find('h2').element)
+  })
+
+  it('disables actions while busy and shows each error in its place', async () => {
+    const w = open({ busy: true, error: 'List failed.' })
+    expect(w.findAll('button').every((b) => b.attributes('disabled') !== undefined)).toBe(true)
+    expect(w.find('[role="alert"]').text()).toBe('List failed.')
+    await w.setProps({ busy: false, error: '', endingAll: true, dialogError: 'End failed.' })
+    expect(dialog(w).find('[role="alert"]').text()).toBe('End failed.')
+  })
+
+  it('shows loading and empty states', async () => {
+    const w = open({ sessions: [], loading: true })
+    expect(w.find('[role="status"]').text()).toBe('Loading sessions…')
+    expect(w.findAll('button')).toHaveLength(0)
+    await w.setProps({ loading: false })
+    expect(w.text()).toContain('No active sessions.')
   })
 })

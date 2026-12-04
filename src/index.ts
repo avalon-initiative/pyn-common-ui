@@ -158,6 +158,8 @@ export {
 } from './state/device-code.state'
 export type { DeviceApprovalResult, DeviceRequest } from './types/device.types'
 export { default as PynPasskeys } from './components/PynPasskeys.vue'
+export { default as PynSessionList } from './components/PynSessionList.vue'
+export type { EndSessionRequest, WebSession } from './types/session.types'
 export { default as PynPasswordPrompt } from './components/PynPasswordPrompt.vue'
 export { default as PynTwoFactor } from './components/PynTwoFactor.vue'
 export { default as PynNotices } from './components/PynNotices.vue'

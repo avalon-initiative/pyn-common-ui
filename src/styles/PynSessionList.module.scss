@@ -1,0 +1,56 @@
+@use 'mixins' as m;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+}
+
+.heading {
+  @include m.settings-title;
+  @include m.focus-ring;
+}
+
+.note,
+.meta,
+.empty {
+  @include m.muted;
+}
+
+.list {
+  @include m.list;
+}
+
+.item {
+  @include m.item;
+}
+
+.details {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+}
+
+.current {
+  @include m.status-label(var(--pyn-success), var(--pyn-success-bg));
+}
+
+.remove {
+  @include m.button-danger;
+}
+
+.everywhere {
+  @include m.button-danger;
+  align-self: flex-start;
+}
+
+.error {
+  @include m.error;
+}
