@@ -1,0 +1,49 @@
+@use 'mixins' as m;
+
+.banner {
+  padding: var(--pyn-space-2) var(--pyn-page-gutter);
+  color: var(--pyn-text);
+  background: var(--pyn-locked-bg);
+  border-bottom: 1px solid var(--pyn-locked);
+  font-size: var(--pyn-text-sm);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pyn-space-2) var(--pyn-space-4);
+}
+
+.text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-1) var(--pyn-space-4);
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.urgent {
+  font-weight: 600;
+}
+
+.end {
+  @include m.button;
+  @include m.touch-target;
+}
+
+.error {
+  @include m.error;
+  margin-top: var(--pyn-space-1);
+}
+
+.announcement {
+  @include m.visually-hidden;
+}
+
+// Keeps focused and linked-to content clear of the pinned shell banner.
+:global(html:has([data-acting-banner])) {
+  scroll-padding-top: calc(var(--pyn-topbar-height) + 6rem);
+}

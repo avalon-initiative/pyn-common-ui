@@ -42,3 +42,22 @@ export function accessSessionProblem(reason: string, notes: string): string | nu
   }
   return null
 }
+
+export type TimeLeftStage = 'running' | 'soon' | 'last' | 'over'
+
+/** Whole minutes left, rounded up; never negative. */
+export function minutesLeft(expiresAt: string, now: number): number {
+  return Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / 60_000))
+}
+
+export function timeLeftStage(minutes: number): TimeLeftStage {
+  if (minutes <= 0) return 'over'
+  if (minutes <= 1) return 'last'
+  return minutes <= 5 ? 'soon' : 'running'
+}
+
+export function timeLeftText(minutes: number): string {
+  if (minutes <= 0) return 'Time is up'
+  if (minutes === 1) return 'Less than a minute left'
+  return `${minutes} minutes left`
+}

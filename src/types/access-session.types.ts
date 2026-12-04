@@ -28,10 +28,14 @@ export interface AccessSessionInfo {
   reached: AccessSessionReach[]
 }
 
-export interface StartedAccessSession {
-  /** Shown once and never stored. */
-  secret: string
-  info: AccessSessionInfo
+/** The session the browser is in. */
+export interface ActiveAccessSession {
+  id: string
+  admin: string
+  reason: AccessSessionReason
+  notes?: string | null
+  started_at: string
+  expires_at: string
 }
 
 export interface AccessSessionStart {

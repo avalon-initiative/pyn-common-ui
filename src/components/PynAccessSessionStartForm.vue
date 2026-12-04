@@ -8,8 +8,16 @@ import {
 } from '../state/access-session.state'
 import type { AccessSessionReason, AccessSessionStart } from '../types/access-session.types'
 
-defineProps<{ user: string; busy?: boolean; error?: string }>()
-const emit = defineEmits<{ submit: [AccessSessionStart] }>()
+defineProps<{
+  user: string
+  busy?: boolean
+  error?: string
+  /** Leaves out the heading, for a host that titles the form itself. */
+  hideHeading?: boolean
+  /** Adds a Cancel button. */
+  cancellable?: boolean
+}>()
+const emit = defineEmits<{ submit: [AccessSessionStart]; cancel: [] }>()
 
 const id = useId()
 const reason = ref<AccessSessionReason | ''>('')
@@ -28,10 +36,10 @@ function submit() {
 
 <template>
   <form :class="styles.form" novalidate @submit.prevent="submit">
-    <h2 :class="styles.heading">Act as {{ user }}</h2>
+    <h2 v-if="!hideHeading" :class="styles.heading">Act as {{ user }}</h2>
     <p :class="styles.note">
-      The session lasts at most an hour and is recorded. {{ user }} sees who acted, why, and the
-      notes below.
+      This browser switches to {{ user }}'s account for at most an hour; security settings stay out
+      of reach. The session is recorded, and {{ user }} sees who acted, why, and the notes below.
     </p>
     <label :class="styles.field" :for="`${id}-reason`">
       Reason
@@ -65,8 +73,13 @@ function submit() {
     </label>
     <p v-if="submitted && problem" :class="styles.message" role="alert">{{ problem }}</p>
     <p v-else-if="error" :class="styles.error" role="alert">{{ error }}</p>
-    <button type="submit" :class="styles.primary" :disabled="busy">
-      {{ busy ? 'Starting...' : 'Start session' }}
-    </button>
+    <div :class="styles.actions">
+      <button type="submit" :class="styles.primary" :disabled="busy">
+        {{ busy ? 'Starting...' : 'Start session' }}
+      </button>
+      <button v-if="cancellable" type="button" :class="styles.quiet" @click="emit('cancel')">
+        Cancel
+      </button>
+    </div>
   </form>
 </template>

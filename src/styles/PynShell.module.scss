@@ -42,6 +42,14 @@
 .banner {
   grid-area: banner;
   min-width: 0;
+
+  // An access session banner stays in view under the top bar.
+  &:has([data-acting-banner]) {
+    position: sticky;
+    top: var(--pyn-topbar-height);
+    z-index: 9;
+    background: var(--pyn-bg);
+  }
 }
 
 .side {

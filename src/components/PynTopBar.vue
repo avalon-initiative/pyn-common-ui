@@ -41,6 +41,8 @@ const props = withDefaults(
     /** With `signedOut`, adds a Sign up button beside Sign in and to the drawer. */
     signUpHref?: string
     admin?: boolean
+    /** Leaves Settings and Server administration out of the account menu, as during an access session. */
+    hideSettings?: boolean
     extraAccount?: MenuItem[]
     /** Extra drawer destinations after Explore (and People, Organizations); signed out, also inline in the wide bar. */
     extraLinks?: TopBarLink[]
@@ -120,8 +122,8 @@ const account = computed<MenuItem[]>(() => [
   { id: 'organizations', label: 'Organizations', href: links.value.orgs },
   { id: 'people', label: 'People', href: links.value.people },
   { id: 'sep-settings', label: '', separator: true },
-  named.value[4]!,
-  ...(props.admin
+  ...(props.hideSettings ? [] : [named.value[4]!]),
+  ...(props.admin && !props.hideSettings
     ? [{ id: 'admin', label: 'Server administration', href: links.value.admin }]
     : []),
   ...withoutNamed(props.extraAccount ?? [], [...directory.value, ...named.value]),

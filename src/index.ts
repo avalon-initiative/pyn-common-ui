@@ -582,13 +582,16 @@ export { default as PynAccessSessionBanner } from './components/PynAccessSession
 export { default as PynAccessSessionHistory } from './components/PynAccessSessionHistory.vue'
 export { default as PynAccessSessionStartForm } from './components/PynAccessSessionStartForm.vue'
 export { default as PynAccessSessionList } from './components/PynAccessSessionList.vue'
+export { default as PynAccessSessionStartDialog } from './components/PynAccessSessionStartDialog.vue'
+export { default as PynActingAsBanner } from './components/PynActingAsBanner.vue'
+export { default as PynAccessSessionEnded } from './components/PynAccessSessionEnded.vue'
 export type {
   AccessSessionInfo,
   AccessSessionReach,
   AccessSessionReason,
   AccessSessionStart,
   AccessSessionState,
-  StartedAccessSession,
+  ActiveAccessSession,
 } from './types/access-session.types'
 export {
   ACCESS_SESSION_NOTES_MAX,

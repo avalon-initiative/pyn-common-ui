@@ -35,3 +35,11 @@
 .primary {
   @include m.button-primary;
 }
+
+.actions {
+  @include m.form-actions;
+}
+
+.quiet {
+  @include m.button;
+}

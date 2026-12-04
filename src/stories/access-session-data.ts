@@ -1,4 +1,4 @@
-import type { AccessSessionInfo } from '../types/access-session.types'
+import type { AccessSessionInfo, ActiveAccessSession } from '../types/access-session.types'
 
 export const accessSessions: AccessSessionInfo[] = [
   {
@@ -57,3 +57,12 @@ export const accessSessions: AccessSessionInfo[] = [
     reached: [],
   },
 ]
+
+export const activeAccessSession: ActiveAccessSession = {
+  id: 's3',
+  admin: 'root',
+  reason: 'support_request',
+  notes: 'Ticket 4412: cannot see her repository.',
+  started_at: '2026-11-20T09:00:00Z',
+  expires_at: '2026-11-20T10:00:00Z',
+}

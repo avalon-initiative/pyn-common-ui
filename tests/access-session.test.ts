@@ -1,10 +1,14 @@
-import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import PynAccessSessionBanner from '../src/components/PynAccessSessionBanner.vue'
 import PynAccessSessionHistory from '../src/components/PynAccessSessionHistory.vue'
 import PynAccessSessionList from '../src/components/PynAccessSessionList.vue'
 import PynAccessSessionStartForm from '../src/components/PynAccessSessionStartForm.vue'
-import { accessSessions } from '../src/stories/access-session-data'
+import PynAccessSessionEnded from '../src/components/PynAccessSessionEnded.vue'
+import PynAccessSessionStartDialog from '../src/components/PynAccessSessionStartDialog.vue'
+import PynActingAsBanner from '../src/components/PynActingAsBanner.vue'
+import PynTopBar from '../src/components/PynTopBar.vue'
+import { activeAccessSession, accessSessions } from '../src/stories/access-session-data'
 
 describe('PynAccessSessionBanner', () => {
   it('renders nothing when no session is active', () => {
@@ -111,24 +115,117 @@ describe('PynAccessSessionList', () => {
     expect(w.find('form').exists()).toBe(false)
   })
 
-  it('shows the secret once, with the bearer-token note, until dismissed', async () => {
-    const started = { secret: 'pyn_as_secret', info: accessSessions[0] }
-    const w = mount(PynAccessSessionList, { props: { sessions: accessSessions, started } })
-    expect(w.text()).toContain('pyn_as_secret')
-    expect(w.text()).toContain('shown once')
-    expect(w.text()).toContain('bearer token')
-    await w
-      .findAll('button')
-      .filter((b) => b.text() === 'Done')[0]
-      .trigger('click')
-    expect(w.emitted('dismiss')).toHaveLength(1)
-    await w.setProps({ started: undefined })
-    expect(w.text()).not.toContain('pyn_as_secret')
-  })
-
   it('shows an empty state and an error', () => {
     const w = mount(PynAccessSessionList, { props: { sessions: [], error: 'boom' } })
     expect(w.text()).toContain('No administrator has acted as any account')
     expect(w.find('[role="alert"]').text()).toBe('boom')
+  })
+})
+
+describe('PynAccessSessionStartDialog', () => {
+  it('titles the dialog, submits the form and closes on Cancel', async () => {
+    const w = mount(PynAccessSessionStartDialog, { props: { open: true, user: 'alice' } })
+    expect(w.find('[role="dialog"]').text()).toContain('Act as alice')
+    expect(w.findAll('h2')).toHaveLength(1)
+    await w.find('select').setValue('support_request')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('submit')).toEqual([[{ reason: 'support_request' }]])
+    await w
+      .findAll('button')
+      .filter((b) => b.text() === 'Cancel')[0]
+      .trigger('click')
+    expect(w.emitted('close')).toHaveLength(1)
+    w.unmount()
+  })
+})
+
+describe('PynActingAsBanner', () => {
+  afterEach(() => vi.useRealTimers())
+
+  const start = (at: string) => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(at))
+    return mount(PynActingAsBanner, { props: { user: 'alice', session: activeAccessSession } })
+  }
+
+  it('names the account, reason and time left in a labelled region', async () => {
+    const w = start('2026-11-20T09:18:00Z')
+    await flushPromises()
+    expect(w.attributes('role')).toBe('region')
+    expect(w.attributes('aria-label')).toBe('Access session')
+    expect(w.text()).toContain('Acting as alice')
+    expect(w.text()).toContain('Support request')
+    expect(w.find('[data-left]').text()).toBe('42 minutes left')
+    expect(w.find('[role="status"]').text()).toBe('Acting as alice. 42 minutes left.')
+    w.unmount()
+  })
+
+  it('counts down visibly but announces only at each stage, and expires once', async () => {
+    const w = start('2026-11-20T09:53:00Z')
+    await flushPromises()
+    const spoken = () => w.find('[role="status"]').text()
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(w.find('[data-left]').text()).toBe('6 minutes left')
+    expect(spoken()).toContain('7 minutes left')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(spoken()).toContain('5 minutes left')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(w.find('[data-left]').text()).toBe('4 minutes left')
+    expect(spoken()).toContain('5 minutes left')
+    await vi.advanceTimersByTimeAsync(3 * 60_000)
+    expect(spoken()).toContain('Less than a minute left')
+    expect(w.emitted('expired')).toBeUndefined()
+    await vi.advanceTimersByTimeAsync(120_000)
+    expect(spoken()).toContain('Time is up')
+    expect(w.emitted('expired')).toHaveLength(1)
+    w.unmount()
+  })
+
+  it('expires at once when mounted late', async () => {
+    const w = start('2026-11-20T11:00:00Z')
+    await flushPromises()
+    expect(w.emitted('expired')).toHaveLength(1)
+    w.unmount()
+  })
+
+  it('emits end, and not while busy, keeping the button focusable', async () => {
+    const w = start('2026-11-20T09:18:00Z')
+    await w.find('button').trigger('click')
+    expect(w.emitted('end')).toHaveLength(1)
+    await w.setProps({ busy: true, error: 'refused' })
+    await w.find('button').trigger('click')
+    expect(w.emitted('end')).toHaveLength(1)
+    expect(w.find('button').attributes('disabled')).toBeUndefined()
+    expect(w.find('button').attributes('aria-disabled')).toBe('true')
+    expect(w.find('[role="alert"]').text()).toBe('refused')
+    w.unmount()
+  })
+})
+
+describe('PynAccessSessionEnded', () => {
+  it('takes focus on its heading and emits leave', async () => {
+    const w = mount(PynAccessSessionEnded, { props: { user: 'alice' }, attachTo: document.body })
+    expect(document.activeElement).toBe(w.find('h2').element)
+    expect(w.text()).toContain('Nothing more can be done as alice')
+    await w.find('button').trigger('click')
+    expect(w.emitted('leave')).toHaveLength(1)
+    w.unmount()
+  })
+})
+
+describe('PynTopBar hideSettings', () => {
+  it('drops Settings and Server administration from the account menu', () => {
+    const ids = (hideSettings: boolean) => {
+      const w = mount(PynTopBar, {
+        props: { user: 'alice', theme: 'system', admin: true, hideSettings },
+      })
+      const menus = w.findAllComponents({ name: 'PynMenu' })
+      return menus.flatMap((m) => (m.props('items') as { id: string }[]).map((i) => i.id))
+    }
+    expect(ids(false)).toEqual(expect.arrayContaining(['settings', 'admin']))
+    const hidden = ids(true)
+    expect(hidden).toContain('sign-out')
+    expect(hidden).not.toContain('settings')
+    expect(hidden).not.toContain('admin')
   })
 })
