@@ -5314,7 +5314,7 @@ describe('PynTotpEnrolment', () => {
 })
 
 describe('PynRecoveryCodes', () => {
-  const codes = ['aaaa-bbbb', 'cccc-dddd']
+  const codes = ['aaaa-bbbb-cccc-dddd-eeee-ffff-gggg', 'hhhh-jjjj-kkkk-mmmm-nnnn-pppp-qqqq']
 
   it('lists the codes and confirms they were saved', async () => {
     const w = mount(PynRecoveryCodes, { props: { codes } })
@@ -5334,7 +5334,7 @@ describe('PynRecoveryCodes', () => {
       .findAll('button')
       .find((b) => b.text() === 'Copy')!
       .trigger('click')
-    expect(writeText).toHaveBeenCalledWith('aaaa-bbbb\ncccc-dddd')
+    expect(writeText).toHaveBeenCalledWith(codes.join('\n'))
     vi.unstubAllGlobals()
   })
 
@@ -5367,6 +5367,16 @@ describe('PynRecoveryCodes', () => {
     click.mockRestore()
     vi.unstubAllGlobals()
   })
+
+  it('sizes columns to the longest code, old and new', () => {
+    const chars = (list: string[]) =>
+      mount(PynRecoveryCodes, { props: { codes: list } })
+        .find('ul')
+        .element.style.getPropertyValue('--pyn-code-chars')
+    expect(chars(codes)).toBe('34')
+    expect(chars(['aaaaa-bbbbb'])).toBe('11')
+    expect(chars(['aaaaa-bbbbb', ...codes])).toBe('34')
+  })
 })
 
 describe('PynSecondFactor', () => {
@@ -5380,9 +5390,11 @@ describe('PynSecondFactor', () => {
       .find((b) => b.text() === 'Use a recovery code')!
       .trigger('click')
     expect(w.text()).toContain('Enter one of your recovery codes')
-    await w.find('input').setValue('aaaa-bbbb')
+    await w.find('input').setValue('aaaa-bbbb-cccc-dddd-eeee-ffff-gggg')
     await w.find('form').trigger('submit')
-    expect(w.emitted('submit')?.[1]).toEqual([{ kind: 'recovery', code: 'aaaa-bbbb' }])
+    expect(w.emitted('submit')?.[1]).toEqual([
+      { kind: 'recovery', code: 'aaaa-bbbb-cccc-dddd-eeee-ffff-gggg' },
+    ])
   })
 
   it('offers a passkey only when passkeys are offered', async () => {

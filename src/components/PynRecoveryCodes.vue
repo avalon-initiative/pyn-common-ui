@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import styles from '../styles/PynRecoveryCodes.module.scss'
 import { copyText } from '../utils/copy'
 import { downloadText } from '../utils/download'
@@ -11,6 +11,7 @@ const emit = defineEmits<{ saved: [] }>()
 
 const copied = ref(false)
 const copyFailed = ref(false)
+const longest = computed(() => Math.max(0, ...props.codes.map((c) => c.length)))
 
 async function copy() {
   copied.value = await copyText(props.codes.join('\n'))
@@ -25,7 +26,7 @@ async function copy() {
       Each code signs you in once if you lose your authenticator app. They are shown only now, so
       keep them somewhere safe.
     </p>
-    <ul :class="styles.codes">
+    <ul :class="styles.codes" :style="{ '--pyn-code-chars': longest }">
       <li v-for="code in codes" :key="code" :class="styles.code">{{ code }}</li>
     </ul>
     <p v-if="copyFailed" :class="styles.error" role="status">Could not copy</p>

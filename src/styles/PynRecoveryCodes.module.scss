@@ -15,18 +15,24 @@
 
 .codes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+
+  // Columns fit the longest code, never wider than the list.
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(max(10rem, calc(var(--pyn-code-chars) * 1ch)), 100%), 1fr)
+  );
   gap: var(--pyn-space-2);
   margin: 0;
   padding: var(--pyn-space-3);
   list-style: none;
+  font-family: var(--pyn-font-mono);
   background: var(--pyn-bg);
   border: 1px solid var(--pyn-border);
   border-radius: var(--pyn-radius);
 }
 
 .code {
-  font-family: var(--pyn-font-mono);
+  overflow-wrap: anywhere;
 }
 
 .actions {

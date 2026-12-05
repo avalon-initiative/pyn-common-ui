@@ -7,16 +7,30 @@ export const enrolment: TotpEnrolment = {
 }
 
 export const recoveryCodes = [
-  'k3m9-x2pq',
-  'a7vd-4nre',
-  'p0ws-h8cz',
-  'u5ty-j1lb',
-  'm6fg-q9ox',
-  'e2ri-b7ka',
-  'z4cn-w3sd',
-  'h8ul-y5tv',
-  'd1jq-o6mp',
-  'n9xe-r0ga',
+  '2mxp-q3vd-nr4p-wsh5-zuty-6lbm-f7qo',
+  '3nre-p4sh-cz5t-yjl6-mfgq-7xer-i2ka',
+  '4czu-t5jl-bm6g-qox7-ribk-2zcn-w3dh',
+  '5bmf-g6ox-er7b-kaz2-nwsd-3uly-t4dj',
+  '6eri-b7az-cn2s-dhu3-ytvd-4qom-p5xe',
+  '7cnw-s2hu-ly3v-djq4-mpnx-5rga-k6fh',
+  '2lyt-v3jq-om4n-xer5-akbf-6ijc-k7xp',
+  '3omp-n4er-ga5b-fhi6-ckmx-7qav-d2re',
+  '4gak-b5hi-jc6m-xpq7-vdnr-2pws-h3zu',
+  '5jck-m6pq-av7n-rep2-shcz-3tyj-l4mf',
+]
+
+/** The earlier 10-character shape, still held by some accounts. */
+export const shortRecoveryCodes = [
+  '7wshc-2utyj',
+  '2yjlb-3fgqo',
+  '3qoxe-4ibka',
+  '4kazc-5wsdh',
+  '5dhul-6tvdj',
+  '6djqo-7pnxe',
+  '7xerg-2kbfh',
+  '2fhij-3kmxp',
+  '3xpqa-4dnre',
+  '4repw-5hczu',
 ]
 
 export const passkeys: Passkey[] = [
