@@ -5,6 +5,7 @@ import {
   availableResources,
   buildPermissions,
   DEFAULT_EXPIRY,
+  expiryAfter,
   expiryFromDate,
   expiryPreview,
   filterRepos,
@@ -96,6 +97,8 @@ function submit() {
   if (form.description.trim()) out.description = form.description.trim()
   if (form.expiry === 'never') out.never = true
   else if (form.expiry === 'custom') out.expires_at = expiryFromDate(form.customDate) ?? undefined
+  else if (form.expiry !== DEFAULT_EXPIRY && choice.value.days)
+    out.expires_at = expiryAfter(clock.value, choice.value.days)
   emit('submit', out)
 }
 </script>

@@ -3784,6 +3784,18 @@ describe('PynTokenForm', () => {
     expect(w.emitted('submit')?.[1][0]).not.toHaveProperty('expires_at')
   })
 
+  it('emits the chosen number of days as expires_at', async () => {
+    const w = mount(PynTokenForm, { props: tokenProps })
+    await w.find('input').setValue('ci')
+    await w.find('select[id$=account_ssh_keys]').setValue('read')
+    await w.findAll('select')[1].setValue('7')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('submit')?.[0][0]).toMatchObject({ expires_at: '2026-11-25T12:00:00.000Z' })
+    await w.findAll('select')[1].setValue('90')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('submit')?.[1][0]).toMatchObject({ expires_at: '2027-02-16T12:00:00.000Z' })
+  })
+
   it('rejects a past custom date and shows the server error', async () => {
     const w = mount(PynTokenForm, { props: { ...tokenProps, error: 'nope' } })
     await w.find('input').setValue('ci')
