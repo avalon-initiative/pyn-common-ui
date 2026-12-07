@@ -41,6 +41,8 @@ const props = defineProps<{
   linksField?: boolean
   /** Shows a topics input (steps layout) whose topics are sent as `topics`. */
   topicsField?: boolean
+  /** Shows an optional default branch field when creating, sent as `default_branch` when filled. */
+  defaultBranchField?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -59,6 +61,7 @@ const topics = ref<string[]>([])
 const topicsInput = ref<InstanceType<typeof PynTopicsInput> | null>(null)
 const limit = computed(() => props.descriptionMax ?? 350)
 const visibility = ref<Visibility>(props.repo?.visibility ?? 'private')
+const defaultBranch = ref('')
 const leaseHours = ref(props.repo?.lease_hours ?? 8)
 
 const byPolicy = props.repo?.max_locks_set_by_policy ?? false
@@ -92,6 +95,8 @@ const submit = () => {
   if (props.steps && props.describable) settings.description = description.value.trim()
   if (savedLinks) settings.links = savedLinks
   if (props.steps && props.topicsField) settings.topics = [...topics.value]
+  const branch = defaultBranch.value.trim()
+  if (!props.repo && props.defaultBranchField && branch) settings.default_branch = branch
   emit('submit', settings)
 }
 </script>
@@ -204,6 +209,24 @@ const submit = () => {
             </select>
           </PynSettingsRow>
           <PynSettingsRow
+            v-if="defaultBranchField && !repo"
+            title="Default branch"
+            help="Its .pyn/pyn.toml is the repository's policy. Leave empty for main."
+            :label-for="`${id}-default-branch`"
+          >
+            <input
+              :id="`${id}-default-branch`"
+              v-model="defaultBranch"
+              :class="[styles.input, styles.number]"
+              placeholder="main"
+              autocapitalize="none"
+              autocomplete="off"
+              spellcheck="false"
+              :disabled="readonly"
+              data-default-branch
+            />
+          </PynSettingsRow>
+          <PynSettingsRow
             title="Lease length (hours) *"
             help="How long a lock is held before it expires."
             :label-for="`${id}-lease`"
@@ -304,6 +327,23 @@ const submit = () => {
         <option value="private">private</option>
         <option value="public">public</option>
       </select>
+    </label>
+    <label v-if="defaultBranchField && !repo" :class="styles.field"
+      >Default branch
+      <input
+        v-model="defaultBranch"
+        :class="styles.input"
+        placeholder="main"
+        autocapitalize="none"
+        autocomplete="off"
+        spellcheck="false"
+        :disabled="readonly"
+        :aria-describedby="`${id}-default-branch-hint`"
+        data-default-branch
+      />
+      <span :id="`${id}-default-branch-hint`" :class="styles.hint"
+        >Its .pyn/pyn.toml is the repository's policy. Leave empty for main.</span
+      >
     </label>
     <label :class="styles.field"
       >Lease length (hours)
