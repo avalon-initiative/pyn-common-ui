@@ -72,6 +72,8 @@ export interface RepoSettings {
   links?: RepoLink[]
   /** Present only when the form shows the topics field. */
   topics?: string[]
+  /** Present only on create, when the default branch field is filled. */
+  default_branch?: string
 }
 
 /** A named link in About, shown as `<name>: <url>`. */

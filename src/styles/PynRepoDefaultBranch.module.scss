@@ -1,0 +1,66 @@
+@use 'mixins' as m;
+
+.row {
+  @include m.item;
+  flex-wrap: wrap;
+  padding-block: var(--pyn-space-4);
+}
+
+.text {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-direction: column;
+  gap: var(--pyn-space-half);
+  min-width: 0;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.help {
+  @include m.help;
+  font-size: var(--pyn-text-sm);
+}
+
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  max-width: 100%;
+}
+
+.input {
+  @include m.input;
+  width: 14rem;
+  max-width: 100%;
+}
+
+.button {
+  @include m.button;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.status {
+  @include m.help;
+  flex-basis: 100%;
+}
+
+.error {
+  @include m.error;
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.effects {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  margin: 0;
+  padding-left: var(--pyn-space-6);
+  overflow-wrap: anywhere;
+}

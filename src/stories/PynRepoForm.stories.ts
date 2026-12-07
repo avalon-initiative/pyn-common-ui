@@ -10,6 +10,9 @@ export default meta
 type Story = StoryObj<typeof PynRepoForm>
 
 export const Create: Story = { args: { owner: 'alice' } }
+export const CreateWithDefaultBranch: Story = {
+  args: { owner: 'alice', defaultBranchField: true },
+}
 export const OwnerPicker: Story = {
   args: { owner: 'studio', owners: ['alice', 'studio', 'modding-club'] },
 }
@@ -90,6 +93,9 @@ const steps = {
 export const Steps: Story = { args: steps }
 export const StepsWithLinksAndTopics: Story = {
   args: { ...steps, linksField: true, topicsField: true },
+}
+export const StepsWithDefaultBranch: Story = {
+  args: { ...steps, defaultBranchField: true },
 }
 export const StepsSingleOwner: Story = { args: { ...steps, owners: ['alice'] } }
 export const StepsWithPolicyOption: Story = {
