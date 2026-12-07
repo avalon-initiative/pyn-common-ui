@@ -23,13 +23,16 @@
   font-family: var(--pyn-font-mono);
 }
 
+// A container, not a control: m.input would centre the columns and collapse the code one.
 .frame {
-  @include m.input;
   display: flex;
   min-height: 20rem;
-  padding: 0;
   overflow: hidden;
   resize: vertical;
+  color: var(--pyn-text);
+  background: var(--pyn-bg);
+  border: 1px solid var(--pyn-border-strong);
+  border-radius: var(--pyn-radius);
   font-family: var(--pyn-font-mono);
   font-size: var(--pyn-text-sm);
   line-height: 1.5;
@@ -47,7 +50,7 @@
 .gutter {
   flex: none;
   min-width: 3ch;
-  padding: var(--pyn-space-2) var(--pyn-space-2) 0;
+  padding: var(--pyn-space-2);
   overflow: hidden;
   color: var(--pyn-text-muted);
   background: var(--pyn-surface);
