@@ -8,6 +8,7 @@ import styles from '../styles/PynFileBar.module.scss'
 import { baseName, contentUrl, historyLink } from '../state/blob.state'
 import { lockUsageText } from '../state/lock-limit.state'
 import { copyText } from '../utils/copy'
+import { lockState } from '../utils/lease'
 import type { LockUsage } from '../types/lock.types'
 import type { TreeEntry } from '../types/tree.types'
 
@@ -23,6 +24,8 @@ const props = defineProps<{
   stats?: string
   /** Shows the Lock action on an unlocked exclusive file. */
   lockable?: boolean
+  /** Shows the Release action on an exclusive file `me` holds the lock of. */
+  releasable?: boolean
   /** Drops the box border so a parent can frame it. */
   embedded?: boolean
   /** Policy rule line shown beside the mode chip; the `note` slot overrides it. */
@@ -33,7 +36,7 @@ const props = defineProps<{
   lockLimit?: LockUsage
 }>()
 
-const emit = defineEmits<{ lock: []; copy: [text: string] }>()
+const emit = defineEmits<{ lock: []; release: []; copy: [text: string] }>()
 
 const limitId = useId()
 const atLimit = computed(
@@ -41,6 +44,12 @@ const atLimit = computed(
 )
 const canLock = computed(
   () => props.lockable && props.entry.mode === 'exclusive' && !props.entry.lock,
+)
+const canRelease = computed(
+  () =>
+    props.releasable &&
+    props.entry.mode === 'exclusive' &&
+    lockState(props.entry.lock, props.me, props.now ?? new Date()) === 'mine',
 )
 
 const copied = ref(false)
@@ -114,6 +123,9 @@ onBeforeUnmount(() => clearTimeout(timer))
           @click="$emit('lock')"
         >
           Lock
+        </button>
+        <button v-if="canRelease" type="button" :class="styles.action" @click="$emit('release')">
+          Release
         </button>
         <span :class="styles.hidden" role="status">{{
           failed ? 'Could not copy' : copied ? 'Copied' : ''

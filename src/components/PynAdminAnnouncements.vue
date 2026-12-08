@@ -8,6 +8,7 @@ import styles from '../styles/PynAdminAnnouncements.module.scss'
 import { formatAgo } from '../utils/ago'
 import { formatDateTime } from '../utils/datetime'
 import { useReveal } from '../state/reveal.state'
+import { isWebLink } from '../state/profile.state'
 import {
   ANNOUNCEMENT_EXPIRY_DEFAULT_HOURS,
   ANNOUNCEMENT_EXPIRY_MAX_HOURS,
@@ -299,9 +300,13 @@ function startEdit(a: Announcement) {
               data-announcement-title
               >{{ a.title }}</a
             >
-            <a v-else-if="a.link" :href="a.link" :class="styles.title" rel="noopener noreferrer">{{
-              a.title
-            }}</a>
+            <a
+              v-else-if="a.link && isWebLink(a.link)"
+              :href="a.link"
+              :class="styles.title"
+              rel="noopener noreferrer"
+              >{{ a.title }}</a
+            >
             <strong v-else :class="styles.plain">{{ a.title }}</strong>
             <span v-if="a.expired" :class="styles.expired" data-expired-label>Expired</span>
           </span>

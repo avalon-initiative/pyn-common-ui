@@ -30,6 +30,13 @@ export const WithStatsAndLock: Story = {
   },
 }
 
+export const OwnLock: Story = {
+  args: {
+    entry: { ...lockedEntry, lock: { ...lockedEntry.lock!, owner: 'jamie' } },
+    releasable: true,
+  },
+}
+
 export const WithCopy: Story = { args: { text: 'const answer = 42\n' } }
 export const Signed: Story = {
   args: {

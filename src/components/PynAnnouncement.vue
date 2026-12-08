@@ -5,6 +5,7 @@ import PynMarkdown from './PynMarkdown.vue'
 import PynViewError from './PynViewError.vue'
 import styles from '../styles/PynAnnouncement.module.scss'
 import { expiryText } from '../state/announcement.state'
+import { isWebLink } from '../state/profile.state'
 import { formatAgo } from '../utils/ago'
 import { formatDateTime } from '../utils/datetime'
 import type { Announcement } from '../types/dashboard.types'
@@ -57,7 +58,7 @@ const emit = defineEmits<{ back: [event: MouseEvent] }>()
       <div v-if="announcement.body?.trim()" :class="styles.body">
         <PynMarkdown :source="announcement.body" />
       </div>
-      <p v-if="announcement.link" :class="styles.link">
+      <p v-if="announcement.link && isWebLink(announcement.link)" :class="styles.link">
         <PynIcon name="link" :class="styles.icon" />
         <a
           :href="announcement.link"
