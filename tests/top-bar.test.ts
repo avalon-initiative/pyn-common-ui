@@ -120,9 +120,13 @@ describe('top bar structure', () => {
 
   it('leaves the arrow off narrow screens, where the drawer lists the owners', async () => {
     const w = make({ currentOwner: 'studio', repo: 'castle' })
-    const wideOnly = w.find('[data-explore]').classes().at(-1)!
-    expect(w.find('[data-switcher]').classes()).toContain(wideOnly)
-    expect(w.find('a[data-owner]').classes()).not.toContain(wideOnly)
+    const hidden = (sel: string) =>
+      w
+        .find(sel)
+        .classes()
+        .some((c) => c.includes('wideOnly'))
+    expect(hidden('[data-switcher]')).toBe(true)
+    expect(hidden('a[data-owner]')).toBe(false)
     await trigger(w, 'Open navigation').trigger('click')
     const hrefs = w.findAll('nav[aria-label="Main"] a').map((a) => a.attributes('href'))
     expect(hrefs).toEqual(expect.arrayContaining(['/alice', '/studio', '/modding-club']))
@@ -386,6 +390,38 @@ describe('top bar navigation drawer', () => {
     for (const t of ['Dashboard', 'Repositories', 'Your locks', 'New repository']) {
       expect(text).toContain(t)
     }
+  })
+
+  it('takes the actions the drawer repeats off narrow bars', async () => {
+    const w = make({ locksHeld: 2 })
+    const has = (sel: string, name: string) =>
+      w
+        .find(sel)
+        .classes()
+        .some((c) => c.includes(name))
+    expect(has('[data-locks]', 'wideOnly')).toBe(true)
+    expect(has('[data-create]', 'roomyOnly')).toBe(true)
+    expect(has('[data-explore]', 'roomyOnly')).toBe(true)
+    await trigger(w, 'Open navigation').trigger('click')
+    const menu = w.find('nav[aria-label="Main"]')
+    expect(menu.find('a[href="/_/locks"]').text()).toBe('Your locks (2)')
+    for (const href of ['/_/new', '/_/new-org', '/_/explore']) {
+      expect(menu.find(`a[href="${href}"]`).exists()).toBe(true)
+    }
+  })
+
+  it('keeps an expiring lock visible without the pill', async () => {
+    const quiet = make({ locksHeld: 2 })
+    expect(quiet.find('[data-lock-dot]').exists()).toBe(false)
+    expect(quiet.find('[data-menu-button]').attributes('aria-label')).toBe('Open navigation')
+    expect(make({ locksHeld: 0, locksExpiring: true }).find('[data-lock-dot]').exists()).toBe(false)
+    const w = make({ locksHeld: 3, locksExpiring: true })
+    expect(w.find('[data-lock-dot]').exists()).toBe(true)
+    expect(w.find('[data-menu-button]').attributes('aria-label')).toBe(
+      'Open navigation, a lock expires soon',
+    )
+    await w.find('[data-menu-button]').trigger('click')
+    expect(w.find('nav a[href="/_/locks"]').text()).toBe('Your locks (3, one expires soon)')
   })
 
   it('lists sign in and theme choices when signed out', async () => {

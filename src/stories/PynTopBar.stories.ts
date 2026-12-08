@@ -123,6 +123,11 @@ export const NarrowRepositoryPage: Story = {
 }
 /** Another person's repository: the name links to their page. */
 export const OtherOwnerRepositoryPage: Story = { args: { currentOwner: 'bob', repo: 'game' } }
+/** Phone width: the pill and Create live in the drawer, and a dot marks a lock that expires soon. */
+export const NarrowLocksExpiring: Story = {
+  parameters: narrow,
+  args: { currentOwner: 'studio', repo: 'castle-quest', locksExpiring: true },
+}
 export const BellOpen: Story = { play: openBell }
 const bellEntries = [
   { id: 'n1', title: 'Two-factor authentication was reset', at: '2026-11-20T09:00:00Z' },

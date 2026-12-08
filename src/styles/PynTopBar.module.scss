@@ -130,12 +130,37 @@
   white-space: nowrap;
 }
 
+// On phones the owner sits above the repository so each gets the full width, at the 24px target minimum.
+@media (max-width: 30rem) {
+  .crumb {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+
+    .owner,
+    .repoName {
+      max-width: 100%;
+      min-height: 1.5rem;
+      height: 1.5rem;
+    }
+
+    .owner {
+      font-size: var(--pyn-text-sm);
+    }
+
+    .slash {
+      display: none;
+    }
+  }
+}
+
 .searchWrap {
-  flex: 1 1 18rem;
+  // A small basis that grows, so the owner and repository names are sized before the search.
+  flex: 1 1 8rem;
   margin-left: auto;
   display: flex;
   max-width: 18rem;
-  min-width: 0;
+  min-width: 8rem;
   transition: max-width 0.15s ease;
 
   &:focus-within {
@@ -285,6 +310,28 @@
 .wideOnly {
   @include m.narrow {
     display: none;
+  }
+}
+
+// The drawer repeats these, so they also leave while the full bar is still tight.
+.roomyOnly {
+  @media (max-width: 48rem) {
+    display: none;
+  }
+}
+
+.dot {
+  display: none;
+
+  @include m.narrow {
+    position: absolute;
+    top: var(--pyn-space-1);
+    right: var(--pyn-space-1);
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--pyn-locked);
+    border-radius: var(--pyn-radius-pill);
   }
 }
 

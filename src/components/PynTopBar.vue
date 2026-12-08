@@ -93,6 +93,13 @@ const ownerLink = computed(() =>
 )
 const locks = computed(() => countText(props.locksHeld))
 
+// Narrow bars drop the locks pill, so the drawer entry and the menu button carry its state.
+const expiring = computed(() => !!locks.value && !!props.locksExpiring)
+const drawerLocks = computed(() => {
+  if (!locks.value) return 'Your locks'
+  return `Your locks (${locks.value}${expiring.value ? ', one expires soon' : ''})`
+})
+
 const themeItems = computed<MenuItem[]>(() =>
   themeChoices.map((t) => ({
     id: `theme:${t.id}`,
@@ -156,7 +163,7 @@ const drawerItems = computed<MenuItem[]>(() => {
   return [
     ...items,
     { id: 'repositories', label: 'Repositories', href: links.value.repositories },
-    { id: 'locks', label: 'Your locks', href: links.value.locks },
+    { id: 'locks', label: drawerLocks.value, href: links.value.locks },
     { id: 'sep-browse', label: '', separator: true },
     exploreItem.value,
     ...directory.value,
@@ -227,13 +234,14 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
     <button
       type="button"
       :class="[styles.iconButton, styles.menuButton]"
-      aria-label="Open navigation"
+      :aria-label="expiring ? 'Open navigation, a lock expires soon' : 'Open navigation'"
       aria-haspopup="dialog"
       :aria-expanded="drawer"
       data-menu-button
       @click="drawer = true"
     >
       <PynIcon name="menu" />
+      <span v-if="expiring" :class="styles.dot" aria-hidden="true" data-lock-dot />
     </button>
     <a
       :href="links.home"
@@ -303,11 +311,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
       v-for="link in signedOutLinks"
       :key="link.id"
       :href="link.href"
-      :class="[styles.exploreLink, styles.wideOnly]"
+      :class="[styles.exploreLink, styles.roomyOnly]"
       data-extra-link
       >{{ link.label }}</a
     >
-    <a :href="links.explore" :class="[styles.exploreLink, styles.wideOnly]" data-explore>Explore</a>
+    <a :href="links.explore" :class="[styles.exploreLink, styles.roomyOnly]" data-explore
+      >Explore</a
+    >
     <template v-if="signedOut">
       <PynMenu label="Theme" :items="themeItems" :class="styles.wideOnly" @select="pick"
         >Theme<PynIcon name="chevron" :class="styles.chevron"
@@ -323,13 +333,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
       >
     </template>
     <template v-else>
-      <PynMenu label="Create" :items="create">
-        <PynIcon name="plus" /><PynIcon name="chevron" :class="[styles.chevron, styles.wideOnly]" />
+      <PynMenu label="Create" :items="create" :class="styles.roomyOnly" data-create>
+        <PynIcon name="plus" /><PynIcon name="chevron" :class="styles.chevron" />
       </PynMenu>
       <a
         v-if="locks"
         :href="links.locks"
-        :class="styles.pill"
+        :class="[styles.pill, styles.wideOnly]"
         :data-expiring="locksExpiring || undefined"
         data-locks
       >
