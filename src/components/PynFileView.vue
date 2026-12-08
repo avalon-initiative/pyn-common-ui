@@ -43,6 +43,10 @@ const props = withDefaults(
     note?: string
     /** Every loaded path, flat; shows the Files panel beside the file. */
     tree?: TreeEntry[]
+    /** Every file path of the ref in view, for the panel's Go to file; load it on `search`. */
+    files?: string[]
+    filesLoading?: boolean
+    filesError?: string
     /** Paths of the open folders in the panel. */
     expanded?: string[]
     /** Folders of the panel whose children are loading. */
@@ -99,6 +103,9 @@ onBeforeUnmount(() => clearTimeout(timer))
     <PynFilesPanel
       v-if="tree"
       :entries="tree"
+      :files="files"
+      :files-loading="filesLoading"
+      :files-error="filesError"
       :owner="owner"
       :name="name"
       :expanded="expanded"

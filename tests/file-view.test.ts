@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PynFileBar, PynFileTree, PynFileView, PynFilesPanel } from '../src'
-import { ancestorFolders, matchFiles, treeRows } from '../src/state/tree.state'
+import { ancestorFolders, matchPaths, treeRows } from '../src/state/tree.state'
 import { fileEntry, lockedEntry, treeEntries } from '../src/stories/file-data'
 import { now } from '../src/stories/landing-data'
 
@@ -29,11 +29,9 @@ describe('tree state', () => {
   it('lists ancestor folders and matches files by path', () => {
     expect(ancestorFolders('a/b/c.ts')).toEqual(['a', 'a/b'])
     expect(ancestorFolders('c.ts')).toEqual([])
-    expect(matchFiles(treeEntries, 'LEVEL').map((e) => e.path)).toEqual([
-      'Content/Level01.umap',
-      'Content/Level02.umap',
-    ])
-    expect(matchFiles(treeEntries, '  ')).toEqual([])
+    const paths = treeEntries.map((e) => e.path)
+    expect(matchPaths(paths, 'LEVEL')).toEqual(['Content/Level01.umap', 'Content/Level02.umap'])
+    expect(matchPaths(paths, '  ')).toEqual([])
   })
 })
 
@@ -95,6 +93,51 @@ describe('PynFilesPanel', () => {
     expect(w.text()).toContain('No matching files')
   })
 
+  const results = (w: ReturnType<typeof mount>) =>
+    w.findAll('[aria-label="Matching files"] a').map((a) => a.text())
+  const status = (w: ReturnType<typeof mount>) => w.find('p[role=status]').text()
+
+  it('searches every supplied file, including ones in unopened folders', async () => {
+    const w = make(PynFilesPanel, {
+      props: { ...props, collapsed: false, files: ['Deep/er/hidden.txt', 'README.md'] },
+    })
+    const input = w.find('input[aria-label="Go to file"]')
+    await input.setValue('HIDDEN')
+    expect(results(w)).toEqual(['Deep/er/hidden.txt'])
+    expect(status(w)).toBe('1 matching file')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(w.emitted('open')).toEqual([['Deep/er/hidden.txt']])
+  })
+
+  it('says when all files are loading or could not be loaded', async () => {
+    const w = make(PynFilesPanel, { props: { ...props, collapsed: false, filesLoading: true } })
+    await w.find('input[aria-label="Go to file"]').setValue('zzz')
+    expect(status(w)).toBe('Searching all files…')
+    await w.setProps({ filesLoading: false, filesError: 'Network error.' })
+    expect(status(w)).toBe(
+      'Network error. Only opened folders are searched. No matching files there.',
+    )
+    await w.setProps({ filesError: undefined, files: [] })
+    expect(status(w)).toBe('No matching files')
+  })
+
+  it('caps the results and says so', async () => {
+    const files = Array.from({ length: 60 }, (_, i) => `a/${i}.txt`)
+    const w = make(PynFilesPanel, { props: { ...props, collapsed: false, files } })
+    await w.find('input[aria-label="Go to file"]').setValue('txt')
+    expect(results(w)).toHaveLength(50)
+    expect(status(w)).toBe('Showing the first 50 of 60 matches')
+  })
+
+  it('asks again when the ref changes under a typed query', async () => {
+    const w = make(PynFilesPanel, { props: { ...props, collapsed: false } })
+    await w.setProps({ branch: 'dev' })
+    expect(w.emitted('search')).toBeUndefined()
+    await w.find('input[aria-label="Go to file"]').setValue('notes')
+    await w.setProps({ branch: 'main' })
+    expect(w.emitted('search')).toEqual([['notes'], ['notes']])
+  })
+
   it('forwards branch events from the picker', async () => {
     const w = make(PynFilesPanel, {
       props: {
@@ -141,6 +184,12 @@ describe('PynFileView layout', () => {
     expect(panel.props('current')).toBe(lockedEntry.path)
     await panel.vm.$emit('toggle', 'Content')
     expect(w.emitted('toggleFolder')).toEqual([['Content']])
+    await w.setProps({ files: ['x/y.txt'], filesLoading: true, filesError: 'no' })
+    expect(panel.props()).toMatchObject({
+      files: ['x/y.txt'],
+      filesLoading: true,
+      filesError: 'no',
+    })
   })
 
   it('puts History in the latest-change row and offers Raw, Copy and Download', () => {

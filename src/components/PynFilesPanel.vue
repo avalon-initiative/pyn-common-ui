@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import PynBranchPicker from './PynBranchPicker.vue'
 import PynFileTree from './PynFileTree.vue'
 import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynFilesPanel.module.scss'
 import { blobPath } from '../state/blob.state'
 import { pickerBranch } from '../state/branch-picker.state'
-import { matchFiles } from '../state/tree.state'
+import { matchPaths } from '../state/tree.state'
 import type { BranchOption } from '../types/branch.types'
 import type { RefKind, TagOption } from '../types/tag.types'
 import type { TreeEntry } from '../types/tree.types'
@@ -14,6 +14,12 @@ import type { TreeEntry } from '../types/tree.types'
 const props = withDefaults(
   defineProps<{
     entries: TreeEntry[]
+    /** Every file path of the ref in view, for Go to file; omitted searches the loaded entries only. */
+    files?: string[]
+    /** Shows that `files` is still loading. */
+    filesLoading?: boolean
+    /** Why `files` could not be loaded. */
+    filesError?: string
     owner: string
     name: string
     expanded?: string[]
@@ -57,7 +63,29 @@ const shut = computed(() => props.collapsed ?? local.value)
 const query = ref('')
 const goto = ref<HTMLInputElement | null>(null)
 const pickerName = computed(() => pickerBranch(props.branch, props.branches ?? []))
-const found = computed(() => matchFiles(props.entries, query.value))
+const SHOWN = 50
+const paths = computed(
+  () => props.files ?? props.entries.filter((e) => e.kind === 'file').map((e) => e.path),
+)
+const matches = computed(() => matchPaths(paths.value, query.value))
+const found = computed(() => matches.value.slice(0, SHOWN))
+const status = computed(() => {
+  const n = matches.value.length
+  if (!query.value.trim()) return { text: '', shown: false }
+  if (props.filesLoading && !props.files) return { text: 'Searching all files…', shown: true }
+  if (props.filesError && !props.files) {
+    const none = n ? '' : ' No matching files there.'
+    return { text: `${props.filesError} Only opened folders are searched.${none}`, shown: true }
+  }
+  if (!n) return { text: 'No matching files', shown: true }
+  if (n > SHOWN) return { text: `Showing the first ${SHOWN} of ${n} matches`, shown: true }
+  return { text: n === 1 ? '1 matching file' : `${n} matching files`, shown: false }
+})
+
+// A typed query outlives a ref change, so the app is asked for that ref's files again.
+watch([() => props.owner, () => props.name, () => props.branch], () => {
+  if (query.value.trim()) emit('search', query.value.trim())
+})
 
 function flip() {
   local.value = !shut.value
@@ -71,7 +99,7 @@ function typed(e: Event) {
 
 function enter() {
   const first = found.value[0]
-  if (first) emit('open', first.path)
+  if (first) emit('open', first)
 }
 </script>
 
@@ -127,14 +155,14 @@ function enter() {
           @keydown.enter.prevent="enter"
         />
       </label>
+      <p :class="status.shown ? styles.status : styles.announce" role="status">{{ status.text }}</p>
       <ul v-if="query.trim()" :class="styles.results" aria-label="Matching files">
-        <li v-for="e in found" :key="e.path">
-          <a :href="blobPath({ owner, name }, e.path, branch)" :class="styles.result">
+        <li v-for="path in found" :key="path">
+          <a :href="blobPath({ owner, name }, path, branch)" :class="styles.result">
             <PynIcon name="file" :class="styles.icon" />
-            <span :class="styles.path">{{ e.path }}</span>
+            <span :class="styles.path">{{ path }}</span>
           </a>
         </li>
-        <li v-if="!found.length" :class="styles.none">No matching files</li>
       </ul>
       <PynFileTree
         v-else
