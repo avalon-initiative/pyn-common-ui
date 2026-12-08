@@ -41,8 +41,9 @@ function cancel() {
   <section :class="styles.page">
     <h2 :class="styles.heading">SSH keys</h2>
     <p :class="styles.note">
-      These keys sign you in from the command line, like on GitHub. A key can belong to one account
-      only.
+      A commit signed with one of these keys shows as Verified when its committer email is one of
+      your verified addresses. SSH sign-in is not supported yet: the command line uses
+      <code>pyn login</code> or a token. A key can belong to one account only.
     </p>
 
     <ul v-if="keys.length" :class="styles.list">

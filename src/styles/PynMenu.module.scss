@@ -21,8 +21,13 @@
   line-height: var(--pyn-leading-tight);
   cursor: pointer;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: var(--pyn-hover);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
   }
 
   @include m.touch-target($square: true);

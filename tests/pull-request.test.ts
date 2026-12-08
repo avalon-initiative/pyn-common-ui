@@ -165,6 +165,20 @@ describe('PynMergeBox', () => {
     expect(w.find('[data-merge]').attributes('disabled')).toBeDefined()
   })
 
+  it('disables the method caret along with the merge button', async () => {
+    const caret = '[aria-label="Merge method"]'
+    for (const props of [
+      { pull: conflictedPull },
+      { pull: lockedPull, me: 'jamie' },
+      { pull: openPull, busy: true },
+    ]) {
+      const w = make(PynMergeBox, { props: { ...props, now } })
+      expect(w.find(caret).attributes('disabled')).toBeDefined()
+    }
+    const w = make(PynMergeBox, { props: { pull: openPull, me: 'jamie', now } })
+    expect(w.find(caret).attributes('disabled')).toBeUndefined()
+  })
+
   it('says not supported yet on segments without data', () => {
     const w = make(PynMergeBox, { props: { pull: emptyPull } })
     expect(w.find('[data-segment=comments]').text()).toContain('Not supported yet')

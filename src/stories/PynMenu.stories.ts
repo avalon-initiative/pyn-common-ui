@@ -31,6 +31,8 @@ export const Choices: Story = {
   },
 }
 
+export const Disabled: Story = { args: { ...Choices.args, disabled: true } }
+
 export const LinksOpen: Story = {
   args: {
     label: 'Create',
