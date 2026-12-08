@@ -77,6 +77,7 @@ export const ExtraAccountEntries: Story = {
   play: openMenu('Account menu'),
 }
 export const InOrganization: Story = { args: { currentOwner: 'studio' } }
+/** The name links to the owner's page; only the arrow beside it opens the switcher. */
 export const OwnerMenuOpen: Story = { play: openMenu('Switch owner') }
 export const CreateMenuOpen: Story = { play: openMenu('Create') }
 export const NavigationDrawerWithExtraContent: Story = {
@@ -115,10 +116,13 @@ export const CustomBrand: Story = {
 export const AccountMenuOpen: Story = { args: { admin: true }, play: openMenu('Account menu') }
 export const Narrow: Story = { parameters: narrow }
 export const RepositoryPage: Story = { args: { currentOwner: 'studio', repo: 'castle-quest' } }
+/** The owner stays a link; the switcher entries move to the navigation drawer. */
 export const NarrowRepositoryPage: Story = {
   parameters: narrow,
   args: { currentOwner: 'studio', repo: 'castle-quest' },
 }
+/** Another person's repository: the name links to their page. */
+export const OtherOwnerRepositoryPage: Story = { args: { currentOwner: 'bob', repo: 'game' } }
 export const BellOpen: Story = { play: openBell }
 const bellEntries = [
   { id: 'n1', title: 'Two-factor authentication was reset', at: '2026-11-20T09:00:00Z' },

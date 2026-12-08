@@ -1,3 +1,4 @@
+import { orgPath } from './org.state'
 import { pluralize } from '../utils/plural'
 import type { MenuItem } from '../types/shell.types'
 import type { OwnerOption, TopBarHrefs } from '../types/top-bar.types'
@@ -37,6 +38,10 @@ export const notificationsText = (n: number | undefined) =>
 /** The bell's accessible name, such as "Notifications, 1 unread". */
 export const bellLabel = (n: number | undefined) =>
   n && n > 0 ? `Notifications, ${n} unread` : 'Notifications'
+
+/** The page of the owner named in the bar: its entry's href, else the profile or `/<owner>`. */
+export const ownerHref = (name: string, owners: OwnerOption[], user?: string, profile?: string) =>
+  owners.find((o) => o.name === name)?.href ?? (name === user && profile ? profile : orgPath(name))
 
 /** Owner switcher entries: the person first, then organizations, then create. */
 export function ownerItems(owners: OwnerOption[], current: string, newOrg: string): MenuItem[] {

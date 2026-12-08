@@ -17,6 +17,7 @@ import {
   countText,
   defaultHrefs,
   locksText,
+  ownerHref,
   ownerItems,
   withoutNamed,
 } from '../state/top-bar.state'
@@ -48,7 +49,7 @@ const props = withDefaults(
     extraLinks?: TopBarLink[]
     /** The person's account and organizations, listed in the owner switcher. */
     owners?: OwnerOption[]
-    /** Owner shown in the switcher; defaults to `user`. */
+    /** Owner named in the bar and linked to its page; defaults to `user`. */
     currentOwner?: string
     /** Repository name shown after the owner as `owner / repo`, on repository pages. */
     repo?: string
@@ -87,6 +88,9 @@ const emit = defineEmits<{
 
 const links = computed(() => ({ ...defaultHrefs(props.user), ...props.hrefs }))
 const owner = computed(() => props.currentOwner ?? props.user ?? '')
+const ownerLink = computed(() =>
+  ownerHref(owner.value, props.owners ?? [], props.user, links.value.profile),
+)
 const locks = computed(() => countText(props.locksHeld))
 
 const themeItems = computed<MenuItem[]>(() =>
@@ -243,8 +247,16 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
       </slot>
     </a>
     <div v-if="!signedOut && owner" :class="[styles.crumb, !repo && styles.wideOnly]">
-      <PynMenu :label="`Switch owner, ${owner}`" :items="switcher" align="start">
-        <span :class="styles.owner" :title="owner" data-owner>{{ owner }}</span>
+      <a :href="ownerLink" :class="styles.owner" :title="owner" data-owner>
+        <span :class="styles.crumbText">{{ owner }}</span>
+      </a>
+      <PynMenu
+        :label="`Switch owner, ${owner}`"
+        :items="switcher"
+        :class="[styles.switcher, styles.wideOnly]"
+        align="start"
+        data-switcher
+      >
         <PynIcon name="chevron" :class="styles.chevron" />
       </PynMenu>
       <template v-if="repo">
@@ -255,8 +267,9 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
           :title="repo"
           aria-current="page"
           data-repo
-          >{{ repo }}</a
         >
+          <span :class="styles.crumbText">{{ repo }}</span>
+        </a>
       </template>
     </div>
     <div

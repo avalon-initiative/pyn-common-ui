@@ -93,6 +93,41 @@ describe('top bar structure', () => {
     expect(w.text()).toContain('Create an organization')
   })
 
+  it('links the owner name to its page and opens the switcher only from the arrow', async () => {
+    const w = make({ currentOwner: 'studio', repo: 'castle' })
+    const link = w.find('a[data-owner]')
+    expect(link.attributes('href')).toBe('/studio')
+    expect(link.text()).toBe('studio')
+    expect(link.attributes('aria-haspopup')).toBeUndefined()
+    await link.trigger('click')
+    expect(w.find('[role=menu]').exists()).toBe(false)
+    const arrow = trigger(w, 'Switch owner')
+    expect(arrow.attributes('aria-label')).toBe('Switch owner, studio')
+    expect(arrow.text()).toBe('')
+    expect(arrow.element.contains(link.element)).toBe(false)
+    await arrow.trigger('click')
+    expect(w.find('[role=menu]').exists()).toBe(true)
+  })
+
+  it('takes the owner link from the owner entry, then the profile', () => {
+    const href = (props: Record<string, unknown>) =>
+      make(props).find('a[data-owner]').attributes('href')
+    expect(href({})).toBe('/alice')
+    expect(href({ hrefs: { profile: '/me' }, owners: [] })).toBe('/me')
+    expect(href({ currentOwner: 'bob', hrefs: { profile: '/me' } })).toBe('/bob')
+    expect(href({ owners: [{ name: 'alice', kind: 'user', href: '/u/alice' }] })).toBe('/u/alice')
+  })
+
+  it('leaves the arrow off narrow screens, where the drawer lists the owners', async () => {
+    const w = make({ currentOwner: 'studio', repo: 'castle' })
+    const wideOnly = w.find('[data-explore]').classes().at(-1)!
+    expect(w.find('[data-switcher]').classes()).toContain(wideOnly)
+    expect(w.find('a[data-owner]').classes()).not.toContain(wideOnly)
+    await trigger(w, 'Open navigation').trigger('click')
+    const hrefs = w.findAll('nav[aria-label="Main"] a').map((a) => a.attributes('href'))
+    expect(hrefs).toEqual(expect.arrayContaining(['/alice', '/studio', '/modding-club']))
+  })
+
   it('builds owner items without organizations', () => {
     const items = ownerItems([{ name: 'alice', kind: 'user' }], 'alice', '/n')
     expect(items.some((i) => i.id === 'h-orgs')).toBe(false)
