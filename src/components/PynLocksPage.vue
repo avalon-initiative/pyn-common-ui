@@ -86,6 +86,8 @@ const held = computed(
     props.locks.filter((l) => mine(l) && lockRowState(l, props.me, at.value) !== 'stale').length,
 )
 const STATE_LABELS = { mine: 'Yours', locked: 'Locked', expiring: 'Expiring', stale: 'Stale' }
+const leaseText = (l: LockListItem) =>
+  state(l) === 'stale' ? 'expired' : formatLease(l.expires_at, at.value)
 
 const EMPTY: Record<LockView, [string, string]> = {
   all: ['No locks held', 'Locks appear here while someone has an exclusive file checked out.'],
@@ -172,7 +174,7 @@ function confirm(lock: LockListItem, reason: string) {
         </button>
       </div>
       <div :class="styles.box">
-        <table :class="styles.table">
+        <table :class="styles.table" :data-repo="showRepo || undefined">
           <thead>
             <tr>
               <th v-if="bulk" scope="col" :class="styles.selectCol">
@@ -191,7 +193,7 @@ function confirm(lock: LockListItem, reason: string) {
               <th scope="col" :class="styles.holder">Holder</th>
               <th scope="col" :class="styles.modeCol">Mode</th>
               <th scope="col" :class="styles.takenCol">Taken</th>
-              <th scope="col">Expires</th>
+              <th scope="col" :class="styles.leaseCol">Expires</th>
               <th scope="col" :class="styles.actions">
                 <span :class="styles.hidden">Actions</span>
               </th>
@@ -222,6 +224,12 @@ function confirm(lock: LockListItem, reason: string) {
                     ><template v-if="mine(l)">You</template
                     ><PynPerson v-else :name="l.owner!" :identity="l.identity" :avatar="false"
                   /></span>
+                  <span v-if="l.expires_at" :class="styles.underLease"
+                    ><span :class="[styles.state, styles[state(l)]]"
+                      >{{ STATE_LABELS[state(l)] }}
+                      <span :class="styles.lease">{{ leaseText(l) }}</span></span
+                    ></span
+                  >
                   <span v-if="l.repo" :class="styles.underRepo"
                     ><a v-if="l.repoHref" :href="l.repoHref" :class="styles.repo">{{ l.repo }}</a
                     ><template v-else>{{ l.repo }}</template></span
@@ -244,12 +252,13 @@ function confirm(lock: LockListItem, reason: string) {
                 >
                   {{ l.acquired_at ? formatAgo(l.acquired_at, at) : '' }}
                 </td>
-                <td :title="l.expires_at ? formatDateTime(l.expires_at) : undefined">
+                <td
+                  :class="styles.leaseCol"
+                  :title="l.expires_at ? formatDateTime(l.expires_at) : undefined"
+                >
                   <span :class="[styles.state, styles[state(l)]]" data-lease
                     >{{ STATE_LABELS[state(l)] }}
-                    <span v-if="l.expires_at" :class="styles.lease">{{
-                      state(l) === 'stale' ? 'expired' : formatLease(l.expires_at, at)
-                    }}</span></span
+                    <span v-if="l.expires_at" :class="styles.lease">{{ leaseText(l) }}</span></span
                   >
                 </td>
                 <td :class="styles.actions">

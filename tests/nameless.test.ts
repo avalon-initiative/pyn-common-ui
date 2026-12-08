@@ -56,7 +56,7 @@ describe('locks without a holder', () => {
     expect(w.findComponent(PynPerson).exists()).toBe(false)
     const holders = w.findAll('tbody td').filter((td) => td.classes().some((c) => /holder/.test(c)))
     expect(holders.map((h) => h.text())).toEqual(['Locked', 'Locked', 'Locked', 'Locked'])
-    expect(w.findAll('tbody tr').map((r) => r.find('td').text())).toEqual(
+    expect(w.findAll('tbody tr').map((r) => r.find('td > span').text())).toEqual(
       locksPageLocks.map((l) => l.path),
     )
     expect(w.findAll('button').some((b) => b.text() === 'Release')).toBe(false)
