@@ -189,4 +189,16 @@ describe('bulk release', () => {
     expect(under.text()).toBe('o/n')
     expect(under.find('a').attributes('href')).toBe('/o/n')
   })
+
+  it('repeats the lease under the path for the narrowest rows', () => {
+    const rows = make().findAll('tbody tr')
+    for (const r of rows) {
+      expect(r.find('[class*=underLease]').text()).toBe(r.find('[data-lease]').text())
+    }
+  })
+
+  it('marks a table with repositories, which drops other columns first', () => {
+    expect(make({ locks: personal }).find('table').attributes('data-repo')).toBeDefined()
+    expect(make().find('table').attributes('data-repo')).toBeUndefined()
+  })
 })
