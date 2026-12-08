@@ -119,7 +119,13 @@
   overflow-wrap: anywhere;
 }
 
-.none {
+.status {
   @include m.muted;
+  margin: 0;
   padding: var(--pyn-space-2);
+  overflow-wrap: anywhere;
+}
+
+.announce {
+  @include m.visually-hidden;
 }

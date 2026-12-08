@@ -111,11 +111,8 @@ export function treeRows(entries: TreeEntry[], expanded: string[]): TreeRow[] {
   return rows
 }
 
-/** Files whose path contains the query, case-insensitively, in the given order. */
-export function matchFiles(entries: TreeEntry[], query: string, limit = 50): TreeEntry[] {
+/** Paths containing the query, case-insensitively, in the given order. */
+export function matchPaths(paths: string[], query: string): string[] {
   const q = query.trim().toLowerCase()
-  if (!q) return []
-  return entries
-    .filter((e) => e.kind === 'file' && e.path.toLowerCase().includes(q))
-    .slice(0, limit)
+  return q ? paths.filter((p) => p.toLowerCase().includes(q)) : []
 }

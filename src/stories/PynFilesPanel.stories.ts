@@ -40,3 +40,18 @@ export const OnATag: Story = {
 export const AtACommit: Story = {
   args: { ...WithTags.args, branch: viewedCommit, currentKind: 'commit' },
 }
+
+async function type({ canvasElement }: { canvasElement: HTMLElement }) {
+  const input = canvasElement.querySelector<HTMLInputElement>('input[aria-label="Go to file"]')!
+  input.value = 'count'
+  input.dispatchEvent(new Event('input'))
+}
+export const SearchingEveryFile: Story = {
+  args: { files: ['Source/useCount.ts', 'Tools/build/count-assets.py'] },
+  play: type,
+}
+export const SearchLoading: Story = { args: { filesLoading: true }, play: type }
+export const SearchFailed: Story = {
+  args: { filesError: 'The file list could not be loaded.' },
+  play: type,
+}
