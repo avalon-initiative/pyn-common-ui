@@ -245,17 +245,22 @@ export function parseLockLimit(text: string | number | null): number | null {
 export type RepoListType = 'all' | 'public' | 'private'
 export type RepoListSort = 'updated' | 'name'
 
+/** What "Find a repository" matches: owner/name, or the name alone, then the description. */
+export const repoSearchText = (r: RepoListItem, hideOwner?: boolean) =>
+  `${hideOwner ? r.name : repoSlug(r)} ${r.description ?? ''}`.toLowerCase()
+
 /** Filters by name or description and type, then orders by last change (newest first) or name. */
 export function arrangeRepos<T extends RepoListItem>(
   repos: T[],
   query: string,
   type: RepoListType,
   sort: RepoListSort,
+  hideOwner?: boolean,
 ): T[] {
   const q = query.trim().toLowerCase()
   const when = (r: T) => Date.parse(r.updated_at ?? r.created_at) || 0
   return repos
     .filter((r) => type === 'all' || r.visibility === type)
-    .filter((r) => !q || `${repoSlug(r)} ${r.description ?? ''}`.toLowerCase().includes(q))
+    .filter((r) => !q || repoSearchText(r, hideOwner).includes(q))
     .sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : when(b) - when(a)))
 }

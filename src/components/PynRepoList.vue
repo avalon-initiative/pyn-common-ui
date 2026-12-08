@@ -4,7 +4,7 @@ import PynFilterList from './PynFilterList.vue'
 import PynLoadMore from './PynLoadMore.vue'
 import PynRepoRow from './PynRepoRow.vue'
 import styles from '../styles/PynRepoList.module.scss'
-import { arrangeRepos, repoSlug } from '../state/repo.state'
+import { arrangeRepos, repoSearchText, repoSlug } from '../state/repo.state'
 import type { RepoListSort, RepoListType } from '../state/repo.state'
 import type { RepoListItem } from '../types/repo.types'
 
@@ -26,6 +26,8 @@ const props = withDefaults(
     hasMore?: boolean
     /** Disables Load more while the next page loads. */
     busy?: boolean
+    /** For one owner's repositories: rows show the name alone and the filter matches name and description. */
+    hideOwner?: boolean
   }>(),
   { pageSize: 30 },
 )
@@ -38,9 +40,14 @@ const page = ref(1)
 
 const shown = computed(() => {
   const q = query.value.trim().toLowerCase()
-  return q ? props.repos.filter((r) => repoSlug(r).toLowerCase().includes(q)) : props.repos
+  if (!q) return props.repos
+  return props.repos.filter((r) =>
+    (props.hideOwner ? repoSearchText(r, true) : repoSlug(r).toLowerCase()).includes(q),
+  )
 })
-const arranged = computed(() => arrangeRepos(props.repos, query.value, type.value, sort.value))
+const arranged = computed(() =>
+  arrangeRepos(props.repos, query.value, type.value, sort.value, props.hideOwner),
+)
 const paged = computed(() =>
   arranged.value.slice((page.value - 1) * props.pageSize, page.value * props.pageSize),
 )
@@ -97,7 +104,13 @@ function control(id: string, value: string) {
   >
     <template v-if="$slots.actions" #actions><slot name="actions" /></template>
     <template v-if="$slots.empty && !repos.length" #empty><slot name="empty" /></template>
-    <PynRepoRow v-for="repo in paged" :key="repoSlug(repo)" :repo="repo" :now="now" />
+    <PynRepoRow
+      v-for="repo in paged"
+      :key="repoSlug(repo)"
+      :repo="repo"
+      :now="now"
+      :hide-owner="hideOwner"
+    />
   </PynFilterList>
   <div v-else-if="repos.length" :class="styles.wrap">
     <input
@@ -109,7 +122,13 @@ function control(id: string, value: string) {
       aria-label="Find a repository"
     />
     <ul v-if="shown.length" :class="styles.list">
-      <PynRepoRow v-for="repo in shown" :key="repoSlug(repo)" :repo="repo" :now="now" />
+      <PynRepoRow
+        v-for="repo in shown"
+        :key="repoSlug(repo)"
+        :repo="repo"
+        :now="now"
+        :hide-owner="hideOwner"
+      />
     </ul>
     <p v-else :class="styles.empty" data-no-match>No repositories match.</p>
     <PynLoadMore v-if="hasMore" :busy="busy" @more="emit('more')" />

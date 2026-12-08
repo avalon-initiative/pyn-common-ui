@@ -83,6 +83,7 @@ const overview = computed(() => !props.current)
               <slot name="repositories">
                 <PynRepoList
                   boxed
+                  hide-owner
                   :repos="repos ?? []"
                   :total="repositoryCount"
                   :now="now"

@@ -83,6 +83,14 @@ export const BoxedPaged: Story = {
   render: boxedRender,
 }
 export const BoxedEmpty: Story = { args: { boxed: true, repos: [] }, render: boxedRender }
+/** One owner's repositories: names alone, and the filter ignores the owner. */
+export const BoxedHideOwner: Story = {
+  args: { boxed: true, hideOwner: true, repos: rows, now },
+  render: boxedRender,
+}
+export const FilterableHideOwner: Story = {
+  args: { repos: rows, filterable: true, hideOwner: true, now },
+}
 
 const icon =
   'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="%23c84"/></svg>'

@@ -2774,6 +2774,7 @@ describe('PynTeamDetail', () => {
     expect(w.findAll('[data-member] strong').map((m) => m.text())).toEqual(['bob', 'carol'])
     const links = w.findAll('[data-repos] a').map((a) => a.attributes('href'))
     expect(links).toEqual(['/studio/game', '/studio/assets'])
+    expect(w.findAll('[data-repos] a').map((a) => a.text())).toEqual(['game', 'assets'])
     expect(w.findAll('[data-role]').map((e) => e.text())).toEqual(['writer', 'maintainer'])
   })
 

@@ -295,6 +295,54 @@ describe('PynRepoList boxed', () => {
   })
 })
 
+describe('hideOwner', () => {
+  const names = (w: ReturnType<typeof mount>) =>
+    w
+      .findAll('a')
+      .map((a) => a.text())
+      .filter((t) => /maps|notes|textures|castle-quest|lock-etiquette/.test(t))
+  const own = ['maps', 'textures', 'notes']
+
+  it('shows the name alone on a row and keeps the link', () => {
+    const a = mount(PynRepoRow, { props: { repo: repos[0], hideOwner: true } }).find('a')
+    expect(a.text()).toBe('maps')
+    expect(a.attributes('href')).toBe('/alice/maps')
+    expect(
+      mount(PynRepoRow, { props: { repo: repos[0] } })
+        .find('a')
+        .text(),
+    ).toBe('alice/maps')
+  })
+
+  it.each([
+    ['boxed', { boxed: true }],
+    ['filterable', { filterable: true }],
+  ])('leaves the owner out of the %s filter', async (_, props) => {
+    const w = mount(PynRepoList, { props: { ...props, repos, hideOwner: true } })
+    const search = w.find('input[type=search]')
+    await search.setValue('alice')
+    expect(w.find('[data-no-match]').exists()).toBe(true)
+    await search.setValue('MAPS')
+    expect(names(w)).toEqual(['maps'])
+    await search.setValue('exclusive')
+    expect(names(w)).toEqual(['textures'])
+    await w.setProps({ hideOwner: false })
+    await search.setValue('alice/maps')
+    expect(names(w)).toEqual(['alice/maps'])
+  })
+
+  it('is set by the organization home and the own list of a profile', () => {
+    expect(names(mount(PynOrgHome, { props: { repos } }))).toEqual(own)
+    for (const current of [undefined, 'repositories'] as const)
+      expect(names(mount(PynProfileLayout, { props: { repos, current } }))).toEqual(own)
+  })
+
+  it('is not set on the Stars tab', () => {
+    const w = mount(PynProfileLayout, { props: { current: 'stars', starredRepos: starred } })
+    expect(names(w).sort()).toEqual(['bob/lock-etiquette', 'studio/castle-quest'])
+  })
+})
+
 describe('PynOrgHome', () => {
   it('shows the README, pinned placeholder, repositories and the People rail without an invite', () => {
     const w = mount(PynOrgHome, {

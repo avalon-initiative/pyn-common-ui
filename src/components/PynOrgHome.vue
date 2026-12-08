@@ -49,6 +49,7 @@ const shownPeople = computed(() => (props.people ?? []).slice(0, props.maxPeople
         <slot name="repositories">
           <PynRepoList
             boxed
+            hide-owner
             :repos="repos ?? []"
             :total="repositoryCount"
             :now="now"
