@@ -1,5 +1,12 @@
 @use 'mixins' as m;
 
+// Columns drop by the table box's width, which the side navigations make much narrower than the window.
+@mixin within($max) {
+  @container (max-width: #{$max}) {
+    @content;
+  }
+}
+
 .page {
   min-width: 0;
 }
@@ -7,17 +14,15 @@
 .box {
   @include m.flat-box;
   position: relative;
+  container-type: inline-size;
   overflow-x: auto;
   margin-top: var(--pyn-space-4);
 }
 
 .table {
   @include m.data-table;
-  min-width: 46rem;
 
-  @include m.narrow {
-    min-width: 0;
-
+  @include within(40rem) {
     th,
     td {
       padding-inline: var(--pyn-space-2);
@@ -46,10 +51,14 @@
 }
 
 .pathCell {
-  min-width: 12rem;
+  min-width: 10rem;
 
-  @include m.narrow {
+  @include within(40rem) {
     min-width: 7rem;
+  }
+
+  @include within(24rem) {
+    min-width: 4rem;
   }
 }
 
@@ -77,11 +86,19 @@
 }
 
 .holder {
-  white-space: nowrap;
-
-  @include m.narrow {
+  @include within(40rem) {
     display: none;
   }
+}
+
+// Floors that keep names and repositories from breaking into a few letters a line.
+.holder > span:not(.nameless) {
+  min-width: 6rem;
+}
+
+.repoCol > .repo {
+  display: inline-block;
+  min-width: 6rem;
 }
 
 .under {
@@ -90,7 +107,7 @@
   color: var(--pyn-text-muted);
   font-size: var(--pyn-text-xs);
 
-  @include m.narrow {
+  @include within(40rem) {
     display: block;
   }
 }
@@ -99,9 +116,25 @@
   display: none;
   margin-top: var(--pyn-space-half);
   font-size: var(--pyn-text-xs);
+  overflow-wrap: anywhere;
 
-  @include m.narrow {
+  @include within(55rem) {
     display: block;
+  }
+}
+
+.underLease {
+  display: none;
+  margin-top: var(--pyn-space-1);
+
+  @include within(24rem) {
+    display: block;
+  }
+}
+
+.leaseCol {
+  @include within(24rem) {
+    display: none;
   }
 }
 
@@ -118,12 +151,20 @@
   @include m.accent-link;
 }
 
-.repoCol,
+.repoCol {
+  color: var(--pyn-text-muted);
+  overflow-wrap: anywhere;
+
+  @include within(55rem) {
+    display: none;
+  }
+}
+
 .takenCol {
   white-space: nowrap;
   color: var(--pyn-text-muted);
 
-  @include m.narrow {
+  @include within(55rem) {
     display: none;
   }
 }
@@ -131,7 +172,7 @@
 .modeCol {
   white-space: nowrap;
 
-  @include m.narrow {
+  @include within(55rem) {
     display: none;
   }
 }
@@ -170,10 +211,28 @@
   font-weight: 400;
 }
 
+.underLease .state {
+  flex-wrap: wrap;
+  gap: 0 var(--pyn-space-1);
+  white-space: normal;
+}
+
+// A repository column takes the place of Mode and Taken.
+.table[data-repo] .modeCol,
+.table[data-repo] .takenCol {
+  @include within(64rem) {
+    display: none;
+  }
+}
+
 .actions {
   width: 1%;
   white-space: nowrap;
   text-align: right;
+
+  @include within(24rem) {
+    white-space: normal;
+  }
 }
 
 .danger {
@@ -186,7 +245,7 @@
 
 .actions .danger,
 .actions .quiet {
-  @include m.narrow {
+  @include within(40rem) {
     padding-inline: var(--pyn-space-2);
     font-size: var(--pyn-text-sm);
   }
@@ -241,6 +300,10 @@
 
 .actions .quiet + .quiet {
   margin-left: var(--pyn-space-2);
+
+  @include within(24rem) {
+    margin: var(--pyn-space-1) 0 0;
+  }
 }
 
 .usage {

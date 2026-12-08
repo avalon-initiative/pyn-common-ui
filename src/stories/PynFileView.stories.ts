@@ -30,6 +30,14 @@ export const WithPolicyNote: Story = {
     note: 'Exclusive: matches rule "**/*.umap"',
   },
 }
+export const OwnLock: Story = {
+  args: {
+    path: lockedEntry.path,
+    entry: { ...lockedEntry, lock: { ...lockedEntry.lock!, owner: 'jamie' } },
+    body: { kind: 'binary' },
+    releasable: true,
+  },
+}
 export const LinkedLines: Story = { args: { lines: { start: 2, end: 4 } } }
 export const Markdown: Story = {
   args: { path: 'Source/Notes.md', body: { kind: 'markdown', text: readmeText } },

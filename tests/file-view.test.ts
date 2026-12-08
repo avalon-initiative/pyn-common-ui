@@ -157,3 +157,37 @@ describe('PynFileView layout', () => {
     ).toBe(false)
   })
 })
+
+describe('releasing your own lock', () => {
+  const mine = { ...lockedEntry, lock: { ...lockedEntry.lock!, owner: 'jamie' } }
+  const release = (w: ReturnType<typeof mount>) =>
+    w.findAll('button').find((b) => b.text() === 'Release')
+
+  it('offers Release for a held lock and emits it', async () => {
+    const bar = make(PynFileBar, {
+      props: { ...repo, entry: mine, me: 'jamie', now, releasable: true },
+    })
+    await release(bar)!.trigger('click')
+    expect(bar.emitted('release')).toHaveLength(1)
+
+    const view = make(PynFileView, {
+      props: { ...repo, path: mine.path, entry: mine, me: 'jamie', now, releasable: true },
+    })
+    await release(view)!.trigger('click')
+    expect(view.emitted('release')).toHaveLength(1)
+  })
+
+  it.each([
+    ['without the prop', { releasable: false }],
+    ['for another holder', { me: 'alice' }],
+    ['signed out', { me: undefined }],
+    ['after the lease ran out', { now: new Date('2100-01-01T00:00:00Z') }],
+    ['on a shared file', { entry: { ...mine, mode: 'shared' as const } }],
+    ['with no lock', { entry: { ...mine, lock: null } }],
+  ])('hides Release %s', (_, props) => {
+    const w = make(PynFileBar, {
+      props: { ...repo, entry: mine, me: 'jamie', now, releasable: true, ...props },
+    })
+    expect(release(w)).toBeUndefined()
+  })
+})
