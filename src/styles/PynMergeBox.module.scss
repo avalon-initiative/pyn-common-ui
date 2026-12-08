@@ -99,6 +99,16 @@
     border-radius: 0 var(--pyn-radius) var(--pyn-radius) 0;
     cursor: pointer;
 
+    &:hover:not(:disabled) {
+      background: var(--pyn-success-fill);
+      filter: brightness(1.1);
+    }
+
+    // Matches the disabled merge button beside it.
+    &:disabled {
+      cursor: progress;
+    }
+
     @include m.focus-ring;
   }
 }

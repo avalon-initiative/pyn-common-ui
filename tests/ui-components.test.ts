@@ -417,6 +417,18 @@ describe('PynMenu', () => {
     expect(w.emitted('select')?.[0]).toEqual(['dark'])
     expect(w.find('[role=menu]').exists()).toBe(false)
   })
+
+  it('closes and stays closed while disabled', async () => {
+    const w = mount(PynMenu, {
+      props: { label: 'Theme', items: [{ id: 'dark', label: 'Dark' }] },
+    })
+    await w.find('button').trigger('click')
+    await w.setProps({ disabled: true })
+    expect(w.find('[role=menu]').exists()).toBe(false)
+    expect(w.find('button').attributes('disabled')).toBeDefined()
+    await w.find('button').trigger('click')
+    expect(w.find('[role=menu]').exists()).toBe(false)
+  })
 })
 
 describe('PynSearch', () => {
@@ -3254,6 +3266,13 @@ describe('PynKeys', () => {
       last_used_at: null,
     },
   ]
+
+  it('says keys verify signed commits and do not sign in', () => {
+    const text = mount(PynKeys, { props: { keys: [] } }).text()
+    expect(text).toContain('shows as Verified')
+    expect(text).toContain('SSH sign-in is not supported yet')
+    expect(text).not.toContain('sign you in')
+  })
 
   it('lists keys with their fingerprint and whether they were used', () => {
     const w = mount(PynKeys, { props: { keys } })

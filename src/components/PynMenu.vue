@@ -13,6 +13,7 @@ const props = defineProps<{
   fixed?: boolean
   /** Checked items toggle independently (`menuitemcheckbox`) and the menu stays open on a pick. */
   multi?: boolean
+  disabled?: boolean
 }>()
 const emit = defineEmits<{ select: [id: string] }>()
 
@@ -80,6 +81,12 @@ watch(open, (o) => {
   document.addEventListener('keydown', escape)
 })
 onBeforeUnmount(stop)
+watch(
+  () => props.disabled,
+  (d) => {
+    if (d) open.value = false
+  },
+)
 
 function onTriggerKey(e: KeyboardEvent) {
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
@@ -117,6 +124,7 @@ function choose(id: string) {
       :aria-label="label"
       aria-haspopup="menu"
       :aria-expanded="open"
+      :disabled="disabled"
       @click="open ? close(false) : show()"
       @keydown="onTriggerKey"
     >

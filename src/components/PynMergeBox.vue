@@ -122,6 +122,7 @@ const threads = computed(() => props.pull.threads)
             :items="menu"
             align="end"
             fixed
+            :disabled="blocked || busy"
             @select="method = $event as PullMergeMethod"
           >
             <PynIcon name="chevron" />
