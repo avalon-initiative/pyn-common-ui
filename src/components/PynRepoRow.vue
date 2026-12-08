@@ -6,10 +6,15 @@ import styles from '../styles/PynRepoRow.module.scss'
 import { formatAgo } from '../utils/ago'
 import { formatDate } from '../utils/datetime'
 import { languageColor } from '../utils/languages'
-import { repoIconSrc, repoPath } from '../state/repo.state'
+import { repoIconSrc, repoPath, repoSlug } from '../state/repo.state'
 import type { RepoListItem } from '../types/repo.types'
 
-const props = defineProps<{ repo: RepoListItem; now?: Date }>()
+const props = defineProps<{
+  repo: RepoListItem
+  now?: Date
+  /** Shows the name alone, for a list of one owner's repositories. */
+  hideOwner?: boolean
+}>()
 const icon = computed(() => repoIconSrc(props.repo.icon_url, props.repo.owner_avatar_url))
 </script>
 
@@ -24,7 +29,9 @@ const icon = computed(() => repoIconSrc(props.repo.icon_url, props.repo.owner_av
         :class="styles.icon"
         data-repo-icon
       />
-      <a :href="repoPath(repo)" :class="styles.link"> {{ repo.owner }}/{{ repo.name }} </a>
+      <a :href="repoPath(repo)" :class="styles.link">
+        {{ hideOwner ? repo.name : repoSlug(repo) }}
+      </a>
       <span :class="styles.pill" data-visibility>{{ repo.visibility }}</span>
       <span v-if="repo.role" :class="styles.pill" data-role>{{ repo.role }}</span>
       <span v-if="$slots.actions" :class="styles.actions" data-actions

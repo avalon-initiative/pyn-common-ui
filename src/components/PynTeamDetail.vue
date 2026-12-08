@@ -163,7 +163,7 @@ function removeChosen() {
         <ul v-if="team.repos.length" :class="styles.list" data-repos>
           <li v-for="r in team.repos" :key="r.repo" :class="styles.item">
             <a :href="repoPath(splitRepo(r.repo))" :class="styles.link">
-              <PynIcon name="repo" />{{ r.repo }}
+              <PynIcon name="repo" />{{ splitRepo(r.repo).name }}
             </a>
             <span :class="styles.pill" data-role>{{ r.role }}</span>
           </li>
