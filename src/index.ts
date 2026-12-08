@@ -249,6 +249,7 @@ export type {
   ExternalProvider,
   RegisterForm,
   RegistrationMode,
+  SignUpProtections,
   SetupForm,
   SetupStatus,
   SignInForm,

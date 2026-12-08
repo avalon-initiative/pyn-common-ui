@@ -4,15 +4,13 @@ import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynViewNotice from './PynViewNotice.vue'
 import styles from '../styles/PynRegistrationMode.module.scss'
 import { REGISTRATION_MODE_HELP, REGISTRATION_MODE_NAMES } from '../state/registration.state'
-import type { RegistrationMode } from '../types/auth.types'
+import type { RegistrationMode, SignUpProtections } from '../types/auth.types'
 
 const props = defineProps<{
   /** The mode in force. */
   registration: RegistrationMode
-  /** As the server reports it; only meaningful while `registration` is `open`. */
-  emailVerification?: boolean
-  /** As the server reports it; only meaningful while `registration` is `open`. */
-  approval?: boolean
+  /** The configured values, whatever the mode; leave unset when they are not known. */
+  protections?: SignUpProtections
   busy?: boolean
   /** Disables the change. */
   readonly?: boolean
@@ -29,10 +27,19 @@ watch(
 )
 
 const open = computed(() => props.registration === 'open')
-const unprotected = computed(() => open.value && !props.emailVerification && !props.approval)
+const off = computed(
+  () => !!props.protections && !props.protections.email_verification && !props.protections.approval,
+)
+const rows = computed(() => {
+  if (!props.protections) return []
+  const onOff = (on: boolean) => (on ? 'On' : 'Off')
+  return [
+    { name: 'Email verification', value: onOff(props.protections.email_verification) },
+    { name: 'Administrator approval', value: onOff(props.protections.approval) },
+  ]
+})
 const locked = computed(() => props.busy || props.readonly)
 const changed = computed(() => chosen.value !== props.registration)
-const onOff = (on?: boolean) => (on ? 'On' : 'Off')
 
 function submit() {
   if (!changed.value || locked.value) return
@@ -55,20 +62,22 @@ function confirm() {
       Who can create an account. This is separate from whether the server is public or private.
     </p>
 
-    <PynViewNotice v-if="unprotected" tone="warning" title="Sign-up is unprotected">
+    <PynViewNotice v-if="open && off" tone="warning" title="Sign-up is unprotected">
       Registration is open with neither email verification nor approval, so anyone can create an
       account and use it at once.
     </PynViewNotice>
 
-    <dl v-if="open" :class="styles.protections" data-protections>
-      <dt>Email verification</dt>
-      <dd>{{ onOff(emailVerification) }}</dd>
-      <dt>Administrator approval</dt>
-      <dd>{{ onOff(approval) }}</dd>
-    </dl>
+    <template v-if="protections">
+      <dl :class="styles.protections" data-protections>
+        <template v-for="row in rows" :key="row.name">
+          <dt>{{ row.name }}</dt>
+          <dd>{{ row.value }}</dd>
+        </template>
+      </dl>
+      <p v-if="!open" :class="styles.note">These apply once registration is open.</p>
+    </template>
     <p v-else :class="styles.note" data-protections-unknown>
-      Email verification and approval apply to open registration, and are shown here while it is
-      open.
+      Whether email verification and administrator approval are on is not available.
     </p>
 
     <form :class="styles.form" @submit.prevent="submit">
@@ -104,8 +113,22 @@ function confirm() {
       @confirm="confirm"
     >
       <p :class="styles.effect">
-        Anyone who can reach the server will be able to create an account. Unless email verification
-        or administrator approval is on, new accounts work at once.
+        Anyone who can reach the server will be able to create an account.
+      </p>
+      <template v-if="protections">
+        <dl :class="styles.protections">
+          <template v-for="row in rows" :key="row.name">
+            <dt>{{ row.name }}</dt>
+            <dd>{{ row.value }}</dd>
+          </template>
+        </dl>
+        <p v-if="off" :class="styles.effect">
+          <strong>With both off, new accounts work at once.</strong>
+        </p>
+      </template>
+      <p v-else :class="styles.effect">
+        Whether email verification or administrator approval is on is not available. With both off,
+        new accounts work at once.
       </p>
     </PynConfirmDialog>
   </section>

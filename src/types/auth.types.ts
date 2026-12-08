@@ -3,6 +3,11 @@ export type BlockedStatus = 'pending_verification' | 'pending_approval' | 'accou
 
 export type AccountStatus = 'pending_verification' | 'pending_approval' | 'active' | 'disabled'
 export type RegistrationMode = 'open' | 'invite' | 'closed'
+/** What open sign-up requires, as the server's `RegistrationInfo` names it. */
+export interface SignUpProtections {
+  email_verification: boolean
+  approval: boolean
+}
 export type VerifyOutcome = 'verifying' | 'verified' | 'invalid'
 
 /** The sign-in page's two forms. */

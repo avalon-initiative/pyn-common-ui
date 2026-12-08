@@ -9,6 +9,7 @@ const make = (registration: RegistrationMode, props = {}) =>
     global: { stubs: { teleport: true } },
   })
 type Wrapper = ReturnType<typeof make>
+const none = { email_verification: false, approval: false }
 
 const pick = (w: Wrapper, mode: RegistrationMode) => w.find(`input[value="${mode}"]`).setValue()
 const save = 'button[type="submit"]'
@@ -16,22 +17,49 @@ const warned = (w: Wrapper) => w.text().includes('Sign-up is unprotected')
 
 describe('PynRegistrationMode', () => {
   it('warns only when open with neither protection', async () => {
-    const w = make('open', { emailVerification: false, approval: false })
+    const w = make('open', { protections: none })
     expect(warned(w)).toBe(true)
-    await w.setProps({ approval: true })
+    await w.setProps({ protections: { email_verification: false, approval: true } })
     expect(warned(w)).toBe(false)
-    await w.setProps({ approval: false, emailVerification: true })
+    await w.setProps({ protections: { email_verification: true, approval: false } })
     expect(warned(w)).toBe(false)
+  })
+
+  it.each(['open', 'invite', 'closed'] as const)('shows the protections while %s', (mode) => {
+    const w = make(mode, { protections: { email_verification: true, approval: false } })
     expect(w.find('[data-protections]').text()).toBe(
       'Email verificationOnAdministrator approvalOff',
     )
+    expect(w.text().includes('apply once registration is open')).toBe(mode !== 'open')
   })
 
-  it('does not report the protections as off while registration is not open', () => {
-    const w = make('invite', { emailVerification: false, approval: false })
+  it.each(['open', 'invite'] as const)('claims nothing when unknown while %s', async (mode) => {
+    const w = make(mode)
     expect(warned(w)).toBe(false)
-    expect(w.find('[data-protections]').exists()).toBe(false)
+    expect(w.find('dl').exists()).toBe(false)
     expect(w.find('[data-protections-unknown]').exists()).toBe(true)
+  })
+
+  it('shows the protections before opening registration', async () => {
+    const w = make('closed', { protections: none })
+    expect(warned(w)).toBe(false)
+    await pick(w, 'open')
+    await w.find('form').trigger('submit')
+    const dialog = w.find('[role="dialog"]')
+    expect(dialog.find('dl').text()).toBe('Email verificationOffAdministrator approvalOff')
+    expect(dialog.text()).toContain('With both off')
+    await w.setProps({ protections: { email_verification: false, approval: true } })
+    expect(dialog.find('dl').text()).toContain('Administrator approvalOn')
+    expect(dialog.text()).not.toContain('With both off')
+  })
+
+  it('says in the confirmation that unknown protections are not available', async () => {
+    const w = make('closed')
+    await pick(w, 'open')
+    await w.find('form').trigger('submit')
+    const dialog = w.find('[role="dialog"]')
+    expect(dialog.find('dl').exists()).toBe(false)
+    expect(dialog.text()).toContain('is not available')
   })
 
   it('emits a narrower mode directly', async () => {
