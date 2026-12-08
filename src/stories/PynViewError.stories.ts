@@ -21,3 +21,16 @@ export const Dismissible: StoryObj<typeof PynViewError> = {
       '<PynViewError dismissible>The passkey could not be verified. Try again, or use another passkey.</PynViewError>',
   }),
 }
+
+export const CentredContainer: StoryObj<typeof PynViewError> = {
+  render: () => ({
+    components: { PynViewError },
+    template: `
+      <div style="text-align: center; max-width: 22rem">
+        <PynViewError>Could not load the collaborators.</PynViewError>
+        <PynViewError dismissible persistent>
+          Could not load the collaborators because the server did not answer in time. Check the connection and try again.
+        </PynViewError>
+      </div>`,
+  }),
+}

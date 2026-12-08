@@ -99,9 +99,7 @@
 
 .error {
   @include m.error;
-  margin: 0;
-  padding: var(--pyn-space-6) var(--pyn-space-4);
-  text-align: center;
+  margin: var(--pyn-space-3);
 }
 
 .footer {

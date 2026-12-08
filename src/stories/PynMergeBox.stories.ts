@@ -65,3 +65,4 @@ export const ReviewRequired: Story = { args: { pull: reviewedPull } }
 export const ChangesRequested: Story = {
   args: { pull: { ...reviewedPull, reviews: changesRequestedStatus } },
 }
+export const MergeFailed: Story = { args: { error: 'The branch moved. Reload and merge again.' } }

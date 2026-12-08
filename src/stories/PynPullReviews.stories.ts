@@ -26,3 +26,4 @@ export const DismissFailed: Story = {
     error: 'Only repository administrators can dismiss reviews.',
   },
 }
+export const SubmitFailed: Story = { args: { error: 'Could not save the review.' } }

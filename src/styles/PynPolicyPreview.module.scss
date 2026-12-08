@@ -45,8 +45,12 @@
   @include m.error;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--pyn-space-3);
+
+  .button {
+    margin-block: calc(-1 * var(--pyn-space-1));
+  }
 }
 
 .counts {

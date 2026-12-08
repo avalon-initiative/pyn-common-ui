@@ -237,11 +237,12 @@ $icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
   border: 1px solid color-mix(in srgb, var(--pyn-danger) 40%, transparent);
   border-radius: var(--pyn-radius);
   font-size: var(--pyn-text-base);
+  text-align: start;
 
   &::before {
     @include icon($icon-alert);
     position: absolute;
-    top: var(--pyn-space-3);
+    top: calc(var(--pyn-space-3) + var(--pyn-space-half));
     left: var(--pyn-space-4);
     color: var(--pyn-danger);
     font-size: 1rem;
@@ -272,6 +273,7 @@ $icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
   border-radius: var(--pyn-radius);
   font-size: var(--pyn-text-base);
   line-height: var(--pyn-leading-body);
+  text-align: start;
 }
 
 // $role is accent, success, attention or danger.
