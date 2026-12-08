@@ -6,6 +6,7 @@ import PynSignatureBadge from './PynSignatureBadge.vue'
 import styles from '../styles/PynLatestChange.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { formatAgo } from '../utils/ago'
+import { shortHash, showsRevision } from '../state/history.state'
 import type { Revision } from '../types/repo.types'
 
 defineProps<{
@@ -33,7 +34,12 @@ defineProps<{
     /></span>
     <span :class="styles.message">{{ change.message || '(no message)' }}</span>
     <PynSignatureBadge :verification="change.verification" />
-    <span :class="styles.rev" :title="`Revision ${change.id}`">r{{ change.id }}</span>
+    <code v-if="change.commit" :class="styles.rev" :title="change.commit">{{
+      shortHash(change.commit)
+    }}</code>
+    <span v-if="showsRevision(change)" :class="styles.rev" :title="`Revision ${change.id}`"
+      >r{{ change.id }}</span
+    >
     <time
       :class="styles.time"
       :datetime="change.created_at"

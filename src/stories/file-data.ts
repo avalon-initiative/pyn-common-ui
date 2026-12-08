@@ -52,6 +52,8 @@ export const fileEntry: TreeEntry = {
     author: 'jamie',
     message: 'Add counter',
     created_at: at,
+    commit: '3f9a1c07be'.padEnd(64, '0'),
+    mode: 'shared',
   },
 }
 
@@ -60,6 +62,7 @@ export const lockedEntry: TreeEntry = {
   name: 'Level01.umap',
   path: 'Content/Level01.umap',
   mode: 'exclusive',
+  last_change: { ...fileEntry.last_change!, path: 'Content/Level01.umap', mode: 'exclusive' },
   lock: lock('Content/Level01.umap', 'bob', 90),
 }
 

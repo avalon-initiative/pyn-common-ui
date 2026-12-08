@@ -26,12 +26,22 @@ export const lock = (path: string, owner: string, minutesLeft: number): LockInfo
 /** A lock as an outsider to a public repository sees it: no holder and no lease. */
 export const outsiderLock = (path: string): LockInfo => ({ path })
 
-const change = (id: number, path: string, author: string, message: string, hours: number) => ({
+const change = (
+  id: number,
+  path: string,
+  author: string,
+  message: string,
+  hours: number,
+  hash: string,
+  mode: 'shared' | 'exclusive' = 'shared',
+) => ({
   id,
   path,
   author,
   message,
   created_at: ago(hours),
+  commit: hash.padEnd(64, '0'),
+  mode,
 })
 
 export const rootEntries: TreeEntry[] = [
@@ -40,35 +50,58 @@ export const rootEntries: TreeEntry[] = [
     path: 'Content',
     kind: 'folder',
     mode: 'mixed',
-    last_change: change(61, 'Content/Levels/Level01.umap', 'jamie', 'Level design changes', 2),
+    last_change: change(
+      61,
+      'Content/Levels/Level01.umap',
+      'jamie',
+      'Level design changes',
+      2,
+      '3f9a1c07be',
+      'exclusive',
+    ),
   },
   {
     name: 'Config',
     path: 'Config',
     kind: 'folder',
     mode: 'exclusive',
-    last_change: change(12, 'Config/DefaultGame.ini', 'alex', 'Update production settings', 3),
+    last_change: change(
+      12,
+      'Config/DefaultGame.ini',
+      'alex',
+      'Update production settings',
+      3,
+      'b72e04d9a1',
+      'exclusive',
+    ),
   },
   {
     name: 'Source',
     path: 'Source',
     kind: 'folder',
     mode: 'shared',
-    last_change: change(382, 'Source/Player.cpp', 'taylor', 'Refactor player controller', 5),
+    last_change: change(
+      382,
+      'Source/Player.cpp',
+      'taylor',
+      'Refactor player controller',
+      5,
+      '9d41f6c2e8',
+    ),
   },
   {
     name: 'Game.uproject',
     path: 'Game.uproject',
     kind: 'file',
     mode: 'shared',
-    last_change: change(4, 'Game.uproject', 'alex', 'Update project settings', 5),
+    last_change: change(4, 'Game.uproject', 'alex', 'Update project settings', 5, '5c8ab3170f'),
   },
   {
     name: 'README.md',
     path: 'README.md',
     kind: 'file',
     mode: 'shared',
-    last_change: change(2, 'README.md', 'jamie', 'Update readme', 26),
+    last_change: change(2, 'README.md', 'jamie', 'Update readme', 26, 'e106d94b72'),
   },
   {
     name: 'Level02.umap',
@@ -89,7 +122,15 @@ export const folderListing: TreeListing = {
       path: 'Content/Levels/Level01.umap',
       kind: 'file',
       mode: 'exclusive',
-      last_change: change(61, 'Content/Levels/Level01.umap', 'jamie', 'Level design changes', 2),
+      last_change: change(
+        61,
+        'Content/Levels/Level01.umap',
+        'jamie',
+        'Level design changes',
+        2,
+        '3f9a1c07be',
+        'exclusive',
+      ),
       lock: lock('Content/Levels/Level01.umap', 'jamie', 222),
     },
     {
@@ -97,7 +138,14 @@ export const folderListing: TreeListing = {
       path: 'Content/Levels/Notes.md',
       kind: 'file',
       mode: 'shared',
-      last_change: change(3, 'Content/Levels/Notes.md', 'alex', 'Add level notes', 30),
+      last_change: change(
+        3,
+        'Content/Levels/Notes.md',
+        'alex',
+        'Add level notes',
+        30,
+        '2b6d80f4c9',
+      ),
     },
   ],
 }

@@ -42,6 +42,7 @@ import {
   PynIdentities,
   PynInvites,
   PynKeys,
+  PynLatestChange,
   PynPasskeys,
   PynSessionList,
   PynPasswordPrompt,
@@ -1503,6 +1504,28 @@ describe('PynTree', () => {
     expect(header.textContent).toContain('r61')
     expect(header.textContent).toContain('Level design changes')
     expect(header.querySelector('a')?.getAttribute('href')).toBe('/acme/castle-quest/history')
+  })
+
+  it('names a change by its short hash, adding rN only for an exclusive path', () => {
+    const commit = 'abcdef0123'.padEnd(64, '4')
+    const base = { id: 7, path: 'a.txt', author: 'sam', message: 'Edit', created_at: '2026-10-08' }
+    const seen = (change: typeof base & { commit?: string; mode?: 'shared' | 'exclusive' }) => {
+      const entry = { name: 'a.txt', path: 'a.txt', kind: 'file' as const, mode: 'shared' as const }
+      const w = mount(PynTree, { props: { entries: [{ ...entry, last_change: change }], ...r } })
+      const header = mount(PynLatestChange, { props: { change } })
+      return {
+        ids: header.findAll('code, [title^="Revision"]').map((e) => e.text()),
+        tooltip: w.find('tbody [title$="by sam"]').attributes('title'),
+      }
+    }
+    const shared = { ids: ['abcdef0123'], tooltip: 'abcdef0123 by sam' }
+    expect(seen({ ...base, commit, mode: 'shared' })).toEqual(shared)
+    expect(seen({ ...base, commit })).toEqual(shared)
+    expect(seen({ ...base, commit, mode: 'exclusive' })).toEqual({
+      ids: ['abcdef0123', 'r7'],
+      tooltip: 'abcdef0123 (r7) by sam',
+    })
+    expect(seen(base)).toEqual({ ids: ['r7'], tooltip: 'r7 by sam' })
   })
 
   it('scopes the header History link to the folder and branch', () => {

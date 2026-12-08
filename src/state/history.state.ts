@@ -38,6 +38,15 @@ export interface CommitGroup {
 /** The commit hash as `pyn log` prints it: the first 10 hex characters. */
 export const shortHash = (commit: string) => commit.slice(0, 10)
 
+/** Whether a lone revision shows `rN`: its path is exclusive, or it has no commit hash. */
+export const showsRevision = (rev: Revision) => !rev.commit || rev.mode === 'exclusive'
+
+/** The id of a lone revision: the short hash, `rN`, or both. */
+export function revisionLabel(rev: Revision): string {
+  if (!rev.commit) return `r${rev.id}`
+  return showsRevision(rev) ? `${shortHash(rev.commit)} (r${rev.id})` : shortHash(rev.commit)
+}
+
 /** Consecutive revisions of the same commit, in the given order. */
 export function groupByCommit(revisions: Revision[]): CommitGroup[] {
   const commits: CommitGroup[] = []

@@ -9,6 +9,7 @@ import PynSignatureBadge from './PynSignatureBadge.vue'
 import styles from '../styles/PynTree.module.scss'
 import { blobPath } from '../state/blob.state'
 import { rowTime } from '../state/files.state'
+import { revisionLabel } from '../state/history.state'
 import { foldersFirst, latestChange, treePath } from '../state/tree.state'
 import { repoPath } from '../state/repo.state'
 import type { Revision } from '../types/repo.types'
@@ -67,9 +68,11 @@ const historyHref = computed(() => {
             >
           </td>
           <td :class="styles.message">
-            <span v-if="e.last_change" :title="`r${e.last_change.id} by ${e.last_change.author}`">{{
-              e.last_change.message || '(no message)'
-            }}</span>
+            <span
+              v-if="e.last_change"
+              :title="`${revisionLabel(e.last_change)} by ${e.last_change.author}`"
+              >{{ e.last_change.message || '(no message)' }}</span
+            >
             <span v-else>No revision yet</span>
             <PynSignatureBadge
               v-if="e.last_change"
