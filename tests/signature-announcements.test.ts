@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   PynAdminAnnouncements,
   PynAnnouncement,
+  PynDashboardNotices,
   PynLatestChange,
   PynPullCommits,
   PynSignatureBadge,
@@ -371,5 +372,19 @@ describe('renderMarkdown without a repository', () => {
     expect(html).toContain('href="docs/x.md"')
     expect(html).not.toContain('<img')
     expect(html).toContain('target="_blank"')
+  })
+})
+
+describe('announcement links that are not http or https', () => {
+  const bad = { ...announcement, link: 'javascript:alert(1)' }
+
+  it.each([
+    ['PynAnnouncement', PynAnnouncement, { announcement: bad, now }],
+    ['PynDashboardNotices', PynDashboardNotices, { announcements: [bad], now }],
+    ['PynAdminAnnouncements', PynAdminAnnouncements, { announcements: [bad], now }],
+  ])('%s renders no anchor for one and keeps the title', (_, component, props) => {
+    const w = mount(component as never, { props: props as never })
+    expect(w.findAll('a').filter((a) => a.attributes('href')?.startsWith('javascript'))).toEqual([])
+    expect(w.text()).toContain(bad.title)
   })
 })

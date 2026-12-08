@@ -2,6 +2,7 @@
 import { useId } from 'vue'
 import PynEmptyState from './PynEmptyState.vue'
 import styles from '../styles/PynDashboardNotices.module.scss'
+import { isWebLink } from '../state/profile.state'
 import { formatAgo } from '../utils/ago'
 import { formatDateTime } from '../utils/datetime'
 import type { Announcement } from '../types/dashboard.types'
@@ -55,9 +56,13 @@ const id = useId()
           @click="emit('open', a, $event)"
           >{{ a.title }}</a
         >
-        <a v-else-if="a.link" :href="a.link" :class="styles.title" rel="noopener noreferrer">{{
-          a.title
-        }}</a>
+        <a
+          v-else-if="a.link && isWebLink(a.link)"
+          :href="a.link"
+          :class="styles.title"
+          rel="noopener noreferrer"
+          >{{ a.title }}</a
+        >
         <span v-else :class="styles.plain">{{ a.title }}</span>
         <p v-if="a.excerpt" :class="styles.excerpt" data-notice-excerpt>{{ a.excerpt }}</p>
       </li>
