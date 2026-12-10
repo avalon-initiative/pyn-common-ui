@@ -98,8 +98,8 @@
   grid-area: foot;
   border-top: 1px solid var(--pyn-border);
 
-  // The site footer draws its own top border.
-  &:has(> [data-site-footer]) {
+  // The site and slim footers draw their own top border.
+  &:has(> [data-site-footer], > [data-slim-footer]) {
     border-top: 0;
   }
 }
