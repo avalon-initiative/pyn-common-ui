@@ -24,9 +24,18 @@ export const ExtraLinks: Story = {
       { label: 'Status', href: '#status' },
       { label: 'Security policy', href: '#security' },
     ],
-    versions: 'web v0.0.0 · server v0.0.0',
   },
 }
+export const WithVersions: Story = {
+  args: {
+    webVersion: '0.1.2',
+    serverVersion: '0.1.2',
+    webRevision: '9e60ad5',
+    serverRevision: 'b41c0de',
+  },
+}
+export const VersionMismatch: Story = { args: { webVersion: '0.1.2', serverVersion: '0.2.0' } }
+export const ServerUnknown: Story = { args: { webVersion: '0.1.2' } }
 
 /** A short page: the shell keeps the bar at the bottom of the window. */
 export const ShortPageInShell: Story = {

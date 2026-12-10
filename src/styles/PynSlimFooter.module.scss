@@ -22,6 +22,20 @@
   }
 }
 
+.mismatch {
+  @include m.version-mismatch;
+}
+
+.versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-2);
+
+  @include m.narrow {
+    justify-content: center;
+  }
+}
+
 // Starts the row; on narrow screens it takes a centred line of its own.
 .copyright {
   margin-inline-end: auto;

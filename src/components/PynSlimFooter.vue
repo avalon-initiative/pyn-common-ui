@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import PynSupportAction from './PynSupportAction.vue'
+import PynVersionInfo from './PynVersionInfo.vue'
 import styles from '../styles/PynSlimFooter.module.scss'
 import type { SupportButton, SupportLink } from '../types/footer.types'
 import type { SiteFooterLink } from '../types/public-page.types'
+import { useVersionInfo } from '../state/version-info.state'
 
 const props = withDefaults(
   defineProps<{
@@ -18,8 +20,12 @@ const props = withDefaults(
     supportLink?: SupportLink | null
     /** Shows a button that emits `support`; wins over `supportLink`. */
     supportButton?: SupportButton | null
-    /** Version line at the end of the bar. */
-    versions?: string
+    /** Shows the version line at the end of the bar, with a flag when the server's disagrees. */
+    webVersion?: string
+    serverVersion?: string
+    /** Revisions are listed in the bar's tooltip. */
+    webRevision?: string
+    serverRevision?: string
   }>(),
   { copyright: '© Avalon Initiative', links: () => [] },
 )
@@ -30,10 +36,16 @@ const items = computed(() => [
   ...(props.contactHref ? [{ label: 'Contact', href: props.contactHref }] : []),
   ...props.links,
 ])
+const { mismatch, title } = useVersionInfo(props)
 </script>
 
 <template>
-  <footer :class="styles.footer" data-slim-footer>
+  <footer
+    :class="[styles.footer, mismatch && styles.mismatch]"
+    :title="title"
+    :data-mismatch="webVersion ? mismatch : undefined"
+    data-slim-footer
+  >
     <span v-if="copyright" :class="styles.copyright">
       <a v-if="copyrightHref" :href="copyrightHref" :class="styles.link">{{ copyright }}</a>
       <template v-else>{{ copyright }}</template>
@@ -51,6 +63,12 @@ const items = computed(() => [
       :support-button="supportButton"
       @support="emit('support')"
     />
-    <span v-if="versions">{{ versions }}</span>
+    <span v-if="webVersion" :class="styles.versions">
+      <PynVersionInfo
+        :web-version="webVersion"
+        :server-version="serverVersion"
+        :mismatch="mismatch"
+      />
+    </span>
   </footer>
 </template>
