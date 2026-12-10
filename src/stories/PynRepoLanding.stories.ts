@@ -1,11 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
+import { ref } from 'vue'
 import PynBranchCompare from '../components/PynBranchCompare.vue'
 import PynRepoLanding from '../components/PynRepoLanding.vue'
 import PynRepoShell from '../components/PynRepoShell.vue'
 import { repoShellTabs } from '../state/repo.state'
 import { readmeText } from './file-data'
+import { about, busySummary, insightCommits } from './insights-data'
 import {
   folderListing,
+  longAbout,
   now,
   outsiderRootListing,
   outsiderSummary,
@@ -20,12 +23,21 @@ const meta: Meta<typeof PynRepoLanding> = {
   title: 'Browse/PynRepoLanding',
   component: PynRepoLanding,
   parameters: { layout: 'fullscreen' },
-  args: { repo, path: '', listing: rootListing, summary, me: 'jamie', now },
+  args: {
+    repo,
+    path: '',
+    listing: rootListing,
+    summary,
+    about,
+    commits: insightCommits,
+    me: 'jamie',
+    now,
+  },
 }
 export default meta
 type Story = StoryObj<typeof PynRepoLanding>
 
-/** The repository root: toolbar and file table. */
+/** The repository root: toolbar, file table and side column. */
 export const Root: Story = {}
 export const Folder: Story = { args: { path: 'Content/Levels', listing: folderListing } }
 export const EmptyRepository: Story = {
@@ -52,7 +64,7 @@ export const PolicyFileOnly: Story = {
   },
 }
 export const MissingFolder: Story = { args: { path: 'Content/Gone', listing: null, missing: true } }
-export const Loading: Story = { args: { listing: null, summary: null } }
+export const Loading: Story = { args: { listing: null, summary: null, commits: null } }
 export const WithReadme: Story = {
   args: { readme: { name: 'README.md', path: 'README.md', text: readmeText } },
 }
@@ -71,6 +83,25 @@ export const WithBranches: Story = {
   },
 }
 export const BranchesLinkOnly: Story = { args: { branchesHref: '/studio/game/branches' } }
+/** The pencil beside About opens the edit dialog; the app closes it after a save. */
+export const EditAbout: Story = {
+  args: { about: { ...about, canEdit: true } },
+  render: (args) => ({
+    components: { PynRepoLanding },
+    setup: () => ({ args, editing: ref(false) }),
+    template: '<PynRepoLanding v-bind="args" v-model:about-editing="editing" />',
+  }),
+}
+/** More locks than are listed, long paths, a long About and a cut-short commit window. */
+export const BusySideColumn: Story = {
+  args: { summary: busySummary, about: longAbout, commitsTruncated: true },
+}
+export const NewRepositorySideColumn: Story = {
+  args: { summary: { ...summary, locks: [], activity: [] }, about: {}, commits: [] },
+}
+export const CommitsError: Story = {
+  args: { commits: null, commitsError: 'Could not load commits.' },
+}
 const toolbarArgs = {
   branches: [
     { name: 'main', isDefault: true, updatedAt: '2026-10-08T10:00:00Z' },
@@ -103,7 +134,7 @@ export const ToolbarBranchesError: Story = {
   args: { ...toolbarArgs, branches: undefined, branchesError: 'Could not load branches.' },
 }
 
-/** The whole repository page: toolbar, file table and README tabs. */
+/** The whole repository page: toolbar, file table, README tabs and side column. */
 export const FullPage: Story = {
   args: {
     ...toolbarArgs,
@@ -140,7 +171,7 @@ export const BranchComparison: Story = {
   }),
 }
 
-/** Header, tabs, toolbar, file table and README together. */
+/** Header, tabs, toolbar, file table, README and side column together. */
 export const WholePage: Story = {
   args: FullPage.args,
   parameters: { layout: 'padded' },

@@ -5,22 +5,24 @@ import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynActivity.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { formatAgo } from '../utils/ago'
-import { activityAction } from '../state/tree.state'
+import { ACTIVITY_LIMIT, activityAction } from '../state/tree.state'
 import { initials } from '../state/profile.state'
 import type { ActivityEntry } from '../types/tree.types'
 
 const props = withDefaults(
   defineProps<{
     entries: ActivityEntry[]
-    /** Most entries listed. */
+    /** Most entries listed, never more than `ACTIVITY_LIMIT`. */
     max?: number
     now?: Date
     /** Where "View all" goes; the link is omitted without it. */
     href?: string
   }>(),
-  { max: 5 },
+  { max: ACTIVITY_LIMIT },
 )
-const shown = computed(() => props.entries.slice(0, Math.max(0, props.max)))
+const shown = computed(() =>
+  props.entries.slice(0, Math.min(ACTIVITY_LIMIT, Math.max(0, props.max))),
+)
 </script>
 
 <template>
@@ -53,7 +55,7 @@ const shown = computed(() => props.entries.slice(0, Math.max(0, props.max)))
                 :avatar="false"
             /></strong>
             {{ activityAction(e) }}
-            <span v-if="e.path" :class="styles.path">{{ e.path }}</span>
+            <span v-if="e.path" :class="styles.path" :title="e.path">{{ e.path }}</span>
           </p>
           <time :class="styles.time" :datetime="e.at" :title="formatDateTime(e.at)">{{
             formatAgo(e.at, now ?? new Date())

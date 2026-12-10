@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import PynIcon from './PynIcon.vue'
+import PynRepoLanguages from './PynRepoLanguages.vue'
 import styles from '../styles/PynRepoAbout.module.scss'
 import { linkLabel } from '../state/profile.state'
-import { languageShares } from '../utils/languages'
 import type { LanguageBytes, RepoLink } from '../types/repo.types'
 
 const props = defineProps<{
@@ -22,7 +22,6 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ edit: [] }>()
 
-const shares = computed(() => languageShares(props.languages ?? []))
 const shownLinks = computed(() =>
   (props.links ?? []).filter((l) => l.name.trim() && /^https?:\/\//i.test(l.url.trim())),
 )
@@ -72,23 +71,6 @@ function edit(e: MouseEvent) {
         <PynIcon :name="c.icon" /><strong>{{ c.n }}</strong> {{ c.unit(c.n) }}
       </li>
     </ul>
-    <div v-if="shares.length" :class="styles.languages" data-languages>
-      <h3 :class="styles.subtitle">Languages</h3>
-      <div :class="styles.bar" aria-hidden="true">
-        <span
-          v-for="l in shares"
-          :key="l.name"
-          :class="styles.segment"
-          :style="{ flexGrow: l.bytes, backgroundColor: l.color }"
-        />
-      </div>
-      <ul :class="styles.languageList" aria-label="Languages">
-        <li v-for="l in shares" :key="l.name" :class="styles.language" data-language>
-          <span :class="styles.dot" :style="{ backgroundColor: l.color }" aria-hidden="true" />
-          <strong>{{ l.name }}</strong>
-          <span :class="styles.percent">{{ l.percent < 0.1 ? '<0.1' : l.percent }}%</span>
-        </li>
-      </ul>
-    </div>
+    <PynRepoLanguages :languages="languages" :level="3" :class="styles.languages" />
   </section>
 </template>

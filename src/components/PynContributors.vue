@@ -14,8 +14,13 @@ const props = withDefaults(
     weeks?: number
     /** Most contributors listed. */
     max?: number
+    title?: string
+    /** People only, without counts or bars, for a side column. */
+    compact?: boolean
+    /** Older commits in the window were not loaded. */
+    truncated?: boolean
   }>(),
-  { weeks: INSIGHT_WEEKS, max: 8 },
+  { weeks: INSIGHT_WEEKS, max: 8, title: 'Contributors' },
 )
 const id = useId()
 
@@ -26,19 +31,27 @@ const most = computed(() => all.value[0]?.commits ?? 0)
 
 <template>
   <section :class="styles.card" :aria-labelledby="id">
-    <h2 :id="id" :class="styles.title">Contributors</h2>
+    <h2 :id="id" :class="styles.title">{{ title }}</h2>
     <p :class="styles.note">
       {{ pluralize(all.length, 'author') }} in the last {{ pluralize(weeks, 'week') }}
     </p>
+    <p v-if="truncated" :class="styles.note" data-truncated>
+      Only the newest {{ pluralize(commits.length, 'commit') }} are counted.
+    </p>
     <ol v-if="shown.length" :class="styles.list">
       <li v-for="c in shown" :key="c.account" :class="styles.item">
-        <div :class="styles.row">
-          <span :class="styles.name"><PynPerson :name="c.account" :identity="c.identity" /></span>
-          <span :class="styles.count">{{ pluralize(c.commits, 'commit') }}</span>
-        </div>
-        <span :class="styles.track" aria-hidden="true">
-          <span :class="styles.fill" :style="{ width: `${(c.commits / most) * 100}%` }" />
+        <span v-if="compact" :class="styles.name">
+          <PynPerson :name="c.account" :identity="c.identity" />
         </span>
+        <template v-else>
+          <div :class="styles.row">
+            <span :class="styles.name"><PynPerson :name="c.account" :identity="c.identity" /></span>
+            <span :class="styles.count">{{ pluralize(c.commits, 'commit') }}</span>
+          </div>
+          <span :class="styles.track" aria-hidden="true">
+            <span :class="styles.fill" :style="{ width: `${(c.commits / most) * 100}%` }" />
+          </span>
+        </template>
       </li>
     </ol>
     <p v-if="all.length > shown.length" :class="styles.note" data-more>

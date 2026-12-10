@@ -23,12 +23,14 @@ defineProps<{
   maxLocksSource?: LockLimitSource
   /** The longest one lock may be held, renewals included; omitted or null hides the row. */
   maxLeaseHours?: number | null
+  /** Shows the heading, which is otherwise only read to assistive technology. */
+  heading?: boolean
 }>()
 </script>
 
 <template>
   <section :class="styles.card" aria-labelledby="details-title">
-    <h2 id="details-title" :class="styles.hidden">Repository details</h2>
+    <h2 id="details-title" :class="heading ? styles.title : styles.hidden">Repository details</h2>
     <ul :class="styles.list">
       <li><PynIcon name="user" /><strong>Owner</strong> {{ owner }}</li>
       <li :class="styles.cap">

@@ -1,29 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
-import { ref } from 'vue'
 import PynRepoInsights from '../components/PynRepoInsights.vue'
 import PynRepoShell from '../components/PynRepoShell.vue'
 import { repoShellTabs } from '../state/repo.state'
-import { insightCommits, insightUsage } from './insights-data'
-import { longAbout, now, outsiderSummary, repo, summary } from './landing-data'
-
-const about = {
-  description: 'An action game about a haunted castle.',
-  links: [{ name: 'Site', url: 'https://castle-quest.example.com' }],
-  topics: ['unreal', 'game'],
-  stars: 12,
-  watching: 3,
-  forks: 1,
-  languages: [
-    { name: 'C++', bytes: 812000 },
-    { name: 'C#', bytes: 96000 },
-    { name: 'Shell', bytes: 2000 },
-  ],
-}
+import { busySummary, insightCommits, insightUsage } from './insights-data'
+import { now, outsiderSummary, repo, summary } from './landing-data'
 
 const meta: Meta<typeof PynRepoInsights> = {
   title: 'Browse/PynRepoInsights',
   component: PynRepoInsights,
-  args: { repo, summary, commits: insightCommits, usage: insightUsage, about, me: 'jamie', now },
+  args: { repo, summary, commits: insightCommits, usage: insightUsage, me: 'jamie', now },
 }
 export default meta
 type Story = StoryObj<typeof PynRepoInsights>
@@ -43,7 +28,6 @@ export const NewRepository: Story = {
     },
     commits: [],
     usage: { ...insightUsage, stored_bytes: 0, lfs_bytes: 0, files: 0, revisions: 0 },
-    about: {},
   },
 }
 export const Errors: Story = {
@@ -59,18 +43,9 @@ export const Errors: Story = {
 export const TruncatedCommits: Story = { args: { commitsTruncated: true } }
 /** An outsider to a public repository: locks without holders or leases, activity without actors. */
 export const Outsider: Story = { args: { me: undefined, summary: outsiderSummary } }
-export const LongAbout: Story = { args: { about: longAbout } }
+/** Far more locks and activity than are listed, with paths that are cut after three lines. */
+export const Busy: Story = { args: { summary: busySummary, commitsTruncated: true } }
 export const Narrow: Story = { globals: { viewport: { value: 'mobile1' } } }
-
-/** The pencil beside About opens the edit dialog; the app closes it after a save. */
-export const EditAbout: Story = {
-  args: { about: { ...about, canEdit: true } },
-  render: (args) => ({
-    components: { PynRepoInsights },
-    setup: () => ({ args, editing: ref(false) }),
-    template: '<PynRepoInsights v-bind="args" v-model:about-editing="editing" />',
-  }),
-}
 
 /** Under the repository header, with Insights as the current tab. */
 export const WholePage: Story = {

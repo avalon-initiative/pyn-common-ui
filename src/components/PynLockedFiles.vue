@@ -4,7 +4,7 @@ import PynLockBadge from './PynLockBadge.vue'
 import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynLockedFiles.module.scss'
 import { repoPath } from '../state/repo.state'
-import { byExpiry } from '../utils/lease'
+import { byAcquired, byExpiry } from '../utils/lease'
 import type { LockInfo } from '../types/lock.types'
 
 const props = withDefaults(
@@ -14,12 +14,16 @@ const props = withDefaults(
     name: string
     me?: string
     now?: Date
-    /** Locks listed, soonest to expire first and untimed last; the rest are behind View all. */
+    /** Locks listed; the rest are behind View all. */
     max?: number
+    /** `expiry` lists the soonest to expire first, `recent` the newest; untimed locks go last. */
+    order?: 'expiry' | 'recent'
   }>(),
-  { max: 5 },
+  { max: 5, order: 'expiry' },
 )
-const shown = computed(() => [...props.locks].sort(byExpiry).slice(0, props.max))
+const shown = computed(() =>
+  [...props.locks].sort(props.order === 'recent' ? byAcquired : byExpiry).slice(0, props.max),
+)
 </script>
 
 <template>
@@ -30,10 +34,14 @@ const shown = computed(() => [...props.locks].sort(byExpiry).slice(0, props.max)
         >View all<template v-if="locks.length > shown.length"> ({{ locks.length }})</template></a
       >
     </div>
-    <ul v-if="shown.length" :class="styles.list" aria-label="Next locks to expire">
+    <ul
+      v-if="shown.length"
+      :class="styles.list"
+      :aria-label="order === 'recent' ? 'Most recent locks' : 'Next locks to expire'"
+    >
       <li v-for="lock in shown" :key="lock.path" :class="styles.item">
         <PynIcon name="file" :class="styles.icon" />
-        <span :class="styles.path">{{ lock.path }}</span>
+        <span :class="styles.path" :title="lock.path">{{ lock.path }}</span>
         <PynLockBadge :lock="lock" :me="me" :now="now" />
       </li>
     </ul>

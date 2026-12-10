@@ -62,7 +62,7 @@
 }
 
 .path {
-  overflow-wrap: anywhere;
+  @include m.line-clamp(3);
 }
 
 .time {

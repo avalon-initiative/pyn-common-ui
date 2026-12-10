@@ -6,6 +6,10 @@
   gap: var(--pyn-space-3);
 }
 
+.title {
+  @include m.side-title;
+}
+
 .hidden {
   @include m.visually-hidden;
 }

@@ -35,6 +35,9 @@ export function folderParam(param: string | string[] | undefined): string {
   return raw.replace(/^\/+|\/+$/g, '')
 }
 
+/** Most entries the Recent activity list shows, whatever it is given. */
+export const ACTIVITY_LIMIT = 5
+
 const VERBS: Record<string, string> = {
   checkout: 'locked',
   release: 'released',

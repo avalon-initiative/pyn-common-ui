@@ -24,6 +24,15 @@ export function byExpiry(
   return a.expires_at.localeCompare(b.expires_at)
 }
 
+/** Newest lock first; locks without a time go last. */
+export function byAcquired(
+  a: { acquired_at?: string | null },
+  b: { acquired_at?: string | null },
+): number {
+  if (!a.acquired_at || !b.acquired_at) return (a.acquired_at ? 0 : 1) - (b.acquired_at ? 0 : 1)
+  return b.acquired_at.localeCompare(a.acquired_at)
+}
+
 /** What a viewer should see for a file's lock. An expired lock counts as no lock; one without a time stays held. */
 export function lockState(
   lock: LockInfo | null | undefined,

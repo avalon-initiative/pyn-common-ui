@@ -10,6 +10,7 @@ import {
   PynRepoAbout,
   PynRepoDetails,
   PynRepoInsights,
+  ACTIVITY_LIMIT,
   PynRepoLanding,
   PynUsageMeter,
   commitActivitySince,
@@ -17,7 +18,8 @@ import {
   commitsPerWeek,
 } from '../src'
 import type { Commit } from '../src'
-import { insightCommits, insightUsage } from '../src/stories/insights-data'
+import { byAcquired } from '../src/utils/lease'
+import { busySummary, insightCommits, insightUsage } from '../src/stories/insights-data'
 import { longAbout, now, repo, rootListing, summary } from '../src/stories/landing-data'
 
 const mounted: ReturnType<typeof mount>[] = []
@@ -96,28 +98,49 @@ describe('PynContributors', () => {
 
 describe('PynRepoInsights', () => {
   const props = { repo, summary, commits: insightCommits, usage: insightUsage, now }
+  const totals = (w: ReturnType<typeof make>) =>
+    w.findAll('[data-total-of]').map((t) => [t.attributes('data-total-of'), t.text()])
 
-  it('composes the views and the repository details column', () => {
-    const w = make(PynRepoInsights, { props: { ...props, about: longAbout } })
-    expect(w.findComponent(PynPageColumns).props('sticky')).toBe(false)
-    const side = w.find('aside[aria-label="Repository details"]')
-    expect(side.findComponent(PynRepoAbout).exists()).toBe(true)
-    expect(side.findComponent(PynRepoDetails).exists()).toBe(true)
+  it('lays out headline numbers and panels, with no About', () => {
+    const w = make(PynRepoInsights, { props })
+    const made = insightCommits.length
+    expect(totals(w)).toEqual([
+      ['commits', `${made}commits in 12 weeks`],
+      ['authors', '3contributors in 12 weeks'],
+      ['files', '5files'],
+      ['locks', '2active locks'],
+      ['stored', '7.5 GBstored'],
+    ])
+    expect(w.findComponent(PynRepoAbout).exists()).toBe(false)
+    expect(w.find('aside').exists()).toBe(false)
+    expect(w.findComponent(PynRepoDetails).props('heading')).toBe(true)
     expect(w.findComponent(PynCommitActivity).props('branch')).toBe(summary.default_branch)
-    expect(w.findComponent(PynContributors).exists()).toBe(true)
-    expect(w.findComponent(PynLockedFiles).props('max')).toBe(10)
-    expect(w.findComponent(PynActivity).props('max')).toBe(10)
+    expect(w.findComponent(PynContributors).find('h2').text()).toBe('Commits by contributor')
+    expect(w.findComponent(PynLockedFiles).props()).toMatchObject({ max: 5, order: 'expiry' })
+    expect(w.findComponent(PynActivity).findAll('li')).toHaveLength(3)
     expect(w.findComponent(PynUsageMeter).props()).toMatchObject({
       used: insightUsage.stored_bytes + insightUsage.lfs_bytes,
       limit: insightUsage.storage_cap,
     })
   })
 
+  it('keeps the lists short whatever it is given', () => {
+    const w = make(PynRepoInsights, {
+      props: { ...props, summary: busySummary, activityMax: 1000, commitsTruncated: true },
+    })
+    expect(w.findComponent(PynActivity).findAll('li')).toHaveLength(ACTIVITY_LIMIT)
+    expect(w.findComponent(PynLockedFiles).findAll('li')).toHaveLength(5)
+    expect(totals(w)[0]![1]).toBe(`${insightCommits.length}+commits in 12 weeks`)
+    const path = w.findComponent(PynActivity).find('[title]')
+    expect(path.attributes('title')).toBe(busySummary.activity[0]!.path)
+  })
+
   it('reads as loading until data arrives and leaves Storage out without usage', () => {
     const w = make(PynRepoInsights, { props: { repo } })
     expect(w.findAllComponents(PynLoading)).toHaveLength(2)
-    expect(w.find('[data-pair]').exists()).toBe(false)
+    expect(w.find('[data-total-of]').exists()).toBe(false)
     expect(w.find('[data-storage]').exists()).toBe(false)
+    expect(w.find('[data-stack]').exists()).toBe(false)
     expect(w.findComponent(PynRepoDetails).exists()).toBe(false)
   })
 
@@ -127,53 +150,99 @@ describe('PynRepoInsights', () => {
     })
     expect(w.findAll('[role=alert]').map((a) => a.text())).toEqual([
       'no commits',
-      'no use',
       'no summary',
+      'no use',
     ])
     expect(w.findComponent(PynContributors).exists()).toBe(false)
     expect(w.findComponent(PynLoading).exists()).toBe(false)
   })
+})
+
+describe('repository home side column', () => {
+  const props = {
+    repo,
+    path: '',
+    listing: rootListing,
+    summary,
+    about: longAbout,
+    commits: insightCommits,
+    now,
+  }
+  const side = (w: ReturnType<typeof make>) => w.find('aside[aria-label="Repository summary"]')
+
+  it('holds About, locks, contributors and languages in that order, and nothing else', () => {
+    const w = make(PynRepoLanding, { props })
+    expect(w.findComponent(PynPageColumns).props('sticky')).toBe(false)
+    expect(
+      side(w)
+        .findAll('h2')
+        .map((h) => h.text()),
+    ).toEqual(['About', 'Locked files', 'Contributors', 'Languages'])
+    expect(side(w).findAll('[aria-label="Topics"] li')).toHaveLength(20)
+    expect(w.findComponent(PynRepoDetails).exists()).toBe(false)
+    expect(w.findComponent(PynActivity).exists()).toBe(false)
+    expect(w.findComponent(PynContributors).findAll('[aria-hidden=true] span')).toHaveLength(0)
+    expect(w.findComponent(PynContributors).text()).not.toContain('commits')
+  })
+
+  it('lists the five newest locks, untimed last, and links to the rest', () => {
+    const locks = Array.from({ length: 7 }, (_, i) => ({
+      path: `f${i}`,
+      acquired_at: `2026-10-0${i + 1}T00:00:00Z`,
+    }))
+    const w = make(PynRepoLanding, {
+      props: { ...props, summary: { ...summary, locks: [{ path: 'untimed' }, ...locks] } },
+    })
+    const list = w.findComponent(PynLockedFiles)
+    expect(list.findAll('li [title]').map((p) => p.text())).toEqual(['f6', 'f5', 'f4', 'f3', 'f2'])
+    expect(list.find('a').text()).toBe('View all (8)')
+    expect(list.find('a').attributes('href')).toBe('/acme/castle-quest/locks')
+    expect(byAcquired({}, locks[0]!)).toBeGreaterThan(0)
+  })
+
+  it('shows About above the toolbar too, with the languages only once', () => {
+    const w = make(PynRepoLanding, { props })
+    expect(w.findAllComponents(PynRepoAbout)).toHaveLength(2)
+    expect(w.findAll('[data-languages]')).toHaveLength(1)
+  })
+
+  it('says contributors are loading, failed or cut short, and leaves them out otherwise', async () => {
+    const w = make(PynRepoLanding, { props: { ...props, commits: null } })
+    expect(side(w).findComponent(PynLoading).exists()).toBe(true)
+    await w.setProps({ commitsError: 'no commits' })
+    expect(side(w).find('[role=alert]').text()).toBe('no commits')
+    await w.setProps({ commitsError: undefined, commits: insightCommits, commitsTruncated: true })
+    expect(side(w).find('[data-truncated]').text()).toContain(`${insightCommits.length} commits`)
+    await w.setProps({ commits: undefined })
+    expect(w.findComponent(PynContributors).exists()).toBe(false)
+  })
+
+  it('has no side column without data', () => {
+    const w = make(PynRepoLanding, { props: { repo, path: '' } })
+    expect(w.find('aside').exists()).toBe(false)
+  })
 
   it('edits About: the pencil opens the dialog, save and cancel are forwarded', async () => {
-    const w = make(PynRepoInsights, {
+    const w = make(PynRepoLanding, {
       props: {
         ...props,
         about: { description: 'Hi', canEdit: true },
         'onUpdate:aboutEditing': (v: boolean) => w.setProps({ aboutEditing: v }),
       },
     })
-    const pencil = w.find('[data-about-edit]')
+    const pencil = w.findAll('[data-about-edit]')[1]!
     await pencil.trigger('click')
     await flushPromises()
     const dialog = () => document.querySelector<HTMLElement>('[role=dialog]')
+    expect(document.querySelectorAll('[role=dialog]')).toHaveLength(1)
     expect(dialog()!.contains(document.activeElement)).toBe(true)
     dialog()!.querySelector('form')!.requestSubmit()
     await flushPromises()
-    expect(w.emitted('aboutSave')![0][0]).toEqual({ description: 'Hi', topics: [], links: [] })
+    expect(w.emitted('aboutSave')![0]![0]).toEqual({ description: 'Hi', topics: [], links: [] })
     ;(dialog()!.querySelector('footer button') as HTMLButtonElement).click()
     await flushPromises()
     expect(w.emitted('aboutCancel')).toHaveLength(1)
     expect(dialog()).toBeNull()
     expect(document.activeElement).toBe(pencil.element)
-  })
-})
-
-describe('repository home', () => {
-  it('is the files and README only', () => {
-    const w = make(PynRepoLanding, {
-      props: {
-        repo,
-        path: '',
-        listing: rootListing,
-        summary,
-        readme: { name: 'README.md', path: 'README.md', text: '# Castle' },
-      },
-    })
-    expect(w.find('aside').exists()).toBe(false)
-    expect(w.find('section[aria-label=About]').exists()).toBe(false)
-    expect(w.text()).not.toContain('Repository details')
-    expect(w.text()).not.toContain('Locked files')
-    expect(w.text()).not.toContain('Recent activity')
-    expect(w.find('section[aria-label=README]').exists()).toBe(true)
   })
 })

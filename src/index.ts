@@ -60,6 +60,7 @@ export { default as PynRepoSocial } from './components/PynRepoSocial.vue'
 export { default as PynWatchedRepos } from './components/PynWatchedRepos.vue'
 export { default as PynLoadMore } from './components/PynLoadMore.vue'
 export { default as PynRepoAbout } from './components/PynRepoAbout.vue'
+export { default as PynRepoLanguages } from './components/PynRepoLanguages.vue'
 export { default as PynRepoAboutDialog } from './components/PynRepoAboutDialog.vue'
 export { default as PynRepoLinksInput } from './components/PynRepoLinksInput.vue'
 export {
@@ -460,6 +461,7 @@ export {
 } from './state/account.state'
 export { splitPath, groupByTopLevel, MODE_HINTS, rowTime } from './state/files.state'
 export {
+  ACTIVITY_LIMIT,
   activityAction,
   activityDetail,
   activityVerb,
