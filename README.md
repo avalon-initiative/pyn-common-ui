@@ -271,6 +271,11 @@ shipped as plain files for favicons and READMEs, for example
 
 Replacing a file under the same name updates the component and the shipped file together.
 
+## Contributing
+
+Not sure where to start? The [PYN Contributor Board](https://github.com/orgs/avalon-initiative/projects/4) lists the open work across all public PYN
+repositories. Begin with its [good first issues](https://github.com/orgs/avalon-initiative/projects/4/views/1), and comment `/claim` on an issue to reserve it.
+
 ## License
 
 Apache-2.0. See `LICENSE`.
