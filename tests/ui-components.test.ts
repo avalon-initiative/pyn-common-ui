@@ -5227,6 +5227,16 @@ describe('PynEmailAddresses', () => {
     expect(w.find('[role="alert"]').text()).toBe('Not available.')
   })
 
+  it('confirms a sent link in a live region, only for a pending address', async () => {
+    const w = mount(PynEmailAddresses, { props: { emails } })
+    const status = () => w.find('[role="status"]').text()
+    expect(status()).toBe('')
+    await w.setProps({ sent: 'c@x.example' })
+    expect(status()).toBe('Verification link sent to c@x.example.')
+    await w.setProps({ sent: 'a@x.example' })
+    expect(status()).toBe('')
+  })
+
   it('says when there are none', () => {
     expect(mount(PynEmailAddresses, { props: { emails: [] } }).text()).toContain('No addresses')
   })

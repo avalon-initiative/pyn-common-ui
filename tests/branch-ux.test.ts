@@ -123,6 +123,36 @@ describe('PynBranchDialog', () => {
     expect(footer().at(-1)!.disabled).toBe(true)
   })
 
+  it('checks the name against the ref rules and branch folders while typing', async () => {
+    const w = make(PynBranchDialog, { props: { open: true, mode: 'create', branches } })
+    const input = field('input[type=text]')
+    const type = async (value: string) => {
+      input.value = value
+      input.dispatchEvent(new Event('input'))
+      await w.vm.$nextTick()
+      return dialogs().querySelector('[role=alert]')?.textContent?.trim() ?? ''
+    }
+    for (const bad of ['a b', 'a..b', '-x', 'x/', 'x.lock', 'a/.b', 'HEAD', 'ü'.repeat(101)]) {
+      expect(await type(bad), bad).not.toBe('')
+      expect(input.getAttribute('aria-invalid')).toBe('true')
+      expect(footer().at(-1)!.disabled).toBe(true)
+    }
+    expect(await type('dev/next')).toContain('folder of the other')
+    expect(await type('feature/ünï-1.2')).toBe('')
+    expect(footer().at(-1)!.disabled).toBe(false)
+  })
+
+  it('allows renaming a branch into a folder of its own name', async () => {
+    const w = make(PynBranchDialog, {
+      props: { open: true, mode: 'rename', branches, name: 'dev' },
+    })
+    const input = field('input[type=text]')
+    input.value = 'dev/next'
+    input.dispatchEvent(new Event('input'))
+    await w.vm.$nextTick()
+    expect(footer().at(-1)!.disabled).toBe(false)
+  })
+
   it('renames, prefilled with the current name', async () => {
     const w = make(PynBranchDialog, {
       props: { open: true, mode: 'rename', branches, name: 'dev' },

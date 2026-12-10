@@ -451,6 +451,7 @@ export {
 export { splitPath, groupByTopLevel, MODE_HINTS, rowTime } from './state/files.state'
 export {
   activityAction,
+  activityDetail,
   activityVerb,
   ancestorFolders,
   breadcrumbs,

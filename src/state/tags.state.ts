@@ -1,17 +1,15 @@
+import { refNameProblem } from '../utils/refname'
 import type { TagItem, TagOption } from '../types/tag.types'
 
 const COMMIT = /^[0-9a-f]{4,64}$/i
-const BAD_CHARS = /[\s~^:?*[\\]/
 
 /** Why `name` cannot be a new tag, or '' when it can; follows the server's ref rules. */
 export function tagNameProblem(name: string, tags: TagOption[]): string {
-  const n = name.trim()
-  if (!n) return ''
-  if (BAD_CHARS.test(n)) return 'Spaces and ~ ^ : ? * [ \\ are not allowed.'
-  if (n.includes('..')) return 'Two dots in a row are not allowed.'
-  if (n.startsWith('/') || n.endsWith('/') || n.endsWith('.')) return 'Not a valid tag name.'
-  if (tags.some((t) => t.name === n)) return 'A tag with this name already exists.'
-  return ''
+  return refNameProblem(
+    'tag',
+    name.trim(),
+    tags.map((t) => t.name),
+  )
 }
 
 /** A commit id or an abbreviation of at least 4 hex digits. */

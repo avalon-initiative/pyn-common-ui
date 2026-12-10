@@ -106,7 +106,9 @@ function submit() {
         :aria-invalid="!!problem || undefined"
         :aria-describedby="problem ? `${id}-problem` : undefined"
       />
-      <p v-if="problem" :id="`${id}-problem`" :class="styles.problem">{{ problem }}</p>
+      <p v-if="problem" :id="`${id}-problem`" :class="styles.problem" role="alert">
+        {{ problem }}
+      </p>
       <label :class="styles.field" :for="`${id}-target`"><span>Target</span></label>
       <select :id="`${id}-target`" v-model="target" :class="styles.input">
         <option v-for="b in branches" :key="b.name" :value="b.name">

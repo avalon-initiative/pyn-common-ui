@@ -29,6 +29,11 @@ const adding = defineModel<boolean>('adding', { default: false })
 
 const address = ref('')
 const full = computed(() => props.emails.length >= props.max)
+const confirmation = computed(() =>
+  props.emails.some((e) => !e.verified && e.address === props.sent)
+    ? `Verification link sent to ${props.sent}.`
+    : '',
+)
 const field = ref<HTMLInputElement | null>(null)
 const button = ref<HTMLButtonElement | null>(null)
 useReveal(adding, field, button, () => (address.value = ''))
@@ -59,10 +64,7 @@ function cancel() {
           <span v-if="e.primary" :class="styles.pill">Primary</span>
           <span v-if="e.verified" :class="styles.pill">Verified</span>
           <span v-else :class="[styles.pill, styles.pending]">Pending</span>
-          <div :class="styles.meta">
-            Added {{ formatDate(e.added_at) }}
-            <template v-if="!e.verified && sent === e.address"> · link sent</template>
-          </div>
+          <div :class="styles.meta">Added {{ formatDate(e.added_at) }}</div>
         </div>
         <div :class="styles.actions">
           <button
@@ -96,6 +98,10 @@ function cancel() {
       </li>
     </ul>
     <p v-else :class="styles.note">No addresses yet.</p>
+
+    <div :class="styles.status" role="status">
+      <p v-if="confirmation" :class="styles.sent">{{ confirmation }}</p>
+    </div>
 
     <p v-if="full" :class="styles.note">An account holds at most {{ max }} addresses.</p>
     <p v-if="error && !(adding && !full)" :class="styles.error" role="alert">{{ error }}</p>

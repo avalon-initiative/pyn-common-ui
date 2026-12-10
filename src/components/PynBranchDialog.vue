@@ -4,6 +4,7 @@ import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynDialog from './PynDialog.vue'
 import styles from '../styles/PynBranchDialog.module.scss'
 import { pickerBranch } from '../state/branch-picker.state'
+import { refNameProblem } from '../utils/refname'
 import type { BranchOption } from '../types/branch.types'
 
 const props = defineProps<{
@@ -45,15 +46,18 @@ watch(
 )
 
 const trimmed = computed(() => typed.value.trim())
-const taken = computed(
-  () =>
-    !!trimmed.value &&
-    trimmed.value !== props.name &&
-    props.branches.some((b) => b.name === trimmed.value),
-)
-const problem = computed(() => (taken.value ? 'A branch with this name already exists.' : ''))
 const unchanged = computed(() => props.mode === 'rename' && trimmed.value === props.name)
-const valid = computed(() => !!trimmed.value && !taken.value && !unchanged.value)
+const problem = computed(() => {
+  if (unchanged.value) return ''
+  const others = props.branches.map((b) => b.name)
+  const renamed = props.mode === 'rename' ? props.name : undefined
+  return refNameProblem(
+    'branch',
+    trimmed.value,
+    others.filter((n) => n !== renamed),
+  )
+})
+const valid = computed(() => !!trimmed.value && !problem.value && !unchanged.value)
 
 function submit() {
   if (!valid.value || props.busy) return
@@ -108,10 +112,12 @@ function submit() {
         autocomplete="off"
         spellcheck="false"
         required
-        :aria-invalid="taken || undefined"
+        :aria-invalid="!!problem || undefined"
         :aria-describedby="problem ? `${id}-problem` : undefined"
       />
-      <p v-if="problem" :id="`${id}-problem`" :class="styles.problem">{{ problem }}</p>
+      <p v-if="problem" :id="`${id}-problem`" :class="styles.problem" role="alert">
+        {{ problem }}
+      </p>
       <template v-if="mode === 'create'">
         <label :class="styles.field" :for="`${id}-from`">
           <span>Start from</span>

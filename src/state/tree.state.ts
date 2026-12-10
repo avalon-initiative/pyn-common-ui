@@ -1,3 +1,4 @@
+import { detailPhrase, isAccessPhrased } from './activity.state'
 import { repoPath } from './repo.state'
 import type { Revision } from '../types/repo.types'
 import type { ActivityEntry, Crumb, TreeEntry } from '../types/tree.types'
@@ -53,12 +54,27 @@ const VERBS: Record<string, string> = {
   team_access_set: 'set team access',
   team_access_removed: 'removed team access',
   base_role_changed: 'changed the base role',
+  repo_created: 'created a repository',
 }
 
-export const activityVerb = (e: ActivityEntry) => VERBS[e.action] ?? e.action
+type Detailed = ActivityEntry & { detail?: string }
+
+/** The verb phrase, and the detail still to show after it. */
+function sentence(e: Detailed): { verb: string; detail: string } {
+  const detail = e.detail ?? ''
+  const phrase = detailPhrase(e.action, detail, e.actor ?? '')
+  if (phrase) return { verb: phrase, detail: '' }
+  const verb = VERBS[e.action] ?? e.action
+  return { verb: detail && isAccessPhrased(e.action) ? `${verb}:` : verb, detail }
+}
+
+export const activityVerb = (e: Detailed) => sentence(e).verb
+
+/** The text that follows the verb; '' when the verb phrase already says it. */
+export const activityDetail = (e: Detailed) => sentence(e).detail
 
 /** The verb as shown: capitalised when there is no actor to lead the sentence. */
-export function activityAction(e: ActivityEntry): string {
+export function activityAction(e: Detailed): string {
   const verb = activityVerb(e)
   return e.actor ? verb : verb.charAt(0).toUpperCase() + verb.slice(1)
 }

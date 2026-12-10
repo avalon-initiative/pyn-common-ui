@@ -65,6 +65,16 @@
   @include m.input;
 }
 
+// Out of the flex flow while empty, so the live region leaves no gap.
+.status:empty {
+  position: absolute;
+}
+
+.sent {
+  @include m.success;
+  overflow-wrap: anywhere;
+}
+
 .error {
   @include m.error;
 }

@@ -8,7 +8,7 @@ import rows from '../styles/PynDashboardRows.module.scss'
 import { filterActivity } from '../state/dashboard-panels.state'
 import { blobPath } from '../state/blob.state'
 import { repoPath, repoSlug } from '../state/repo.state'
-import { activityAction } from '../state/tree.state'
+import { activityAction, activityDetail } from '../state/tree.state'
 import { formatDateTime } from '../utils/datetime'
 import { formatAgo } from '../utils/ago'
 import type { RecentActivity } from '../types/dashboard.types'
@@ -63,7 +63,7 @@ const shown = computed(() => matches.value.slice(0, props.max))
             </template>
             {{ activityAction(e) }}
             <a v-if="e.path" :href="blobPath(e, e.path)" :class="rows.title">{{ e.path }}</a>
-            <span v-else-if="e.detail" :class="rows.detail">{{ e.detail }}</span>
+            <span v-else-if="activityDetail(e)" :class="rows.detail">{{ activityDetail(e) }}</span>
           </span>
           <span :class="rows.meta">
             <a :href="repoPath(e)" :class="rows.repo">{{ repoSlug(e) }}</a> ·

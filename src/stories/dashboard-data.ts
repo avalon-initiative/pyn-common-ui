@@ -145,7 +145,7 @@ export const repoActivity: RecentActivity[] = [
       'access',
       'member_added',
       null,
-      'carol as writer',
+      'carol added as write',
       '2026-10-07T16:00:00Z',
     ),
     acting_admin: 'root',
