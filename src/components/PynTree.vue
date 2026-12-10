@@ -9,7 +9,7 @@ import PynSignatureBadge from './PynSignatureBadge.vue'
 import styles from '../styles/PynTree.module.scss'
 import { blobPath } from '../state/blob.state'
 import { rowTime } from '../state/files.state'
-import { revisionLabel } from '../state/history.state'
+import { folderFilter, revisionLabel } from '../state/history.state'
 import { foldersFirst, latestChange, treePath } from '../state/tree.state'
 import { repoPath } from '../state/repo.state'
 import type { Revision } from '../types/repo.types'
@@ -39,7 +39,7 @@ const historyHref = computed(() => {
   const r = { owner: props.owner, name: props.name }
   const base = repoPath(r, 'history', props.branch)
   if (!props.path) return base
-  return `${base}${base.includes('?') ? '&' : '?'}path=${encodeURIComponent(props.path)}`
+  return `${base}${base.includes('?') ? '&' : '?'}filter=${encodeURIComponent(folderFilter(props.path))}`
 })
 </script>
 

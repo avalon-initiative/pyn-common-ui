@@ -1545,8 +1545,16 @@ describe('PynTree', () => {
       props: { entries: rootEntries, ...r, now, path: 'Content', branch: 'dev' },
     })
     expect(w.find('a[href*="history"]').attributes('href')).toBe(
-      '/acme/castle-quest/history?branch=dev&path=Content',
+      '/acme/castle-quest/history?branch=dev&filter=Content%2F',
     )
+  })
+
+  it('keeps glob characters in a folder name literal in the History filter', () => {
+    const w = mount(PynTree, {
+      props: { entries: rootEntries, ...r, now, path: 'a [1]/{b}*?' },
+    })
+    const href = w.find('a[href*="history"]').attributes('href')!
+    expect(new URL(href, 'http://x').searchParams.get('filter')).toBe('a [[]1[]]/[{]b[}][*][?]/')
   })
 
   it('lists folders before files', () => {

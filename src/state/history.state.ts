@@ -3,6 +3,9 @@ import type { Revision } from '../types/repo.types'
 
 export const FILTER_DEBOUNCE_MS = 300
 
+/** The history `filter` matching everything under a folder; glob characters in its name stay literal. */
+export const folderFilter = (path: string): string => `${path.replace(/[*?[\]{}]/g, '[$&]')}/`
+
 /** Route query for the history tab; path and filter are mutually exclusive. */
 export function historyQuery(path: string, filter: string): Record<string, string> {
   if (path) return { path }
