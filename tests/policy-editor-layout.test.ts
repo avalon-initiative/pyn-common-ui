@@ -2,7 +2,7 @@
 import { compile } from 'sass'
 import { describe, expect, it } from 'vitest'
 
-const { css } = compile('src/styles/PynPolicyEditor.module.scss')
+const { css } = compile('src/styles/PynTextEditor.module.scss')
 const blocks = (selector: string) =>
   [...css.matchAll(/^\s*([^{}\n]+?) \{([^{}]*)\}/gm)]
     .filter((m) => m[1] === selector)

@@ -38,6 +38,15 @@ export const OwnLock: Story = {
     releasable: true,
   },
 }
+export const Editable: Story = { args: { editable: true } }
+export const EditBlocked: Story = {
+  args: {
+    path: lockedEntry.path,
+    entry: lockedEntry,
+    body: { kind: 'empty' },
+    editable: true,
+  },
+}
 export const LinkedLines: Story = { args: { lines: { start: 2, end: 4 } } }
 export const Markdown: Story = {
   args: { path: 'Source/Notes.md', body: { kind: 'markdown', text: readmeText } },

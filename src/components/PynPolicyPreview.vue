@@ -15,6 +15,8 @@ const props = defineProps<{
   error?: string
   /** Disables confirm while the policy is being saved. */
   busy?: boolean
+  /** Leaves out Save policy and Back, for a host with its own commit step. */
+  hideActions?: boolean
 }>()
 const emit = defineEmits<{ selectPath: [string]; confirm: []; back: []; retry: [] }>()
 
@@ -196,7 +198,7 @@ const empty = computed(() => !rows.value.length)
         </div>
       </template>
     </div>
-    <div :class="styles.actions">
+    <div v-if="!hideActions" :class="styles.actions">
       <button
         type="button"
         :class="styles.primary"

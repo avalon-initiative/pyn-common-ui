@@ -26,6 +26,8 @@ const props = defineProps<{
   lockable?: boolean
   /** Shows the Release action on an exclusive file `me` holds the lock of. */
   releasable?: boolean
+  /** Shows the pencil; disabled while someone else holds the lock or the lock limit is reached. */
+  editable?: boolean
   /** Drops the box border so a parent can frame it. */
   embedded?: boolean
   /** Policy rule line shown beside the mode chip; the `note` slot overrides it. */
@@ -36,7 +38,7 @@ const props = defineProps<{
   lockLimit?: LockUsage
 }>()
 
-const emit = defineEmits<{ lock: []; release: []; copy: [text: string] }>()
+const emit = defineEmits<{ lock: []; release: []; edit: []; copy: [text: string] }>()
 
 const limitId = useId()
 const atLimit = computed(
@@ -51,6 +53,19 @@ const canRelease = computed(
     props.entry.mode === 'exclusive' &&
     lockState(props.entry.lock, props.me, props.now ?? new Date()) === 'mine',
 )
+
+const editId = useId()
+const canEdit = computed(() => props.editable && !!props.entry.last_change)
+const editBlocked = computed(() => {
+  if (props.entry.mode !== 'exclusive') return ''
+  const state = lockState(props.entry.lock, props.me, props.now ?? new Date())
+  if (state === 'mine') return ''
+  if (state !== 'available') {
+    const holder = props.entry.lock?.owner ?? 'Someone else'
+    return `${holder} holds the lock, so this file cannot be edited until it is released.`
+  }
+  return atLimit.value ? 'Editing takes the lock, and you are at your lock limit.' : ''
+})
 
 const copied = ref(false)
 const failed = ref(false)
@@ -115,6 +130,19 @@ onBeforeUnmount(() => clearTimeout(timer))
           <PynIcon name="download" />
         </a>
         <button
+          v-if="canEdit"
+          type="button"
+          :class="[styles.action, styles.icon]"
+          aria-label="Edit file"
+          :title="editBlocked || 'Edit file'"
+          :disabled="!!editBlocked"
+          :aria-describedby="editBlocked ? editId : undefined"
+          data-edit
+          @click="$emit('edit')"
+        >
+          <PynIcon name="edit" />
+        </button>
+        <button
           v-if="canLock"
           type="button"
           :class="styles.action"
@@ -132,6 +160,9 @@ onBeforeUnmount(() => clearTimeout(timer))
         }}</span>
       </span>
     </div>
+    <p v-if="canEdit && editBlocked" :id="editId" :class="styles.limit" data-edit-blocked>
+      {{ editBlocked }}
+    </p>
     <p v-if="canLock && atLimit && lockLimit" :id="limitId" :class="styles.limit" data-lock-limit>
       {{ lockUsageText(lockLimit.held.length, lockLimit.limit, '') }}:
       <template v-if="lockLimit.held[0]"

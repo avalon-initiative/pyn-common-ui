@@ -1,0 +1,165 @@
+@use 'mixins' as m;
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--pyn-space-3);
+}
+
+.heading {
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--pyn-text-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.path {
+  font-family: var(--pyn-font-mono);
+}
+
+.meta {
+  @include m.muted;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  margin-top: var(--pyn-space-1);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-2);
+}
+
+.button {
+  @include m.button;
+}
+
+.primary {
+  @include m.button-primary;
+  align-self: auto;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--pyn-space-2);
+  margin: 0;
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+  background: var(--pyn-bg-subtle);
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius);
+  font-size: var(--pyn-text-sm);
+}
+
+.warn {
+  background: var(--pyn-locked-bg);
+  border-color: var(--pyn-locked);
+}
+
+.danger {
+  background: var(--pyn-danger-bg);
+  border-color: var(--pyn-danger);
+}
+
+.noticeTitle {
+  margin: 0;
+  font-size: var(--pyn-text-base);
+}
+
+.text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.hint,
+.why {
+  @include m.muted;
+}
+
+.why {
+  padding-left: var(--pyn-space-6);
+}
+
+.loadError,
+.formError {
+  @include m.error;
+}
+
+.views {
+  align-self: flex-start;
+}
+
+.area {
+  --pyn-editor-height: 65vh;
+
+  min-width: 0;
+}
+
+.rendered {
+  padding: var(--pyn-space-6) var(--pyn-space-8);
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius);
+
+  @include m.narrow {
+    padding: var(--pyn-space-4);
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+}
+
+.targets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: var(--pyn-space-2);
+  padding: 0;
+  font-weight: 600;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  input {
+    flex: none;
+    margin: 0;
+    accent-color: var(--pyn-accent);
+  }
+
+  @include m.touch-target;
+}

@@ -37,6 +37,8 @@ const props = withDefaults(
     lockable?: boolean
     /** Shows the Release action on an exclusive file `me` holds the lock of. */
     releasable?: boolean
+    /** The viewer may edit; the pencil shows on text files only. */
+    editable?: boolean
     /** The viewer's locks in this repository; at the limit, Lock is disabled with the reason. */
     lockLimit?: LockUsage
     /** Policy rule line in the file header, e.g. "Exclusive: matches rule ..."; the `note` slot overrides it. */
@@ -78,6 +80,7 @@ const emit = defineEmits<{
   selectLines: [range: LineRange]
   lock: []
   release: []
+  edit: []
   toggleFolder: [path: string]
   selectBranch: [name: string, kind: RefKind]
   createBranch: [name: string]
@@ -163,6 +166,10 @@ onBeforeUnmount(() => clearTimeout(timer))
             :branch="branch"
             :lockable="lockable"
             :releasable="releasable"
+            :editable="
+              editable &&
+              (body?.kind === 'code' || body?.kind === 'markdown' || body?.kind === 'empty')
+            "
             :lock-limit="lockLimit"
             :stats="
               body?.kind === 'code' || body?.kind === 'markdown' ? textStats(body.text) : undefined
@@ -172,6 +179,7 @@ onBeforeUnmount(() => clearTimeout(timer))
             embedded
             @lock="$emit('lock')"
             @release="$emit('release')"
+            @edit="$emit('edit')"
           >
             <template v-if="$slots.note" #note><slot name="note" /></template>
           </PynFileBar>
