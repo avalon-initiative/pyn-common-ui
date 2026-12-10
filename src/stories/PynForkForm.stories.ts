@@ -21,3 +21,9 @@ export const Busy: Story = { args: { busy: true } }
 export const WithError: Story = {
   args: { error: 'Fork limit reached: this account may hold at most 10 forks.' },
 }
+export const InvalidName: Story = {
+  args: {
+    nameCanonical: '',
+    nameMessage: '"/" is not allowed. Use letters, digits, "-", "_" or ".".',
+  },
+}

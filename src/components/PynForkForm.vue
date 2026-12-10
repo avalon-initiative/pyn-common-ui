@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import PynTextField from './PynTextField.vue'
 import styles from '../styles/PynForkForm.module.scss'
 import type { ForkFormValue, RepoRef } from '../types/repo.types'
@@ -17,6 +17,8 @@ const props = withDefaults(
     name?: string
     /** The name as it will be stored; shown as a "Will be created as" preview. */
     nameCanonical?: string
+    /** Why the typed name is invalid; marks the field and blocks submit. */
+    nameMessage?: string
     /** The source's default branch, named in the copy option. */
     defaultBranch?: string
     /** Initial state of the copy option. */
@@ -39,6 +41,12 @@ const emit = defineEmits<{
 }>()
 
 const id = useId()
+const describedBy = computed(
+  () =>
+    [props.nameCanonical && `${id}-canonical`, props.nameMessage && `${id}-message`]
+      .filter(Boolean)
+      .join(' ') || undefined,
+)
 const name = ref(props.name ?? props.source.name)
 const description = ref('')
 const branchOnly = ref(props.defaultBranchOnly)
@@ -46,7 +54,7 @@ const branchOnly = ref(props.defaultBranchOnly)
 const onNameInput = () => emit('nameInput', name.value.trim())
 
 const submit = () => {
-  if (props.busy) return
+  if (props.busy || props.nameMessage) return
   const value: ForkFormValue = {
     owner: props.owner,
     name: name.value.trim(),
@@ -107,12 +115,12 @@ const submit = () => {
           v-model="name"
           :class="styles.input"
           required
-          maxlength="100"
           :disabled="busy"
           autocapitalize="none"
           autocomplete="off"
           spellcheck="false"
-          :aria-describedby="nameCanonical ? `${id}-canonical` : undefined"
+          :aria-describedby="describedBy"
+          :aria-invalid="nameMessage ? 'true' : undefined"
           data-name
           @input="onNameInput"
         />
@@ -121,6 +129,9 @@ const submit = () => {
     <p v-if="nameCanonical" :id="`${id}-canonical`" :class="styles.hint" data-canonical>
       Will be created as: {{ nameCanonical }}
     </p>
+    <div aria-live="polite">
+      <p v-if="nameMessage" :id="`${id}-message`" :class="styles.message">{{ nameMessage }}</p>
+    </div>
     <p :class="styles.hint">
       By default, a fork has the name of its source repository. Change it to tell them apart.
     </p>
@@ -154,7 +165,7 @@ const submit = () => {
       <button v-else type="button" :class="styles.cancel" @click="emit('cancel', $event)">
         Cancel
       </button>
-      <button type="submit" :class="styles.primary" :disabled="busy">
+      <button type="submit" :class="styles.primary" :disabled="busy || !!nameMessage">
         {{ busy ? 'Creating fork…' : 'Create fork' }}
       </button>
     </div>

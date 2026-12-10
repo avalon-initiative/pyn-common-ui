@@ -10,6 +10,7 @@
 
 .input {
   @include m.input;
+  @include m.invalid;
 }
 
 .name {
@@ -207,4 +208,9 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--pyn-space-2);
+}
+
+.message {
+  @include m.field-message;
+  margin: 0;
 }

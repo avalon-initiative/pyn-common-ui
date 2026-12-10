@@ -33,7 +33,7 @@ describe('PynRepoForm steps layout', () => {
   it('fills the name from the suggestion', async () => {
     const w = make({ suggestion: 'bookish-octo-winner' })
     await w.find('button[type=button]').trigger('click')
-    expect((w.find('input[maxlength="100"]').element as HTMLInputElement).value).toBe(
+    expect((w.find('input[id$="-name"]').element as HTMLInputElement).value).toBe(
       'bookish-octo-winner',
     )
   })
@@ -43,7 +43,7 @@ describe('PynRepoForm steps layout', () => {
     expect(w.text()).toContain('0 / 20 characters')
     await w.find('input[maxlength="20"]').setValue(' A fine game ')
     expect(w.text()).toContain('13 / 20 characters')
-    await w.find('input[maxlength="100"]').setValue('game')
+    await w.find('input[id$="-name"]').setValue('game')
     await w.find('form').trigger('submit')
     expect(w.emitted('submit')?.[0]).toEqual([
       { name: 'game', visibility: 'private', lease_hours: 8, description: 'A fine game' },
@@ -52,7 +52,7 @@ describe('PynRepoForm steps layout', () => {
 
   it('has no description field unless asked', async () => {
     const w = make()
-    await w.find('input[maxlength="100"]').setValue('game')
+    await w.find('input[id$="-name"]').setValue('game')
     await w.find('form').trigger('submit')
     expect(w.emitted('submit')?.[0]).toEqual([
       { name: 'game', visibility: 'private', lease_hours: 8 },

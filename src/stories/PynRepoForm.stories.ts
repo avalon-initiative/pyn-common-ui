@@ -117,3 +117,10 @@ export const StepsWithCancel: Story = { args: { ...steps, cancelHref: '/' } }
 export const StepsWithNamePreview: Story = {
   args: { ...steps, nameCanonical: 'my-first-game' },
 }
+export const InvalidName: Story = {
+  args: {
+    owner: 'alice',
+    steps: true,
+    nameMessage: '"/" is not allowed. Use letters, digits, "-", "_" or ".".',
+  },
+}
