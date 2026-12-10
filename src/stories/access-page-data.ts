@@ -13,3 +13,8 @@ export const orgRows: AccessRow[] = [
   { kind: 'person', name: 'dave', role: 'maintainer', source: 'org_owner' },
   { kind: 'team', name: 'engine', role: 'writer', href: '/studio/-/teams/engine' },
 ]
+
+export const personalRows: AccessRow[] = [
+  { kind: 'person', name: 'alice', role: 'admin', source: 'direct', owner: true },
+  { kind: 'person', name: 'bob', role: 'writer', source: 'direct' },
+]

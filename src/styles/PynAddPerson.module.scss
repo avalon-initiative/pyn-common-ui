@@ -32,3 +32,8 @@
 .error {
   @include m.error;
 }
+
+.note {
+  @include m.help;
+  margin: 0;
+}

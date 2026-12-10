@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynAccessPage from '../components/PynAccessPage.vue'
 import PynInvites from '../components/PynInvites.vue'
-import { accessRoles, directRows, orgRows } from './access-page-data'
+import { accessRoles, directRows, orgRows, personalRows } from './access-page-data'
 
 const meta: Meta<typeof PynAccessPage> = {
   title: 'Repository/PynAccessPage',
@@ -40,7 +40,15 @@ export const EmptyOrganizationTab: Story = {
   args: { tab: 'organization', rows: [], count: 0, orgPeople: 0, orgTeams: 0 },
 }
 export const NoMatches: Story = { args: { rows: [], count: 0, query: 'zzz' } }
-export const OwnedByPerson: Story = { args: { organization: undefined } }
+export const OwnedByPerson: Story = {
+  args: {
+    organization: undefined,
+    rows: personalRows,
+    count: personalRows.length,
+    directPeople: 2,
+    directTeams: 0,
+  },
+}
 export const ReadOnly: Story = { args: { canManage: false, canManageVisibility: false } }
 export const Paginated: Story = { args: { count: 74, pageSize: 4, page: 2 } }
 export const Loading: Story = { args: { loading: true } }

@@ -43,8 +43,9 @@ export const teamGrantees = (org: string, teams: RepoTeam[]): Grantee[] =>
     href: teamPath(org, t.slug),
   }))
 
-/** Only a direct grant can be changed from the members list. */
-export const isEditable = (g: Grantee): boolean => g.source === undefined || g.source === 'direct'
+/** Only a direct grant can be changed from the members list, and never the owner's. */
+export const isEditable = (g: Grantee): boolean =>
+  !g.owner && (g.source === undefined || g.source === 'direct')
 
 const SOURCE_NOTES: Record<MemberSource, string> = {
   direct: '',

@@ -36,14 +36,22 @@ export const accessControls = (
   },
 ]
 
-export const accessEmpty = (tab: AccessTab): { title: string; description: string } =>
-  tab === 'direct'
+export const accessEmpty = (
+  tab: AccessTab,
+  organization = true,
+): { title: string; description: string } =>
+  !organization
     ? {
-        title: 'No people or teams have direct access to this repository',
-        description: 'People and teams you add will appear here with their role.',
+        title: 'No people have direct access to this repository',
+        description: 'People you add will appear here with their role.',
       }
-    : {
-        title: 'No people or teams have organization-based access to this repository',
-        description:
-          'Assigned people and teams appear here once an organization owner grants them access.',
-      }
+    : tab === 'direct'
+      ? {
+          title: 'No people or teams have direct access to this repository',
+          description: 'People and teams you add will appear here with their role.',
+        }
+      : {
+          title: 'No people or teams have organization-based access to this repository',
+          description:
+            'Assigned people and teams appear here once an organization owner grants them access.',
+        }

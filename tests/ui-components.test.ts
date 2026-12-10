@@ -2277,16 +2277,11 @@ describe('team state', () => {
 })
 
 describe('PynAddPerson', () => {
-  it('emits a new person and clears the form', async () => {
+  it('emits an existing person by name and role', async () => {
     const w = mount(PynAddPerson, { props: { roles: ['reader', 'writer'] } })
-    const inputs = w.findAll('input')
-    await inputs[0].setValue('wendy')
-    await inputs[1].setValue('a long password')
+    await w.find('input').setValue('wendy')
     await w.find('form').trigger('submit')
-    expect(w.emitted('addUser')?.[0]).toEqual([
-      { username: 'wendy', password: 'a long password', role: 'reader' },
-    ])
-    expect((inputs[0].element as HTMLInputElement).value).toBe('')
+    expect(w.emitted('addUser')?.[0]).toEqual([{ username: 'wendy', password: '', role: 'reader' }])
   })
 })
 

@@ -10,6 +10,7 @@ const make = (props: Record<string, unknown> = {}, slots: Record<string, string>
       count: directRows.length,
       roles: accessRoles,
       canManage: true,
+      organization: 'studio',
       ...props,
     },
     slots,
@@ -58,11 +59,10 @@ describe('PynAccessPage', () => {
     return btn.trigger('click').then(() => expect(w.emitted('manageVisibility')).toHaveLength(1))
   })
 
-  it('says so when no base role is set and when owned by a person', () => {
+  it('says so when no base role is set', () => {
     const w = make({ baseRoleHref: '/s' })
     expect(w.find('[data-card="base-role"]').text()).toContain('No base role set')
     expect(w.find('[data-card="base-role"] a').attributes('href')).toBe('/s')
-    expect(w.find('[data-card="organization"]').text()).toContain('Owned by a person')
   })
 
   it('reuses the settings section and lists rows with the count header', () => {
@@ -89,8 +89,9 @@ describe('PynAccessPage', () => {
     expect(w.emitted('filter')![0]).toEqual(['role', 'writer'])
     await w.find('select[aria-label="Role of bob"]').setValue('reader')
     expect(w.emitted('setRole')![0]).toEqual([{ name: 'bob', role: 'reader' }])
-    await w.find('button[aria-label="Revoke bob"]').trigger('click')
-    expect(w.emitted('revoke')![0]).toEqual(['bob'])
+    await w.find('button[aria-label="Revoke artists"]').trigger('click')
+    expect(w.emitted('revoke')![0]).toEqual(['artists'])
+    expect(w.find('button[aria-label="Revoke bob"]').exists()).toBe(false)
   })
 
   it('shows the empty state and the no-match text', () => {
@@ -137,7 +138,7 @@ describe('PynAccessPage base role', () => {
     expect(w.emitted('setBaseRole')).toEqual([[accessRoles[0]], [null]])
   })
   it('offers no select for a repository a person owns', () => {
-    const w = make({ canSetBaseRole: true })
+    const w = make({ canSetBaseRole: true, organization: undefined })
     expect(w.find('select[data-base-role]').exists()).toBe(false)
   })
 })

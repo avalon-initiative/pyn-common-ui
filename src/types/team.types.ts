@@ -42,6 +42,8 @@ export interface Grantee {
   role: string
   /** Absent for a team; otherwise where the role comes from. */
   source?: MemberSource
+  /** The account that owns a personal repository: always admin, read-only. */
+  owner?: boolean
   href?: string
   identity?: PublicIdentity | null
 }

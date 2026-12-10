@@ -146,6 +146,7 @@ describe('PynRepoCollaborators', () => {
         teams: ['engine'],
         invites: [],
         canManage: true,
+        organization: 'studio',
         ...props,
       },
       attachTo: document.body,

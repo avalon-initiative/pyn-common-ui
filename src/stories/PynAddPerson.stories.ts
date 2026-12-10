@@ -15,3 +15,19 @@ export const UserExists: Story = {
 }
 export const Cancelable: Story = { args: { cancelLabel: 'Cancel' } }
 export const ReadOnly: Story = { args: { readonly: true } }
+export const NoSuchAccount: Story = {
+  args: { unknownName: 'dana', canCreate: true },
+  play: ({ canvasElement }) => {
+    const input = canvasElement.querySelector('input')!
+    input.value = 'dana'
+    input.dispatchEvent(new Event('input'))
+  },
+}
+export const SendAnInvitation: Story = {
+  args: { unknownName: 'dana', canInvite: true },
+  play: ({ canvasElement }) => {
+    const input = canvasElement.querySelector('input')!
+    input.value = 'dana'
+    input.dispatchEvent(new Event('input'))
+  },
+}

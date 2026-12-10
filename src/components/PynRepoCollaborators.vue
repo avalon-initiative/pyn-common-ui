@@ -16,6 +16,9 @@ const props = defineProps<
     /** The code of the invitation just created; the server shows it only once. */
     inviteCode?: string
     addPersonError?: string
+    /** See `PynAddPerson`: the name with no account, and whether the viewer may create it. */
+    addPersonUnknown?: string
+    addPersonCanCreate?: boolean
     grantError?: string
     inviteError?: string
   }
@@ -38,6 +41,8 @@ const OWN = [
   'invites',
   'inviteCode',
   'addPersonError',
+  'addPersonUnknown',
+  'addPersonCanCreate',
   'grantError',
   'inviteError',
   'inviting',
@@ -50,6 +55,11 @@ const access = computed(
     ) as unknown as AccessPageProps,
 )
 const readonly = computed(() => !props.canManage)
+
+function invite() {
+  adding.value = undefined
+  inviting.value = true
+}
 </script>
 
 <template>
@@ -60,6 +70,10 @@ const readonly = computed(() => !props.canManage)
         :busy="busy"
         :readonly="readonly"
         :error="addPersonError"
+        :unknown-name="addPersonUnknown"
+        :can-create="addPersonCanCreate"
+        :can-invite="!!invites"
+        @invite="invite"
         cancel-label="Cancel"
         @add-user="emit('addUser', $event)"
         @cancel="adding = undefined"

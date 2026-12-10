@@ -9,6 +9,7 @@ import PynSettingsSection from './PynSettingsSection.vue'
 import styles from '../styles/PynAccessPage.module.scss'
 import { ACCESS_TABS, accessControls, accessCounts, accessEmpty } from '../state/access-page.state'
 import { isEditable, sourceNote } from '../state/team.state'
+import { pluralize } from '../utils/plural'
 import type { AccessAdd, AccessPageProps, AccessTab } from '../types/team.types'
 
 const props = withDefaults(defineProps<AccessPageProps>(), {
@@ -37,8 +38,12 @@ const tab = defineModel<AccessTab>('tab', { default: 'direct' })
 const query = defineModel<string>('query', { default: '' })
 const adding = defineModel<AccessAdd | undefined>('adding')
 
-const controls = computed(() => accessControls(props.roles, props.type, props.role))
-const empty = computed(() => accessEmpty(tab.value))
+// A repository owned by a person has no teams, base role or organization access.
+const inOrg = computed(() => !!props.organization)
+const controls = computed(() =>
+  accessControls(props.roles, props.type, props.role).filter((c) => inOrg.value || c.id !== 'type'),
+)
+const empty = computed(() => accessEmpty(tab.value, inOrg.value))
 const filtered = computed(
   () => query.value.trim() !== '' || props.type !== 'all' || props.role !== 'all',
 )
@@ -68,7 +73,7 @@ const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElem
         <span :class="styles.muted">{{
           isPublic
             ? 'This repository is public and visible to anyone'
-            : 'Only people and teams with access can see this repository'
+            : `Only people ${inOrg ? 'and teams ' : ''}with access can see this repository`
         }}</span>
       </div>
       <button
@@ -82,7 +87,12 @@ const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElem
     </div>
 
     <div :class="styles.cards">
-      <section :class="styles.card" data-card="base-role" aria-labelledby="pyn-access-base">
+      <section
+        v-if="inOrg"
+        :class="styles.card"
+        data-card="base-role"
+        aria-labelledby="pyn-access-base"
+      >
         <header :class="styles.cardHead">
           <h3 id="pyn-access-base" :class="styles.cardTitle">Base role</h3>
           <select
@@ -117,7 +127,11 @@ const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElem
           <PynIcon name="users" :class="styles.cardIcon" />
         </header>
         <p :class="styles.cardText">
-          <template v-if="directPeople + directTeams">
+          <template v-if="!inOrg && directPeople">
+            <strong>{{ pluralize(directPeople, 'person', 'people') }}</strong>
+            {{ directPeople === 1 ? 'has' : 'have' }} direct access to this repository.
+          </template>
+          <template v-else-if="directPeople + directTeams">
             <strong>{{ accessCounts(directPeople, directTeams) }}</strong> have direct access to
             this repository.
           </template>
@@ -127,31 +141,31 @@ const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElem
           </template>
         </p>
       </section>
-      <section :class="styles.card" data-card="organization" aria-labelledby="pyn-access-org">
+      <section
+        v-if="inOrg"
+        :class="styles.card"
+        data-card="organization"
+        aria-labelledby="pyn-access-org"
+      >
         <header :class="styles.cardHead">
           <h3 id="pyn-access-org" :class="styles.cardTitle">Organization access</h3>
           <PynIcon name="database" :class="styles.cardIcon" />
         </header>
         <p :class="styles.cardText">
-          <template v-if="organization">
-            <strong>{{ accessCounts(orgPeople, orgTeams) }}</strong> can access this repository
-            through {{ organization }}.
-            <a v-if="organizationHref" :href="organizationHref" :class="styles.link">Manage</a>
-          </template>
-          <template v-else>
-            <strong>Owned by a person.</strong> There is no organization access to manage.
-          </template>
+          <strong>{{ accessCounts(orgPeople, orgTeams) }}</strong> can access this repository
+          through {{ organization }}.
+          <a v-if="organizationHref" :href="organizationHref" :class="styles.link">Manage</a>
         </p>
       </section>
     </div>
 
     <PynSettingsSection :title="title" plain>
       <template v-if="canManage" #actions>
-        <button type="button" :class="styles.plainButton" @click="emit('createTeam')">
+        <button v-if="inOrg" type="button" :class="styles.plainButton" @click="emit('createTeam')">
           Create team
         </button>
         <PynButton label="Add people" variant="secondary" @click="toggle('people')" />
-        <PynButton label="Add teams" variant="secondary" @click="toggle('teams')" />
+        <PynButton v-if="inOrg" label="Add teams" variant="secondary" @click="toggle('teams')" />
       </template>
       <div v-if="adding === 'people' && $slots.addPeople" :class="styles.panel" data-add="people">
         <slot name="addPeople" />
@@ -161,13 +175,13 @@ const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElem
       </div>
       <PynFilterList
         v-model:query="query"
-        role="tabpanel"
+        :role="inOrg ? 'tabpanel' : undefined"
         bar="inside"
         noun="person"
         plural="people"
         search-label="Search by name"
         placeholder="Search by name"
-        label="People and teams with access"
+        :label="inOrg ? 'People and teams with access' : 'People with access'"
         :count="count"
         :controls="controls"
         :page="page"
@@ -180,7 +194,7 @@ const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElem
         @control="(id, v) => emit('filter', id, v)"
         @update:page="emit('update:page', $event)"
       >
-        <template #tabs>
+        <template v-if="inOrg" #tabs>
           <div :class="styles.tabs" role="tablist" aria-label="Access source">
             <button
               v-for="(t, i) in ACCESS_TABS"
@@ -230,9 +244,12 @@ const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElem
             >
               <option v-for="o in roles" :key="o" :value="o">{{ o }}</option>
             </select>
-            <span v-else :class="styles.pill" data-role>{{ r.role }}</span>
+            <span v-else :class="styles.pill" data-role>{{
+              r.owner ? `Owner, ${r.role}` : r.role
+            }}</span>
+            <!-- The server can take a team's grant away, not a person's. -->
             <button
-              v-if="canManage && isEditable(r)"
+              v-if="canManage && r.kind === 'team' && isEditable(r)"
               type="button"
               :class="styles.danger"
               :disabled="busy"
