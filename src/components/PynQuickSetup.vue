@@ -13,6 +13,8 @@ const props = defineProps<{
   httpsUrl?: string
   /** SSH clone address; without it the SSH tab says SSH is not supported yet. */
   sshUrl?: string
+  /** The repository holds only its policy file, so it is not called empty. */
+  policyOnly?: boolean
 }>()
 const emit = defineEmits<{ copy: [kind: 'https' | 'ssh' | 'commands', text: string] }>()
 
@@ -97,7 +99,13 @@ async function copyAddress() {
         </p>
       </div>
       <p v-if="failed" :class="styles.error" role="status">Could not copy</p>
-      <p :class="styles.text">This repository is empty. Clone it, add your files and push.</p>
+      <p :class="styles.text">
+        {{
+          policyOnly
+            ? 'Only the policy file so far: add your files and push.'
+            : 'This repository is empty. Clone it, add your files and push.'
+        }}
+      </p>
     </div>
     <div :class="styles.steps">
       <h3 :class="styles.heading">…or start from the command line</h3>

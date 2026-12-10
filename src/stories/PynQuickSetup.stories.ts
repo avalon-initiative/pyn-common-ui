@@ -23,3 +23,4 @@ export const WithSshAddress: Story = {
   play: SshNotSupported.play,
 }
 export const WithoutAddress: Story = { args: { httpsUrl: undefined } }
+export const PolicyFileOnly: Story = { args: { policyOnly: true } }
