@@ -29,6 +29,8 @@ const props = defineProps<{
   summary?: RepoSummary | null
   /** The folder does not exist (`path_not_found`). */
   missing?: boolean
+  /** Only the policy file exists: the quick setup shows above the file list. */
+  policyOnly?: boolean
   /** The folder's README, when it has one. */
   readme?: ReadmeDoc | null
   me?: string
@@ -161,14 +163,15 @@ const emptyRepo = computed(
         <a :href="treePath(repo, '', branch)">Back to the top</a>
       </div>
       <PynQuickSetup
-        v-else-if="emptyRepo"
+        v-if="!missing && (emptyRepo || policyOnly)"
         :name="repo.name"
         :command="cloneCommand ?? `pyn clone ${repo.owner}/${repo.name}`"
         :https-url="httpsUrl"
         :ssh-url="sshUrl"
+        :policy-only="policyOnly && !emptyRepo"
       />
       <PynTree
-        v-else-if="listing"
+        v-if="!missing && !emptyRepo && listing"
         :entries="listing.entries"
         :owner="repo.owner"
         :name="repo.name"

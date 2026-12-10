@@ -12,6 +12,7 @@ import {
   outsiderRootListing,
   outsiderSummary,
   repo,
+  rootEntries,
   rootListing,
   summary,
 } from './landing-data'
@@ -43,6 +44,13 @@ export const EmptyRepository: Story = {
     },
     httpsUrl: 'https://pyn.example.com/acme/castle-quest.pyn',
     cloneCommand: 'pyn clone acme/castle-quest',
+  },
+}
+export const PolicyFileOnly: Story = {
+  args: {
+    policyOnly: true,
+    listing: { path: '', entries: [{ ...rootEntries[0]!, name: '.pyn', path: '.pyn' }] },
+    httpsUrl: 'https://pyn.example.com/studio/game.pyn',
   },
 }
 export const MissingFolder: Story = { args: { path: 'Content/Gone', listing: null, missing: true } }
