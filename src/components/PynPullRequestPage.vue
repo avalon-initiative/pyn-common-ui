@@ -15,6 +15,7 @@ import PynReviewForm from './PynReviewForm.vue'
 import PynTabs from './PynTabs.vue'
 import styles from '../styles/PynPullRequestPage.module.scss'
 import { pullTabs } from '../state/pull-request.state'
+import { threadContext } from '../state/review.state'
 import type { DiffExpand, DiffFile, DiffLayout, DiffLineRef } from '../types/diff.types'
 import type {
   CommentOrder,
@@ -144,6 +145,12 @@ const threads = computed(() =>
   props.discussion && props.order ? { ...props.discussion, order: props.order } : props.discussion,
 )
 
+const context = computed(() =>
+  Object.fromEntries(
+    (props.discussion?.threads ?? []).map((t) => [t.id, threadContext(props.files ?? [], t)]),
+  ),
+)
+
 // The editor closes on Cancel, on an unchanged Save, or when the saved description arrives.
 const editingBody = ref(false)
 const bodyDraft = ref('')
@@ -261,6 +268,9 @@ onBeforeUnmount(() => {
             :more-at="eventsMoreAt === undefined ? undefined : eventsMoreAt + 1"
             :hidden-count="hiddenEvents"
             :busy="eventsBusy"
+            :threads="discussion?.threads"
+            :base-path="basePath"
+            :context="context"
             :editable-ids="editable ? ['description'] : undefined"
             :editing-id="editingBody ? 'description' : undefined"
             @edit="editBody"

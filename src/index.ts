@@ -798,6 +798,8 @@ export {
   placeThreads,
   reviewSummary,
   reviewerRows,
+  threadAnchor,
+  threadContext,
   threadCounts,
   unlisted,
 } from './state/review.state'

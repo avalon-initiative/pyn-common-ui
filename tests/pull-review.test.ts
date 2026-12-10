@@ -18,9 +18,11 @@ import {
   eventLine,
   mayResolve,
   placeThreads,
+  reviewComments,
   reviewSummary,
   reviewerRows,
   rowKeys,
+  threadContext,
   threadCounts,
 } from '../src/state/review.state'
 import { lockfile } from '../src/stories/diff-data'
@@ -509,5 +511,82 @@ describe('review fixes', () => {
     await w.setProps({ thread: { ...pullThreads[0]!, resolved: true } })
     await flushPromises()
     expect(document.activeElement?.hasAttribute('data-toggle')).toBe(true)
+  })
+})
+
+describe('review line comments in the conversation', () => {
+  const props = {
+    events: reviewEvents,
+    owner: 'acme',
+    name: 'castle-quest',
+    now,
+    threads: pullThreads,
+    basePath: '/acme/castle-quest/pulls/42',
+  }
+  const reviews = (w: ReturnType<typeof mount>) =>
+    w.findAll('li[data-kind="reviewed"]').map((li) => li.findAll('[data-line-comment]'))
+
+  it('lists them under their review, with or without a summary', () => {
+    const w = make(PynPullTimeline, { props })
+    const [approval, changes] = reviews(w)
+    expect(approval!.map((c) => c.find('a').text())).toEqual(['Cargo.lock, head line 22'])
+    expect(approval![0]!.find('[data-markdown] strong').text()).toBe('3.0')
+    expect(changes!.map((c) => c.find('a').attributes('href'))).toEqual([
+      '/acme/castle-quest/pulls/42/files#thread-2',
+      '/acme/castle-quest/pulls/42/files#thread-3',
+    ])
+    expect(changes![0]!.text()).toContain('base line 24')
+    expect(changes![1]!.text()).toContain('head line 240')
+    expect(changes![1]!.find('[data-outdated-label]').exists()).toBe(true)
+    expect(w.findAll('[data-line-comment]')).toHaveLength(3)
+    expect(w.text()).not.toContain('Yes, the new allocator needs it.')
+  })
+
+  it('sanitizes a comment and shows no link without a base path', () => {
+    const t = pullThreads[0]!
+    const bad = { ...t.comments[0]!, body: '<img src=x onerror="alert(1)"><script>x()</script>' }
+    const w = make(PynPullTimeline, {
+      props: { ...props, basePath: undefined, threads: [{ ...t, comments: [bad] }] },
+    })
+    const item = w.find('[data-line-comment]')
+    expect(item.find('a').exists()).toBe(false)
+    expect(item.html()).not.toContain('onerror')
+    expect(item.find('script').exists()).toBe(false)
+  })
+
+  it('matches nothing when neither side names a review', () => {
+    expect(reviewComments(pullThreads, undefined)).toEqual([])
+    expect(reviewComments(pullThreads, null)).toEqual([])
+    const events = reviewEvents.map((e) => ({ ...e, review: undefined }))
+    const w = make(PynPullTimeline, { props: { ...props, events } })
+    expect(w.find('[data-line-comment]').exists()).toBe(false)
+  })
+
+  it('takes the diff lines up to the commented one', () => {
+    const [head, base, outdated] = pullThreads
+    const lines = threadContext([lockfile], head!)
+    expect(lines).toHaveLength(3)
+    expect(lines.at(-1)!.newNo).toBe(22)
+    expect(threadContext([lockfile], base!).at(-1)!.oldNo).toBe(24)
+    expect(threadContext([lockfile], outdated!)).toEqual([])
+    expect(threadContext([], head!)).toEqual([])
+    expect(threadContext([lockfile], { ...head!, line: 5000 })).toEqual([])
+  })
+
+  it('is wired by the page, and the link target exists on Files changed', () => {
+    const base = {
+      pull: reviewedPull,
+      basePath: '/acme/castle-quest/pulls/42',
+      owner: 'acme',
+      name: 'castle-quest',
+      events: reviewEvents,
+      files: [lockfile],
+      discussion,
+    }
+    const overview = make(PynPullRequestPage, { props: base })
+    expect(overview.findAll('[data-line-comment]')).toHaveLength(3)
+    expect(overview.findAll('[data-context]')).toHaveLength(2)
+    const files = make(PynPullRequestPage, { props: { ...base, tab: 'files' } })
+    for (const t of pullThreads) expect(files.find(`article#thread-${t.id}`).exists()).toBe(true)
   })
 })

@@ -127,6 +127,8 @@ export interface PullThreadComment {
   author: PublicIdentity
   body: string
   created_at: string
+  /** The review it was submitted with. */
+  review?: number | null
 }
 
 /** A thread of comments on one line. */
@@ -176,6 +178,8 @@ export interface PullEvent {
   body?: string
   /** The verdict of a `reviewed` event. */
   review_state?: PullReviewVerdict | null
+  /** The review a `reviewed` or `review_dismissed` event is about. */
+  review?: number | null
   /** The reviewer a review request or dismissal names. */
   subject?: PublicIdentity | null
 }

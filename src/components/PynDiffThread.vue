@@ -8,6 +8,7 @@ import styles from '../styles/PynDiffThread.module.scss'
 import { useReveal } from '../state/reveal.state'
 import { formatAgo } from '../utils/ago'
 import { inCommentOrder } from '../utils/comment-order'
+import { threadAnchor } from '../state/review.state'
 import type { CommentOrder, PullThread } from '../types/pull-request.types'
 
 const props = defineProps<{
@@ -58,6 +59,7 @@ watch(
 
 <template>
   <article
+    :id="threadAnchor(thread.id)"
     :class="styles.thread"
     :data-thread="thread.id"
     :data-resolved="thread.resolved || undefined"

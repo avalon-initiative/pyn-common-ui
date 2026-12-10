@@ -2,6 +2,7 @@
 
 .thread {
   @include m.flat-box;
+  scroll-margin-top: var(--pyn-space-10);
   max-width: 48rem;
   font-family: var(--pyn-font);
   font-size: var(--pyn-text-sm);

@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynPullTimeline from '../components/PynPullTimeline.vue'
 import { now } from './landing-data'
-import { openPull, pullEvents, reviewEvents } from './pull-request-data'
+import { lockfile } from './diff-data'
+import { openPull, pullEvents, pullThreads, reviewEvents } from './pull-request-data'
+import { threadContext } from '../state/review.state'
 
 const description = {
   id: 'description',
@@ -37,3 +39,12 @@ export const HiddenMiddleNewestFirst: Story = {
   args: { ...HiddenMiddle.args, order: 'newest_first' },
 }
 export const LoadingMore: Story = { args: { ...HiddenMiddle.args, busy: true } }
+/** Each review lists its line comments, also one without a summary; one is outdated. */
+export const ReviewLineComments: Story = {
+  args: {
+    events: [description, ...reviewEvents],
+    threads: pullThreads,
+    basePath: openPull.href,
+    context: Object.fromEntries(pullThreads.map((t) => [t.id, threadContext([lockfile], t)])),
+  },
+}

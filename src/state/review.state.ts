@@ -49,6 +49,30 @@ export function rowKeys(l: DiffLine): string[] {
   return out
 }
 
+/** The element id of a line thread, so other pages can link to it. */
+export const threadAnchor = (id: number) => `thread-${id}`
+
+/** A thread's comments submitted with the review, with their thread, oldest first. */
+export function reviewComments(threads: PullThread[] | undefined, review?: number | null) {
+  if (review == null) return []
+  return (threads ?? [])
+    .flatMap((thread) =>
+      thread.comments.filter((c) => c.review === review).map((comment) => ({ thread, comment })),
+    )
+    .sort((a, b) => a.comment.id - b.comment.id)
+}
+
+/** Up to `count` diff lines ending at the thread's line; none when outdated or not in the diff. */
+export function threadContext(files: DiffFile[], t: PullThread, count = 3): DiffLine[] {
+  if (t.line == null) return []
+  const key = lineKey(t.side, t.line)
+  for (const { lines } of files.find((f) => f.path === t.path)?.hunks ?? []) {
+    const i = lines.findIndex((l) => rowKeys(l).includes(key))
+    if (i >= 0) return lines.slice(Math.max(0, i - count + 1), i + 1)
+  }
+  return []
+}
+
 const shownKeys = (file: DiffFile) => new Set(file.hunks.flatMap((h) => h.lines.flatMap(rowKeys)))
 
 /** A file's threads by the line they sit on; outdated ones and lines not shown go to `rest`. */

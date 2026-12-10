@@ -266,14 +266,23 @@ export const reviewEvents: PullEvent[] = [
     actor: sam,
     at: ago(3),
     review_state: 'approve',
+    review: 7,
     body: 'Looks good; the waves feel fair now.',
   },
-  { id: 'r3', kind: 'reviewed', actor: riley, at: ago(2), review_state: 'request_changes' },
+  {
+    id: 'r3',
+    kind: 'reviewed',
+    actor: riley,
+    at: ago(2),
+    review_state: 'request_changes',
+    review: 9,
+  },
   {
     id: 'r4',
     kind: 'review_dismissed',
     actor: jamie,
     at: ago(1),
+    review: 9,
     subject: riley,
     body: 'Addressed in the latest push.',
   },
@@ -289,7 +298,13 @@ export const pullThreads: PullThread[] = [
     outdated: false,
     resolved: false,
     comments: [
-      { id: 11, author: sam, body: 'Is the **3.0** bump on purpose?', created_at: ago(3) },
+      {
+        id: 11,
+        author: sam,
+        body: 'Is the **3.0** bump on purpose?',
+        created_at: ago(3),
+        review: 7,
+      },
       { id: 12, author: jamie, body: 'Yes, the new allocator needs it.', created_at: ago(2) },
     ],
   },
@@ -303,7 +318,9 @@ export const pullThreads: PullThread[] = [
     resolved: true,
     resolved_by: jamie,
     resolved_at: ago(1),
-    comments: [{ id: 21, author: riley, body: 'Old checksum, fine to drop.', created_at: ago(5) }],
+    comments: [
+      { id: 21, author: riley, body: 'Old checksum, fine to drop.', created_at: ago(5), review: 9 },
+    ],
   },
   {
     id: 3,
@@ -313,7 +330,7 @@ export const pullThreads: PullThread[] = [
     original_line: 240,
     outdated: true,
     resolved: false,
-    comments: [{ id: 31, author: riley, body: 'This line moved.', created_at: ago(8) }],
+    comments: [{ id: 31, author: riley, body: 'This line moved.', created_at: ago(8), review: 9 }],
   },
 ]
 

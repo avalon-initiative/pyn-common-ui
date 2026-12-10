@@ -112,3 +112,85 @@
 .gap {
   border-block: 1px dashed var(--pyn-border);
 }
+
+.lineComments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  margin: var(--pyn-space-2) 0 0;
+  padding: 0 0 0 var(--pyn-space-8);
+  list-style: none;
+}
+
+.lineComment {
+  @include m.flat-box;
+  font-size: var(--pyn-text-sm);
+}
+
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  margin: 0;
+  padding: var(--pyn-space-2) var(--pyn-space-4);
+  background: var(--pyn-surface-raised);
+  border-bottom: 1px solid var(--pyn-border);
+}
+
+.path {
+  overflow-wrap: anywhere;
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-xs);
+}
+
+a.path {
+  color: var(--pyn-accent);
+
+  @include m.focus-ring;
+}
+
+.outdated {
+  @include m.status-label(var(--pyn-attention), var(--pyn-attention-bg));
+}
+
+.context {
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-xs);
+  border-bottom: 1px solid var(--pyn-border);
+
+  > div {
+    display: flex;
+    gap: var(--pyn-space-2);
+    padding: 0 var(--pyn-space-4);
+  }
+
+  code {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  [data-line-kind='add'] {
+    background: color-mix(in srgb, var(--pyn-success) 14%, var(--pyn-bg));
+  }
+
+  [data-line-kind='delete'] {
+    background: color-mix(in srgb, var(--pyn-danger) 14%, var(--pyn-bg));
+  }
+}
+
+.number {
+  flex: none;
+  min-width: 2.5rem;
+  color: var(--pyn-text-muted);
+  text-align: right;
+  user-select: none;
+}
+
+.sign {
+  flex: none;
+  width: 1ch;
+  white-space: pre;
+  user-select: none;
+}

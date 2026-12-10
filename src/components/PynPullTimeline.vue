@@ -5,10 +5,11 @@ import PynLoadMore from './PynLoadMore.vue'
 import PynMarkdown from './PynMarkdown.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynPullTimeline.module.scss'
-import { eventLine } from '../state/review.state'
+import { eventLine, reviewComments, threadAnchor } from '../state/review.state'
 import { formatAgo } from '../utils/ago'
 import { gapInCommentOrder, inCommentOrder } from '../utils/comment-order'
-import type { CommentOrder, PullEvent } from '../types/pull-request.types'
+import type { DiffLine } from '../types/diff.types'
+import type { CommentOrder, PullEvent, PullThread } from '../types/pull-request.types'
 
 const props = defineProps<{
   /** Oldest first; `order` decides how they show. */
@@ -31,6 +32,12 @@ const props = defineProps<{
   hiddenCount?: number
   /** The missing events are loading. */
   busy?: boolean
+  /** Line threads; each review lists the comments submitted with it. */
+  threads?: PullThread[]
+  /** The pull request's own path; with it each line comment links to its thread on `/files`. */
+  basePath?: string
+  /** Diff lines shown above a line comment, by thread id; see `threadContext`. */
+  context?: Record<number, DiffLine[]>
 }>()
 /** `more` asks for the missing events that follow `events[moreAt - 1]`, oldest first. */
 const emit = defineEmits<{ edit: [id: string]; more: [] }>()
@@ -51,6 +58,18 @@ const moreLabel = computed(() =>
 
 // A review with a body reads as a comment card; a dismissal's message sits under its line.
 const isCard = (e: PullEvent) => e.kind === 'comment' || (e.kind === 'reviewed' && !!e.body?.trim())
+
+const lineComments = computed(
+  () =>
+    new Map(
+      props.events
+        .filter((e) => e.kind === 'reviewed')
+        .map((e) => [e.id, reviewComments(props.threads, e.review)]),
+    ),
+)
+const where = (t: PullThread) =>
+  `${t.path}, ${t.side === 'left' ? 'base' : 'head'} line ${t.line ?? t.original_line}`
+const sign = (l: DiffLine) => (l.kind === 'add' ? '+' : l.kind === 'delete' ? '−' : ' ')
 </script>
 
 <template>
@@ -106,6 +125,39 @@ const isCard = (e: PullEvent) => e.kind === 'comment' || (e.kind === 'reviewed' 
             {{ e.body }}
           </blockquote>
         </template>
+        <ul
+          v-if="lineComments.get(e.id)?.length"
+          :class="styles.lineComments"
+          :aria-label="`Line comments from ${e.actor.user}'s review`"
+        >
+          <li
+            v-for="{ thread, comment } in lineComments.get(e.id)"
+            :key="comment.id"
+            :class="styles.lineComment"
+            data-line-comment
+          >
+            <p :class="styles.where">
+              <a
+                v-if="basePath"
+                :href="`${basePath}/files#${threadAnchor(thread.id)}`"
+                :class="styles.path"
+                >{{ where(thread) }}</a
+              >
+              <span v-else :class="styles.path">{{ where(thread) }}</span>
+              <span v-if="thread.outdated" :class="styles.outdated" data-outdated-label
+                >Outdated</span
+              >
+            </p>
+            <div v-if="context?.[thread.id]?.length" :class="styles.context" data-context>
+              <div v-for="(l, i) in context[thread.id]" :key="i" :data-line-kind="l.kind">
+                <span :class="styles.number">{{ thread.side === 'left' ? l.oldNo : l.newNo }}</span>
+                <span :class="styles.sign">{{ sign(l) }}</span>
+                <code>{{ l.text }}</code>
+              </div>
+            </div>
+            <PynMarkdown :class="styles.body" :source="comment.body" :owner="owner" :name="name" />
+          </li>
+        </ul>
       </li>
     </template>
   </ol>
