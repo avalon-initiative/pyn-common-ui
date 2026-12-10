@@ -55,5 +55,5 @@ export const MAILER_SENTENCES: Record<MailerKind, string> = {
 
 export const verificationSentence = (on: boolean) =>
   on
-    ? 'Sign-up must confirm the email address before the account can sign in.'
-    : 'Sign-up does not confirm email addresses.'
+    ? 'Applies to open registration: a new account must confirm the email address before it can sign in.'
+    : 'Open registration does not confirm email addresses.'

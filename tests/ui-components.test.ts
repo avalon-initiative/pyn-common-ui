@@ -6367,6 +6367,7 @@ describe('PynEmailStatus', () => {
   it('states address verification in words and has a labelled heading', () => {
     const on = mount(PynEmailStatus, { props: { mailer: 'smtp', verification: true } })
     expect(on.text()).toContain('On')
+    expect(on.text()).toContain('Applies to open registration')
     expect(on.text()).toContain('must confirm the email address')
     const off = mount(PynEmailStatus, { props: { mailer: 'smtp', verification: false } })
     expect(off.text()).toContain('Off')
