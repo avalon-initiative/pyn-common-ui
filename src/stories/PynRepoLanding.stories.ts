@@ -12,6 +12,7 @@ import {
   outsiderRootListing,
   outsiderSummary,
   repo,
+  rootEntries,
   rootListing,
   summary,
 } from './landing-data'
@@ -48,7 +49,7 @@ export const EmptyRepository: Story = {
 export const PolicyFileOnly: Story = {
   args: {
     policyOnly: true,
-    listing: { path: '', entries: rootListing.entries.slice(0, 1) },
+    listing: { path: '', entries: [{ ...rootEntries[0]!, name: '.pyn', path: '.pyn' }] },
     httpsUrl: 'https://pyn.example.com/studio/game.pyn',
   },
 }
