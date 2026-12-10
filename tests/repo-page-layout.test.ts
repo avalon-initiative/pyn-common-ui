@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   PynActivity,
   PynBranchBar,
-  PynRepoBranches,
   PynCommandBlock,
   PynForkForm,
   FORK_CREATE,
@@ -389,14 +388,8 @@ describe('PynRepoLanding page layout', () => {
   const entries = [{ name: 'a.txt', path: 'a.txt', kind: 'file' as const, mode: 'shared' as const }]
   const props = { repo, path: '', summary, listing: { path: '', entries } }
 
-  it('renders About above the toolbar and in the rail, and the compare slot under the toolbar', () => {
-    const w = make(PynRepoLanding, {
-      props: { ...props, about: { description: 'Hi' } },
-      slots: { compare: '<p data-compare>ahead</p>' },
-    })
-    expect(w.findAllComponents(PynRepoAbout)).toHaveLength(2)
-    const main = w.find('div > div')
-    expect(main.find('section[aria-label=About]').exists()).toBe(true)
+  it('puts the compare slot under the toolbar', () => {
+    const w = make(PynRepoLanding, { props, slots: { compare: '<p data-compare>ahead</p>' } })
     expect(w.find('[data-compare]').exists()).toBe(true)
   })
 
@@ -411,16 +404,6 @@ describe('PynRepoLanding page layout', () => {
     })
     expect(empty.findComponent(PynBranchBar).exists()).toBe(false)
     expect(empty.findComponent(PynQuickSetup).props('httpsUrl')).toBe('https://h/a/b.pyn')
-  })
-
-  it('hides the rail Branches panel on its own and keeps the toolbar link', () => {
-    const w = make(PynRepoLanding, {
-      props: { ...props, branchesHref: '/a/b/branches', hideRailBranches: true },
-    })
-    expect(w.findComponent(PynRepoBranches).exists()).toBe(false)
-    expect(w.find('[data-branches-link]').attributes('href')).toBe('/a/b/branches')
-    const shown = make(PynRepoLanding, { props: { ...props, branchesHref: '/a/b/branches' } })
-    expect(shown.findComponent(PynRepoBranches).exists()).toBe(true)
   })
 
   it('does not slot an empty breadcrumb at the root, so the toolbar row stays compact', () => {
@@ -459,33 +442,5 @@ describe('PynActivity cap', () => {
   it('uses the same two-letter initials as the avatar', () => {
     const w = make(PynActivity, { props: { entries: [{ ...entry(1), actor: 'qa-dave' }] } })
     expect(w.find('[data-initials]').text()).toBe('QD')
-  })
-
-  it('forwards activityMax from the landing', () => {
-    const w = make(PynRepoLanding, {
-      props: {
-        repo: {
-          id: '1',
-          owner_id: 'o',
-          owner: 'a',
-          name: 'b',
-          visibility: 'public',
-          lease_hours: 8,
-          created_at: '2026-10-01T00:00:00Z',
-        },
-        path: '',
-        summary: {
-          default_branch: 'main',
-          files: 1,
-          exclusive_files: 0,
-          shared_files: 1,
-          locks: [],
-          activity: entries,
-        },
-        listing: { path: '', entries: [] },
-        activityMax: 3,
-      },
-    })
-    expect(w.findComponent(PynActivity).findAll('li')).toHaveLength(3)
   })
 })

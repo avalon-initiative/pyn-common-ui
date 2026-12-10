@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
-import { ref } from 'vue'
 import PynBranchCompare from '../components/PynBranchCompare.vue'
 import PynRepoLanding from '../components/PynRepoLanding.vue'
 import PynRepoShell from '../components/PynRepoShell.vue'
@@ -7,7 +6,6 @@ import { repoShellTabs } from '../state/repo.state'
 import { readmeText } from './file-data'
 import {
   folderListing,
-  longAbout,
   now,
   outsiderRootListing,
   outsiderSummary,
@@ -27,7 +25,7 @@ const meta: Meta<typeof PynRepoLanding> = {
 export default meta
 type Story = StoryObj<typeof PynRepoLanding>
 
-/** The repository root: file table and right rail. */
+/** The repository root: toolbar and file table. */
 export const Root: Story = {}
 export const Folder: Story = { args: { path: 'Content/Levels', listing: folderListing } }
 export const EmptyRepository: Story = {
@@ -72,51 +70,7 @@ export const WithBranches: Story = {
     branchesHref: '/studio/game/branches',
   },
 }
-export const SeparateRailBranches: Story = {
-  args: {
-    branches: [
-      { name: 'main', isDefault: true },
-      ...Array.from({ length: 8 }, (_, i) => ({ name: `feature/part-${i + 1}`, ahead: i + 1 })),
-    ],
-    railBranches: [
-      { name: 'main', isDefault: true },
-      { name: 'feature/part-1', ahead: 1 },
-    ],
-    branchesHref: '/studio/game/branches',
-  },
-}
 export const BranchesLinkOnly: Story = { args: { branchesHref: '/studio/game/branches' } }
-export const WithAbout: Story = {
-  args: {
-    about: {
-      description: 'An action game about a haunted castle.',
-      links: [{ name: 'Site', url: 'https://castle-quest.example.com' }],
-      topics: ['unreal', 'game'],
-    },
-    cloneCommand: 'pyn clone acme/castle-quest',
-  },
-}
-
-/** The pencil beside About opens the edit dialog; the app closes it after a save. */
-export const EditAbout: Story = {
-  args: {
-    about: {
-      description: 'An action game about a haunted castle.',
-      links: [
-        { name: 'Site', url: 'https://castle-quest.example.com' },
-        { name: 'Docs', url: 'https://docs.castle-quest.example.com' },
-      ],
-      topics: ['unreal', 'game'],
-      canEdit: true,
-    },
-  },
-  render: (args) => ({
-    components: { PynRepoLanding },
-    setup: () => ({ args, editing: ref(false) }),
-    template: '<PynRepoLanding v-bind="args" v-model:about-editing="editing" />',
-  }),
-}
-
 const toolbarArgs = {
   branches: [
     { name: 'main', isDefault: true, updatedAt: '2026-10-08T10:00:00Z' },
@@ -149,19 +103,13 @@ export const ToolbarBranchesError: Story = {
   args: { ...toolbarArgs, branches: undefined, branchesError: 'Could not load branches.' },
 }
 
-/** The toolbar keeps the Branches link and the picker's View all; the rail panel is hidden. */
-export const HiddenRailBranches: Story = {
-  args: { ...toolbarArgs, goToFile: true, hideRailBranches: true },
-}
-
-/** The whole repository page: toolbar, file table, README tabs and the About rail. */
+/** The whole repository page: toolbar, file table and README tabs. */
 export const FullPage: Story = {
   args: {
     ...toolbarArgs,
     goToFile: true,
     downloadZip: true,
     sshUrl: 'ssh://git@pyn.example.com/acme/castle-quest.pyn',
-    branchesHref: '/acme/castle-quest/branches',
     readme: { name: 'README.md', path: 'README.md', text: readmeText },
     readmeOthers: [
       {
@@ -170,33 +118,10 @@ export const FullPage: Story = {
         text: '# Contributing\n\nOpen an issue first.',
       },
     ],
-    about: {
-      description: 'An action game about a haunted castle.',
-      links: [{ name: 'Site', url: 'https://castle-quest.example.com' }],
-      stars: 12,
-      watching: 3,
-      forks: 1,
-      topics: ['unreal', 'game'],
-      languages: [
-        { name: 'C++', bytes: 812000 },
-        { name: 'C#', bytes: 96000 },
-        { name: 'Shell', bytes: 2000 },
-      ],
-    },
   },
 }
 export const FullPageNarrow: Story = {
   args: FullPage.args,
-  globals: { viewport: { value: 'mobile1' } },
-}
-export const AboutPlaceholders: Story = { args: { about: {} } }
-
-/** A long About rail grows with its content and scrolls with the page, as on GitHub. */
-export const LongAbout: Story = {
-  args: { ...FullPage.args, about: longAbout, activityMax: 10 },
-}
-export const LongAboutNarrow: Story = {
-  args: LongAbout.args,
   globals: { viewport: { value: 'mobile1' } },
 }
 export const TagsLinked: Story = {
@@ -215,7 +140,7 @@ export const BranchComparison: Story = {
   }),
 }
 
-/** Header, tabs, toolbar, file table, README and About rail together. */
+/** Header, tabs, toolbar, file table and README together. */
 export const WholePage: Story = {
   args: FullPage.args,
   parameters: { layout: 'padded' },

@@ -94,6 +94,16 @@ export { default as PynActivity } from './components/PynActivity.vue'
 export { default as PynLockedFiles } from './components/PynLockedFiles.vue'
 export { default as PynRepoLanding } from './components/PynRepoLanding.vue'
 export { default as PynRepoDetails } from './components/PynRepoDetails.vue'
+export { default as PynRepoInsights } from './components/PynRepoInsights.vue'
+export { default as PynCommitActivity } from './components/PynCommitActivity.vue'
+export { default as PynContributors } from './components/PynContributors.vue'
+export {
+  INSIGHT_WEEKS,
+  commitActivitySince,
+  commitContributors,
+  commitsPerWeek,
+} from './state/insights.state'
+export type { CommitWeek, Contributor } from './types/insights.types'
 export { default as PynCheckoutCard } from './components/PynCheckoutCard.vue'
 export { default as PynRepoForm } from './components/PynRepoForm.vue'
 export { default as PynForkForm } from './components/PynForkForm.vue'

@@ -1,13 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
-import {
-  PynRepoAbout,
-  PynRepoAboutDialog,
-  PynRepoLanding,
-  checkLinks,
-  linkNameError,
-  linkUrlError,
-} from '../src'
+import { PynRepoAbout, PynRepoAboutDialog, checkLinks, linkNameError, linkUrlError } from '../src'
 
 const mounted: ReturnType<typeof mount>[] = []
 const make = ((c: object, o: object) => {
@@ -167,64 +160,5 @@ describe('PynRepoAboutDialog', () => {
     expect((w.find('[data-about-description] input').element as HTMLInputElement).value).toBe(
       'A game',
     )
-  })
-})
-
-describe('PynRepoLanding About editing', () => {
-  const repo = {
-    id: 'r1',
-    owner_id: 'u1',
-    owner: 'a',
-    name: 'b',
-    visibility: 'private' as const,
-    lease_hours: 8,
-    created_at: '2026-10-01T00:00:00Z',
-  }
-  const summary = {
-    default_branch: 'main',
-    files: 0,
-    exclusive_files: 0,
-    shared_files: 0,
-    locks: [],
-    activity: [],
-  }
-
-  it('opens one dialog from the pencil, traps focus and returns it on cancel', async () => {
-    const w = make(PynRepoLanding, {
-      props: {
-        repo,
-        path: '',
-        summary,
-        about: { description: 'Hi', canEdit: true },
-        'onUpdate:aboutEditing': (v: boolean) => w.setProps({ aboutEditing: v }),
-      },
-    })
-    const pencil = w.findAll('[data-about-edit]')[1]
-    await pencil.trigger('click')
-    await flushPromises()
-    const dialogs = document.querySelectorAll('[role=dialog]')
-    expect(dialogs).toHaveLength(1)
-    expect(dialogs[0].contains(document.activeElement)).toBe(true)
-    const buttons = [...dialogs[0].querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
-    buttons.at(-1)!.focus()
-    buttons.at(-1)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
-    expect(dialogs[0].contains(document.activeElement)).toBe(true)
-    ;(dialogs[0].querySelector('footer button') as HTMLButtonElement).click()
-    await flushPromises()
-    expect(w.emitted('aboutCancel')).toHaveLength(1)
-    expect(document.querySelector('[role=dialog]')).toBeNull()
-    expect(document.activeElement).toBe(pencil.element)
-  })
-
-  it('forwards save and hides the dialog without canEdit', async () => {
-    const w = make(PynRepoLanding, {
-      props: { repo, path: '', summary, about: { canEdit: true }, aboutEditing: true },
-    })
-    await flushPromises()
-    document.querySelector<HTMLFormElement>('[role=dialog] form')!.requestSubmit()
-    await flushPromises()
-    expect(w.emitted('aboutSave')![0][0]).toEqual({ description: '', topics: [], links: [] })
-    await w.setProps({ about: {} })
-    expect(document.querySelector('[role=dialog]')).toBeNull()
   })
 })

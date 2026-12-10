@@ -1,9 +1,8 @@
 // Render tests for the page layout components. Run with `make test`.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { PynPage, PynPageColumns, PynProfileLayout, PynRepoLanding, PynShell } from '../src'
+import { PynPage, PynPageColumns, PynProfileLayout, PynShell } from '../src'
 import { activity, orgs, repos } from '../src/stories/profile-data'
-import { longAbout, now, repo, rootListing, summary } from '../src/stories/landing-data'
 
 describe('PynPage', () => {
   it('renders its slot and marks wide', () => {
@@ -50,31 +49,5 @@ describe('layouts on PynPageColumns', () => {
   it('profile layout puts organizations and activity in the side column', () => {
     const w = mount(PynProfileLayout, { props: { repos, orgs, activityEntries: activity } })
     expect(w.findComponent(PynPageColumns).find('aside').exists()).toBe(true)
-  })
-
-  it('repository landing has no side column without a summary', () => {
-    const w = mount(PynRepoLanding, {
-      props: {
-        repo: {
-          owner: 'a',
-          name: 'b',
-          visibility: 'private',
-          lease_hours: 8,
-          created_at: '2026-01-01T00:00:00Z',
-        } as never,
-        path: '',
-      },
-    })
-    expect(w.find('[aria-label="Repository summary"]').exists()).toBe(false)
-  })
-
-  it('repository landing rail scrolls with the page, not on its own', () => {
-    const w = mount(PynRepoLanding, {
-      props: { repo, path: '', listing: rootListing, summary, now, about: longAbout },
-    })
-    expect(w.findComponent(PynPageColumns).props('sticky')).toBe(false)
-    const aside = w.find('aside')
-    expect(aside.classes().length).toBe(1)
-    expect(aside.findAll('[aria-label="Topics"] li')).toHaveLength(20)
   })
 })

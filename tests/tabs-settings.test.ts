@@ -6,11 +6,9 @@ import {
   PynAccountNotice,
   PynAccountSettings,
   PynAdminLayout,
-  PynBranchBar,
   PynOrgHeader,
   PynOrgSettingsLayout,
   PynRepoBranches,
-  PynRepoLanding,
   PynRepoSettings,
   PynRepoShell,
   PynSettingsLayout,
@@ -22,7 +20,6 @@ import {
   railBranches,
 } from '../src'
 import { mockTabWidths } from './tab-observer'
-import { repo, rootListing, summary } from '../src/stories/landing-data'
 
 const items = ['Code', 'Locks', 'History', 'Audit', 'Settings'].map((label, i) => ({
   label,
@@ -251,7 +248,7 @@ describe('PynRepoShell lock strip', () => {
   })
 })
 
-describe('PynRepoBranches and the landing rail', () => {
+describe('PynRepoBranches', () => {
   const branches = [
     { name: 'feature/x', ahead: 4, behind: 1 },
     { name: 'main', isDefault: true },
@@ -270,27 +267,6 @@ describe('PynRepoBranches and the landing rail', () => {
     expect(w.find('[data-default]').exists()).toBe(true)
     expect(w.find('[data-ahead-behind]').text()).toBe('4 ahead, 1 behind')
     expect(w.find('a').attributes('href')).toBe('/a/b/branches')
-  })
-
-  it('appears in the rail only when branches or a link are given', () => {
-    const base = { repo, path: '', listing: rootListing, summary }
-    expect(mount(PynRepoLanding, { props: base }).find('#branches-title').exists()).toBe(false)
-    const w = mount(PynRepoLanding, { props: { ...base, branches, branchesHref: '/x' } })
-    expect(w.find('aside #branches-title').exists()).toBe(true)
-    const link = mount(PynRepoLanding, { props: { ...base, branchesHref: '/x' } })
-    expect(link.find('aside [data-default]').text()).toBe('default')
-  })
-
-  it('feeds the rail from railBranches and the toolbar picker from branches', () => {
-    const base = { repo, path: '', listing: rootListing, summary, branchesHref: '/x' }
-    const many = Array.from({ length: 8 }, (_, i) => ({ name: `b${i}` }))
-    const same = mount(PynRepoLanding, { props: { ...base, branches: many } })
-    expect(same.findAll('aside section[aria-labelledby=branches-title] li')).toHaveLength(5)
-    const split = mount(PynRepoLanding, {
-      props: { ...base, branches: many, railBranches: [{ name: 'only', isDefault: true }] },
-    })
-    expect(split.findAll('aside section[aria-labelledby=branches-title] li')).toHaveLength(1)
-    expect(split.findAllComponents(PynBranchBar)[0].props('branches')).toHaveLength(8)
   })
 })
 

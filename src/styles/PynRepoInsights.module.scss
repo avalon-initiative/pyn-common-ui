@@ -1,0 +1,32 @@
+@use 'mixins' as m;
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+  min-width: 0;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--pyn-space-4);
+  align-items: start;
+}
+
+.panel {
+  @include m.card;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+  min-width: 0;
+  padding: var(--pyn-space-4);
+}
+
+.title {
+  @include m.side-title;
+}
+
+.note {
+  @include m.muted;
+}

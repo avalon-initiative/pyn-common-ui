@@ -1,0 +1,104 @@
+@use 'mixins' as m;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+}
+
+.title {
+  @include m.side-title;
+}
+
+.summary {
+  @include m.muted;
+}
+
+.plot {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--pyn-space-half);
+  height: 8rem;
+
+  // Room for the label of the tallest bar.
+  margin-top: var(--pyn-space-6);
+  border-bottom: 1px solid var(--pyn-border-strong);
+}
+
+.column {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  height: 100%;
+
+  @include m.row-hover;
+}
+
+.bar {
+  box-sizing: border-box;
+  width: min(100%, 1.5rem);
+  min-height: 2px;
+  background: var(--pyn-accent);
+  border-radius: var(--pyn-radius-sm) var(--pyn-radius-sm) 0 0;
+
+  // Keeps the bar visible when a forced palette drops backgrounds.
+  @media (forced-colors: active) {
+    background: CanvasText;
+  }
+}
+
+.peak {
+  flex: none;
+
+  // Sits above the plot so the tallest bar keeps the full height.
+  margin-top: calc(-1 * var(--pyn-space-6));
+  line-height: var(--pyn-space-6);
+  font-size: var(--pyn-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-xs);
+}
+
+.data {
+  font-size: var(--pyn-text-sm);
+}
+
+.toggle {
+  color: var(--pyn-accent);
+  cursor: pointer;
+
+  @include m.focus-ring;
+  @include m.touch-target;
+}
+
+.table {
+  margin-top: var(--pyn-space-2);
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: var(--pyn-space-1) var(--pyn-space-4) var(--pyn-space-1) 0;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  thead th {
+    color: var(--pyn-text-muted);
+    font-weight: 600;
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}

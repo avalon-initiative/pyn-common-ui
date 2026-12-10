@@ -1595,12 +1595,9 @@ describe('PynRepoLanding', () => {
       props: { repo, path: '', listing: rootListing, summary, me: 'jamie', now, ...props },
     })
 
-  it('composes the table and rail', () => {
+  it('composes the toolbar and the table', () => {
     const w = landing()
     expect(w.findAll('tbody tr')).toHaveLength(rootEntries.length)
-    expect(w.text()).toContain('Repository details')
-    expect(w.text()).toContain('Locked files')
-    expect(w.text()).toContain('Recent activity')
     expect(w.text()).toContain('main')
   })
 
@@ -1661,14 +1658,6 @@ describe('PynRepoLanding', () => {
     it('renders no toolbar while the summary is loading', () => {
       expect(bar(landing({ summary: null, listing: null })).exists()).toBe(false)
     })
-  })
-
-  it('renders About only with data', () => {
-    expect(landing().find('section[aria-label=About]').exists()).toBe(false)
-    const w = landing({ about: { description: 'A game', topics: ['unreal'] } })
-    expect(w.find('section[aria-label=About]').exists()).toBe(true)
-    expect(w.text()).toContain('A game')
-    expect(w.text()).toContain('unreal')
   })
 
   it('shows the quick setup box for an empty repository only', () => {
