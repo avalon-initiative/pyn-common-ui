@@ -31,6 +31,8 @@ const props = defineProps<{
   intro?: string
   /** The name as it will be stored; shown as a "Will be created as" preview under the name field. */
   nameCanonical?: string
+  /** Why the typed name is invalid; marks the field and blocks submit. */
+  nameMessage?: string
   /** A name offered under the name field; choosing it fills the field. */
   suggestion?: string
   /** Shows a description field (steps layout) whose value is sent as `description`. */
@@ -53,6 +55,12 @@ const emit = defineEmits<{
 }>()
 
 const id = useId()
+const describedBy = computed(
+  () =>
+    [props.nameCanonical && `${id}-canonical`, props.nameMessage && `${id}-message`]
+      .filter(Boolean)
+      .join(' ') || undefined,
+)
 const name = ref(props.repo?.name ?? '')
 const description = ref('')
 const links = ref<RepoLink[]>([])
@@ -77,7 +85,7 @@ const suggest = () => {
 
 // Empty clears the setting when editing and takes the server default when creating.
 const submit = () => {
-  if (props.readonly) return
+  if (props.readonly || props.nameMessage) return
   if (props.steps && props.topicsField && topicsInput.value && !topicsInput.value.commit()) {
     topicsInput.value.focus()
     return
@@ -143,12 +151,12 @@ const submit = () => {
               v-model="name"
               :class="styles.input"
               required
-              maxlength="100"
               :disabled="readonly"
               autocapitalize="none"
               autocomplete="off"
               spellcheck="false"
-              :aria-describedby="nameCanonical ? `${id}-canonical` : undefined"
+              :aria-describedby="describedBy"
+              :aria-invalid="nameMessage ? 'true' : undefined"
               @input="onNameInput"
             />
           </div>
@@ -156,6 +164,9 @@ const submit = () => {
         <p v-if="nameCanonical" :id="`${id}-canonical`" :class="styles.hint" data-canonical>
           Will be created as: {{ nameCanonical }}
         </p>
+        <div aria-live="polite">
+          <p v-if="nameMessage" :id="`${id}-message`" :class="styles.message">{{ nameMessage }}</p>
+        </div>
         <p v-if="suggestion" :class="styles.suggestion">
           Great repository names are short and memorable. How about
           <button type="button" :class="styles.suggest" @click="suggest">
@@ -284,7 +295,7 @@ const submit = () => {
           {{ cancelLabel }}
         </button>
       </template>
-      <button type="submit" :class="styles.primary" :disabled="busy || readonly">
+      <button type="submit" :class="styles.primary" :disabled="busy || readonly || !!nameMessage">
         Create repository
       </button>
     </div>
@@ -310,10 +321,10 @@ const submit = () => {
           :class="styles.input"
           placeholder="game"
           required
-          maxlength="100"
           :disabled="readonly"
           autocapitalize="none"
-          :aria-describedby="nameCanonical ? `${id}-canonical` : undefined"
+          :aria-describedby="describedBy"
+          :aria-invalid="nameMessage ? 'true' : undefined"
           @input="onNameInput"
         />
       </span>
@@ -321,6 +332,9 @@ const submit = () => {
         >Will be created as: {{ nameCanonical }}</span
       >
     </label>
+    <div aria-live="polite">
+      <p v-if="nameMessage" :id="`${id}-message`" :class="styles.message">{{ nameMessage }}</p>
+    </div>
     <label v-if="!repo" :class="styles.field"
       >Visibility
       <select v-model="visibility" :class="styles.input" :disabled="readonly">
@@ -384,7 +398,7 @@ const submit = () => {
     </label>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <div :class="styles.actions">
-      <button type="submit" :class="styles.primary" :disabled="busy || readonly">
+      <button type="submit" :class="styles.primary" :disabled="busy || readonly || !!nameMessage">
         {{ repo ? 'Save changes' : 'Create repository' }}
       </button>
       <template v-if="cancelHref || cancelLabel">
