@@ -127,6 +127,7 @@ export const WithoutCommits: Story = {
   args: { revisions: revisions.map((r) => ({ ...r, commit: undefined, mode: undefined })) },
 }
 
+/** A commit with a body shows an arrow next to its title that expands the body. */
 export const WithBody: Story = {
   args: {
     revisions: [

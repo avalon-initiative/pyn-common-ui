@@ -210,3 +210,33 @@ describe('commit rows', () => {
     expect(shared.findAll('li code').map((c) => c.text())).toEqual(['2d1461c8a9', '9f0e1d2c3b'])
   })
 })
+
+describe('commit body toggle', () => {
+  const withBody = { ...revs[0]!, message: 'Subject\n\nMore detail here.\n' }
+
+  it('shows no toggle for a commit without a body', () => {
+    const w = mount(PynHistory, { props: { revisions: [revs[0]!] } })
+    expect(w.find('button[aria-expanded]').exists()).toBe(false)
+    expect(w.text()).not.toContain('Description')
+  })
+
+  it('expands and collapses the body from an arrow button', async () => {
+    const w = mount(PynHistory, { props: { revisions: [withBody] }, attachTo: document.body })
+    const btn = w.find('button[aria-expanded]')
+    expect(btn.attributes('aria-label')).toBe('Show commit message body')
+    expect(btn.text()).toBe('')
+    const body = w.find(`#${CSS.escape(btn.attributes('aria-controls')!)}`)
+    expect(body.text()).toContain('More detail here.')
+    expect((body.element as HTMLElement).style.display).toBe('none')
+    expect(w.text()).not.toContain('Description')
+
+    await btn.trigger('click')
+    expect(btn.attributes('aria-expanded')).toBe('true')
+    expect(btn.attributes('aria-label')).toBe('Hide commit message body')
+    expect((body.element as HTMLElement).style.display).not.toBe('none')
+
+    await btn.trigger('click')
+    expect(btn.attributes('aria-expanded')).toBe('false')
+    w.unmount()
+  })
+})

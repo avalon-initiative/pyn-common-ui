@@ -1753,15 +1753,14 @@ describe('PynHistory', () => {
     restored_from,
   })
 
-  it('shows the subject as the title and the body in a collapsed disclosure', () => {
+  it('shows the subject as the title and the body behind a collapsed arrow button', () => {
     const r = { ...rev(2), message: 'Fix seam\nin wall\n\n\nTiling was off.\nMips regenerated.\n' }
     const w = mount(PynHistory, { props: { revisions: [r, rev(1)] } })
     expect(w.text()).toContain('Fix seam in wall')
-    const d = w.findAll('details')
-    expect(d).toHaveLength(1)
-    expect(d[0].attributes('open')).toBeUndefined()
-    expect(d[0].find('summary').exists()).toBe(true)
-    expect(d[0].find('pre').text()).toBe('Tiling was off.\nMips regenerated.')
+    const b = w.findAll('button[aria-expanded]')
+    expect(b).toHaveLength(1)
+    expect(b[0].attributes('aria-expanded')).toBe('false')
+    expect(w.find('pre').text()).toBe('Tiling was off.\nMips regenerated.')
   })
 
   it('shows revision, path, author and message', () => {

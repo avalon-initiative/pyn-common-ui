@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
 import PynLoadMore from './PynLoadMore.vue'
 import PynBranchPicker from './PynBranchPicker.vue'
 import PynIcon from './PynIcon.vue'
@@ -23,6 +23,15 @@ import type { CommitGroup, HistoryRange } from '../state/history.state'
 import type { BranchOption } from '../types/branch.types'
 import type { RefKind, TagOption } from '../types/tag.types'
 import type { Revision } from '../types/repo.types'
+
+const uid = useId()
+const openBodies = ref(new Set<string>())
+const bodyId = (key: string) => `${uid}-body-${key}`
+function toggleBody(key: string) {
+  const next = new Set(openBodies.value)
+  if (!next.delete(key)) next.add(key)
+  openBodies.value = next
+}
 
 const props = defineProps<{
   revisions: Revision[]
@@ -184,11 +193,28 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
         <ul :class="styles.list">
           <li v-for="c in group.items" :key="c.key" :class="styles.item">
             <div :class="styles.main">
-              <div :class="styles.message">{{ commitSubject(head(c).message) }}</div>
-              <details v-if="commitBody(head(c).message)" :class="styles.body">
-                <summary :class="styles.bodyToggle">Description</summary>
-                <pre :class="styles.bodyText">{{ commitBody(head(c).message) }}</pre>
-              </details>
+              <div :class="styles.titleRow">
+                <div :class="styles.message">{{ commitSubject(head(c).message) }}</div>
+                <button
+                  v-if="commitBody(head(c).message)"
+                  type="button"
+                  :class="styles.bodyToggle"
+                  :aria-expanded="openBodies.has(c.key)"
+                  :aria-controls="bodyId(c.key)"
+                  :aria-label="
+                    openBodies.has(c.key) ? 'Hide commit message body' : 'Show commit message body'
+                  "
+                  @click="toggleBody(c.key)"
+                >
+                  <PynIcon name="chevron" :class="styles.bodyChevron" />
+                </button>
+              </div>
+              <pre
+                v-if="commitBody(head(c).message)"
+                v-show="openBodies.has(c.key)"
+                :id="bodyId(c.key)"
+                :class="styles.bodyText"
+                >{{ commitBody(head(c).message) }}</pre>
               <div :class="styles.meta">
                 <PynPerson
                   :name="head(c).author"
