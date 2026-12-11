@@ -55,7 +55,7 @@ const shown = computed(() =>
                 :avatar="false"
             /></strong>
             {{ activityAction(e) }}
-            <span v-if="e.path" :class="styles.path" :title="e.path">{{ e.path }}</span>
+            <span v-if="e.path" :class="styles.path">{{ e.path }}</span>
           </p>
           <time :class="styles.time" :datetime="e.at" :title="formatDateTime(e.at)">{{
             formatAgo(e.at, now ?? new Date())

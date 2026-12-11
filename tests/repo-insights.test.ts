@@ -131,8 +131,7 @@ describe('PynRepoInsights', () => {
     expect(w.findComponent(PynActivity).findAll('li')).toHaveLength(ACTIVITY_LIMIT)
     expect(w.findComponent(PynLockedFiles).findAll('li')).toHaveLength(5)
     expect(totals(w)[0]![1]).toBe(`${insightCommits.length}+commits in 12 weeks`)
-    const path = w.findComponent(PynActivity).find('[title]')
-    expect(path.attributes('title')).toBe(busySummary.activity[0]!.path)
+    expect(w.findComponent(PynActivity).find('li').text()).toContain(busySummary.activity[0]!.path)
   })
 
   it('reads as loading until data arrives and leaves Storage out without usage', () => {
@@ -194,7 +193,13 @@ describe('repository home side column', () => {
       props: { ...props, summary: { ...summary, locks: [{ path: 'untimed' }, ...locks] } },
     })
     const list = w.findComponent(PynLockedFiles)
-    expect(list.findAll('li [title]').map((p) => p.text())).toEqual(['f6', 'f5', 'f4', 'f3', 'f2'])
+    expect(list.findAll('li').map((li) => li.find('span').text())).toEqual([
+      'f6',
+      'f5',
+      'f4',
+      'f3',
+      'f2',
+    ])
     expect(list.find('a').text()).toBe('View all (8)')
     expect(list.find('a').attributes('href')).toBe('/acme/castle-quest/locks')
     expect(byAcquired({}, locks[0]!)).toBeGreaterThan(0)
