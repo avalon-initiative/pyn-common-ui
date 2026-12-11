@@ -43,8 +43,8 @@ export const bellLabel = (n: number | undefined) =>
 export const ownerHref = (name: string, owners: OwnerOption[], user?: string, profile?: string) =>
   owners.find((o) => o.name === name)?.href ?? (name === user && profile ? profile : orgPath(name))
 
-/** Owner switcher entries: the person first, then organizations, then create. */
-export function ownerItems(owners: OwnerOption[], current: string, newOrg: string): MenuItem[] {
+/** Owner switcher entries: the person first, then organizations, then create when `newOrg` is given. */
+export function ownerItems(owners: OwnerOption[], current: string, newOrg?: string): MenuItem[] {
   const entry = (o: OwnerOption): MenuItem => ({
     id: `owner:${o.name}`,
     label: o.name,
@@ -58,8 +58,12 @@ export function ownerItems(owners: OwnerOption[], current: string, newOrg: strin
     ...people.map(entry),
     ...(orgs.length ? [{ id: 'h-orgs', label: 'Organizations', heading: true }] : []),
     ...orgs.map(entry),
-    { id: 'sep-new-org', label: '', separator: true },
-    { id: 'new-org', label: 'Create an organization', href: newOrg },
+    ...(newOrg
+      ? [
+          { id: 'sep-new-org', label: '', separator: true },
+          { id: 'new-org', label: 'Create an organization', href: newOrg },
+        ]
+      : []),
   ]
 }
 
