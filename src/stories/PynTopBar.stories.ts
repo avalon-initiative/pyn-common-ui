@@ -192,3 +192,8 @@ export const NarrowExtraLinks: Story = {
   args: { extraLinks: [{ id: 'docs', label: 'Documentation', href: '/docs' }] },
   play: openMenu('Open navigation'),
 }
+/** During an access session: no create menu, and no people, organizations or watching entries. */
+export const AccessSession: Story = {
+  args: { hideSettings: true },
+  play: openMenu('Account menu'),
+}

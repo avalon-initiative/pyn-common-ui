@@ -228,4 +228,39 @@ describe('PynTopBar hideSettings', () => {
     expect(hidden).not.toContain('settings')
     expect(hidden).not.toContain('admin')
   })
+
+  it('drops the other actions an access session refuses, in the bar and the drawer', async () => {
+    const shown = async (hideSettings: boolean) => {
+      const w = mount(PynTopBar, {
+        props: {
+          user: 'alice',
+          theme: 'system',
+          hideSettings,
+          notifications: 1,
+          owners: [{ name: 'alice', kind: 'user' as const }],
+        },
+        global: { stubs: { teleport: true } },
+      })
+      await w.find('[data-menu-button]').trigger('click')
+      await w.find('[data-bell]').trigger('click')
+      const menus = w.findAllComponents({ name: 'PynMenu' })
+      const items = menus.flatMap((m) => m.props('items') as { href?: string }[])
+      const links = w.findAll('a[href]').map((a) => a.attributes('href'))
+      const hrefs = new Set([...items.map((i) => i.href), ...links])
+      w.unmount()
+      return hrefs
+    }
+    const refused = [
+      '/_/new',
+      '/_/new-org',
+      '/_/people',
+      '/_/orgs',
+      '/_/watching',
+      '/_/invitations',
+    ]
+    expect([...(await shown(false))]).toEqual(expect.arrayContaining(refused))
+    const hidden = await shown(true)
+    expect(refused.filter((href) => hidden.has(href))).toEqual([])
+    expect(hidden).toContain('/_/explore')
+  })
 })

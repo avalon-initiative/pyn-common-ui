@@ -42,7 +42,7 @@ const props = withDefaults(
     /** With `signedOut`, adds a Sign up button beside Sign in and to the drawer. */
     signUpHref?: string
     admin?: boolean
-    /** Leaves Settings and Server administration out of the account menu, as during an access session. */
+    /** For an access session: leaves out what the server refuses (settings, administration, create, people, watching). */
     hideSettings?: boolean
     extraAccount?: MenuItem[]
     /** Extra drawer destinations after Explore (and People, Organizations); signed out, also inline in the wide bar. */
@@ -111,7 +111,9 @@ const create = computed<MenuItem[]>(() => [
   { id: 'new-repo', label: 'New repository', href: links.value.newRepo },
   { id: 'new-org', label: 'New organization', href: links.value.newOrg },
 ])
-const switcher = computed(() => ownerItems(props.owners ?? [], owner.value, links.value.newOrg))
+const switcher = computed(() =>
+  ownerItems(props.owners ?? [], owner.value, props.hideSettings ? undefined : links.value.newOrg),
+)
 const directory = computed<MenuItem[]>(() => [
   { id: 'people', label: 'People', href: links.value.people },
   { id: 'orgs', label: 'Organizations', href: links.value.orgs },
@@ -129,9 +131,13 @@ const named = computed<MenuItem[]>(() => [
   { id: 'settings', label: 'Settings', href: links.value.settings },
 ])
 const account = computed<MenuItem[]>(() => [
-  ...named.value.slice(0, 4),
-  { id: 'organizations', label: 'Organizations', href: links.value.orgs },
-  { id: 'people', label: 'People', href: links.value.people },
+  ...named.value.slice(0, props.hideSettings ? 3 : 4),
+  ...(props.hideSettings
+    ? []
+    : [
+        { id: 'organizations', label: 'Organizations', href: links.value.orgs },
+        { id: 'people', label: 'People', href: links.value.people },
+      ]),
   { id: 'sep-settings', label: '', separator: true },
   ...(props.hideSettings ? [] : [named.value[4]!]),
   ...(props.admin && !props.hideSettings
@@ -166,10 +172,9 @@ const drawerItems = computed<MenuItem[]>(() => {
     { id: 'locks', label: drawerLocks.value, href: links.value.locks },
     { id: 'sep-browse', label: '', separator: true },
     exploreItem.value,
-    ...directory.value,
+    ...(props.hideSettings ? [] : directory.value),
     ...withoutNamed(props.extraLinks ?? [], [...directory.value, exploreItem.value]),
-    { id: 'sep-new', label: '', separator: true },
-    ...create.value,
+    ...(props.hideSettings ? [] : [{ id: 'sep-new', label: '', separator: true }, ...create.value]),
     ...(props.owners?.length
       ? [{ id: 'sep-owners', label: '', separator: true }, ...switcher.value]
       : []),
@@ -333,7 +338,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
       >
     </template>
     <template v-else>
-      <PynMenu label="Create" :items="create" :class="styles.roomyOnly" data-create>
+      <PynMenu
+        v-if="!hideSettings"
+        label="Create"
+        :items="create"
+        :class="styles.roomyOnly"
+        data-create
+      >
         <PynIcon name="plus" /><PynIcon name="chevron" :class="styles.chevron" />
       </PynMenu>
       <a
@@ -351,7 +362,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
         :count="notifications"
         :entries="notificationEntries"
         :now="now"
-        :href="links.notifications"
+        :href="hideSettings ? undefined : links.notifications"
         @dismiss="emit('dismissNotification', $event)"
         @accept="emit('acceptNotification', $event)"
         @decline="emit('declineNotification', $event)"
