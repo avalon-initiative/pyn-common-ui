@@ -40,6 +40,10 @@ const props = withDefaults(
     /** The name as it will be stored; shown as a preview hint in register mode. */
     nameCanonical?: string
     initialUsername?: string
+    /** Prefills the invitation code, as from a sign-up link. */
+    initialInvite?: string
+    /** The password rule, shown under the new password from the start. */
+    passwordHint?: string
     /** Shows a checkbox (v-model:remember) that keeps the user name on this device. */
     rememberOption?: boolean
     /** Shows a checkbox (v-model:stay-signed-in) under the password that keeps the session. */
@@ -79,6 +83,7 @@ const nameMessageId = useId()
 const confirmMessageId = useId()
 const canonicalId = useId()
 const emailHintId = useId()
+const passwordHintId = useId()
 
 const canRegister = computed(() => props.registration === 'open' || props.registration === 'invite')
 const wantedView = (): SignInView =>
@@ -105,7 +110,13 @@ watch(
 )
 const password = ref('')
 const confirm = ref('')
-const invite = ref('')
+const invite = ref(props.initialInvite ?? '')
+watch(
+  () => props.initialInvite,
+  (code) => {
+    if (code && !invite.value) invite.value = code
+  },
+)
 const email = ref('')
 
 const showCanonical = computed(() => view.value === 'register' && !!props.nameCanonical)
@@ -207,7 +218,15 @@ function submit() {
             type="password"
             :autocomplete="view === 'register' ? 'new-password' : 'current-password'"
             required
+            :aria-describedby="view === 'register' && passwordHint ? passwordHintId : undefined"
           />
+          <span
+            v-if="view === 'register' && passwordHint"
+            :id="passwordHintId"
+            :class="styles.hint"
+            data-password-hint
+            >{{ passwordHint }}</span
+          >
         </label>
         <label v-if="view === 'sign-in' && staySignedInOption" :class="styles.check"
           ><input v-model="staySignedIn" type="checkbox" data-stay-signed-in />Keep me signed in on

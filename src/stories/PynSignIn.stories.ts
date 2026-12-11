@@ -32,6 +32,14 @@ export const CustomLogo: Story = {
 export const WithHomeAndInviteRequest: Story = {
   args: { homeHref: '/', inviteLink: { label: 'Request an invite', href: '/request-invite' } },
 }
+/** The register form as a sign-up link opens it. */
+export const FromSignUpLink: Story = {
+  args: {
+    initialView: 'register',
+    initialInvite: 'pynv_a1b2c3d4e5f600000000',
+    passwordHint: 'At least 10 characters, at most 256.',
+  },
+}
 export const ClosedServer: Story = { args: { registration: 'closed' } }
 export const AfterSetup: Story = { args: { registration: 'invite', initialUsername: 'lv' } }
 export const WrongPassword: Story = {

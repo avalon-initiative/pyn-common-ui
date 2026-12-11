@@ -2938,7 +2938,7 @@ describe('PynSignIn', () => {
       const w = await field(props)
       expect(w.find('input[type=email]').attributes('required')).toBeUndefined()
       expect(w.text()).toContain('Email (optional)')
-      expect(w.find('[data-email-hint]').text()).toContain('password reset')
+      expect(w.find('[data-email-hint]').text()).toContain('mail about your account')
     }
   })
 
