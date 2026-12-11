@@ -49,6 +49,8 @@ function sanitize(raw: string): DocumentFragment {
     ALLOWED_ATTR: ATTRS,
     ALLOW_DATA_ATTR: false,
   })
+  // Typed nullable; render nothing rather than anything unsanitized.
+  if (!doc) return document.createDocumentFragment()
   for (const el of doc.querySelectorAll('[class]')) {
     const code = el.localName === 'code' || el.localName === 'span'
     const kept = code ? [...el.classList].filter((c) => CODE_CLASS.test(c)) : []
