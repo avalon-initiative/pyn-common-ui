@@ -220,7 +220,7 @@
   margin-right: var(--pyn-space-2);
 }
 
-.icon {
+%icon-button {
   @include m.control;
   justify-content: center;
   min-width: var(--pyn-control-sm);
@@ -240,35 +240,29 @@
   @include m.focus-ring;
 }
 
+.icon {
+  @extend %icon-button;
+}
+
 .titleRow {
   display: flex;
   gap: var(--pyn-space-1);
   align-items: flex-start;
+  line-height: var(--pyn-leading-body);
 }
 
 .bodyToggle {
-  @include m.control(var(--pyn-control-sm));
+  @extend %icon-button;
   flex: none;
-  justify-content: center;
-  min-width: var(--pyn-control-sm);
-  padding: 0;
-  color: var(--pyn-text-muted);
-  background: none;
-  border: 0;
-  border-radius: var(--pyn-radius);
-  cursor: pointer;
+  min-height: var(--pyn-control-sm);
 
-  &:hover {
-    color: var(--pyn-text);
-    background: var(--pyn-hover);
-  }
+  // Centre on the first title line without growing the row.
+  margin-block: calc((var(--pyn-leading-body) * 1em - var(--pyn-control-sm)) / 2);
+  font-size: inherit;
 
   &[aria-expanded='true'] .bodyChevron {
     transform: rotate(180deg);
   }
-
-  @include m.touch-target($square: true);
-  @include m.focus-ring;
 }
 
 .bodyChevron {

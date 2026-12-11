@@ -26,7 +26,6 @@ import type { Revision } from '../types/repo.types'
 
 const uid = useId()
 const openBodies = ref(new Set<string>())
-const bodyId = (key: string) => `${uid}-body-${key}`
 function toggleBody(key: string) {
   const next = new Set(openBodies.value)
   if (!next.delete(key)) next.add(key)
@@ -87,6 +86,12 @@ const typed = ref(props.filter ?? '')
 const pickerName = computed(() => pickerBranch(props.branch, props.branches ?? []))
 const copied = ref<string | null>(null)
 const days = computed(() => groupByDay(groupByCommit(props.revisions)))
+const bodyIndex = computed(() => {
+  const ids = new Map<string, number>()
+  for (const d of days.value) for (const c of d.items) ids.set(c.key, ids.size)
+  return ids
+})
+const bodyId = (key: string) => `${uid}-body-${bodyIndex.value.get(key)}`
 const exclusive = computed(() => exclusivePaths(props.revisions))
 // Without a commit hash the revision number is the only id left.
 const showRev = (rev: Revision) => !rev.commit || exclusive.value.has(rev.path)
@@ -201,9 +206,7 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
                   :class="styles.bodyToggle"
                   :aria-expanded="openBodies.has(c.key)"
                   :aria-controls="bodyId(c.key)"
-                  :aria-label="
-                    openBodies.has(c.key) ? 'Hide commit message body' : 'Show commit message body'
-                  "
+                  :aria-label="`Commit message body: ${commitSubject(head(c).message)}`"
                   @click="toggleBody(c.key)"
                 >
                   <PynIcon name="chevron" :class="styles.bodyChevron" />

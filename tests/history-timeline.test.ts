@@ -223,7 +223,7 @@ describe('commit body toggle', () => {
   it('expands and collapses the body from an arrow button', async () => {
     const w = mount(PynHistory, { props: { revisions: [withBody] }, attachTo: document.body })
     const btn = w.find('button[aria-expanded]')
-    expect(btn.attributes('aria-label')).toBe('Show commit message body')
+    expect(btn.attributes('aria-label')).toBe('Commit message body: Subject')
     expect(btn.text()).toBe('')
     const body = w.find(`#${CSS.escape(btn.attributes('aria-controls')!)}`)
     expect(body.text()).toContain('More detail here.')
@@ -232,11 +232,56 @@ describe('commit body toggle', () => {
 
     await btn.trigger('click')
     expect(btn.attributes('aria-expanded')).toBe('true')
-    expect(btn.attributes('aria-label')).toBe('Hide commit message body')
+    expect(btn.attributes('aria-label')).toBe('Commit message body: Subject')
     expect((body.element as HTMLElement).style.display).not.toBe('none')
 
     await btn.trigger('click')
     expect(btn.attributes('aria-expanded')).toBe('false')
+    w.unmount()
+  })
+
+  const two = [
+    { ...revs[0]!, message: 'First\n\nbody one' },
+    { ...revs[1]!, message: 'Second\n\nbody two' },
+  ]
+  const shown = (w: ReturnType<typeof mount>, text: string) =>
+    (w.findAll('pre').find((p) => p.text() === text)!.element as HTMLElement).style.display !==
+    'none'
+
+  it('toggles two commits independently', async () => {
+    const w = mount(PynHistory, { props: { revisions: two }, attachTo: document.body })
+    const [a, b] = w.findAll('button[aria-expanded]')
+    expect(a!.attributes('aria-controls')).not.toBe(b!.attributes('aria-controls'))
+    await b!.trigger('click')
+    expect(shown(w, 'body one')).toBe(false)
+    expect(shown(w, 'body two')).toBe(true)
+    await a!.trigger('click')
+    await b!.trigger('click')
+    expect(shown(w, 'body one')).toBe(true)
+    expect(shown(w, 'body two')).toBe(false)
+    w.unmount()
+  })
+
+  it('keeps the open state on its commit when a commit is added in front', async () => {
+    const w = mount(PynHistory, { props: { revisions: two }, attachTo: document.body })
+    await w.findAll('button[aria-expanded]')[1]!.trigger('click')
+    const added = { ...rev(9, '2026-10-08T15:00:00Z'), message: 'Third\n\nbody three' }
+    await w.setProps({ revisions: [added, ...two] })
+    expect(shown(w, 'body two')).toBe(true)
+    expect(shown(w, 'body one')).toBe(false)
+    expect(shown(w, 'body three')).toBe(false)
+    const open = w.findAll('button[aria-expanded="true"]')
+    expect(open).toHaveLength(1)
+    expect(open[0]!.attributes('aria-label')).toBe('Commit message body: Second')
+    w.unmount()
+  })
+
+  it('gives a legacy revision with a spaced path a valid id that aria-controls resolves', () => {
+    const legacy = { ...revs[0]!, path: 'My Docs/a b.md', message: 'Subject\n\nDetail' }
+    const w = mount(PynHistory, { props: { revisions: [legacy] }, attachTo: document.body })
+    const id = w.find('button[aria-expanded]').attributes('aria-controls')!
+    expect(id).not.toMatch(/\s|\//)
+    expect(document.getElementById(id)?.textContent).toBe('Detail')
     w.unmount()
   })
 })
