@@ -92,7 +92,6 @@ function send() {
     </label>
     <p v-if="tried && problem" :class="styles.error" role="alert">{{ problem }}</p>
     <p v-else-if="error" :class="styles.error" role="alert">{{ error }}</p>
-    <p v-if="success" :class="styles.success" role="status">{{ success }}</p>
     <button type="submit" :class="styles.button" :disabled="busy">
       {{
         busy
@@ -104,5 +103,6 @@ function send() {
             : 'Set a password'
       }}
     </button>
+    <p v-if="success" :class="styles.success" role="status">{{ success }}</p>
   </form>
 </template>
