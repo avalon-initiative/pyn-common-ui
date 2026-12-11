@@ -5,7 +5,7 @@ import PynModeChip from './PynModeChip.vue'
 import PynPerson from './PynPerson.vue'
 import { dirOf, folderOptions, inFolder } from '../state/policy.state'
 import { formatDateTime } from '../utils/datetime'
-import { pluralize } from '../utils/plural'
+import { pluralize, pluralWord } from '../utils/plural'
 import type { Mode } from '../types/lock.types'
 import type { LockableDisagreementKind, PolicyPreview } from '../types/policy.types'
 
@@ -90,10 +90,12 @@ const empty = computed(() => !rows.value.length)
         <template v-else>
           <p :class="styles.counts">
             <span :data-direction="'to_exclusive'"
-              >{{ pluralize(preview.to_exclusive.length, 'path') }} become exclusive</span
+              >{{ pluralize(preview.to_exclusive.length, 'path') }}
+              {{ pluralWord(preview.to_exclusive.length, 'becomes', 'become') }} exclusive</span
             >
             <span :data-direction="'to_shared'"
-              >{{ pluralize(preview.to_shared.length, 'path') }} become shared</span
+              >{{ pluralize(preview.to_shared.length, 'path') }}
+              {{ pluralWord(preview.to_shared.length, 'becomes', 'become') }} shared</span
             >
           </p>
           <div v-if="filtering" :class="styles.filters" data-section="filters">

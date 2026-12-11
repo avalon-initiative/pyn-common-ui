@@ -4174,7 +4174,7 @@ describe('PynPolicyPreview', () => {
       'shared',
     ])
     expect(w.text()).toContain('2 paths become exclusive')
-    expect(w.text()).toContain('1 path become shared')
+    expect(w.text()).toContain('1 path becomes shared')
     expect(w.text()).toContain('1 lock would be released')
     expect(w.text()).toContain('held by wendy')
     expect(w.find('[data-section="stranded"]').exists()).toBe(false)
