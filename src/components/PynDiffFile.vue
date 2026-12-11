@@ -48,6 +48,8 @@ const props = withDefaults(
     now?: Date
     /** Line comment threads, pending comments and the open forms. */
     discussion?: DiffDiscussion
+    /** The linked thread, shown open even when resolved. */
+    target?: number | null
     /** Waits for "Load diff" even under the per-file limit; a parent's line budget sets it. */
     deferred?: boolean
   }>(),
@@ -118,6 +120,7 @@ const composerError = computed(() =>
 )
 const threadProps = (t: PullThread, showLine = false) => ({
   thread: t,
+  targeted: t.id === props.target,
   owner: d.value!.owner,
   name: d.value!.name,
   now: props.now,

@@ -22,6 +22,8 @@ const props = defineProps<{
   showLine?: boolean
   /** Also names the file, for a thread on a path the diff does not list. */
   showPath?: boolean
+  /** The thread a link names: its conversation starts open even when resolved. */
+  targeted?: boolean
   busy?: boolean
   error?: string
   order?: CommentOrder
@@ -32,7 +34,11 @@ const emit = defineEmits<{ reply: [body: string]; resolve: []; unresolve: [] }>(
 
 const comments = computed(() => inCommentOrder(props.thread.comments, props.order))
 const draft = ref('')
-const open = ref(!props.thread.resolved)
+const open = ref(!props.thread.resolved || props.targeted)
+watch(
+  () => props.targeted,
+  (t) => t && (open.value = true),
+)
 const form = ref<InstanceType<typeof PynCommentForm> | null>(null)
 const replyButton = ref<HTMLButtonElement | null>(null)
 const toggle = ref<HTMLButtonElement | null>(null)

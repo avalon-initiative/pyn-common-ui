@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import PynDiffFile from './PynDiffFile.vue'
 import PynDiffPending from './PynDiffPending.vue'
 import PynDiffThread from './PynDiffThread.vue'
@@ -16,7 +16,8 @@ import {
   filterDiffFiles,
   viewedText,
 } from '../state/diff.state'
-import { mayResolve, unlisted } from '../state/review.state'
+import { mayResolve, threadAnchor, unlisted } from '../state/review.state'
+import { useThreadTarget } from '../state/thread-target.state'
 import type { DiffExpand, DiffFile, DiffLayout, DiffLineRef } from '../types/diff.types'
 import type { DiffDiscussion, PullLineComment } from '../types/pull-request.types'
 
@@ -53,6 +54,8 @@ const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 40rem
 const treeShut = ref(narrow)
 const collapsed = ref<string[]>([])
 const closedFolders = ref<string[]>([])
+// Files opened by hand or for a linked thread, which stay open though marked viewed.
+const reopened = ref<string[]>([])
 
 const shown = computed(() => filterDiffFiles(props.files, filter.value))
 const entries = computed(() => diffTreeEntries(shown.value))
@@ -65,19 +68,42 @@ const deferred = computed(() => deferredPaths(props.files))
 const totals = computed(() => diffTotals(props.files))
 const viewedCount = computed(() => props.files.filter((f) => props.viewed?.includes(f.path)).length)
 const isViewed = (path: string) => props.viewed?.includes(path) ?? false
-const isCollapsed = (path: string) => collapsed.value.includes(path) || isViewed(path)
+const isCollapsed = (path: string) =>
+  !reopened.value.includes(path) && (collapsed.value.includes(path) || isViewed(path))
 
 function setCollapsed(path: string, value: boolean) {
-  collapsed.value = value
-    ? [...collapsed.value.filter((p) => p !== path), path]
-    : collapsed.value.filter((p) => p !== path)
+  const without = (list: string[]) => list.filter((p) => p !== path)
+  collapsed.value = value ? [...without(collapsed.value), path] : without(collapsed.value)
+  reopened.value = value ? without(reopened.value) : [...without(reopened.value), path]
 }
 
 function setViewed(path: string, value: boolean) {
   const rest = (props.viewed ?? []).filter((p) => p !== path)
   setCollapsed(path, value)
+  if (!value) reopened.value = reopened.value.filter((p) => p !== path)
   emit('update:viewed', value ? [...rest, path] : rest)
 }
+
+// A linked thread is brought into view once, as soon as the diff and the threads are both there.
+const target = useThreadTarget()
+const linked = computed(() =>
+  props.loading ? undefined : props.discussion?.threads?.find((t) => t.id === target.value),
+)
+let revealed: number | null = null
+watch(target, () => (revealed = null))
+watch(
+  () => linked.value?.id,
+  async (id) => {
+    const path = linked.value?.path
+    if (id == null || path == null || id === revealed) return
+    revealed = id
+    if (!shown.value.some((f) => f.path === path)) filter.value = ''
+    setCollapsed(path, false)
+    await nextTick()
+    document.getElementById(threadAnchor(id))?.scrollIntoView?.({ block: 'center' })
+  },
+  { immediate: true, flush: 'post' },
+)
 
 function toggleFolder(path: string) {
   closedFolders.value = closedFolders.value.includes(path)
@@ -176,6 +202,7 @@ function toggleFolder(path: string) {
           :me="me"
           :now="now"
           :discussion="discussion"
+          :target="target"
           @update:collapsed="setCollapsed(f.path, $event)"
           @update:viewed="setViewed(f.path, $event)"
           @expand="emit('expand', $event)"
@@ -203,6 +230,7 @@ function toggleFolder(path: string) {
           v-for="t in elsewhere.threads"
           :key="t.id"
           :thread="t"
+          :targeted="t.id === target"
           :owner="discussion.owner"
           :name="discussion.name"
           :now="now"
