@@ -9,6 +9,10 @@
   justify-content: center;
 }
 
+.home {
+  @include m.focus-ring;
+}
+
 .title {
   @include m.auth-title;
 }

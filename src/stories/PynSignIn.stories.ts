@@ -28,6 +28,10 @@ export const CustomLogo: Story = {
       '<PynSignIn v-bind="args"><template #logo><strong>Acme Code</strong></template></PynSignIn>',
   }),
 }
+/** The logo links home, and an invite-only server can offer a page to ask for an invitation. */
+export const WithHomeAndInviteRequest: Story = {
+  args: { homeHref: '/', inviteLink: { label: 'Request an invite', href: '/request-invite' } },
+}
 export const ClosedServer: Story = { args: { registration: 'closed' } }
 export const AfterSetup: Story = { args: { registration: 'invite', initialUsername: 'lv' } }
 export const WrongPassword: Story = {
