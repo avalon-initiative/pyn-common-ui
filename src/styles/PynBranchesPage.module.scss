@@ -10,6 +10,10 @@
 
 .group {
   margin-top: var(--pyn-space-6);
+
+  :global([role='search']) + & {
+    margin-top: 0;
+  }
 }
 
 .heading {
