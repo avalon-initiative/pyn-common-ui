@@ -1,33 +1,14 @@
 @use 'mixins' as m;
 
-// Columns drop by the table box's width, which the side navigations make much narrower than the window.
-@mixin within($max) {
-  @container (max-width: #{$max}) {
-    @content;
-  }
-}
+// The width at which `PynDataTable` stacks its rows.
+$stack: 48rem;
 
 .page {
   min-width: 0;
 }
 
-.box {
-  @include m.flat-box;
-  position: relative;
-  container-type: inline-size;
-  overflow-x: auto;
+.list {
   margin-top: var(--pyn-space-4);
-}
-
-.table {
-  @include m.data-table;
-
-  @include within(40rem) {
-    th,
-    td {
-      padding-inline: var(--pyn-space-2);
-    }
-  }
 }
 
 .row > td:first-child {
@@ -50,18 +31,6 @@
   box-shadow: inset 3px 0 0 var(--pyn-danger);
 }
 
-.pathCell {
-  min-width: 10rem;
-
-  @include within(40rem) {
-    min-width: 7rem;
-  }
-
-  @include within(24rem) {
-    min-width: 4rem;
-  }
-}
-
 .path {
   display: inline-flex;
   align-items: flex-start;
@@ -77,6 +46,33 @@
   color: var(--pyn-locked);
 }
 
+// Stacked, the state bar runs down the whole row.
+@container (max-width: #{$stack}) {
+  .row[data-state] > td:first-child {
+    box-shadow: none;
+  }
+
+  .row[data-state] {
+    box-shadow: inset 3px 0 0 var(--pyn-border);
+  }
+
+  .row[data-state='mine'] {
+    box-shadow: inset 3px 0 0 var(--pyn-mine);
+  }
+
+  .row[data-state='locked'] {
+    box-shadow: inset 3px 0 0 var(--pyn-locked);
+  }
+
+  .row[data-state='expiring'] {
+    box-shadow: inset 3px 0 0 var(--pyn-attention);
+  }
+
+  .row[data-state='stale'] {
+    box-shadow: inset 3px 0 0 var(--pyn-danger);
+  }
+}
+
 .row[data-state='mine'] .lockIcon {
   color: var(--pyn-mine);
 }
@@ -85,60 +81,7 @@
   color: var(--pyn-danger);
 }
 
-.holder {
-  @include within(40rem) {
-    display: none;
-  }
-}
-
-// Floors that keep names and repositories from breaking into a few letters a line.
-.holder > span:not(.nameless) {
-  min-width: 6rem;
-}
-
-.repoCol > .repo {
-  display: inline-block;
-  min-width: 6rem;
-}
-
-.under {
-  display: none;
-  margin-top: var(--pyn-space-1);
-  color: var(--pyn-text-muted);
-  font-size: var(--pyn-text-xs);
-
-  @include within(40rem) {
-    display: block;
-  }
-}
-
-.underRepo {
-  display: none;
-  margin-top: var(--pyn-space-half);
-  font-size: var(--pyn-text-xs);
-  overflow-wrap: anywhere;
-
-  @include within(55rem) {
-    display: block;
-  }
-}
-
-.underLease {
-  display: none;
-  margin-top: var(--pyn-space-1);
-
-  @include within(24rem) {
-    display: block;
-  }
-}
-
-.leaseCol {
-  @include within(24rem) {
-    display: none;
-  }
-}
-
-.row[data-state='mine'] .holder {
+.you {
   color: var(--pyn-mine);
   font-weight: 600;
 }
@@ -147,34 +90,18 @@
   color: var(--pyn-text-muted);
 }
 
-.repo {
+.file {
   @include m.accent-link;
 }
 
-.repoCol {
+.repo,
+.separator {
   color: var(--pyn-text-muted);
-  overflow-wrap: anywhere;
-
-  @include within(55rem) {
-    display: none;
-  }
 }
 
-.takenCol {
+.taken {
   white-space: nowrap;
   color: var(--pyn-text-muted);
-
-  @include within(55rem) {
-    display: none;
-  }
-}
-
-.modeCol {
-  white-space: nowrap;
-
-  @include within(55rem) {
-    display: none;
-  }
 }
 
 .state {
@@ -211,48 +138,12 @@
   font-weight: 400;
 }
 
-.underLease .state {
-  flex-wrap: wrap;
-  gap: 0 var(--pyn-space-1);
-  white-space: normal;
-}
-
-// A repository column takes the place of Mode and Taken.
-.table[data-repo] .modeCol,
-.table[data-repo] .takenCol {
-  @include within(64rem) {
-    display: none;
-  }
-}
-
-.actions {
-  width: 1%;
-  white-space: nowrap;
-  text-align: right;
-
-  @include within(24rem) {
-    white-space: normal;
-  }
-}
-
 .danger {
   @include m.button(var(--pyn-danger));
 }
 
 .quiet {
   @include m.button;
-}
-
-.actions .danger,
-.actions .quiet {
-  @include within(40rem) {
-    padding-inline: var(--pyn-space-2);
-    font-size: var(--pyn-text-sm);
-  }
-}
-
-.reasonRow td {
-  background: var(--pyn-bg-subtle);
 }
 
 .failure {
@@ -294,19 +185,11 @@
   margin-top: var(--pyn-space-3);
 }
 
-.hidden {
-  @include m.visually-hidden;
-}
-
-.actions .quiet + .quiet {
-  margin-left: var(--pyn-space-2);
-
-  @include within(24rem) {
-    margin: var(--pyn-space-1) 0 0;
-  }
-}
-
 .usage {
   @include m.muted;
   margin-bottom: var(--pyn-space-3);
+}
+
+.quiet + .quiet {
+  margin-left: var(--pyn-space-2);
 }

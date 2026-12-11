@@ -102,6 +102,7 @@ export { default as PynRepoDetails } from './components/PynRepoDetails.vue'
 export { default as PynRepoInsights } from './components/PynRepoInsights.vue'
 export { default as PynCommitActivity } from './components/PynCommitActivity.vue'
 export { default as PynContributors } from './components/PynContributors.vue'
+export { default as PynDataTable } from './components/PynDataTable.vue'
 export {
   INSIGHT_WEEKS,
   commitActivitySince,
@@ -712,6 +713,7 @@ export {
 } from './state/tabs.state'
 export { NO_EMAIL_NOTE } from './state/account.state'
 export type { SettingsGroup, SettingsSection, TabItem } from './types/tabs.types'
+export type { DataColumn } from './types/table.types'
 export type { BranchSummary } from './types/branch.types'
 export { default as PynLoading } from './components/PynLoading.vue'
 export { default as PynPolicyView } from './components/PynPolicyView.vue'

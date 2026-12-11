@@ -1,0 +1,91 @@
+@use 'mixins' as m;
+
+// Below this box width rows stack, so a table never scrolls sideways.
+$stack: 48rem;
+
+.box {
+  @include m.flat-box;
+  container-type: inline-size;
+}
+
+.table {
+  @include m.data-table;
+}
+
+.shrink {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.table .end {
+  text-align: right;
+}
+
+.detail td {
+  background: var(--pyn-bg-subtle);
+}
+
+.hidden {
+  @include m.visually-hidden;
+}
+
+@container (max-width: #{$stack}) {
+  .table,
+  .table thead,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+  }
+
+  .table th {
+    @include m.visually-hidden;
+  }
+
+  .table th.keep {
+    position: static;
+    display: flex;
+    gap: var(--pyn-space-2);
+    align-items: center;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: var(--pyn-space-2) var(--pyn-space-3);
+    overflow: visible;
+    clip-path: none;
+
+    &::after {
+      content: attr(data-label);
+    }
+  }
+
+  .table .row {
+    padding: var(--pyn-space-2) 0;
+    border-top: 1px solid var(--pyn-border);
+  }
+
+  .table td {
+    width: auto;
+    padding: var(--pyn-space-half) var(--pyn-space-3);
+    border: 0;
+    white-space: normal;
+    text-align: left;
+
+    &:has(> div:empty) {
+      display: none;
+    }
+  }
+
+  .table td[data-label] {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: var(--pyn-space-2);
+    align-items: baseline;
+
+    &::before {
+      content: attr(data-label);
+      color: var(--pyn-text-muted);
+      font-size: var(--pyn-text-xs);
+    }
+  }
+}

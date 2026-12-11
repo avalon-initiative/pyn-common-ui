@@ -51,7 +51,6 @@ describe('PynLocksPage', () => {
     expect(w.findAll('th').map((h) => h.text())).toEqual([
       'Path',
       'Holder',
-      'Mode',
       'Taken',
       'Expires',
       'Actions',
@@ -60,7 +59,8 @@ describe('PynLocksPage', () => {
   })
 
   it('reads lock state at a glance', () => {
-    const rows = make().findAll('tbody tr')
+    const w = make()
+    const rows = w.findAll('tbody tr')
     expect(rows.map((r) => r.attributes('data-state'))).toEqual([
       'mine',
       'expiring',
@@ -70,7 +70,7 @@ describe('PynLocksPage', () => {
     expect(rows[0].find('td:nth-child(2)').text()).toBe('You')
     expect(rows[1].find('[data-lease]').text()).toContain('12m')
     expect(rows[3].find('[data-lease]').text()).toContain('expired')
-    expect(rows[0].text()).toContain('Exclusive')
+    expect(w.text()).not.toContain('Exclusive')
   })
 
   it('releases own locks and offers force release only with permission', async () => {
@@ -93,14 +93,14 @@ describe('PynLocksPage', () => {
     expect(w.find('form').exists()).toBe(false)
   })
 
-  it('shows a repository column for personal rows', () => {
+  it('joins the repository and path into one link, listed first', () => {
     const w = make({
       locks: [
         lockRowFromMine(
           {
             owner: 'o',
             name: 'n',
-            path: 'p',
+            path: 'art/my hero.psd',
             acquired_at: '2026-11-22T10:00:00Z',
             expires_at: '2026-11-22T14:00:00Z',
           },
@@ -108,8 +108,29 @@ describe('PynLocksPage', () => {
         ),
       ],
     })
-    expect(w.findAll('th').map((h) => h.text())).toContain('Repository')
-    expect(w.find('tbody a').attributes('href')).toBe('/o/n')
+    expect(w.findAll('th').map((h) => h.text())).toEqual([
+      'File',
+      'Holder',
+      'Taken',
+      'Expires',
+      'Actions',
+    ])
+    const links = w.findAll('tbody a')
+    expect(links).toHaveLength(1)
+    expect(links[0].attributes('href')).toBe('/o/n/blob/art/my%20hero.psd')
+    expect(links[0].text().replace(/\s+/g, ' ')).toBe('o/n › art/my hero.psd')
+  })
+
+  it('labels each value for the stacked rows of a narrow screen', () => {
+    const cells = make().find('tbody tr').findAll('td')
+    expect(cells.map((c) => c.attributes('data-label'))).toEqual([
+      undefined,
+      'Holder',
+      'Taken',
+      'Expires',
+      undefined,
+    ])
+    expect(make().find('table').attributes('aria-label')).toBe('Locks')
   })
 
   it('opens the chosen view and searches', async () => {
@@ -181,24 +202,5 @@ describe('bulk release', () => {
         .find((b) => b.text() === 'Release all')!
         .attributes('disabled'),
     ).toBeDefined()
-  })
-
-  it('names the repository under the path for narrow rows', () => {
-    const w = make({ locks: personal })
-    const under = w.find('tbody tr td [class*=underRepo]')
-    expect(under.text()).toBe('o/n')
-    expect(under.find('a').attributes('href')).toBe('/o/n')
-  })
-
-  it('repeats the lease under the path for the narrowest rows', () => {
-    const rows = make().findAll('tbody tr')
-    for (const r of rows) {
-      expect(r.find('[class*=underLease]').text()).toBe(r.find('[data-lease]').text())
-    }
-  })
-
-  it('marks a table with repositories, which drops other columns first', () => {
-    expect(make({ locks: personal }).find('table').attributes('data-repo')).toBeDefined()
-    expect(make().find('table').attributes('data-repo')).toBeUndefined()
   })
 })

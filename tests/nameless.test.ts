@@ -54,9 +54,9 @@ describe('locks without a holder', () => {
     const locks = locksPageLocks.map((l) => ({ ...l, owner: undefined, identity: undefined }))
     const w = mount(PynLocksPage, { props: { locks, now: locksPageNow } })
     expect(w.findComponent(PynPerson).exists()).toBe(false)
-    const holders = w.findAll('tbody td').filter((td) => td.classes().some((c) => /holder/.test(c)))
+    const holders = w.findAll('tbody td[data-label=Holder]')
     expect(holders.map((h) => h.text())).toEqual(['Locked', 'Locked', 'Locked', 'Locked'])
-    expect(w.findAll('tbody tr').map((r) => r.find('td > span').text())).toEqual(
+    expect(w.findAll('tbody tr').map((r) => r.find('td > div > span').text())).toEqual(
       locksPageLocks.map((l) => l.path),
     )
     expect(w.findAll('button').some((b) => b.text() === 'Release')).toBe(false)

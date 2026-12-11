@@ -1,23 +1,25 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import PynDataTable from './PynDataTable.vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynListSearch from './PynListSearch.vue'
 import PynLoadMore from './PynLoadMore.vue'
 import PynLoading from './PynLoading.vue'
 import PynLockIcon from './PynLockIcon.vue'
-import PynModeChip from './PynModeChip.vue'
 import PynPerson from './PynPerson.vue'
 import PynReasonForm from './PynReasonForm.vue'
 import PynSettingsLayout from './PynSettingsLayout.vue'
 import styles from '../styles/PynLocksPage.module.scss'
 import { filterLockRows, lockRowKey, lockRowState, lockViews } from '../state/locks-page.state'
 import { lockUsageText } from '../state/lock-limit.state'
+import { blobPath } from '../state/blob.state'
 import { takesViewClick } from '../state/tabs.state'
 import { formatAgo } from '../utils/ago'
 import { formatDateTime } from '../utils/datetime'
 import { formatLease } from '../utils/lease'
 import type { LockListItem, LockView } from '../types/lock.types'
 import type { SettingsSection } from '../types/tabs.types'
+import type { DataColumn } from '../types/table.types'
 
 const props = withDefaults(
   defineProps<{
@@ -76,10 +78,24 @@ const rows = computed(() =>
   filterLockRows(props.locks, view.value, query.value, props.me, at.value),
 )
 const showRepo = computed(() => props.locks.some((l) => l.repo))
-const columns = computed(() => 6 + (showRepo.value ? 1 : 0) + (props.bulk ? 1 : 0))
 const searching = computed(() => query.value.trim() !== '')
 const state = (l: LockListItem) => lockRowState(l, props.me, at.value)
 const mine = (l: LockListItem) => !!props.me && l.owner === props.me
+const columns = computed<DataColumn[]>(() => [
+  ...(props.bulk
+    ? [{ key: 'select', label: 'Select all', shrink: true, keepHead: true, hideLabel: true }]
+    : []),
+  { key: 'path', label: showRepo.value ? 'File' : 'Path', primary: true },
+  { key: 'holder', label: 'Holder' },
+  { key: 'taken', label: 'Taken', shrink: true },
+  { key: 'expires', label: 'Expires', shrink: true },
+  { key: 'actions', label: 'Actions', hideLabel: true, shrink: true, align: 'end' },
+])
+const parts = (path: string) => path.split(/(?<=\/)/)
+function fileHref(l: LockListItem): string {
+  const [owner = '', name = ''] = (l.repo ?? '').split('/')
+  return blobPath({ owner, name }, l.path)
+}
 const held = computed(
   () =>
     props.heldCount ??
@@ -173,142 +189,116 @@ function confirm(lock: LockListItem, reason: string) {
           Release all
         </button>
       </div>
-      <div :class="styles.box">
-        <table :class="styles.table" :data-repo="showRepo || undefined">
-          <thead>
-            <tr>
-              <th v-if="bulk" scope="col" :class="styles.selectCol">
-                <input
-                  type="checkbox"
-                  :class="styles.check"
-                  aria-label="Select all of your locks"
-                  :checked="allChosen"
-                  :indeterminate="!!chosen.length && !allChosen"
-                  :disabled="!ownRows.length || busy"
-                  @change="toggleAll(($event.target as HTMLInputElement).checked)"
-                />
-              </th>
-              <th scope="col">Path</th>
-              <th v-if="showRepo" scope="col" :class="styles.repoCol">Repository</th>
-              <th scope="col" :class="styles.holder">Holder</th>
-              <th scope="col" :class="styles.modeCol">Mode</th>
-              <th scope="col" :class="styles.takenCol">Taken</th>
-              <th scope="col" :class="styles.leaseCol">Expires</th>
-              <th scope="col" :class="styles.actions">
-                <span :class="styles.hidden">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <template v-for="l in rows" :key="lockRowKey(l)">
-              <tr :class="styles.row" :data-state="state(l)">
-                <td v-if="bulk" :class="styles.selectCol">
-                  <input
-                    v-if="mine(l)"
-                    type="checkbox"
-                    :class="styles.check"
-                    :aria-label="`Select ${l.path}`"
-                    :checked="picked.includes(lockRowKey(l))"
-                    :disabled="busy"
-                    @change="toggle(l, ($event.target as HTMLInputElement).checked)"
-                  />
-                </td>
-                <td :class="styles.pathCell">
-                  <span :class="styles.path"
-                    ><PynLockIcon :class="styles.lockIcon" /><span
-                      ><template v-for="(part, i) in l.path.split(/(?<=\/)/)" :key="i"
-                        >{{ part }}<wbr /></template
-                    ></span>
-                  </span>
-                  <span v-if="mine(l) || l.owner" :class="styles.under"
-                    ><template v-if="mine(l)">You</template
-                    ><PynPerson v-else :name="l.owner!" :identity="l.identity" :avatar="false"
-                  /></span>
-                  <span v-if="l.expires_at" :class="styles.underLease"
-                    ><span :class="[styles.state, styles[state(l)]]"
-                      >{{ STATE_LABELS[state(l)] }}
-                      <span :class="styles.lease">{{ leaseText(l) }}</span></span
-                    ></span
-                  >
-                  <span v-if="l.repo" :class="styles.underRepo"
-                    ><a v-if="l.repoHref" :href="l.repoHref" :class="styles.repo">{{ l.repo }}</a
-                    ><template v-else>{{ l.repo }}</template></span
-                  >
-                  <span v-if="l.error" :class="styles.failure" role="alert">{{ l.error }}</span>
-                </td>
-                <td v-if="showRepo" :class="styles.repoCol">
-                  <a v-if="l.repoHref" :href="l.repoHref" :class="styles.repo">{{ l.repo }}</a>
-                  <template v-else>{{ l.repo }}</template>
-                </td>
-                <td :class="styles.holder">
-                  <template v-if="mine(l)">You</template>
-                  <PynPerson v-else-if="l.owner" :name="l.owner" :identity="l.identity" />
-                  <span v-else :class="styles.nameless">Locked</span>
-                </td>
-                <td :class="styles.modeCol"><PynModeChip :mode="l.mode ?? 'exclusive'" /></td>
-                <td
-                  :class="styles.takenCol"
-                  :title="l.acquired_at ? formatDateTime(l.acquired_at) : undefined"
-                >
-                  {{ l.acquired_at ? formatAgo(l.acquired_at, at) : '' }}
-                </td>
-                <td
-                  :class="styles.leaseCol"
-                  :title="l.expires_at ? formatDateTime(l.expires_at) : undefined"
-                >
-                  <span :class="[styles.state, styles[state(l)]]" data-lease
-                    >{{ STATE_LABELS[state(l)] }}
-                    <span v-if="l.expires_at" :class="styles.lease">{{ leaseText(l) }}</span></span
-                  >
-                </td>
-                <td :class="styles.actions">
-                  <button
-                    v-if="mine(l) && renewable && state(l) !== 'stale'"
-                    type="button"
-                    :class="styles.quiet"
-                    :disabled="busy"
-                    :aria-label="`Renew ${l.path}`"
-                    @click="emit('renew', l)"
-                  >
-                    Renew
-                  </button>
-                  <button
-                    v-if="mine(l)"
-                    type="button"
-                    :class="styles.quiet"
-                    :disabled="busy"
-                    :aria-label="`Release ${l.path}`"
-                    @click="emit('release', l)"
-                  >
-                    Release
-                  </button>
-                  <button
-                    v-else-if="canForce && forcing !== lockRowKey(l)"
-                    type="button"
-                    :class="styles.danger"
-                    :disabled="busy"
-                    :aria-label="`Force release ${l.path}`"
-                    @click="forcing = lockRowKey(l)"
-                  >
-                    Force release
-                  </button>
-                </td>
-              </tr>
-              <tr v-if="forcing === lockRowKey(l)" :class="styles.reasonRow">
-                <td :colspan="columns">
-                  <PynReasonForm
-                    :label="`Reason for releasing ${l.path}`"
-                    confirm-label="Force release"
-                    :busy="busy"
-                    @confirm="confirm(l, $event)"
-                    @cancel="forcing = ''"
-                  />
-                </td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
-      </div>
+      <PynDataTable
+        :class="styles.list"
+        :columns="columns"
+        :rows="rows"
+        :row-key="lockRowKey"
+        :label="title"
+        :row-class="styles.row"
+        :row-attrs="(l) => ({ 'data-state': state(l) })"
+        :has-detail="(l) => forcing === lockRowKey(l)"
+      >
+        <template #head-select>
+          <input
+            type="checkbox"
+            :class="styles.check"
+            aria-label="Select all of your locks"
+            :checked="allChosen"
+            :indeterminate="!!chosen.length && !allChosen"
+            :disabled="!ownRows.length || busy"
+            @change="toggleAll(($event.target as HTMLInputElement).checked)"
+          />
+        </template>
+        <template #cell-select="{ row: l }">
+          <input
+            v-if="mine(l)"
+            type="checkbox"
+            :class="styles.check"
+            :aria-label="`Select ${l.path}`"
+            :checked="picked.includes(lockRowKey(l))"
+            :disabled="busy"
+            @change="toggle(l, ($event.target as HTMLInputElement).checked)"
+          />
+        </template>
+        <template #cell-path="{ row: l }">
+          <span :class="styles.path"
+            ><PynLockIcon :class="styles.lockIcon" /><a
+              v-if="l.repo"
+              :href="fileHref(l)"
+              :class="styles.file"
+              ><span :class="styles.repo">{{ l.repo }}</span
+              >{{ ' ' }}<span :class="styles.separator" aria-hidden="true">›</span>{{ ' '
+              }}<span
+                ><template v-for="(part, i) in parts(l.path)" :key="i"
+                  >{{ part }}<wbr /></template></span></a
+            ><span v-else
+              ><template v-for="(part, i) in parts(l.path)" :key="i">{{ part }}<wbr /></template
+            ></span>
+          </span>
+          <span v-if="l.error" :class="styles.failure" role="alert">{{ l.error }}</span>
+        </template>
+        <template #cell-holder="{ row: l }">
+          <span v-if="mine(l)" :class="styles.you">You</span>
+          <PynPerson v-else-if="l.owner" :name="l.owner" :identity="l.identity" />
+          <span v-else :class="styles.nameless">Locked</span>
+        </template>
+        <template #cell-taken="{ row: l }">
+          <span v-if="l.acquired_at" :class="styles.taken" :title="formatDateTime(l.acquired_at)">{{
+            formatAgo(l.acquired_at, at)
+          }}</span>
+        </template>
+        <template #cell-expires="{ row: l }">
+          <span
+            :class="[styles.state, styles[state(l)]]"
+            :title="l.expires_at ? formatDateTime(l.expires_at) : undefined"
+            data-lease
+            >{{ STATE_LABELS[state(l)] }}
+            <span v-if="l.expires_at" :class="styles.lease">{{ leaseText(l) }}</span></span
+          >
+        </template>
+        <template #cell-actions="{ row: l }">
+          <button
+            v-if="mine(l) && renewable && state(l) !== 'stale'"
+            type="button"
+            :class="styles.quiet"
+            :disabled="busy"
+            :aria-label="`Renew ${l.path}`"
+            @click="emit('renew', l)"
+          >
+            Renew
+          </button>
+          <button
+            v-if="mine(l)"
+            type="button"
+            :class="styles.quiet"
+            :disabled="busy"
+            :aria-label="`Release ${l.path}`"
+            @click="emit('release', l)"
+          >
+            Release
+          </button>
+          <button
+            v-else-if="canForce && forcing !== lockRowKey(l)"
+            type="button"
+            :class="styles.danger"
+            :disabled="busy"
+            :aria-label="`Force release ${l.path}`"
+            @click="forcing = lockRowKey(l)"
+          >
+            Force release
+          </button>
+        </template>
+        <template #detail="{ row: l }">
+          <PynReasonForm
+            :label="`Reason for releasing ${l.path}`"
+            confirm-label="Force release"
+            :busy="busy"
+            @confirm="confirm(l, $event)"
+            @cancel="forcing = ''"
+          />
+        </template>
+      </PynDataTable>
     </template>
     <PynLoadMore v-if="hasMore && !loading && !error" :busy="busy" @more="emit('more', view)" />
   </PynSettingsLayout>
