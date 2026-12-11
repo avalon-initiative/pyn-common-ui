@@ -16,6 +16,12 @@ export const CodeShown: Story = { args: { created: 'pynv_a1b2c3d4e5f6' + '0'.rep
 export const CodeShownAndEmailed: Story = {
   args: { created: 'pynv_a1b2c3d4e5f6' + '0'.repeat(8), emailed: true },
 }
+export const CodeShownWithSignUpLink: Story = {
+  args: {
+    created: 'pynv_a1b2c3d4e5f6' + '0'.repeat(8),
+    signUpUrl: 'https://pyn.example.com/signup',
+  },
+}
 export const Creating: Story = { args: { adding: true } }
 export const NoGrantOptions: Story = { args: { adding: true, targets: [], roles: [] } }
 export const Busy: Story = { args: { adding: true, busy: true } }

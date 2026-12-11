@@ -31,6 +31,8 @@ const props = defineProps<{
   emailed?: boolean
   /** The server address shown beside the register command. */
   serverUrl?: string
+  /** The sign-up page; adds "Copy sign-up link" with the code in the fragment, which is never sent to a server. */
+  signUpUrl?: string
   targets?: InvitationGrantTarget[]
   roles?: InvitationGrantRole[]
   busy?: boolean
@@ -109,6 +111,8 @@ function state(i: ServerInvitation): string {
       v-if="created"
       :secret="created"
       message="Copy this invitation code now. It is shown once."
+      :link="signUpUrl && `${signUpUrl}#invite=${encodeURIComponent(created)}`"
+      link-label="Copy sign-up link"
       @dismiss="emit('dismiss')"
     >
       <template v-if="emailed">The code was also emailed. </template>Give it to the person, who
