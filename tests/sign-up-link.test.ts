@@ -37,7 +37,7 @@ describe('PynSignIn from a sign-up link', () => {
 describe('PynServerInvitations sign-up link', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('copies a link that carries the new code', async () => {
+  it('copies a link that carries the new code in its fragment', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     const w = mount(PynServerInvitations, {
@@ -47,7 +47,7 @@ describe('PynServerInvitations sign-up link', () => {
     expect(button.text()).toBe('Copy sign-up link')
     await button.trigger('click')
     await flushPromises()
-    expect(writeText).toHaveBeenCalledWith('https://pyn.example/signup?invite=pynv_abc')
+    expect(writeText).toHaveBeenCalledWith('https://pyn.example/signup#invite=pynv_abc')
     expect(button.text()).toBe('Copied')
   })
 
