@@ -233,12 +233,17 @@
   display: block;
   height: 0.5rem;
   overflow: hidden;
-  background: var(--pyn-border-strong);
+  background: var(--pyn-surface-raised);
+  border: 1px solid var(--pyn-border);
   border-radius: var(--pyn-radius-pill);
 
   span {
     display: block;
     height: 100%;
     background: var(--pyn-success-fill);
+
+    @media (forced-colors: active) {
+      background: CanvasText;
+    }
   }
 }
