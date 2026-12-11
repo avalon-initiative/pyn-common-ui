@@ -89,6 +89,12 @@ const props = withDefaults(
     reviewerCandidates?: string[]
     reviewersBusy?: boolean
     reviewersError?: string
+    /** Searchable reviewer menu; see `PynPullSide`. */
+    reviewerSearchable?: boolean
+    reviewerSearchBusy?: boolean
+    reviewerSearchError?: string
+    reviewerHasMore?: boolean
+    reviewerLoadingMore?: boolean
   }>(),
   { tab: 'overview', canMerge: true, canMarkReady: undefined },
 )
@@ -116,6 +122,8 @@ const emit = defineEmits<{
   dismiss: [{ review: number; message: string }]
   requestReviewer: [user: string]
   removeReviewer: [user: string]
+  searchReviewers: [query: string]
+  moreReviewers: []
   compose: [line: DiffLineRef | null]
   replyTo: [thread: number | null]
   comment: [PullLineComment]
@@ -302,9 +310,16 @@ onBeforeUnmount(() => {
             :reviewer-candidates="reviewerCandidates"
             :reviewers-busy="reviewersBusy"
             :reviewers-error="reviewersError"
+            :reviewer-searchable="reviewerSearchable"
+            :reviewer-search-busy="reviewerSearchBusy"
+            :reviewer-search-error="reviewerSearchError"
+            :reviewer-has-more="reviewerHasMore"
+            :reviewer-loading-more="reviewerLoadingMore"
             @reopen="emit('reopen')"
             @request-reviewer="emit('requestReviewer', $event)"
             @remove-reviewer="emit('removeReviewer', $event)"
+            @search-reviewers="emit('searchReviewers', $event)"
+            @more-reviewers="emit('moreReviewers')"
           />
           <slot name="side" />
         </template>

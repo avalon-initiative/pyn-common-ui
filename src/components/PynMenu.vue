@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onUpdated, ref, watch } from 'vue'
 import PynAvatar from './PynAvatar.vue'
 import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynMenu.module.scss'
@@ -14,14 +14,18 @@ const props = defineProps<{
   /** Checked items toggle independently (`menuitemcheckbox`) and the menu stays open on a pick. */
   multi?: boolean
   disabled?: boolean
+  /** The panel is a dialog, so the `header` slot can hold a text field above the menu items. */
+  dialog?: boolean
 }>()
-const emit = defineEmits<{ select: [id: string] }>()
+const emit = defineEmits<{ select: [id: string]; toggle: [open: boolean] }>()
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
 const trigger = ref<HTMLButtonElement | null>(null)
 const panel = ref<HTMLElement | null>(null)
 const fixedAt = ref<{ top: string; left: string; maxWidth: string } | null>(null)
+const hasItems = computed(() => props.items.some((i) => !i.note && !i.heading && !i.separator))
+const field = () => panel.value?.querySelector<HTMLInputElement>('input')
 
 const entries = () =>
   Array.from(root.value?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [])
@@ -43,7 +47,9 @@ async function show(last = false) {
   open.value = true
   await nextTick()
   if (props.fixed && box) place(box)
-  focusAt(last ? -1 : 0)
+  const input = props.dialog ? field() : null
+  if (input) input.focus()
+  else focusAt(last ? -1 : 0)
 }
 /** Aligns the panel to its trigger, then flips or clamps it inside the viewport. */
 function place(box: DOMRect) {
@@ -54,19 +60,30 @@ function place(box: DOMRect) {
     box.bottom + 4 + rect.height > window.innerHeight - EDGE
       ? box.top - 4 - rect.height
       : box.bottom + 4
-  fixedAt.value = {
-    ...fixedAt.value,
+  const at = {
     left: `${Math.max(EDGE, Math.min(left, window.innerWidth - rect.width - EDGE))}px`,
     top: `${Math.max(EDGE, top)}px`,
   }
+  if (at.left === fixedAt.value.left && at.top === fixedAt.value.top) return
+  fixedAt.value = { ...fixedAt.value, ...at }
 }
+// A dialog panel changes size while open (results, more pages).
+onUpdated(() => {
+  if (props.dialog && open.value && fixedAt.value && trigger.value)
+    place(trigger.value.getBoundingClientRect())
+})
 const close = (refocus: boolean) => {
   open.value = false
   if (refocus) trigger.value?.focus()
 }
 
 const away = (e: Event) => {
-  if (root.value && !root.value.contains(e.target as Node)) open.value = false
+  // The path is fixed at dispatch, so a control removed by its own click still counts as inside.
+  if (root.value && !e.composedPath().includes(root.value)) open.value = false
+}
+function leave(e: FocusEvent) {
+  const next = e.relatedTarget as Node | null
+  if (props.dialog && open.value && next && !root.value?.contains(next)) close(false)
 }
 const escape = (e: KeyboardEvent) => {
   if (e.key === 'Escape' && !e.defaultPrevented) close(true)
@@ -76,6 +93,7 @@ const stop = () => {
   document.removeEventListener('keydown', escape)
 }
 watch(open, (o) => {
+  emit('toggle', o)
   if (!o) return stop()
   document.addEventListener('click', away)
   document.addEventListener('keydown', escape)
@@ -93,7 +111,25 @@ function onTriggerKey(e: KeyboardEvent) {
   e.preventDefault()
   void show(e.key === 'ArrowUp')
 }
+// Arrows join the dialog's text field to the items; Tab is left to the browser.
+function onDialogKey(e: KeyboardEvent) {
+  const all = entries()
+  const target = e.target as HTMLElement
+  const at = all.indexOf(target)
+  if (e.key === 'Escape') close(true)
+  else if (target === field() && all.length && e.key === 'ArrowDown') focusAt(0)
+  else if (target === field() && all.length && e.key === 'ArrowUp') focusAt(-1)
+  else if (at < 0) return
+  else if (e.key === 'ArrowUp' && at === 0 && field()) field()?.focus()
+  else if (e.key === 'ArrowDown') focusAt(at + 1)
+  else if (e.key === 'ArrowUp') focusAt(at - 1)
+  else if (e.key === 'Home') focusAt(0)
+  else if (e.key === 'End') focusAt(-1)
+  else return
+  e.preventDefault()
+}
 function onPanelKey(e: KeyboardEvent) {
+  if (props.dialog) return onDialogKey(e)
   const at = entries().indexOf(document.activeElement as HTMLElement)
   const moves: Record<string, () => void> = {
     ArrowDown: () => focusAt(at + 1),
@@ -116,13 +152,13 @@ function choose(id: string) {
 </script>
 
 <template>
-  <div ref="root" :class="styles.menu">
+  <div ref="root" :class="styles.menu" @focusout="leave">
     <button
       ref="trigger"
       type="button"
       :class="styles.trigger"
       :aria-label="label"
-      aria-haspopup="menu"
+      :aria-haspopup="dialog ? 'dialog' : 'menu'"
       :aria-expanded="open"
       :disabled="disabled"
       @click="open ? close(false) : show()"
@@ -130,67 +166,78 @@ function choose(id: string) {
     >
       <slot />
     </button>
-    <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -- arrow keys move focus among the menu items, which hold focus -->
+    <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus, vuejs-accessibility/no-static-element-interactions -- arrow keys move focus among the menu items, which hold focus -->
     <div
       v-if="open"
       ref="panel"
-      :class="[styles.panel, align === 'start' && styles.start, fixedAt && styles.fixed]"
+      :class="[
+        styles.panel,
+        align === 'start' && styles.start,
+        fixedAt && styles.fixed,
+        dialog && styles.dialog,
+      ]"
       :style="fixedAt ?? undefined"
-      role="menu"
+      :role="dialog ? 'dialog' : 'menu'"
       :aria-label="label"
       @keydown="onPanelKey"
     >
       <slot name="header" />
-      <template v-for="item in items" :key="item.id">
-        <hr v-if="item.separator" :class="styles.separator" />
-        <p v-else-if="item.heading" :class="styles.heading" role="presentation">
-          {{ item.label }}
-        </p>
-        <p v-else-if="item.note" :class="styles.note" role="presentation" data-note>
-          {{ item.label }}
-        </p>
-        <a
-          v-else-if="item.href"
-          :href="item.href"
-          :class="styles.item"
-          role="menuitem"
-          tabindex="-1"
-          :aria-current="item.checked ? 'true' : undefined"
-          @click="open = false"
-          ><span :class="styles.check"
-            ><PynAvatar
-              v-if="item.avatar"
-              :username="item.avatar.name"
-              :src="item.avatar.src"
-              size="xs"
-            /><PynIcon v-else-if="item.icon" :name="item.icon" /><template v-else>{{
-              item.checked ? '✓' : ''
-            }}</template></span
-          >{{ item.label }}</a
-        >
-        <button
-          v-else
-          type="button"
-          :class="styles.item"
-          :role="
-            item.checked === undefined ? 'menuitem' : multi ? 'menuitemcheckbox' : 'menuitemradio'
-          "
-          :aria-checked="item.checked"
-          tabindex="-1"
-          @click="choose(item.id)"
-        >
-          <span :class="styles.check"
-            ><PynAvatar
-              v-if="item.avatar"
-              :username="item.avatar.name"
-              :src="item.avatar.src"
-              size="xs"
-            /><PynIcon v-else-if="item.icon" :name="item.icon" /><template v-else>{{
-              item.checked ? '✓' : ''
-            }}</template></span
-          >{{ item.label }}
-        </button>
-      </template>
+      <div
+        :class="dialog ? styles.list : styles.items"
+        :role="dialog && hasItems ? 'menu' : undefined"
+        :aria-label="dialog && hasItems ? label : undefined"
+      >
+        <template v-for="item in items" :key="item.id">
+          <hr v-if="item.separator" :class="styles.separator" />
+          <p v-else-if="item.heading" :class="styles.heading" role="presentation">
+            {{ item.label }}
+          </p>
+          <p v-else-if="item.note" :class="styles.note" role="presentation" data-note>
+            {{ item.label }}
+          </p>
+          <a
+            v-else-if="item.href"
+            :href="item.href"
+            :class="styles.item"
+            role="menuitem"
+            tabindex="-1"
+            :aria-current="item.checked ? 'true' : undefined"
+            @click="open = false"
+            ><span :class="styles.check"
+              ><PynAvatar
+                v-if="item.avatar"
+                :username="item.avatar.name"
+                :src="item.avatar.src"
+                size="xs"
+              /><PynIcon v-else-if="item.icon" :name="item.icon" /><template v-else>{{
+                item.checked ? '✓' : ''
+              }}</template></span
+            >{{ item.label }}</a
+          >
+          <button
+            v-else
+            type="button"
+            :class="styles.item"
+            :role="
+              item.checked === undefined ? 'menuitem' : multi ? 'menuitemcheckbox' : 'menuitemradio'
+            "
+            :aria-checked="item.checked"
+            tabindex="-1"
+            @click="choose(item.id)"
+          >
+            <span :class="styles.check"
+              ><PynAvatar
+                v-if="item.avatar"
+                :username="item.avatar.name"
+                :src="item.avatar.src"
+                size="xs"
+              /><PynIcon v-else-if="item.icon" :name="item.icon" /><template v-else>{{
+                item.checked ? '✓' : ''
+              }}</template></span
+            >{{ item.label }}
+          </button>
+        </template>
+      </div>
       <div v-if="$slots.footer" :class="styles.footer"><slot name="footer" /></div>
     </div>
   </div>

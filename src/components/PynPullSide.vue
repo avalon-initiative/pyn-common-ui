@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import PynAvatar from './PynAvatar.vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynIcon from './PynIcon.vue'
@@ -19,11 +19,21 @@ const props = defineProps<{
   reviewerCandidates?: string[]
   reviewersBusy?: boolean
   reviewersError?: string
+  /** Adds a search box to the reviewer menu; `reviewerCandidates` then holds the matches. */
+  reviewerSearchable?: boolean
+  reviewerSearchBusy?: boolean
+  reviewerSearchError?: string
+  /** Adds Load more under the matches. */
+  reviewerHasMore?: boolean
+  reviewerLoadingMore?: boolean
 }>()
 const emit = defineEmits<{
   reopen: []
   requestReviewer: [user: string]
   removeReviewer: [user: string]
+  /** The trimmed text, after a pause in typing; empty restores the unfiltered list. */
+  searchReviewers: [query: string]
+  moreReviewers: []
 }>()
 
 const UNSUPPORTED = computed(() => [
@@ -36,11 +46,64 @@ const rows = computed(() => reviewerRows(props.pull.reviews))
 const requested = computed(
   () => new Set(props.pull.reviews?.requested_reviewers.map((r) => r.reviewer.user) ?? []),
 )
-const menu = computed(() => {
-  const people = [...new Set([...requested.value, ...(props.reviewerCandidates ?? [])])].sort()
-  if (!people.length) return [{ id: '', label: 'Nobody else can review here', note: true }]
-  return people.map((u) => ({ id: u, label: u, checked: requested.value.has(u) }))
+const query = ref('')
+// Candidates arrive filtered; the people already asked are filtered here.
+const asked = computed(() => {
+  const q = props.reviewerSearchable ? query.value.trim().toLowerCase() : ''
+  return (props.pull.reviews?.requested_reviewers ?? [])
+    .map((r) => r.reviewer)
+    .filter((r) => !q || [r.user, r.display_name].some((n) => n?.toLowerCase().includes(q)))
+    .map((r) => r.user)
 })
+const people = computed(() =>
+  [...new Set([...asked.value, ...(props.reviewerCandidates ?? [])])].sort(),
+)
+const menu = computed(() => {
+  if (!people.value.length && !props.reviewerSearchable)
+    return [{ id: '', label: 'Nobody else can review here', note: true }]
+  return people.value.map((u) => ({ id: u, label: u, checked: requested.value.has(u) }))
+})
+const searchStatus = computed(() => {
+  if (props.reviewerSearchBusy) return 'Searching…'
+  if (props.reviewerSearchError) return ''
+  const n = people.value.length
+  if (n) return `${n} ${n === 1 ? 'person' : 'people'} listed`
+  return query.value.trim() ? 'No matches' : 'Nobody else can review here'
+})
+
+const SEARCH_DEBOUNCE_MS = 250
+let timer: ReturnType<typeof setTimeout> | undefined
+let sent = ''
+function search(q: string) {
+  sent = q
+  emit('searchReviewers', q)
+}
+function onQuery() {
+  clearTimeout(timer)
+  timer = setTimeout(() => search(query.value.trim()), SEARCH_DEBOUNCE_MS)
+}
+function onMenu(open: boolean) {
+  if (open || !props.reviewerSearchable) return
+  clearTimeout(timer)
+  query.value = ''
+  if (sent || props.reviewerSearchError) search('')
+}
+onBeforeUnmount(() => clearTimeout(timer))
+
+const field = ref<HTMLInputElement | null>(null)
+const more = ref<HTMLButtonElement | null>(null)
+// Focus would drop to the page when the last page removes the button.
+watch(
+  () => props.reviewerHasMore,
+  async (has) => {
+    if (has || !more.value || document.activeElement !== more.value) return
+    await nextTick()
+    field.value?.focus()
+  },
+)
+function loadMore() {
+  if (!props.reviewerLoadingMore) emit('moreReviewers')
+}
 function toggle(user: string) {
   if (!user) return
   if (requested.value.has(user)) emit('removeReviewer', user)
@@ -81,9 +144,47 @@ const ROW_LABEL = {
           align="end"
           fixed
           multi
+          :dialog="reviewerSearchable"
           @select="toggle"
+          @toggle="onMenu"
         >
           <PynIcon name="settings" />
+          <template v-if="reviewerSearchable" #header>
+            <div :class="styles.search">
+              <input
+                ref="field"
+                v-model="query"
+                type="search"
+                maxlength="64"
+                autocomplete="off"
+                :class="styles.input"
+                placeholder="Search people…"
+                aria-label="Search reviewers"
+                @input="onQuery"
+              />
+              <p
+                :class="people.length && !reviewerSearchBusy ? styles.hidden : styles.note"
+                role="status"
+              >
+                {{ searchStatus }}
+              </p>
+              <p v-if="reviewerSearchError" :class="styles.error" role="alert">
+                {{ reviewerSearchError }}
+              </p>
+            </div>
+          </template>
+          <template v-if="reviewerSearchable && reviewerHasMore" #footer>
+            <button
+              ref="more"
+              type="button"
+              :class="styles.action"
+              :aria-disabled="reviewerLoadingMore || undefined"
+              data-more-reviewers
+              @click="loadMore"
+            >
+              {{ reviewerLoadingMore ? 'Loading…' : 'Load more' }}
+            </button>
+          </template>
         </PynMenu>
       </div>
       <ul v-if="rows.length" :class="styles.reviewers">

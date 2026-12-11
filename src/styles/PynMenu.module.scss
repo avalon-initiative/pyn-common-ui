@@ -65,6 +65,21 @@
   right: auto;
 }
 
+.dialog {
+  width: 16rem;
+}
+
+.items {
+  display: contents;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  max-height: min(16rem, 40vh);
+  overflow-y: auto;
+}
+
 .heading {
   margin: 0;
   padding: var(--pyn-space-2) var(--pyn-space-4) var(--pyn-space-1);
