@@ -45,7 +45,7 @@ import { PynButton } from '@avalon-initiative/pyn-common-ui'
 
 Colors, spacing and radii come from the `--pyn-*` tokens in `tokens.css`
 (dark by default, light by OS preference or `data-theme`); components never
-hardcode a color.
+hardcode a color. A list's search and filters sit `--pyn-toolbar-gap` above the list.
 
 Theme handling is exported for the app to wire to its own control:
 `themeChoices`, `loadTheme()`, `saveTheme(choice)` and `applyTheme(choice)`

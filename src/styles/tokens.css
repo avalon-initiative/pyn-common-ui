@@ -97,6 +97,9 @@
   --pyn-space-8: 2rem;
   --pyn-space-10: 2.5rem;
   --pyn-space-12: 3rem;
+
+  /* Between a list's search and filters and the list under them. */
+  --pyn-toolbar-gap: var(--pyn-space-4);
   --pyn-text-xs: 0.75rem;
   --pyn-text-sm: 0.8125rem;
   --pyn-text-base: 0.875rem;

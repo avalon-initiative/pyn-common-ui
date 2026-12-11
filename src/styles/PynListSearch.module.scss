@@ -1,6 +1,7 @@
 @use 'mixins' as m;
 
 .search {
+  margin-block-end: var(--pyn-toolbar-gap);
   position: relative;
   display: flex;
   align-items: center;
