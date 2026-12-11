@@ -5,7 +5,7 @@ import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynActivity.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { formatAgo } from '../utils/ago'
-import { ACTIVITY_LIMIT, activityAction } from '../state/tree.state'
+import { ACTIVITY_LIMIT, activityAction, groupCheckins } from '../state/tree.state'
 import { initials } from '../state/profile.state'
 import type { ActivityEntry } from '../types/tree.types'
 
@@ -21,7 +21,7 @@ const props = withDefaults(
   { max: ACTIVITY_LIMIT },
 )
 const shown = computed(() =>
-  props.entries.slice(0, Math.min(ACTIVITY_LIMIT, Math.max(0, props.max))),
+  groupCheckins(props.entries).slice(0, Math.min(ACTIVITY_LIMIT, Math.max(0, props.max))),
 )
 </script>
 
@@ -32,7 +32,7 @@ const shown = computed(() =>
       <a v-if="href" :href="href" :class="styles.more">View all</a>
     </div>
     <ul v-if="entries.length" :class="styles.list">
-      <li v-for="e in shown" :key="e.id" :class="styles.item">
+      <li v-for="{ entry: e, revisions } in shown" :key="e.id" :class="styles.item">
         <template v-if="e.actor">
           <PynAvatar
             v-if="e.actor_public"
@@ -56,6 +56,7 @@ const shown = computed(() =>
             /></strong>
             {{ activityAction(e) }}
             <span v-if="e.path" :class="styles.path">{{ e.path }}</span>
+            <span v-if="revisions > 1">({{ revisions }} revisions)</span>
           </p>
           <time :class="styles.time" :datetime="e.at" :title="formatDateTime(e.at)">{{
             formatAgo(e.at, now ?? new Date())

@@ -5,6 +5,20 @@ import { pluralize } from '../utils/plural'
 export const accessCounts = (people: number, teams: number): string =>
   `${pluralize(people, 'person', 'people')} and ${pluralize(teams, 'team')}`
 
+/** What the access list holds, for its count header; mixed or unknown rows are named as both. */
+export function accessNoun(
+  rows: { kind: 'person' | 'team' }[],
+  count: number,
+  type: string,
+): [string, string] {
+  const complete = rows.length === count && count > 0
+  if (type === 'team' || (complete && rows.every((r) => r.kind === 'team')))
+    return ['team', 'teams']
+  if (type === 'person' || (complete && rows.every((r) => r.kind === 'person')))
+    return ['person', 'people']
+  return ['person or team', 'people and teams']
+}
+
 export const ACCESS_TABS: { id: AccessTab; label: string }[] = [
   { id: 'direct', label: 'Direct access' },
   { id: 'organization', label: 'Organization access' },

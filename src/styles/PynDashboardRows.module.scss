@@ -36,6 +36,14 @@
   @include m.focus-ring;
 }
 
+// Underlined always: it sits inside a sentence.
+.commit {
+  font-family: var(--pyn-font-mono);
+  overflow-wrap: anywhere;
+
+  @include m.focus-ring;
+}
+
 .meta {
   @include m.muted;
   font-size: var(--pyn-text-xs);

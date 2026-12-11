@@ -7,7 +7,13 @@ import PynIcon from './PynIcon.vue'
 import PynPerson from './PynPerson.vue'
 import PynSettingsSection from './PynSettingsSection.vue'
 import styles from '../styles/PynAccessPage.module.scss'
-import { ACCESS_TABS, accessControls, accessCounts, accessEmpty } from '../state/access-page.state'
+import {
+  ACCESS_TABS,
+  accessControls,
+  accessCounts,
+  accessEmpty,
+  accessNoun,
+} from '../state/access-page.state'
 import { isEditable, sourceNote } from '../state/team.state'
 import { pluralize } from '../utils/plural'
 import type { AccessAdd, AccessPageProps, AccessTab } from '../types/team.types'
@@ -44,6 +50,9 @@ const controls = computed(() =>
   accessControls(props.roles, props.type, props.role).filter((c) => inOrg.value || c.id !== 'type'),
 )
 const empty = computed(() => accessEmpty(tab.value, inOrg.value))
+const noun = computed(() =>
+  accessNoun(props.rows, props.count, inOrg.value ? props.type : 'person'),
+)
 const filtered = computed(
   () => query.value.trim() !== '' || props.type !== 'all' || props.role !== 'all',
 )
@@ -177,8 +186,8 @@ const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElem
         v-model:query="query"
         :role="inOrg ? 'tabpanel' : undefined"
         bar="inside"
-        noun="person"
-        plural="people"
+        :noun="noun[0]"
+        :plural="noun[1]"
         search-label="Search by name"
         placeholder="Search by name"
         :label="inOrg ? 'People and teams with access' : 'People with access'"

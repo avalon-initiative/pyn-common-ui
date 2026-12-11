@@ -27,3 +27,19 @@ export const Nameless: Story = {
     })),
   },
 }
+/** One push of an edit and its merge, then a branch event with its commit linked. */
+export const MergedAndLinked: Story = {
+  args: {
+    entries: [
+      { ...repoActivity[1]!, id: 9, detail: 'r43: merge (push)' },
+      { ...repoActivity[1]!, id: 8 },
+      {
+        ...repoActivity[0]!,
+        id: 7,
+        action: 'branch_created',
+        path: null,
+        detail: `feature/sky at ${'c9683a'.padEnd(64, '0')} (push)`,
+      },
+    ],
+  },
+}

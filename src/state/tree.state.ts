@@ -62,6 +62,34 @@ const VERBS: Record<string, string> = {
 
 type Detailed = ActivityEntry & { detail?: string }
 
+type Checkin = ActivityEntry & { owner?: string; name?: string; acting_admin?: string | null }
+
+const SAME_PUSH_MS = 10_000
+
+/** One push records a check-in per revision; those of a path by one account become one row. */
+export function groupCheckins<T extends Checkin>(entries: T[]): { entry: T; revisions: number }[] {
+  const rows: { entry: T; revisions: number }[] = []
+  const open = new Map<string, { row: (typeof rows)[number]; at: number }>()
+  for (const entry of entries) {
+    const { action, path, owner, name, actor, acting_admin } = entry
+    const key =
+      action === 'checkin' && path
+        ? JSON.stringify([owner, name, actor, acting_admin, path])
+        : undefined
+    const at = Date.parse(entry.at)
+    const found = key ? open.get(key) : undefined
+    if (found && Math.abs(found.at - at) <= SAME_PUSH_MS) {
+      found.row.revisions++
+      found.at = at
+    } else {
+      const row = { entry, revisions: 1 }
+      rows.push(row)
+      if (key) open.set(key, { row, at })
+    }
+  }
+  return rows
+}
+
 /** The verb phrase, and the detail still to show after it. */
 function sentence(e: Detailed): { verb: string; detail: string } {
   const detail = e.detail ?? ''
