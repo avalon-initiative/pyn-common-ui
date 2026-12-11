@@ -113,6 +113,21 @@ describe('PynTextEditor', () => {
     await w.find('textarea').setValue('a\nbb\n')
     expect(w.emitted('update:text')).toEqual([['a\r\nbb\r\n']])
   })
+
+  it.each([
+    ['a changed line', 'a\r\nb\nc\rd', 'a\nbb\nc\nd', 'a\r\nbb\nc\rd'],
+    ['a new line', 'a\r\nb\n', 'a\n\nb\n', 'a\r\n\r\nb\n'],
+    ['a split line', 'a\nbc\r\nd\n', 'a\nb\nc\nd\n', 'a\nb\nc\r\nd\n'],
+    ['joined lines', 'a\r\nb\nc\r\n', 'ab\nc\n', 'ab\nc\r\n'],
+    ['indented lines', 'a\rb\r\nc\n', '  a\n  b\nc\n', '  a\r  b\r\nc\n'],
+    ['a trailing break', 'a\r\nb', 'a\nb\n', 'a\r\nb\r\n'],
+  ])('keeps the other line endings of a mixed file after %s', async (_, from, typed, to) => {
+    const { w, area } = surface({ text: from })
+    await w.find('textarea').setValue(typed)
+    expect(w.emitted('update:text')).toEqual([[to]])
+    await w.setProps({ text: to })
+    expect(area.value).toBe(typed)
+  })
 })
 
 describe('PynFileEditor commit', () => {

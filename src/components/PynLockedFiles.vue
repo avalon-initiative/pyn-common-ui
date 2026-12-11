@@ -41,7 +41,7 @@ const shown = computed(() =>
     >
       <li v-for="lock in shown" :key="lock.path" :class="styles.item">
         <PynIcon name="file" :class="styles.icon" />
-        <span :class="styles.path" :title="lock.path">{{ lock.path }}</span>
+        <span :class="styles.path">{{ lock.path }}</span>
         <PynLockBadge :lock="lock" :me="me" :now="now" />
       </li>
     </ul>

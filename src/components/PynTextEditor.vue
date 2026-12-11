@@ -4,6 +4,7 @@ import styles from '../styles/PynTextEditor.module.scss'
 import { lineAtOffset, lineOfCaret, problemsByLine } from '../state/policy.state'
 import { indentEdit, indentUnit } from '../state/text-editor.state'
 import type { PolicyProblem } from '../types/policy.types'
+import { firstBreak, keepLineEndings, toLf } from '../utils/line-endings'
 import { highlightToml } from '../utils/toml-highlight'
 
 const text = defineModel<string>('text', { required: true })
@@ -26,18 +27,12 @@ const emit = defineEmits<{ save: [] }>()
 const auto = useId()
 const id = computed(() => props.id ?? auto)
 
-// A textarea reports "\n" only; a CRLF file keeps its endings.
-let crlf = false
-watch(
-  text,
-  (v) => {
-    if (v.includes('\n')) crlf = v.includes('\r\n')
-  },
-  { immediate: true },
-)
+// A textarea reports "\n" only, so the file's own breaks are put back on edit.
+let usual = '\n'
+watch(text, (v) => (usual = firstBreak(v) ?? usual), { immediate: true })
 const shown = computed({
-  get: () => text.value.replace(/\r\n/g, '\n'),
-  set: (v: string) => (text.value = crlf ? v.replace(/\n/g, '\r\n') : v),
+  get: () => toLf(text.value),
+  set: (v: string) => (text.value = keepLineEndings(text.value, v, usual)),
 })
 
 const lines = computed(() =>
