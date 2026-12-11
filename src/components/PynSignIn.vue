@@ -40,9 +40,9 @@ const props = withDefaults(
     /** The name as it will be stored; shown as a preview hint in register mode. */
     nameCanonical?: string
     initialUsername?: string
-    /** Shows a "Remember me" checkbox (v-model:remember) that keeps the user name. */
+    /** Shows a checkbox (v-model:remember) that keeps the user name on this device. */
     rememberOption?: boolean
-    /** Shows a "Stay signed in" checkbox (v-model:stay-signed-in) under the password. */
+    /** Shows a checkbox (v-model:stay-signed-in) under the password that keeps the session. */
     staySignedInOption?: boolean
     /** Milliseconds before the error fades; 0 keeps it until it is closed. */
     errorAutoDismissMs?: number
@@ -54,6 +54,10 @@ const props = withDefaults(
     headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
     /** A link under the form, such as "What is pyn?" to the public platform page. */
     infoLink?: { label: string; href: string }
+    /** Turns the logo into a link home. */
+    homeHref?: string
+    /** Shown beside "I have an invitation" on invite-only servers, such as a page to ask for one. */
+    inviteLink?: { label: string; href: string }
   }>(),
   { passwordSignIn: true, errorAutoDismissMs: AUTO_DISMISS_MS, headingLevel: 1 },
 )
@@ -154,7 +158,10 @@ function submit() {
   />
   <div v-else :class="styles.page">
     <div :class="styles.logo" data-logo>
-      <slot name="logo"><PynLogo variant="full" decorative :size="40" /></slot>
+      <a v-if="homeHref" :href="homeHref" :class="styles.home" aria-label="Home">
+        <slot name="logo"><PynLogo variant="full" decorative :size="40" /></slot>
+      </a>
+      <slot v-else name="logo"><PynLogo variant="full" decorative :size="40" /></slot>
     </div>
     <component :is="`h${headingLevel}`" :class="styles.title">{{ title }}</component>
 
@@ -189,7 +196,8 @@ function submit() {
           }}</span>
         </label>
         <label v-if="view === 'sign-in' && rememberOption" :class="styles.check"
-          ><input v-model="remember" type="checkbox" data-remember />Remember me</label
+          ><input v-model="remember" type="checkbox" data-remember />Remember my user name on this
+          device</label
         >
         <label :class="styles.field"
           >Password
@@ -202,7 +210,8 @@ function submit() {
           />
         </label>
         <label v-if="view === 'sign-in' && staySignedInOption" :class="styles.check"
-          ><input v-model="staySignedIn" type="checkbox" data-stay-signed-in />Stay signed in</label
+          ><input v-model="staySignedIn" type="checkbox" data-stay-signed-in />Keep me signed in on
+          this device</label
         >
         <label v-if="view === 'register'" :class="styles.field"
           >Confirm password
@@ -289,6 +298,13 @@ function submit() {
       >
         {{ needsInvite ? 'I have an invitation' : 'Create an account' }}
       </button>
+      <a
+        v-if="view === 'sign-in' && needsInvite && inviteLink"
+        :href="inviteLink.href"
+        :class="styles.infoLink"
+        data-invite-link
+        >{{ inviteLink.label }}</a
+      >
     </p>
 
     <p v-if="infoLink" :class="styles.info">

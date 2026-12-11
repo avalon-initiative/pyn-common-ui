@@ -152,14 +152,14 @@ describe('PynSignIn error and options', () => {
     expect(w.emitted('signIn')?.[0]).toEqual([{ username: 'lv', password: 'pw' }])
   })
 
-  it('offers remember me and stay signed in, as v-models and in the sign-in payload', async () => {
+  it('offers to remember the user name and to stay signed in, as v-models and in the sign-in payload', async () => {
     const w = mount(PynSignIn, {
       props: { registration: 'open', rememberOption: true, staySignedInOption: true },
     })
     const boxes = w.findAll('input[type=checkbox]')
     expect(boxes).toHaveLength(2)
-    expect(w.text()).toContain('Remember me')
-    expect(w.text()).toContain('Stay signed in')
+    expect(w.text()).toContain('Remember my user name on this device')
+    expect(w.text()).toContain('Keep me signed in on this device')
     await w.find('[data-remember]').setValue(true)
     await w.find('[data-stay-signed-in]').setValue(true)
     expect(w.emitted('update:remember')?.[0]).toEqual([true])
