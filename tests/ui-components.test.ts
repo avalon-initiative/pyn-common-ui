@@ -3289,12 +3289,20 @@ describe('PynKeys', () => {
     expect(text).not.toContain('sign you in')
   })
 
-  it('lists keys with their fingerprint and whether they were used', () => {
+  it('omits usage for keys without an SSH authentication date', () => {
     const w = mount(PynKeys, { props: { keys } })
     expect(w.text()).toContain('work laptop')
     expect(w.text()).toContain('SHA256:abc')
     expect(w.text()).toContain('Added Oct 08 2026')
-    expect(w.text()).toContain('never used')
+    expect(w.text()).not.toContain('never used')
+    expect(w.text()).not.toContain('last used')
+  })
+
+  it('shows the last used date when one is available', () => {
+    const w = mount(PynKeys, {
+      props: { keys: [{ ...keys[0], last_used_at: '2026-10-09T14:30:00Z' }] },
+    })
+    expect(w.text()).toContain('last used Oct 09 2026')
   })
 
   it('says so when there are no keys', () => {
@@ -5124,6 +5132,14 @@ describe('PynProfileForm', () => {
       props: { profile, avatarUrl: '/v1/users/alice/avatar?v=1' },
     })
     expect(some.find('img').attributes('src')).toBe('/v1/users/alice/avatar?v=1')
+  })
+
+  it('recommends a square avatar size and lists upload limits', () => {
+    const text = mount(PynProfileForm, { props: { profile } }).text()
+    expect(text).toContain('square (1:1)')
+    expect(text).toContain('512 × 512 pixels')
+    expect(text).toContain('PNG, JPEG or WebP')
+    expect(text).toContain('1 MiB')
   })
 
   it('emits a valid image and rejects a wrong type or size', async () => {

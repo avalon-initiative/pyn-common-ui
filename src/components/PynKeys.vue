@@ -53,8 +53,10 @@ function cancel() {
           <span :class="styles.meta"> · {{ k.algorithm }}</span>
           <div :class="styles.fingerprint">{{ k.fingerprint }}</div>
           <div :class="styles.meta">
-            Added {{ formatDate(k.created_at) }} ·
-            {{ k.last_used_at ? `last used ${formatDate(k.last_used_at)}` : 'never used' }}
+            Added {{ formatDate(k.created_at)
+            }}<template v-if="k.last_used_at">
+              · last used {{ formatDate(k.last_used_at) }}</template
+            >
           </div>
         </div>
         <button type="button" :class="styles.remove" :disabled="busy" @click="emit('remove', k.id)">

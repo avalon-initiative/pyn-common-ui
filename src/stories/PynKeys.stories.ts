@@ -30,6 +30,8 @@ const keys = [
 ]
 
 export const WithKeys: Story = { args: { keys } }
+export const NeverUsed: Story = { args: { keys: [keys[1]] } }
+export const Used: Story = { args: { keys: [keys[0]] } }
 export const NoKeys: Story = { args: { keys: [] } }
 export const Adding: Story = { args: { keys, adding: true } }
 export const KeyRefused: Story = {
