@@ -240,3 +240,45 @@ describe('releasing your own lock', () => {
     expect(release(w)).toBeUndefined()
   })
 })
+
+describe('renewing your own lock', () => {
+  const mine = { ...lockedEntry, lock: { ...lockedEntry.lock!, owner: 'jamie' } }
+  const renew = (w: ReturnType<typeof mount>) => w.find('[data-renew]')
+
+  it('offers Renew for a held lock, from the bar and the view, and emits it', async () => {
+    const bar = make(PynFileBar, {
+      props: { ...repo, entry: mine, me: 'jamie', now, renewable: true },
+    })
+    expect(renew(bar).text()).toBe('Renew')
+    await renew(bar).trigger('click')
+    expect(bar.emitted('renew')).toHaveLength(1)
+
+    const view = make(PynFileView, {
+      props: { ...repo, path: mine.path, entry: mine, me: 'jamie', now, renewable: true },
+    })
+    await renew(view).trigger('click')
+    expect(view.emitted('renew')).toHaveLength(1)
+  })
+
+  it('disables itself and says so while renewing', () => {
+    const bar = make(PynFileBar, {
+      props: { ...repo, entry: mine, me: 'jamie', now, renewable: true, renewing: true },
+    })
+    expect(renew(bar).text()).toBe('Renewing…')
+    expect(renew(bar).attributes('disabled')).toBeDefined()
+    expect(renew(bar).attributes('aria-busy')).toBe('true')
+  })
+
+  it.each([
+    ['without the prop', { renewable: false }],
+    ['for another holder', { me: 'alice' }],
+    ['signed out', { me: undefined }],
+    ['after the lease ran out', { now: new Date('2100-01-01T00:00:00Z') }],
+    ['on a shared file', { entry: { ...mine, mode: 'shared' as const } }],
+  ])('stays out %s', (_, props) => {
+    const w = make(PynFileBar, {
+      props: { ...repo, entry: mine, me: 'jamie', now, renewable: true, ...props },
+    })
+    expect(renew(w).exists()).toBe(false)
+  })
+})
