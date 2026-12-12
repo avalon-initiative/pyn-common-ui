@@ -84,6 +84,11 @@
   > li > * + * {
     margin-top: var(--pyn-space-2);
   }
+
+  // A command broken inside its `--` reads as another command.
+  p code {
+    white-space: nowrap;
+  }
 }
 
 .split {
