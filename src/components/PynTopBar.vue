@@ -199,9 +199,14 @@ const drawer = ref(false)
 function drawerClick(e: MouseEvent) {
   if ((e.target as HTMLElement).closest('a')) drawer.value = false
 }
-function drawerPick(id: string) {
+const createSet = computed(() => new Set(create.value))
+// The app's reaction (often a dialog) must come after the drawer has closed and given focus back.
+async function drawerPick(id: string, isCreate: boolean) {
   drawer.value = false
-  pick(id)
+  await nextTick()
+  await nextTick()
+  if (isCreate) emit('create', id)
+  else pick(id)
 }
 
 function pick(id: string) {
@@ -209,7 +214,6 @@ function pick(id: string) {
   else if (id === 'shortcuts') emit('shortcuts')
   else if (id.startsWith('theme:')) emit('theme', id.slice(6) as ThemeChoice)
   else if (props.extraAccount?.some((i) => i.id === id)) emit('account', id)
-  else if (create.value.some((i) => i.id === id)) emit('create', id)
 }
 
 function submit(text: string) {
@@ -352,7 +356,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
     </template>
     <template v-else>
       <PynMenu
-        v-if="!hideSettings"
+        v-if="!hideSettings && create.length"
         label="Create"
         :items="create"
         :class="styles.roomyOnly"
@@ -404,15 +408,39 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
         <template v-for="item in drawerItems" :key="item.id">
           <hr v-if="item.separator" :class="styles.drawerRule" />
           <p v-else-if="item.heading" :class="styles.drawerHeading">{{ item.label }}</p>
+          <p v-else-if="item.note" :class="styles.drawerNote" data-note>{{ item.label }}</p>
           <a v-else-if="item.href" :href="item.href" :class="styles.drawerItem">
-            <span v-if="item.checked !== undefined" :class="styles.drawerCheck">{{
-              item.checked ? '✓' : ''
-            }}</span>{{ item.label }}
+            <span
+              v-if="item.avatar || item.icon || item.checked !== undefined"
+              :class="styles.drawerCheck"
+              ><PynAvatar
+                v-if="item.avatar"
+                :username="item.avatar.name"
+                :src="item.avatar.src"
+                size="xs"
+              /><PynIcon v-else-if="item.icon" :name="item.icon" /><template v-else>{{
+                item.checked ? '✓' : ''
+              }}</template></span
+            >{{ item.label }}
           </a>
-          <button v-else type="button" :class="styles.drawerItem" @click.stop="drawerPick(item.id)">
-            <span v-if="item.checked !== undefined" :class="styles.drawerCheck">{{
-              item.checked ? '✓' : ''
-            }}</span>{{ item.label }}
+          <button
+            v-else
+            type="button"
+            :class="styles.drawerItem"
+            @click.stop="drawerPick(item.id, createSet.has(item))"
+          >
+            <span
+              v-if="item.avatar || item.icon || item.checked !== undefined"
+              :class="styles.drawerCheck"
+              ><PynAvatar
+                v-if="item.avatar"
+                :username="item.avatar.name"
+                :src="item.avatar.src"
+                size="xs"
+              /><PynIcon v-else-if="item.icon" :name="item.icon" /><template v-else>{{
+                item.checked ? '✓' : ''
+              }}</template></span
+            >{{ item.label }}
           </button>
         </template>
       </nav>

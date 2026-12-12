@@ -545,3 +545,79 @@ describe('create items in the drawer', () => {
     }
   })
 })
+
+describe('drawer items that emit', () => {
+  const open = async (props: Record<string, unknown> = {}) => {
+    const w = make(props)
+    const opener = trigger(w, 'Open navigation')
+    ;(opener.element as HTMLElement).focus()
+    await opener.trigger('click')
+    return { w, opener }
+  }
+  const pickIn = (w: ReturnType<typeof mount>, text: string) =>
+    w
+      .findAll('nav[aria-label="Main"] button')
+      .find((b) => b.text().includes(text))!
+      .trigger('click')
+
+  it('emits after the drawer has closed and returned focus, for create items and Keyboard shortcuts', async () => {
+    for (const [text, event, props] of [
+      ['New team', 'create', { createItems: [{ id: 'new-team', label: 'New team' }] }],
+      ['Keyboard shortcuts', 'shortcuts', {}],
+    ] as const) {
+      const before = document.body.style.overflow
+      const { w, opener } = await open(props)
+      expect(document.body.style.overflow).toBe('hidden')
+      let focused: Element | null = null
+      let scroll = ''
+      const real = w.vm.$.emit
+      w.vm.$.emit = (name: string, ...rest: unknown[]) => {
+        if (name === event) {
+          focused = document.activeElement
+          scroll = document.body.style.overflow
+        }
+        return real.call(w.vm.$, name, ...rest)
+      }
+      await pickIn(w, text)
+      await tick()
+      await tick()
+      expect(w.emitted(event)).toHaveLength(1)
+      expect(focused).toBe(opener.element)
+      expect(scroll).toBe(before)
+      expect(w.find('nav[aria-label="Main"]').exists()).toBe(false)
+    }
+  })
+
+  it('emits create for a Create item even when extraAccount has the same id', async () => {
+    const { w } = await open({
+      createItems: [{ id: 'dup', label: 'Dup create' }],
+      extraAccount: [{ id: 'dup', label: 'Dup account' }],
+    })
+    await pickIn(w, 'Dup create')
+    await tick()
+    await tick()
+    expect(w.emitted('create')).toEqual([['dup']])
+    expect(w.emitted('account')).toBeUndefined()
+  })
+
+  it('shows notes as text, and icons and avatars, as the Create menu does', async () => {
+    const createItems = [
+      { id: 'n', label: 'Pick one', note: true },
+      { id: 'a', label: 'With icon', icon: 'plus' },
+      { id: 'b', label: 'With avatar', avatar: { name: 'studio' } },
+    ]
+    const { w } = await open({ createItems })
+    const nav = w.find('nav[aria-label="Main"]')
+    expect(nav.find('p[data-note]').text()).toBe('Pick one')
+    expect(nav.findAll('button').find((b) => b.text() === 'Pick one')).toBeUndefined()
+    const icon = nav.findAll('button').find((b) => b.text() === 'With icon')!
+    expect(icon.find('svg, [class*=icon]').exists()).toBe(true)
+    const av = nav.findAll('button').find((b) => b.text().includes('With avatar'))!
+    expect(av.find('[data-initials], img, [class*=avatar]').exists()).toBe(true)
+  })
+
+  it('hides the + button for an empty createItems list', () => {
+    expect(trigger(make({ createItems: [] }), 'Create').exists()).toBe(false)
+    expect(trigger(make(), 'Create').exists()).toBe(true)
+  })
+})
