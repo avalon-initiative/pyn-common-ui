@@ -9,7 +9,7 @@ import type {
 
 const props = withDefaults(
   defineProps<{
-    /** Methods the account holds; unset means authenticator and recovery, plus `passkeys`. */
+    /** Methods the account holds; unset means authenticator and recovery, plus `passkeys`; empty means none can be used here. */
     methods?: SecondFactorMethod[]
     passkeys?: boolean
     busy?: boolean
@@ -40,6 +40,7 @@ const offered = computed(() =>
 const cancelText = computed(
   () => props.cancelLabel ?? (props.compact ? 'Cancel' : 'Back to sign in'),
 )
+const unusable = computed(() => props.methods !== undefined && offered.value.length === 0)
 const first = () => offered.value[0] ?? 'recovery'
 
 const view = ref<SecondFactorMethod>(first())
@@ -47,8 +48,8 @@ const code = ref('')
 const recovery = computed(() => view.value === 'recovery')
 const others = computed(() => offered.value.filter((m) => m !== view.value))
 
-watch(offered, (list) => {
-  if (!list.includes(view.value)) show(first())
+watch(offered, (list, before) => {
+  if (!before.length || !list.includes(view.value)) show(first())
 })
 
 function show(method: SecondFactorMethod) {
@@ -79,7 +80,14 @@ const LABELS: Record<SecondFactorMethod, string> = {
     <span v-if="!compact" :class="styles.mark" aria-hidden="true">PYN</span>
     <h2 v-if="!compact" :class="styles.title">Two-step verification</h2>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
+    <div v-if="unusable" :class="styles.card">
+      <p :class="styles.note" role="status" data-no-method>
+        No second-step method can be used here.
+      </p>
+      <p v-if="helpHint" :class="styles.hint" data-help-hint>{{ helpHint }}</p>
+    </div>
     <form
+      v-else
       :class="styles.card"
       :aria-label="compact ? 'Two-step verification' : undefined"
       @submit.prevent="send"

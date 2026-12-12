@@ -41,4 +41,10 @@ export const CompactCancelLabel: Story = {
 }
 export const CompactWrongCode: Story = { args: { compact: true, error: 'That code is not right.' } }
 export const CompactBusy: Story = { args: { compact: true, passkeys: true, busy: true } }
+export const NoUsableMethod: Story = {
+  args: { methods: [], helpHint: 'Lost every factor? An administrator of this server can help.' },
+}
+export const CompactNoUsableMethod: Story = {
+  args: { methods: [], compact: true, helpHint: 'Lost every factor? An administrator can help.' },
+}
 export const Busy: Story = { args: { passkeys: true, busy: true } }
