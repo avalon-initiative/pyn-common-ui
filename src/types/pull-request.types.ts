@@ -25,6 +25,8 @@ export interface PullRequestSummary {
   base: string
   /** Source branch. */
   head: string
+  /** The head branch's tip; the merge box closes its confirm step when it moves. */
+  head_commit?: string
   opened_at: string
   closed_at?: string | null
   merged_at?: string | null

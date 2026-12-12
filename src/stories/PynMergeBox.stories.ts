@@ -100,3 +100,7 @@ export const ConflictHelp: Story = {
 export const BinaryFileInSharedPath: Story = {
   args: { pull: binaryConflictPull, policyHref: '#policy' },
 }
+export const ConfirmFastForwardOnly: Story = {
+  args: { mergeMessage: 'Not used', messageEditable: true, method: 'only' },
+  play: click('[data-merge]'),
+}

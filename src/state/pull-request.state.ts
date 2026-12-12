@@ -213,24 +213,45 @@ export function matchesPullQuery(pr: PullRequestSummary, input: string): boolean
 }
 
 /** A conflict no merge can settle by content, on a path anyone may edit at once. */
-export const isBinarySharedConflict = (c: PullConflict) => c.binary === true && c.mode === 'shared'
+export const isBinarySharedConflict = (c: PullConflict) =>
+  (c.binary ?? c.kind === 'binary') && c.mode === 'shared'
+
+/** A path the policy makes exclusive; a conversion conflict is one by definition. */
+export const isExclusiveConflict = (c: PullConflict) =>
+  c.mode === 'exclusive' || c.kind === 'exclusive_conversion'
+
+/** The server reports no mode, so the person is told to check for a lock. */
+export const hasUnknownMode = (c: PullConflict) => c.mode === undefined && !isExclusiveConflict(c)
 
 const shellWord = (s: string) => (/^[\w@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`)
 
-/** The pyn commands that merge the base into the head branch and conclude it, for the conflict help. */
-export function conflictCommands(pr: Pick<PullRequest, 'base' | 'head' | 'conflicts'>): string[] {
-  const paths = (pr.conflicts ?? []).map((c) => shellWord(c.path))
-  const locks = (pr.conflicts ?? [])
-    .filter((c) => c.mode === 'exclusive')
-    .map((c) => shellWord(c.path))
-  return [
-    `pyn switch ${shellWord(pr.head)}`,
-    'pyn fetch',
-    `pyn merge ${shellWord(`origin/${pr.base}`)}`,
-    '# Edit each conflicted file, or keep one side of it: pyn checkout --ours -- <path> or --theirs',
-    ...paths.map((p) => `pyn add ${p}`),
-    ...locks.map((p) => `pyn lock ${p}`),
-    'pyn commit',
-    'pyn push',
-  ]
+// A leading `-` reads as an option and a leading `:` as pathspec magic; `./` is accepted by add, lock and checkout.
+const shellPath = (s: string) => shellWord(/^[-:]/.test(s) ? `./${s}` : s)
+
+export interface ConflictCommands {
+  /** Up to the merge, which stops on the conflicts. */
+  merge: string[]
+  /** After every conflicted file is resolved by hand. */
+  conclude: string[]
+}
+
+/** The pyn commands that merge the base into the head branch, and the ones that conclude it; never one copy across the manual step. */
+export function conflictCommands(
+  pr: Pick<PullRequest, 'base' | 'head' | 'conflicts'>,
+): ConflictCommands {
+  const conflicts = pr.conflicts ?? []
+  return {
+    merge: [
+      'pyn fetch',
+      `pyn switch ${shellWord(pr.head)}`,
+      'pyn pull',
+      `pyn merge ${shellWord(`origin/${pr.base}`)}`,
+    ],
+    conclude: [
+      ...conflicts.map((c) => `pyn add ${shellPath(c.path)}`),
+      ...conflicts.filter(isExclusiveConflict).map((c) => `pyn lock ${shellPath(c.path)}`),
+      'pyn commit',
+      'pyn push',
+    ],
+  }
 }

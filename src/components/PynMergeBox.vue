@@ -11,6 +11,7 @@ import styles from '../styles/PynMergeBox.module.scss'
 import {
   MERGE_METHODS,
   conflictCommands,
+  hasUnknownMode,
   isBinarySharedConflict,
   isDraft,
   mergeBlockers,
@@ -90,12 +91,17 @@ const open = computed(() => props.pull.state === 'open')
 const merged = computed(() => props.pull.state === 'merged')
 const confirming = ref(false)
 const message = ref('')
+const edited = ref(false)
+const confirmForm = ref<HTMLFormElement>()
 const mergeButton = ref<HTMLButtonElement>()
 const confirmButton = ref<HTMLButtonElement>()
 const messageField = ref<{ focus: () => void }>()
 const statusTitle = ref<HTMLElement>()
+/** A fast-forward writes no commit, so there is no message to confirm. */
+const hasMessage = computed(() => method.value !== 'only')
 async function startConfirm() {
   message.value = props.mergeMessage ?? ''
+  edited.value = false
   confirming.value = true
   await nextTick()
   if (messageField.value) messageField.value.focus()
@@ -107,13 +113,55 @@ async function cancelConfirm() {
   mergeButton.value?.focus()
 }
 async function confirmMerge() {
+  if (!confirming.value || props.busy || !canConfirm.value) return
   confirming.value = false
-  emit('merge', method.value, props.messageEditable ? message.value.trim() : undefined)
+  const text = message.value.trim()
+  emit(
+    'merge',
+    method.value,
+    props.messageEditable && hasMessage.value ? text || undefined : undefined,
+  )
   await nextTick()
   statusTitle.value?.focus()
 }
-watch([blocked, open, draft], () => (confirming.value = false))
+// Holding Enter on Merge would otherwise repeat onto the Confirm button that takes focus.
+function onEnter(e: KeyboardEvent) {
+  if (e.repeat && !(e.target instanceof HTMLTextAreaElement)) e.preventDefault()
+}
+const canConfirm = computed(() => open.value && !draft.value && !blocked.value && props.canMerge)
+const identity = computed(() =>
+  [
+    props.pull.number,
+    props.pull.head,
+    props.pull.base,
+    props.pull.commits,
+    props.pull.head_commit,
+  ].join('\0'),
+)
+// The step shows a decision about one state of the pull request; any change to it voids that.
+watch(
+  [identity, canConfirm],
+  async () => {
+    if (!confirming.value) return
+    const had = !!confirmForm.value?.contains(document.activeElement)
+    confirming.value = false
+    if (!had) return
+    await nextTick()
+    const target =
+      mergeButton.value && !mergeButton.value.disabled ? mergeButton.value : statusTitle.value
+    target?.focus()
+  },
+  { flush: 'pre' },
+)
+watch(
+  () => props.mergeMessage,
+  (text) => {
+    if (confirming.value && !edited.value) message.value = text ?? ''
+  },
+)
 const conflictHelp = computed(() => conflictCommands(props.pull))
+const conflicts = computed(() => props.pull.conflicts ?? [])
+const unknownMode = computed(() => conflicts.value.some(hasUnknownMode))
 const current = computed(() => MERGE_METHODS.find((m) => m.id === method.value)!)
 const menu = computed(() =>
   MERGE_METHODS.map((m) => ({ id: m.id, label: m.label, checked: m.id === method.value })),
@@ -154,26 +202,15 @@ const threads = computed(() => props.pull.threads)
       </div>
       <div v-else-if="merged && canDeleteBranch" :class="styles.actions">
         <button
-          v-if="!branchDeleted"
           type="button"
-          :class="styles.danger"
+          :class="branchDeleted ? styles.ready : styles.danger"
           :disabled="branchBusy"
-          :aria-label="`Delete branch ${pull.head}`"
-          data-delete-branch
-          @click="emit('deleteBranch')"
+          :aria-label="`${branchDeleted ? 'Restore' : 'Delete'} branch ${pull.head}`"
+          :data-delete-branch="branchDeleted ? undefined : ''"
+          :data-restore-branch="branchDeleted ? '' : undefined"
+          @click="branchDeleted ? emit('restoreBranch') : emit('deleteBranch')"
         >
-          Delete branch
-        </button>
-        <button
-          v-else
-          type="button"
-          :class="styles.ready"
-          :disabled="branchBusy"
-          :aria-label="`Restore branch ${pull.head}`"
-          data-restore-branch
-          @click="emit('restoreBranch')"
-        >
-          Restore branch
+          {{ branchDeleted ? 'Restore branch' : 'Delete branch' }}
         </button>
       </div>
       <div v-else-if="open && !draft && canMerge" :class="styles.actions">
@@ -206,37 +243,46 @@ const threads = computed(() => props.pull.threads)
     </div>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <p v-if="branchError" :class="styles.error" role="alert">{{ branchError }}</p>
-    <p v-if="merged && branchDeleted" :class="styles.deleted" role="status" data-branch-deleted>
-      The branch {{ pull.head }} was deleted.
+    <p v-if="merged" :class="styles.deleted" role="status" data-branch-deleted>
+      {{ branchDeleted ? `The branch ${pull.head} was deleted.` : '' }}
     </p>
     <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- Escape cancels from any field of the step -->
     <form
       v-if="confirming"
+      ref="confirmForm"
       :class="styles.confirm"
       aria-label="Confirm merge"
       data-confirm
-      @submit.prevent="confirmMerge"
+      @submit.prevent.stop="confirmMerge"
       @keydown.esc.stop="cancelConfirm"
+      @keydown.enter="onEnter"
     >
       <h3 :class="styles.heading">Confirm merge</h3>
       <p :class="styles.text">
         {{ current.label }}: {{ pull.head }} into {{ pull.base }}. {{ current.hint }}.
       </p>
       <PynTextArea
-        v-if="messageEditable"
+        v-if="messageEditable && hasMessage"
         ref="messageField"
         v-model="message"
         label="Merge commit message"
         :rows="3"
         mono
         optional
+        @update:model-value="edited = true"
       />
-      <div v-else-if="mergeMessage" data-message>
+      <div v-else-if="mergeMessage && hasMessage" data-message>
         <h4 :class="styles.subheading">Merge commit message</h4>
         <p :class="styles.message">{{ mergeMessage }}</p>
       </div>
       <div :class="styles.confirmActions">
-        <button ref="confirmButton" type="submit" :class="styles.merge" data-confirm-merge>
+        <button
+          ref="confirmButton"
+          type="submit"
+          :class="styles.merge"
+          :disabled="busy"
+          data-confirm-merge
+        >
           Confirm merge
         </button>
         <button type="button" :class="styles.ready" data-cancel-merge @click="cancelConfirm">
@@ -266,10 +312,19 @@ const threads = computed(() => props.pull.threads)
         <PynIcon name="chevron" :class="styles.chevron" />
       </summary>
       <p :class="styles.text">
-        Merge {{ pull.base }} into {{ pull.head }} in your workspace, resolve each file, then push;
-        the pull request follows the branch.
+        Merge {{ pull.base }} into {{ pull.head }} in your workspace. The merge stops on the
+        conflicts.
       </p>
-      <PynCommandBlock :lines="conflictHelp" label="conflict resolution commands" />
+      <PynCommandBlock :lines="conflictHelp.merge" label="merge commands" />
+      <p :class="styles.text" data-resolve-step>
+        Resolve each conflicted file: edit it and remove the conflict markers, or keep one side of
+        it with <code>pyn checkout --ours -- &lt;path&gt;</code> or
+        <code>pyn checkout --theirs -- &lt;path&gt;</code>. Then run the rest.
+        <template v-if="unknownMode">
+          A file in an exclusive path needs <code>pyn lock &lt;path&gt;</code> before the commit.
+        </template>
+      </p>
+      <PynCommandBlock :lines="conflictHelp.conclude" label="conclude commands" />
     </details>
     <section v-if="open && others.length" :class="styles.locks" data-locks aria-label="Locks">
       <div :class="styles.locksHead">
