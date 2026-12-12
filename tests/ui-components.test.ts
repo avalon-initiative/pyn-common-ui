@@ -5388,6 +5388,12 @@ describe('PynTotpEnrolment', () => {
 describe('PynRecoveryCodes', () => {
   const codes = ['aaaa-bbbb-cccc-dddd-eeee-ffff-gggg', 'hhhh-jjjj-kkkk-mmmm-nnnn-pppp-qqqq']
 
+  it('does not name an authenticator app, which a passkey-only account lacks', () => {
+    const w = mount(PynRecoveryCodes, { props: { codes } })
+    expect(w.text()).not.toMatch(/authenticator/i)
+    expect(w.text()).toContain('cannot use your other second step')
+  })
+
   it('lists the codes and confirms they were saved', async () => {
     const w = mount(PynRecoveryCodes, { props: { codes } })
     expect(w.findAll('li').map((l) => l.text())).toEqual(codes)

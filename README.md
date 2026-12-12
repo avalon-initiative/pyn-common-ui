@@ -55,9 +55,8 @@ helpers are exported too: `formatDate`, `formatDateTime`, `formatAgo`, `formatWa
 
 ## Develop
 
-Use Node.js 22 (see `.nvmrc`) and npm before running the commands below.
-Read the [contributing guide](https://github.com/avalon-initiative/.github/blob/main/CONTRIBUTING.md)
-before opening a pull request, and run `make check` before submitting it.
+Use Node.js 22 or newer (`.nvmrc` pins the version CI runs) and npm before running the commands
+below, and run `make check` before submitting a pull request.
 
 ```bash
 make install         # npm ci
@@ -311,7 +310,8 @@ Replacing a file under the same name updates the component and the shipped file 
 
 ## Contributing
 
-Not sure where to start? The [PYN Contributor Board](https://github.com/orgs/avalon-initiative/projects/4) lists the open work across all public PYN
+Read the [contributing guide](https://github.com/avalon-initiative/.github/blob/main/CONTRIBUTING.md)
+before opening a pull request. Not sure where to start? The [PYN Contributor Board](https://github.com/orgs/avalon-initiative/projects/4) lists the open work across all public PYN
 repositories. Begin with its [good first issues](https://github.com/orgs/avalon-initiative/projects/4/views/1), and comment `/claim` on an issue to reserve it.
 Ask questions in [Discussions](https://github.com/orgs/avalon-initiative/discussions) or on [Discord](https://discord.gg/FFDsFw9F4g).
 
