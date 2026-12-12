@@ -95,3 +95,7 @@ export const ForksAllShown: Story = {
   },
   play: openFork,
 }
+export const ForksNotListed: Story = {
+  args: { fork: { count: 4 }, forkCount: 4, forksHref: '/studio/game/forks', forks: [] },
+  play: openFork,
+}

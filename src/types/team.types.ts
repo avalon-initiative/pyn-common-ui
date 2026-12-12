@@ -63,6 +63,8 @@ export interface AccessPageProps {
   rows: AccessRow[]
   /** Total rows of the open tab across every page. */
   count: number
+  /** Rows of the open tab on the server when only some are loaded; the header shows it while no search or filter applies. */
+  total?: number
   roles: string[]
   visibility?: AccessMode
   /** Shows Manage visibility. */

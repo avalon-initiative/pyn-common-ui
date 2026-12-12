@@ -1,4 +1,5 @@
 import { repoIconSrc } from './repo.state'
+import { pluralize } from '../utils/plural'
 import type {
   ForkLink,
   SocialButton,
@@ -59,7 +60,15 @@ export function forkMenu(
           ...(src !== undefined ? { avatar: { name: f.owner, src } } : { icon: 'fork' }),
         }
       })
-    : [{ id: 'forks-empty', label: empty, note: true }]
+    : more.count
+      ? [
+          {
+            id: 'forks-count',
+            label: `${pluralize(more.count, 'fork')} not listed here.`,
+            note: true,
+          },
+        ]
+      : [{ id: 'forks-empty', label: empty, note: true }]
   const create: MenuItem[] = fork.disabled
     ? []
     : [

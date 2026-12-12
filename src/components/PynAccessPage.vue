@@ -193,6 +193,7 @@ const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElem
         placeholder="Search by name"
         :label="inOrg ? 'People and teams with access' : 'People with access'"
         :count="count"
+        :total="total"
         :controls="controls"
         :page="page"
         :page-size="pageSize"

@@ -32,7 +32,7 @@ export interface RepoSocial {
   forks?: ForkLink[]
   /** Text of an empty forks list. */
   forksEmpty?: string
-  /** How many forks exist; the heading says so, and with `forksHref` the link shows when it exceeds `forks`. */
+  /** All forks of the repository, listed or not; the heading says so, and with `forksHref` the link shows when it exceeds `forks`. */
   forkCount?: number
   /** The page listing every fork; the menu ends with View all forks when there are more than `forks`. */
   forksHref?: string

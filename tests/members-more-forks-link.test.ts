@@ -103,3 +103,27 @@ describe('fork menu View all forks', () => {
     w.unmount()
   })
 })
+
+describe('fork menu with a count but no listed forks', () => {
+  it('does not say there are no forks', () => {
+    const items = forkMenu({ count: 4 }, [], undefined, { count: 4, href: '/o/r/forks' })
+    const labels = items.map((i) => i.label)
+    expect(labels).not.toContain('This repository has no forks yet.')
+    expect(labels).toContain('4 forks not listed here.')
+    expect(labels).toContain('View all forks')
+    expect(forkMenu({ count: 0 }, [], undefined, { count: 0 }).map((i) => i.label)).toContain(
+      'This repository has no forks yet.',
+    )
+  })
+})
+
+describe('access page total', () => {
+  it('shows the known total in the header until a search or filter applies', async () => {
+    const w = mount(PynAccessPage, {
+      props: { rows: directRows, count: directRows.length, total: 120, roles: accessRoles },
+    })
+    expect(w.text()).toContain('120')
+    await w.setProps({ query: 'al' })
+    expect(w.text()).not.toContain('120')
+  })
+})
