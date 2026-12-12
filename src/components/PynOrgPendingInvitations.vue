@@ -24,7 +24,7 @@ const emit = defineEmits<{ cancel: [user: string] }>()
       <tbody>
         <tr v-for="i in invitations" :key="i.user">
           <td>
-            <strong><PynPerson :name="i.user" /></strong>
+            <strong><PynPerson :name="i.user" account /></strong>
           </td>
           <td>
             <span :class="styles.pill" data-role>{{ i.role }}</span>

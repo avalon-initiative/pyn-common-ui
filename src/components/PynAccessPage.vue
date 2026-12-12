@@ -237,10 +237,18 @@ const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElem
               data-avatar
             />
             <a v-if="r.href" :href="r.href" :class="styles.name"
-              ><PynPerson :name="r.name" :identity="r.identity" :avatar="false"
+              ><PynPerson
+                :name="r.name"
+                :identity="r.identity"
+                :avatar="false"
+                :account="r.kind === 'person'"
             /></a>
             <strong v-else
-              ><PynPerson :name="r.name" :identity="r.identity" :avatar="false"
+              ><PynPerson
+                :name="r.name"
+                :identity="r.identity"
+                :avatar="false"
+                :account="r.kind === 'person'"
             /></strong>
             <span :class="styles.muted" data-kind>{{ r.kind === 'team' ? 'Team' : 'Person' }}</span>
             <span v-if="sourceNote(r.source)" :class="styles.muted" data-source>{{

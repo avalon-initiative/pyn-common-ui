@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynPolicyConflictNotice.module.scss'
 import type { PolicyNoticeKind, PolicyProblem } from '../types/policy.types'
 
@@ -40,8 +41,8 @@ const TITLES: Record<PolicyNoticeKind, string> = {
       The policy file is exclusive. Take its lock to save your changes.
     </p>
     <p v-else-if="kind === 'lock_held'" :class="styles.text">
-      <strong>{{ holder }}</strong> holds the lock on the policy file, so your changes cannot be
-      saved.
+      <strong><PynPerson :name="holder ?? ''" account /></strong> holds the lock on the policy file,
+      so your changes cannot be saved.
     </p>
     <p v-else-if="kind === 'stale_base'" :class="styles.text">
       A newer revision was checked in. Reload it, which replaces your edits, or keep editing.

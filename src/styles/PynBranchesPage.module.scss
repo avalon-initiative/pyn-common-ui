@@ -161,6 +161,9 @@ a.chip:hover {
 }
 
 .author {
+  // The person link's focus ring would be clipped by the overflow below.
+  --pyn-person-focus-offset: -2px;
+
   min-width: 0;
   overflow: hidden;
   color: var(--pyn-text);

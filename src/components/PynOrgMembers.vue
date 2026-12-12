@@ -67,7 +67,9 @@ const change = (user: string, e: Event) =>
       </div>
       <ul :class="styles.list">
         <li v-for="m in members" :key="m.user" :class="[styles.columns, styles.item]">
-          <strong :class="styles.name"><PynPerson :name="m.user" :identity="m.identity" /></strong>
+          <strong :class="styles.name"
+            ><PynPerson :name="m.user" :identity="m.identity" account
+          /></strong>
           <span :class="styles.role">
             <select
               v-if="owner"

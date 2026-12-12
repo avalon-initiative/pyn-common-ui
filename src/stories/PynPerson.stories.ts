@@ -28,16 +28,19 @@ const linked = [
     template: '<story />',
   }),
 ]
-export const Linked: Story = { decorators: linked }
+export const Linked: Story = { args: { account: true }, decorators: linked }
 export const LinkedWithIdentity: Story = {
   args: { name: 'alicia', identity: aliciaIdentity },
   decorators: linked,
 }
 export const LinkedRenamed: Story = {
-  args: { name: 'alice', current: 'alicia' },
+  args: { name: 'alice', current: 'alicia', account: true },
   decorators: linked,
 }
-export const AccountGone: Story = { args: { name: 'alice', current: null }, decorators: linked }
+export const AccountGone: Story = {
+  args: { name: 'alice', current: null, account: true },
+  decorators: linked,
+}
 export const ExplicitHref: Story = { args: { href: '/people/bob' } }
 export const InsideALink: Story = {
   args: { identity: bobIdentity },
@@ -46,3 +49,8 @@ export const InsideALink: Story = {
     () => ({ template: '<a href="/row" style="display: inline-block"><story /></a>' }),
   ],
 }
+export const NotAnAccount: Story = {
+  args: { name: 'Bob/studio', account: true },
+  decorators: linked,
+}
+export const WrittenNameWithoutIdentity: Story = { args: { name: 'bob' }, decorators: linked }

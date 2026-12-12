@@ -240,7 +240,7 @@ function confirm(lock: LockListItem, reason: string) {
         </template>
         <template #cell-holder="{ row: l }">
           <span v-if="mine(l)" :class="styles.you">You</span>
-          <PynPerson v-else-if="l.owner" :name="l.owner" :identity="l.identity" />
+          <PynPerson v-else-if="l.owner" :name="l.owner" :identity="l.identity" account />
           <span v-else :class="styles.nameless">Locked</span>
         </template>
         <template #cell-taken="{ row: l }">

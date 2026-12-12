@@ -131,7 +131,7 @@ function removeChosen() {
             </button>
           </template>
           <li v-for="u in shown" :key="u" :class="styles.item" data-member>
-            <label v-if="owner" :class="styles.who">
+            <span v-if="owner" :class="styles.who">
               <input
                 type="checkbox"
                 :class="styles.check"
@@ -140,11 +140,11 @@ function removeChosen() {
                 @change="chosen = toggleMember(chosen, u)"
               />
               <PynAvatar :username="u" size="sm" />
-              <strong><PynPerson :name="u" /></strong>
-            </label>
+              <strong><PynPerson :name="u" account /></strong>
+            </span>
             <span v-else :class="styles.who">
               <PynAvatar :username="u" size="sm" />
-              <strong><PynPerson :name="u" /></strong>
+              <strong><PynPerson :name="u" account /></strong>
             </span>
             <button
               v-if="owner"

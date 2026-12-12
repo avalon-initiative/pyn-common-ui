@@ -94,7 +94,7 @@ const pick = (e: Event) =>
       <li v-for="a in accounts" :key="a.user" :class="styles.item">
         <div :class="styles.what">
           <span>
-            <strong><PynPerson :name="a.user" /></strong>
+            <strong><PynPerson :name="a.user" account /></strong>
             <span v-if="a.admin" :class="styles.pill">admin</span>
             <span :class="styles.pill" :data-status="a.status">{{ statusLabel(a.status) }}</span>
             <span

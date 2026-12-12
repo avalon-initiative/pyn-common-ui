@@ -30,7 +30,12 @@ const lease = computed(() =>
   <span :class="[styles.badge, styles[state]]" :data-state="state">
     <PynLockIcon :class="styles.icon" :open="state === 'available'" />
     <span>
-      <PynPerson v-if="held && lock!.owner" :name="lock!.owner" :identity="lock!.identity" />
+      <PynPerson
+        v-if="held && lock!.owner"
+        :name="lock!.owner"
+        :identity="lock!.identity"
+        account
+      />
       <template v-else>{{ label }}</template>
     </span>
     <span v-if="lease" :class="styles.lease">{{ lease }}</span>

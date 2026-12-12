@@ -48,10 +48,12 @@ function confirm(reason: string) {
               :class="styles.meta"
               :title="lock.expires_at ? `Expires ${formatDateTime(lock.expires_at)}` : undefined"
             >
-              <PynPerson v-if="lock.owner" :name="lock.owner" :identity="lock.identity" /><template
-                v-if="lock.owner && lock.expires_at"
-              >
-                · </template
+              <PynPerson
+                v-if="lock.owner"
+                :name="lock.owner"
+                :identity="lock.identity"
+                account
+              /><template v-if="lock.owner && lock.expires_at"> · </template
               >{{ formatLease(lock.expires_at, now ?? new Date()) }}</span
             >
           </span>

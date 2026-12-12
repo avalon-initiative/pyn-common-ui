@@ -15,6 +15,8 @@ const props = withDefaults(
     /** Show the avatar when an identity is given. */
     avatar?: boolean
     size?: AvatarSize
+    /** The name is read beside the avatar, so the avatar is hidden from screen readers. */
+    decorative?: boolean
   }>(),
   { avatar: true, size: 'sm' },
 )
@@ -31,6 +33,7 @@ const label = computed(() => personLabel(props.name, props.current, props.identi
       :name="label.display"
       :src="identity.avatar_url"
       :size="size"
+      :aria-hidden="decorative || undefined"
     />
     <!-- prettier-ignore -->
     <span :class="styles.text"><span v-if="label.display" :class="styles.display" data-display>{{ label.display }}</span> <span :class="styles.account" data-account>{{ label.account }}</span> <span v-if="label.written" :class="styles.written" data-written>(written as {{ label.written }})</span></span>

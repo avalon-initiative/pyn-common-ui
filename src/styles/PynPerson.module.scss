@@ -1,12 +1,18 @@
 @use 'mixins' as m;
 
+// A visible cue for the link, so it does not depend on colour or hover.
 .link {
   color: inherit;
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
+  text-underline-offset: 0.15em;
 
   &:hover {
-    text-decoration: underline;
+    text-decoration-color: currentcolor;
   }
 
-  @include m.focus-ring;
+  &:focus-visible {
+    outline: 2px solid var(--pyn-accent);
+    outline-offset: var(--pyn-person-focus-offset, 2px);
+  }
 }
