@@ -63,6 +63,8 @@ export interface AccessPageProps {
   rows: AccessRow[]
   /** Total rows of the open tab across every page. */
   count: number
+  /** Rows of the open tab on the server when only some are loaded; the header shows it while no search or filter applies. */
+  total?: number
   roles: string[]
   visibility?: AccessMode
   /** Shows Manage visibility. */
@@ -87,6 +89,10 @@ export interface AccessPageProps {
   /** Shows Create team, Add people and Add teams, and the row controls. */
   canManage?: boolean
   busy?: boolean
+  /** Shows Load more after the last page, for when the server has a next page. */
+  hasMore?: boolean
+  /** The next page is loading; `busy` is for changes to access. */
+  loadingMore?: boolean
   loading?: boolean
   error?: string
   title?: string
