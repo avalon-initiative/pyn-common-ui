@@ -23,8 +23,8 @@ async function copy() {
   <section :class="styles.card" role="status">
     <h2 :class="styles.heading">Save your recovery codes</h2>
     <p :class="styles.note">
-      Each code signs you in once if you lose your authenticator app. They are shown only now, so
-      keep them somewhere safe.
+      Each code signs you in once if you cannot use your other second step. They are shown only now,
+      so keep them somewhere safe.
     </p>
     <ul :class="styles.codes" :style="{ '--pyn-code-chars': longest }">
       <li v-for="code in codes" :key="code" :class="styles.code">{{ code }}</li>
