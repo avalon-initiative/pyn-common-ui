@@ -95,11 +95,26 @@ describe('PynMergeBox branch cleanup', () => {
     expect(w.emitted('restoreBranch')).toHaveLength(1)
   })
 
-  it('stays out unless allowed and disables while busy', async () => {
+  it('stays out unless allowed, and while busy is aria-disabled and ignores clicks', async () => {
     const w = make({ pull: mergedPull })
     expect(w.find('[data-delete-branch]').exists()).toBe(false)
     await w.setProps({ canDeleteBranch: true, branchBusy: true })
-    expect(w.find('[data-delete-branch]').attributes('disabled')).toBeDefined()
+    const button = w.find('[data-delete-branch]')
+    expect(button.attributes('aria-disabled')).toBe('true')
+    expect(button.attributes('disabled')).toBeUndefined()
+    await button.trigger('click')
+    expect(w.emitted('deleteBranch')).toBeUndefined()
+  })
+
+  it('keeps focus through the busy step of a real delete', async () => {
+    const w = make({ pull: mergedPull, canDeleteBranch: true })
+    const button = w.find('[data-delete-branch]').element as HTMLElement
+    button.focus()
+    await w.find('[data-delete-branch]').trigger('click')
+    await w.setProps({ branchBusy: true })
+    expect(document.activeElement).toBe(button)
+    await w.setProps({ branchBusy: false, branchDeleted: true })
+    expect(document.activeElement).toBe(w.find('[data-restore-branch]').element)
   })
 
   it('shows the branch error', () => {
@@ -120,11 +135,27 @@ describe('PynMergeBox confirm step lifecycle', () => {
     ['head', { head: 'other' }],
     ['base', { base: 'dev' }],
     ['commits', { commits: 9 }],
-    ['head commit', { head_commit: 'abc' }],
   ])('closes when the %s changes', async (_, change) => {
     const w = await open()
     await w.setProps({ pull: { ...openPull, ...change } })
     expect(w.find('[data-confirm]').exists()).toBe(false)
+  })
+
+  it('closes when a known head commit moves, but not when it first becomes known', async () => {
+    const w = await open()
+    await w.setProps({ pull: { ...openPull, head_commit: 'a' } })
+    expect(w.find('[data-confirm]').exists()).toBe(true)
+    await w.setProps({ pull: { ...openPull, head_commit: 'b' } })
+    expect(w.find('[data-confirm]').exists()).toBe(false)
+  })
+
+  it('closes instead of resetting when Merge is clicked with the step open', async () => {
+    const w = await open({ messageEditable: true, mergeMessage: 'one' })
+    expect(w.find('[data-merge]').attributes('aria-expanded')).toBe('true')
+    await w.find('[data-confirm] textarea').setValue('typed')
+    await w.find('[data-merge]').trigger('click')
+    expect(w.find('[data-confirm]').exists()).toBe(false)
+    expect(w.find('[data-merge]').attributes('aria-expanded')).toBe('false')
   })
 
   it('closes when canMerge turns false, and puts focus on the status when Merge is gone', async () => {
@@ -232,29 +263,24 @@ describe('PynMergeBox conflicts', () => {
     return out
   }
 
-  it('gives two blocks, so no copy spans the manual step', async () => {
+  it('gives one block per step, none holding both a stage and a commit', async () => {
     const w = make({ pull: binaryConflictPull })
-    const [merge, conclude] = await copied(w)
-    expect(merge).toBe(
-      [
-        'pyn fetch',
-        `pyn switch ${binaryConflictPull.head}`,
-        'pyn pull',
-        'pyn merge origin/main',
-      ].join('\n'),
-    )
-    expect(conclude).toBe(
+    const blocks = await copied(w)
+    expect(blocks).toEqual([
+      ['pyn fetch', `pyn switch ${binaryConflictPull.head}`].join('\n'),
+      ['pyn pull', 'pyn merge origin/main'].join('\n'),
       [
         'pyn add art/castle_wall.png',
         'pyn add levels/castle.tscn',
         'pyn add Content/Maps/Arena.umap',
-        'pyn lock Content/Maps/Arena.umap',
-        'pyn commit',
-        'pyn push',
       ].join('\n'),
-    )
-    expect(merge).not.toMatch(/add|commit|push/)
-    expect(conclude).not.toMatch(/merge|switch|fetch/)
+      ['pyn lock Content/Maps/Arena.umap', 'pyn commit', 'pyn push'].join('\n'),
+    ])
+    for (const text of blocks) {
+      expect(/pyn add/.test(text) && /pyn commit/.test(text)).toBe(false)
+      expect(/pyn switch/.test(text) && /pyn (pull|merge)/.test(text)).toBe(false)
+    }
+    expect(w.findAll('[data-conflict-help] ol > li')).toHaveLength(4)
   })
 
   it('collapses the help and says to resolve each file, with --ours and --theirs', () => {
@@ -265,16 +291,17 @@ describe('PynMergeBox conflicts', () => {
     const step = help.find('[data-resolve-step]').text()
     expect(step).toContain('pyn checkout --ours -- <path>')
     expect(step).toContain('pyn checkout --theirs -- <path>')
-    expect(help.findAll('pre')).toHaveLength(2)
+    expect(step).toContain('A staged file counts as resolved')
+    expect(help.findAll('pre')).toHaveLength(4)
   })
 
   it('says an exclusive file needs pyn lock only while a mode is unknown', () => {
-    const unknown = make({ pull: conflictedPull }).find('[data-resolve-step]').text()
+    const unknown = make({ pull: conflictedPull }).find('[data-conclude-step]').text()
     expect(unknown).toContain('pyn lock <path>')
     const known = make({
       pull: { ...conflictedPull, conflicts: [{ path: 'a.txt', kind: 'content', mode: 'shared' }] },
     })
-    expect(known.find('[data-resolve-step]').text()).not.toContain('pyn lock')
+    expect(known.find('[data-conclude-step]').text()).not.toContain('pyn lock <path>')
   })
 
   it('treats a conversion conflict as exclusive', () => {
@@ -315,11 +342,9 @@ describe('PynMergeBox conflicts', () => {
         { path: ':y.png', kind: 'content' },
       ],
     })
-    expect(cmds.merge[1]).toBe("pyn switch 'a b'")
+    expect(cmds.switch[1]).toBe("pyn switch 'a b'")
+    expect(cmds.stage).toEqual(["pyn add 'it'\\''s.png'", 'pyn add ./-x.png', 'pyn add ./:y.png'])
     expect(cmds.conclude).toEqual([
-      "pyn add 'it'\\''s.png'",
-      'pyn add ./-x.png',
-      'pyn add ./:y.png',
       "pyn lock 'it'\\''s.png'",
       'pyn lock ./-x.png',
       'pyn commit',

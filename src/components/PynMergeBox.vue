@@ -99,7 +99,8 @@ const messageField = ref<{ focus: () => void }>()
 const statusTitle = ref<HTMLElement>()
 /** A fast-forward writes no commit, so there is no message to confirm. */
 const hasMessage = computed(() => method.value !== 'only')
-async function startConfirm() {
+async function toggleConfirm() {
+  if (confirming.value) return cancelConfirm()
   message.value = props.mergeMessage ?? ''
   edited.value = false
   confirming.value = true
@@ -130,27 +131,24 @@ function onEnter(e: KeyboardEvent) {
 }
 const canConfirm = computed(() => open.value && !draft.value && !blocked.value && props.canMerge)
 const identity = computed(() =>
-  [
-    props.pull.number,
-    props.pull.head,
-    props.pull.base,
-    props.pull.commits,
-    props.pull.head_commit,
-  ].join('\0'),
+  [props.pull.number, props.pull.head, props.pull.base, props.pull.commits].join('\0'),
 )
 // The step shows a decision about one state of the pull request; any change to it voids that.
+async function closeStep() {
+  if (!confirming.value) return
+  const had = !!confirmForm.value?.contains(document.activeElement)
+  confirming.value = false
+  if (!had) return
+  await nextTick()
+  const target =
+    mergeButton.value && !mergeButton.value.disabled ? mergeButton.value : statusTitle.value
+  target?.focus()
+}
+watch([identity, canConfirm], closeStep, { flush: 'pre' })
+// A tip that becomes known is not a change; one that moves is.
 watch(
-  [identity, canConfirm],
-  async () => {
-    if (!confirming.value) return
-    const had = !!confirmForm.value?.contains(document.activeElement)
-    confirming.value = false
-    if (!had) return
-    await nextTick()
-    const target =
-      mergeButton.value && !mergeButton.value.disabled ? mergeButton.value : statusTitle.value
-    target?.focus()
-  },
+  () => props.pull.head_commit,
+  (now, before) => before !== undefined && now !== before && closeStep(),
   { flush: 'pre' },
 )
 watch(
@@ -159,6 +157,12 @@ watch(
     if (confirming.value && !edited.value) message.value = text ?? ''
   },
 )
+// aria-disabled, not disabled, so the button keeps focus while the app's request runs.
+function onBranch() {
+  if (props.branchBusy) return
+  if (props.branchDeleted) emit('restoreBranch')
+  else emit('deleteBranch')
+}
 const conflictHelp = computed(() => conflictCommands(props.pull))
 const conflicts = computed(() => props.pull.conflicts ?? [])
 const unknownMode = computed(() => conflicts.value.some(hasUnknownMode))
@@ -204,11 +208,11 @@ const threads = computed(() => props.pull.threads)
         <button
           type="button"
           :class="branchDeleted ? styles.ready : styles.danger"
-          :disabled="branchBusy"
+          :aria-disabled="branchBusy || undefined"
           :aria-label="`${branchDeleted ? 'Restore' : 'Delete'} branch ${pull.head}`"
           :data-delete-branch="branchDeleted ? undefined : ''"
           :data-restore-branch="branchDeleted ? '' : undefined"
-          @click="branchDeleted ? emit('restoreBranch') : emit('deleteBranch')"
+          @click="onBranch"
         >
           {{ branchDeleted ? 'Restore branch' : 'Delete branch' }}
         </button>
@@ -223,7 +227,7 @@ const threads = computed(() => props.pull.threads)
             :title="current.hint"
             data-merge
             :aria-expanded="confirming"
-            @click="startConfirm"
+            @click="toggleConfirm"
           >
             {{ busy ? 'Merging…' : current.label }}
           </button>
@@ -311,20 +315,38 @@ const threads = computed(() => props.pull.threads)
         <span>Resolve on the command line</span>
         <PynIcon name="chevron" :class="styles.chevron" />
       </summary>
-      <p :class="styles.text">
-        Merge {{ pull.base }} into {{ pull.head }} in your workspace. The merge stops on the
-        conflicts.
-      </p>
-      <PynCommandBlock :lines="conflictHelp.merge" label="merge commands" />
-      <p :class="styles.text" data-resolve-step>
-        Resolve each conflicted file: edit it and remove the conflict markers, or keep one side of
-        it with <code>pyn checkout --ours -- &lt;path&gt;</code> or
-        <code>pyn checkout --theirs -- &lt;path&gt;</code>. Then run the rest.
-        <template v-if="unknownMode">
-          A file in an exclusive path needs <code>pyn lock &lt;path&gt;</code> before the commit.
-        </template>
-      </p>
-      <PynCommandBlock :lines="conflictHelp.conclude" label="conclude commands" />
+      <ol :class="styles.steps">
+        <li>
+          <p :class="styles.text">Fetch, and switch to {{ pull.head }}.</p>
+          <PynCommandBlock :lines="conflictHelp.switch" label="switch commands" />
+        </li>
+        <li>
+          <p :class="styles.text">
+            Merge {{ pull.base }} into {{ pull.head }}. The merge stops on the conflicts.
+          </p>
+          <PynCommandBlock :lines="conflictHelp.merge" label="merge commands" />
+        </li>
+        <li>
+          <p :class="styles.text" data-resolve-step>
+            Resolve each conflicted file: edit it and remove the conflict markers, or keep one side
+            of it with <code>pyn checkout --ours -- &lt;path&gt;</code> or
+            <code>pyn checkout --theirs -- &lt;path&gt;</code>. A staged file counts as resolved, so
+            stage each one only once it is.
+          </p>
+          <PynCommandBlock :lines="conflictHelp.stage" label="stage commands" />
+        </li>
+        <li>
+          <p :class="styles.text" data-conclude-step>
+            Take the lock of each exclusive file, conclude the merge and publish it.
+            <code>pyn commit</code> refuses while a conflicted file is not staged.
+            <template v-if="unknownMode">
+              A file in an exclusive path needs <code>pyn lock &lt;path&gt;</code> before the
+              commit.
+            </template>
+          </p>
+          <PynCommandBlock :lines="conflictHelp.conclude" label="conclude commands" />
+        </li>
+      </ol>
     </details>
     <section v-if="open && others.length" :class="styles.locks" data-locks aria-label="Locks">
       <div :class="styles.locksHead">

@@ -228,27 +228,27 @@ const shellWord = (s: string) => (/^[\w@%+=:,./-]+$/.test(s) ? s : `'${s.replace
 // A leading `-` reads as an option and a leading `:` as pathspec magic; `./` is accepted by add, lock and checkout.
 const shellPath = (s: string) => shellWord(/^[-:]/.test(s) ? `./${s}` : s)
 
+/** One copyable block per step: a failed step must not leave the next one runnable on the wrong branch, and no block both stages and commits. */
 export interface ConflictCommands {
-  /** Up to the merge, which stops on the conflicts. */
+  /** Step 1. */
+  switch: string[]
+  /** Step 2; the merge stops on the conflicts. */
   merge: string[]
-  /** After every conflicted file is resolved by hand. */
+  /** Step 3, once the files are resolved by hand: staging marks a file resolved. */
+  stage: string[]
+  /** Step 4; `pyn commit` refuses while a conflicted path is unstaged. */
   conclude: string[]
 }
 
-/** The pyn commands that merge the base into the head branch, and the ones that conclude it; never one copy across the manual step. */
 export function conflictCommands(
   pr: Pick<PullRequest, 'base' | 'head' | 'conflicts'>,
 ): ConflictCommands {
   const conflicts = pr.conflicts ?? []
   return {
-    merge: [
-      'pyn fetch',
-      `pyn switch ${shellWord(pr.head)}`,
-      'pyn pull',
-      `pyn merge ${shellWord(`origin/${pr.base}`)}`,
-    ],
+    switch: ['pyn fetch', `pyn switch ${shellWord(pr.head)}`],
+    merge: ['pyn pull', `pyn merge ${shellWord(`origin/${pr.base}`)}`],
+    stage: conflicts.map((c) => `pyn add ${shellPath(c.path)}`),
     conclude: [
-      ...conflicts.map((c) => `pyn add ${shellPath(c.path)}`),
       ...conflicts.filter(isExclusiveConflict).map((c) => `pyn lock ${shellPath(c.path)}`),
       'pyn commit',
       'pyn push',
