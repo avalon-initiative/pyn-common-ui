@@ -4,6 +4,9 @@
   "description": "Shared Vue 3 component library for pyn's web clients, developed and documented in Storybook.",
   "license": "Apache-2.0",
   "type": "module",
+  "engines": {
+    "node": ">=22 <23"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/avalon-initiative/pyn-common-ui.git"

@@ -55,6 +55,10 @@ helpers are exported too: `formatDate`, `formatDateTime`, `formatAgo`, `formatWa
 
 ## Develop
 
+Use Node.js 22 (see `.nvmrc`) and npm before running the commands below.
+Read the [contributing guide](https://github.com/avalon-initiative/.github/blob/main/CONTRIBUTING.md)
+before opening a pull request, and run `make check` before submitting it.
+
 ```bash
 make install         # npm ci
 make storybook       # Storybook on http://localhost:6006
