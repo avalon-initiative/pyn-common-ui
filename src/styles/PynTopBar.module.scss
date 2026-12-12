@@ -376,6 +376,13 @@
   font-weight: 600;
 }
 
+.drawerNote {
+  margin: 0;
+  padding: var(--pyn-space-2) var(--pyn-space-4);
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-sm);
+}
+
 .drawerRule {
   width: 100%;
   margin: var(--pyn-space-2) 0;

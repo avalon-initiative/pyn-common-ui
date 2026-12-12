@@ -197,3 +197,14 @@ export const AccessSession: Story = {
   args: { hideSettings: true },
   play: openMenu('Account menu'),
 }
+const createItems = [
+  { id: 'new-repo', label: 'New repository', href: '/_/new' },
+  { id: 'new-org', label: 'New organization', href: '/_/new-org' },
+  { id: 'new-team', label: 'New team' },
+]
+export const CustomCreateItems: Story = { args: { createItems }, play: openMenu('Create') }
+export const NarrowDrawerWithCreateItems: Story = {
+  args: { createItems },
+  parameters: narrow,
+  play: openMenu('Open navigation'),
+}
