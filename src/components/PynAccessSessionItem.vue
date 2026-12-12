@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynAccessSessionItem.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { reasonLabel, stateLabel } from '../state/access-session.state'
@@ -11,10 +12,10 @@ defineProps<{ session: AccessSessionInfo; showUser?: boolean }>()
   <li :class="styles.item">
     <div :class="styles.head">
       <div>
-        <strong>{{ session.admin }}</strong>
+        <strong><PynPerson :name="session.admin" /></strong>
         <template v-if="showUser">
-          acting as <strong>{{ session.user }}</strong></template
-        >
+          acting as <strong><PynPerson :name="session.user" /></strong
+        ></template>
         <span :class="[styles.state, session.state === 'active' && styles.live]">{{
           stateLabel(session.state)
         }}</span>

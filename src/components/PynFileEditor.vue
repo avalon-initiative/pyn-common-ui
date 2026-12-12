@@ -10,6 +10,7 @@ import PynSegmentedControl from './PynSegmentedControl.vue'
 import PynTextArea from './PynTextArea.vue'
 import PynTextEditor from './PynTextEditor.vue'
 import PynTextField from './PynTextField.vue'
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynFileEditor.module.scss'
 import { fileKind, parentOf } from '../state/blob.state'
 import { defaultCommitMessage, POLICY_FILE, suggestedBranch } from '../state/file-editor.state'
@@ -259,9 +260,16 @@ const problemText = computed(() => {
     </p>
     <div v-else-if="taken" :class="[styles.notice, styles.warn]" role="alert" data-notice="held">
       <p :class="styles.text">
-        <strong>{{ lock?.owner ?? 'Someone else' }}</strong> holds the lock on this file{{
-          lease ? ` for another ${lease}` : ''
-        }}, so it cannot be edited.
+        <strong
+          ><PynPerson
+            v-if="lock?.owner"
+            :name="lock.owner"
+            :identity="lock.identity"
+            account
+          /><template v-else>Someone else</template></strong
+        >
+        holds the lock on this file{{ lease ? ` for another ${lease}` : '' }}, so it cannot be
+        edited.
       </p>
     </div>
     <div

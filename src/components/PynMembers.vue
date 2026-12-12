@@ -36,9 +36,11 @@ const change = (name: string, e: Event) =>
       <li v-for="g in grantees" :key="g.name" :class="styles.item">
         <span :class="styles.who">
           <a v-if="g.href" :href="g.href" :class="styles.link"
-            ><PynPerson :name="g.name" :identity="g.identity"
+            ><PynPerson :name="g.name" :identity="g.identity" :account="kind === 'person'"
           /></a>
-          <strong v-else><PynPerson :name="g.name" :identity="g.identity" /></strong>
+          <strong v-else
+            ><PynPerson :name="g.name" :identity="g.identity" :account="kind === 'person'"
+          /></strong>
           <span v-if="sourceNote(g.source)" :class="styles.note" data-source>{{
             sourceNote(g.source)
           }}</span>

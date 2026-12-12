@@ -4,6 +4,7 @@ import PynLoadMore from './PynLoadMore.vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynSwitch from './PynSwitch.vue'
 import PynTextArea from './PynTextArea.vue'
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynAdminAnnouncements.module.scss'
 import { formatAgo } from '../utils/ago'
 import { formatDateTime } from '../utils/datetime'
@@ -311,7 +312,7 @@ function startEdit(a: Announcement) {
             <span v-if="a.expired" :class="styles.expired" data-expired-label>Expired</span>
           </span>
           <span :class="styles.meta"
-            >by {{ a.created_by }} ·
+            >by <PynPerson :name="a.created_by" /> ·
             <time :datetime="a.created_at" :title="formatDateTime(a.created_at)">{{
               formatAgo(a.created_at, now ?? new Date())
             }}</time><template v-if="expiryText(a)">

@@ -1,23 +1,18 @@
-.person {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--pyn-space-2);
-  min-width: 0;
-}
+@use 'mixins' as m;
 
-.text {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
+// A visible cue for the link, so it does not depend on colour or hover.
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
+  text-underline-offset: 0.15em;
 
-.display {
-  font-weight: 600;
-}
+  &:hover {
+    text-decoration-color: currentcolor;
+  }
 
-.display + .account {
-  color: var(--pyn-text-muted);
-}
-
-.written {
-  color: var(--pyn-text-muted);
+  &:focus-visible {
+    outline: 2px solid var(--pyn-accent);
+    outline-offset: var(--pyn-person-focus-offset, 2px);
+  }
 }

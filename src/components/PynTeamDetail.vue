@@ -4,6 +4,7 @@ import PynAvatar from './PynAvatar.vue'
 import PynFilterList from './PynFilterList.vue'
 import PynIcon from './PynIcon.vue'
 import PynSettingsSection from './PynSettingsSection.vue'
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynTeamDetail.module.scss'
 import { formatDate } from '../utils/datetime'
 import { repoPath } from '../state/repo.state'
@@ -130,7 +131,7 @@ function removeChosen() {
             </button>
           </template>
           <li v-for="u in shown" :key="u" :class="styles.item" data-member>
-            <label v-if="owner" :class="styles.who">
+            <span v-if="owner" :class="styles.who">
               <input
                 type="checkbox"
                 :class="styles.check"
@@ -139,11 +140,11 @@ function removeChosen() {
                 @change="chosen = toggleMember(chosen, u)"
               />
               <PynAvatar :username="u" size="sm" />
-              <strong>{{ u }}</strong>
-            </label>
+              <strong><PynPerson :name="u" account /></strong>
+            </span>
             <span v-else :class="styles.who">
               <PynAvatar :username="u" size="sm" />
-              <strong>{{ u }}</strong>
+              <strong><PynPerson :name="u" account /></strong>
             </span>
             <button
               v-if="owner"

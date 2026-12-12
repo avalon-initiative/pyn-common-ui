@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useId, watch } from 'vue'
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynServerInvitations.module.scss'
 import { formatDate } from '../utils/datetime'
 import { useReveal } from '../state/reveal.state'
@@ -198,7 +199,8 @@ function state(i: ServerInvitation): string {
             }}</span>
           </span>
           <span :class="styles.meta"
-            >{{ grantLabel(i.grant) }} · by {{ i.created_by }} · {{ state(i) }}</span
+            >{{ grantLabel(i.grant) }} · by <PynPerson :name="i.created_by" /> ·
+            {{ state(i) }}</span
           >
         </div>
         <button

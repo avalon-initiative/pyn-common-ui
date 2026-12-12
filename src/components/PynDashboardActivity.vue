@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PynPerson from './PynPerson.vue'
 import { computed, ref } from 'vue'
 import PynLoadMore from './PynLoadMore.vue'
 import PynAvatar from './PynAvatar.vue'
@@ -64,7 +65,13 @@ const shown = computed(() => groupCheckins(matches.value).slice(0, props.max))
         <span :class="rows.body">
           <span>
             <template v-if="e.actor"
-              ><strong>{{ e.actor_current || e.actor }}</strong>
+              ><strong
+                ><PynPerson
+                  :name="e.actor"
+                  :current="e.actor_current"
+                  :identity="e.actor_public"
+                  :avatar="false"
+              /></strong>
             </template>
             {{ activityAction(e) }}
             <a v-if="e.path" :href="blobPath(e, e.path)" :class="rows.title">{{ e.path }}</a>
@@ -84,7 +91,9 @@ const shown = computed(() => groupCheckins(matches.value).slice(0, props.max))
           </span>
           <span :class="rows.meta">
             <a :href="repoPath(e)" :class="rows.repo">{{ repoSlug(e) }}</a> ·
-            <template v-if="e.acting_admin">acting admin {{ e.acting_admin }} · </template>
+            <template v-if="e.acting_admin"
+              >acting admin <PynPerson :name="e.acting_admin" /> ·
+            </template>
             <time :datetime="e.at" :title="formatDateTime(e.at)">{{
               formatAgo(e.at, now ?? new Date())
             }}</time>

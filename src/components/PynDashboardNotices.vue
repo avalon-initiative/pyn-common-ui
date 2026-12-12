@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 import PynEmptyState from './PynEmptyState.vue'
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynDashboardNotices.module.scss'
 import { isWebLink } from '../state/profile.state'
 import { formatAgo } from '../utils/ago'
@@ -46,8 +47,8 @@ const id = useId()
           ><time :datetime="a.created_at" :title="formatDateTime(a.created_at)">{{
             formatAgo(a.created_at, now ?? new Date())
           }}</time>
-          · {{ a.created_by }}</span
-        >
+          · <PynPerson :name="a.created_by"
+        /></span>
         <a
           v-if="announcementHref"
           :href="announcementHref(a)"

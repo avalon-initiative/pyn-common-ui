@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynInvites.module.scss'
 import { formatDate } from '../utils/datetime'
 import { useReveal } from '../state/reveal.state'
@@ -57,7 +58,7 @@ function state(i: InviteInfo): string {
       <li v-for="i in invites" :key="i.id" :class="styles.item">
         <div>
           <strong>{{ i.role }}</strong>
-          <div :class="styles.meta">by {{ i.created_by }} · {{ state(i) }}</div>
+          <div :class="styles.meta">by <PynPerson :name="i.created_by" /> · {{ state(i) }}</div>
         </div>
         <button
           v-if="!readonly && !i.revoked_at && !i.used_by"

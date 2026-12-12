@@ -13,6 +13,9 @@
 }
 
 .author {
+  // The person link's focus ring would be clipped by the overflow below.
+  --pyn-person-focus-offset: -2px;
+
   flex: none;
   max-width: 12rem;
   overflow: hidden;
