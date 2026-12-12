@@ -37,6 +37,10 @@ const props = withDefaults(
     lockable?: boolean
     /** Shows the Release action on an exclusive file `me` holds the lock of. */
     releasable?: boolean
+    /** Shows the Renew action on an exclusive file `me` holds the lock of. */
+    renewable?: boolean
+    /** The renewal is running; see `PynFileBar`. */
+    renewing?: boolean
     /** The viewer may edit; the pencil shows on text files only. */
     editable?: boolean
     /** The viewer's locks in this repository; at the limit, Lock is disabled with the reason. */
@@ -80,6 +84,7 @@ const emit = defineEmits<{
   selectLines: [range: LineRange]
   lock: []
   release: []
+  renew: []
   edit: []
   toggleFolder: [path: string]
   selectBranch: [name: string, kind: RefKind]
@@ -166,6 +171,8 @@ onBeforeUnmount(() => clearTimeout(timer))
             :branch="branch"
             :lockable="lockable"
             :releasable="releasable"
+            :renewable="renewable"
+            :renewing="renewing"
             :editable="
               editable &&
               (body?.kind === 'code' || body?.kind === 'markdown' || body?.kind === 'empty')
@@ -179,6 +186,7 @@ onBeforeUnmount(() => clearTimeout(timer))
             embedded
             @lock="$emit('lock')"
             @release="$emit('release')"
+            @renew="$emit('renew')"
             @edit="$emit('edit')"
           >
             <template v-if="$slots.note" #note><slot name="note" /></template>

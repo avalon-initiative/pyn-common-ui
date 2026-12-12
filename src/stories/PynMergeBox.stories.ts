@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3'
 import PynMergeBox from '../components/PynMergeBox.vue'
 import { now } from './landing-data'
 import {
+  binaryConflictPull,
   closedPull,
   conflictedPull,
   draftPull,
@@ -66,3 +67,40 @@ export const ChangesRequested: Story = {
   args: { pull: { ...reviewedPull, reviews: changesRequestedStatus } },
 }
 export const MergeFailed: Story = { args: { error: 'The branch moved. Reload and merge again.' } }
+
+const click = (selector: string) => (ctx: { canvasElement: HTMLElement }) =>
+  ctx.canvasElement.querySelector<HTMLElement>(selector)!.click()
+export const ConfirmMerge: Story = {
+  args: { mergeMessage: "Merge branch 'castle-level' into main" },
+  play: click('[data-merge]'),
+}
+export const ConfirmMergeEditable: Story = {
+  args: { mergeMessage: "Merge branch 'castle-level' into main", messageEditable: true },
+  play: click('[data-merge]'),
+}
+export const ConfirmMergeNoMessage: Story = { play: click('[data-merge]') }
+export const MergedDeleteBranch: Story = { args: { pull: mergedPull, canDeleteBranch: true } }
+export const MergedBranchBusy: Story = {
+  args: { pull: mergedPull, canDeleteBranch: true, branchBusy: true },
+}
+export const MergedBranchDeleted: Story = {
+  args: { pull: mergedPull, canDeleteBranch: true, branchDeleted: true },
+}
+export const MergedBranchError: Story = {
+  args: {
+    pull: mergedPull,
+    canDeleteBranch: true,
+    branchError: 'The branch is protected and cannot be deleted.',
+  },
+}
+export const ConflictHelp: Story = {
+  args: { pull: binaryConflictPull, policyHref: '#policy' },
+  play: click('[data-conflict-help] summary'),
+}
+export const BinaryFileInSharedPath: Story = {
+  args: { pull: binaryConflictPull, policyHref: '#policy' },
+}
+export const ConfirmFastForwardOnly: Story = {
+  args: { mergeMessage: 'Not used', messageEditable: true, method: 'only' },
+  play: click('[data-merge]'),
+}

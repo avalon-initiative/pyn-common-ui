@@ -4,6 +4,7 @@ import type { LockInfo } from '../types/lock.types'
 import type { TabItem } from '../types/tabs.types'
 import type {
   PullCommit,
+  PullConflict,
   PullMergeMethod,
   PullRequest,
   PullRequestState,
@@ -209,4 +210,48 @@ export function matchesPullQuery(pr: PullRequestSummary, input: string): boolean
   if (q.base && pr.base !== q.base) return false
   const t = q.text.toLowerCase()
   return !t || pr.title.toLowerCase().includes(t) || `#${pr.number}` === t
+}
+
+/** A conflict no merge can settle by content, on a path anyone may edit at once. */
+export const isBinarySharedConflict = (c: PullConflict) =>
+  (c.binary ?? c.kind === 'binary') && c.mode === 'shared'
+
+/** A path the policy makes exclusive; a conversion conflict is one by definition. */
+export const isExclusiveConflict = (c: PullConflict) =>
+  c.mode === 'exclusive' || c.kind === 'exclusive_conversion'
+
+/** The server reports no mode, so the person is told to check for a lock. */
+export const hasUnknownMode = (c: PullConflict) => c.mode === undefined && !isExclusiveConflict(c)
+
+const shellWord = (s: string) => (/^[\w@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`)
+
+// A leading `-` reads as an option and a leading `:` as pathspec magic; `./` is accepted by add, lock and checkout.
+const shellPath = (s: string) => shellWord(/^[-:]/.test(s) ? `./${s}` : s)
+
+/** One copyable block per step: a failed step must not leave the next one runnable on the wrong branch, and no block both stages and commits. */
+export interface ConflictCommands {
+  /** Step 1. */
+  switch: string[]
+  /** Step 2; the merge stops on the conflicts. */
+  merge: string[]
+  /** Step 3, once the files are resolved by hand: staging marks a file resolved. */
+  stage: string[]
+  /** Step 4; `pyn commit` refuses while a conflicted path is unstaged. */
+  conclude: string[]
+}
+
+export function conflictCommands(
+  pr: Pick<PullRequest, 'base' | 'head' | 'conflicts'>,
+): ConflictCommands {
+  const conflicts = pr.conflicts ?? []
+  return {
+    switch: ['pyn fetch', `pyn switch ${shellWord(pr.head)}`],
+    merge: ['pyn pull', `pyn merge ${shellWord(`origin/${pr.base}`)}`],
+    stage: conflicts.map((c) => `pyn add ${shellPath(c.path)}`),
+    conclude: [
+      ...conflicts.filter(isExclusiveConflict).map((c) => `pyn lock ${shellPath(c.path)}`),
+      'pyn commit',
+      'pyn push',
+    ],
+  }
 }

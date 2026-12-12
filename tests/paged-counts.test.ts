@@ -70,3 +70,28 @@ describe('PynLocksPage heldCount', () => {
     expect(mount(PynLocksPage, { props }).text()).not.toContain('You hold 12')
   })
 })
+
+describe('PynLocksPage limits', () => {
+  const inRepos = locks.map((l, i) => ({ ...l, repo: i % 2 ? 'studio/castle' : 'alice/game' }))
+  const props = { locks: inRepos, now: locksPageNow, me: 'alice' }
+
+  it('shows the viewer usage in each listed repository where they hold locks', () => {
+    const w = mount(PynLocksPage, {
+      props: { ...props, limits: { 'alice/game': 5, 'studio/castle': 1, 'other/none': 2 } },
+    })
+    const lines = w.findAll('[data-limit-repo]').map((l) => l.text())
+    expect(lines.some((l) => l.includes('of 5 locks in alice/game'))).toBe(true)
+    expect(lines.join()).not.toContain('other/none')
+    expect(w.find('[aria-label="Lock limits"]').exists()).toBe(true)
+  })
+
+  it('says to release one at the limit, and is absent when signed out or without limits', () => {
+    const at = mount(PynLocksPage, { props: { ...props, limits: { 'alice/game': 1 } } })
+    expect(at.find('[data-limit-repo]').text()).toContain('Release one to lock another file.')
+    expect(mount(PynLocksPage, { props }).find('[data-lock-limits]').exists()).toBe(false)
+    const out = mount(PynLocksPage, {
+      props: { ...props, me: undefined, limits: { 'alice/game': 1 } },
+    })
+    expect(out.find('[data-lock-limits]').exists()).toBe(false)
+  })
+})

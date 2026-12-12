@@ -190,6 +190,13 @@ $stack: 48rem;
   margin-bottom: var(--pyn-space-3);
 }
 
+.limits {
+  @include m.muted;
+  margin: 0 0 var(--pyn-space-3);
+  padding: 0;
+  list-style: none;
+}
+
 .quiet + .quiet {
   margin-left: var(--pyn-space-2);
 }
