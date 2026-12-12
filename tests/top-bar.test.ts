@@ -498,3 +498,50 @@ describe('top bar named destinations', () => {
     expect(hrefsIn(w)).not.toContain('/docs')
   })
 })
+
+describe('create items in the drawer', () => {
+  const drawerLinks = (w: ReturnType<typeof mount>) =>
+    w.findAll('nav[aria-label="Main"] a').map((a) => a.attributes('href'))
+
+  it('lists the create menu items in a Create section of the drawer', async () => {
+    const w = make()
+    await trigger(w, 'Open navigation').trigger('click')
+    const nav = w.find('nav[aria-label="Main"]')
+    expect(nav.text()).toContain('Create')
+    expect(drawerLinks(w)).toEqual(expect.arrayContaining(['/_/new', '/_/new-org']))
+  })
+
+  it('takes one list for the menu and the drawer, and emits create for an item without a link', async () => {
+    const createItems = [
+      { id: 'new-repo', label: 'New repository', href: '/_/new' },
+      { id: 'new-team', label: 'New team' },
+    ]
+    const w = make({ createItems })
+    await trigger(w, 'Create').trigger('click')
+    expect(w.findAll('[role=menu] [role=menuitem]').map((i) => i.text())).toEqual([
+      'New repository',
+      'New team',
+    ])
+    await w.findAll('[role=menu] [role=menuitem]')[1]!.trigger('click')
+    expect(w.emitted('create')).toEqual([['new-team']])
+
+    await trigger(w, 'Open navigation').trigger('click')
+    const nav = w.find('nav[aria-label="Main"]')
+    expect(nav.text()).not.toContain('New organization')
+    await nav
+      .findAll('button')
+      .find((b) => b.text() === 'New team')!
+      .trigger('click')
+    expect(w.emitted('create')).toEqual([['new-team'], ['new-team']])
+  })
+
+  it('leaves the Create section out for an access session or an empty list', async () => {
+    for (const props of [{ hideSettings: true }, { createItems: [] }]) {
+      const w = make(props)
+      await trigger(w, 'Open navigation').trigger('click')
+      const nav = w.find('nav[aria-label="Main"]')
+      expect(nav.text()).not.toContain('New repository')
+      expect(nav.findAll('p').map((p) => p.text())).not.toContain('Create')
+    }
+  })
+})
