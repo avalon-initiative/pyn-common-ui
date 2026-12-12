@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Exercises scripts/release.sh against a throwaway repo, a bare origin and a stub gh. No network.
 set -uo pipefail
+# The caller's release settings must not reach the cases below.
+unset VER TITLE YES SKIP_CHECKS
 
 src="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
