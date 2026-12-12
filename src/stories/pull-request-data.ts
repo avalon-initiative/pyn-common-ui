@@ -72,6 +72,16 @@ export const conflictedPull: PullRequest = {
   ],
 }
 
+export const binaryConflictPull: PullRequest = {
+  ...openPull,
+  outcome: 'conflicted',
+  conflicts: [
+    { path: 'art/castle_wall.png', kind: 'binary', mode: 'shared', binary: true },
+    { path: 'levels/castle.tscn', kind: 'content', mode: 'shared' },
+    { path: 'Content/Maps/Arena.umap', kind: 'binary', mode: 'exclusive', binary: true },
+  ],
+}
+
 export const mergedPull: PullRequest = {
   ...openPull,
   state: 'merged',

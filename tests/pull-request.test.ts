@@ -148,7 +148,9 @@ describe('PynMergeBox', () => {
     expect(w.find('[data-segment=checks]').text()).toContain('Not supported yet')
     expect(w.find('[data-segment=checks] [data-bar]').exists()).toBe(false)
     await w.find('[data-merge]').trigger('click')
-    expect(w.emitted('merge')![0]).toEqual(['allow'])
+    expect(w.emitted('merge')).toBeUndefined()
+    await w.find('[data-confirm-merge]').trigger('click')
+    expect(w.emitted('merge')![0]).toEqual(['allow', undefined])
   })
 
   it('lists locks held by others and disables the merge', () => {
@@ -475,7 +477,8 @@ describe('PynPullRequestPage', () => {
   it('passes merge up and shows close only under the comment box', async () => {
     const w = make(PynPullRequestPage, { props: { ...base, canManage: true } })
     await w.find('[data-merge]').trigger('click')
-    expect(w.emitted('merge')![0]).toEqual(['allow'])
+    await w.find('[data-confirm-merge]').trigger('click')
+    expect(w.emitted('merge')![0]).toEqual(['allow', undefined])
     expect(w.find('[data-close]').exists()).toBe(false)
   })
 })
