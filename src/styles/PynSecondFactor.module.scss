@@ -4,6 +4,12 @@
   @include m.auth-page;
 }
 
+.compact {
+  width: 100%;
+  margin: 0;
+  padding-inline: 0;
+}
+
 .mark {
   @include m.auth-mark;
 }
@@ -14,6 +20,12 @@
 
 .card {
   @include m.auth-box;
+
+  .compact & {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
 }
 
 .note {
@@ -76,6 +88,11 @@
 .aside {
   @include m.auth-aside;
   margin: 0;
+
+  .compact & {
+    padding: 0;
+    border: 0;
+  }
 }
 
 .link {
@@ -84,4 +101,8 @@
 
 .error {
   @include m.error;
+}
+
+.cancel {
+  @include m.button;
 }

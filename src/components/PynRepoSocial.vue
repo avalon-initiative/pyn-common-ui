@@ -21,7 +21,12 @@ const buttons = computed(() =>
     .map((kind) => {
       const b = props[kind] as SocialButton
       const menu =
-        kind === 'fork' && props.forks ? forkMenu(b, props.forks, props.forksEmpty) : b.menu
+        kind === 'fork' && props.forks
+          ? forkMenu(b, props.forks, props.forksEmpty, {
+              count: props.forkCount,
+              href: props.forksHref,
+            })
+          : b.menu
       const text = b.text ?? (b.active ? META[kind].on : META[kind].label)
       return { kind, ...b, menu, ...META[kind], text }
     }),

@@ -26,3 +26,4 @@ export const Narrow: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   decorators: [() => ({ template: '<div style="width: 22rem"><story /></div>' })],
 }
+export const ViewedNotTracked: Story = { args: { viewed: undefined } }
