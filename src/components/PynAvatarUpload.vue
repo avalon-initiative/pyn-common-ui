@@ -70,7 +70,10 @@ function pick(event: Event) {
           Remove {{ noun }}
         </button>
         <p :class="styles.note">
-          <slot name="note">PNG, JPEG or WebP, at most 1 MiB.</slot>
+          <slot name="note"
+            >A square (1:1) image of 512 × 512 pixels is recommended. PNG, JPEG or WebP, at most 1
+            MiB.</slot
+          >
         </p>
       </div>
     </div>

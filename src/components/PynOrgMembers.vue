@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import PynLoadMore from './PynLoadMore.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynOrgMembers.module.scss'
 import { canRemove, ORG_ROLES } from '../state/org.state'
@@ -15,12 +16,17 @@ defineProps<{
   error?: string
   /** A polite status message, such as a confirmation after an invitation is sent. */
   notice?: string
+  /** Shows Load more under the list, for when the server has a next page. */
+  hasMore?: boolean
+  /** The next page is loading; `busy` is for changes to members. */
+  loadingMore?: boolean
 }>()
 const emit = defineEmits<{
   setRole: [{ user: string; role: OrgRole }]
   remove: [user: string]
   add: [NewOrgMember]
   cancel: []
+  more: []
 }>()
 /** Invite form open; Invite member shows while closed. The app closes it after a success. */
 const adding = defineModel<boolean>('adding', { default: false })
@@ -100,6 +106,7 @@ const change = (user: string, e: Event) =>
       </ul>
     </div>
     <p v-else :class="styles.empty">No members.</p>
+    <PynLoadMore v-if="hasMore && members.length" :busy="loadingMore" @more="emit('more')" />
     <p v-if="notice" :class="styles.notice" role="status">{{ notice }}</p>
     <p v-if="error && !(owner && adding)" :class="styles.error" role="alert">{{ error }}</p>
 

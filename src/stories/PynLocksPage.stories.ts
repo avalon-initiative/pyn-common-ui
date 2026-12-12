@@ -103,3 +103,12 @@ export const ViewsInPlace: Story = {
     template: `<PynLocksPage v-bind="args" v-model:view="view" />`,
   }),
 }
+const inRepos = (repos: string[]) =>
+  locksPageLocks.map((l, i) => ({ ...l, repo: repos[i % repos.length]! }))
+export const LimitsPerRepository: Story = {
+  args: {
+    locks: inRepos(['alice/game', 'studio/castle']),
+    limits: { 'alice/game': 5, 'studio/castle': 1 },
+    renewable: true,
+  },
+}

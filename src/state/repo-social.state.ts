@@ -1,4 +1,5 @@
 import { repoIconSrc } from './repo.state'
+import { pluralize } from '../utils/plural'
 import type {
   ForkLink,
   SocialButton,
@@ -47,6 +48,7 @@ export function forkMenu(
   fork: SocialButton,
   forks: ForkLink[],
   empty = 'This repository has no forks yet.',
+  more: { count?: number; href?: string } = {},
 ): MenuItem[] {
   const list: MenuItem[] = forks.length
     ? forks.map((f) => {
@@ -58,7 +60,15 @@ export function forkMenu(
           ...(src !== undefined ? { avatar: { name: f.owner, src } } : { icon: 'fork' }),
         }
       })
-    : [{ id: 'forks-empty', label: empty, note: true }]
+    : more.count
+      ? [
+          {
+            id: 'forks-count',
+            label: `${pluralize(more.count, 'fork')} not listed here.`,
+            note: true,
+          },
+        ]
+      : [{ id: 'forks-empty', label: empty, note: true }]
   const create: MenuItem[] = fork.disabled
     ? []
     : [
@@ -68,10 +78,22 @@ export function forkMenu(
   const own: MenuItem[] = fork.menu?.length
     ? [{ id: 'fork-menu-sep', label: '', separator: true }, ...fork.menu]
     : []
+  const all: MenuItem[] =
+    more.href && (more.count === undefined || more.count > forks.length)
+      ? [
+          { id: 'forks-all-sep', label: '', separator: true },
+          { id: 'forks-all', label: 'View all forks', href: more.href, icon: 'fork' },
+        ]
+      : []
   return [
-    { id: 'forks-heading', label: 'Existing forks', heading: true },
+    {
+      id: 'forks-heading',
+      label: more.count === undefined ? 'Existing forks' : `Existing forks (${more.count})`,
+      heading: true,
+    },
     ...list,
     ...create,
     ...own,
+    ...all,
   ]
 }

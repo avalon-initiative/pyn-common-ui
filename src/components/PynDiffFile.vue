@@ -43,6 +43,7 @@ const props = withDefaults(
   defineProps<{
     file: DiffFile
     layout?: DiffLayout
+    /** Shows the Viewed checkbox and collapses a viewed file; leave it out where the app does not track viewed files. */
     viewed?: boolean
     me?: string
     now?: Date
@@ -53,7 +54,7 @@ const props = withDefaults(
     /** Waits for "Load diff" even under the per-file limit; a parent's line budget sets it. */
     deferred?: boolean
   }>(),
-  { layout: 'unified' },
+  { layout: 'unified', viewed: undefined },
 )
 const collapsed = defineModel<boolean>('collapsed', { default: false })
 const emit = defineEmits<{
@@ -264,7 +265,7 @@ const expand = (
       </span>
       <span :class="styles.tools">
         <PynDiffStat :additions="file.additions" :deletions="file.deletions" />
-        <label :class="styles.viewed">
+        <label v-if="viewed !== undefined" :class="styles.viewed">
           <input
             type="checkbox"
             :checked="viewed"

@@ -5134,6 +5134,14 @@ describe('PynProfileForm', () => {
     expect(some.find('img').attributes('src')).toBe('/v1/users/alice/avatar?v=1')
   })
 
+  it('recommends a square avatar size and lists upload limits', () => {
+    const text = mount(PynProfileForm, { props: { profile } }).text()
+    expect(text).toContain('square (1:1)')
+    expect(text).toContain('512 × 512 pixels')
+    expect(text).toContain('PNG, JPEG or WebP')
+    expect(text).toContain('1 MiB')
+  })
+
   it('emits a valid image and rejects a wrong type or size', async () => {
     const w = mount(PynProfileForm, { props: { profile } })
     const input = w.find('input[type="file"]')
@@ -5379,6 +5387,12 @@ describe('PynTotpEnrolment', () => {
 
 describe('PynRecoveryCodes', () => {
   const codes = ['aaaa-bbbb-cccc-dddd-eeee-ffff-gggg', 'hhhh-jjjj-kkkk-mmmm-nnnn-pppp-qqqq']
+
+  it('does not name an authenticator app, which a passkey-only account lacks', () => {
+    const w = mount(PynRecoveryCodes, { props: { codes } })
+    expect(w.text()).not.toMatch(/authenticator/i)
+    expect(w.text()).toContain('cannot use your other second step')
+  })
 
   it('lists the codes and confirms they were saved', async () => {
     const w = mount(PynRecoveryCodes, { props: { codes } })

@@ -23,7 +23,7 @@ import type { DiffDiscussion, PullLineComment } from '../types/pull-request.type
 
 const props = defineProps<{
   files: DiffFile[]
-  /** Paths marked viewed; a viewed file collapses. */
+  /** Paths marked viewed; a viewed file collapses. Without it the counter and the Viewed checkboxes are left out. */
   viewed?: string[]
   me?: string
   now?: Date
@@ -169,7 +169,7 @@ function toggleFolder(path: string) {
             <PynIcon name="columns" />Split
           </button>
         </span>
-        <span :class="styles.progress" data-viewed-count>{{
+        <span v-if="viewed" :class="styles.progress" data-viewed-count>{{
           viewedText(viewedCount, totals.files)
         }}</span>
       </div>
@@ -196,7 +196,7 @@ function toggleFolder(path: string) {
           :key="f.path"
           :file="f"
           :layout="layout"
-          :viewed="isViewed(f.path)"
+          :viewed="viewed ? isViewed(f.path) : undefined"
           :collapsed="isCollapsed(f.path)"
           :deferred="deferred.has(f.path)"
           :me="me"
