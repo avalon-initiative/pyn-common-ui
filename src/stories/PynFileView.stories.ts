@@ -112,3 +112,12 @@ export const LockedOutsider: Story = {
     body: { kind: 'binary' },
   },
 }
+export const OwnLockRenewable: Story = {
+  args: {
+    path: lockedEntry.path,
+    entry: { ...lockedEntry, lock: { ...lockedEntry.lock!, owner: 'jamie' } },
+    body: { kind: 'binary' },
+    releasable: true,
+    renewable: true,
+  },
+}

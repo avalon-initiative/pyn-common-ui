@@ -26,6 +26,10 @@ const props = defineProps<{
   lockable?: boolean
   /** Shows the Release action on an exclusive file `me` holds the lock of. */
   releasable?: boolean
+  /** Shows the Renew action on an exclusive file `me` holds the lock of. */
+  renewable?: boolean
+  /** The renewal is running: Renew is disabled and reads Renewing…. */
+  renewing?: boolean
   /** Shows the pencil; disabled while someone else holds the lock or the lock limit is reached. */
   editable?: boolean
   /** Drops the box border so a parent can frame it. */
@@ -38,7 +42,7 @@ const props = defineProps<{
   lockLimit?: LockUsage
 }>()
 
-const emit = defineEmits<{ lock: []; release: []; edit: []; copy: [text: string] }>()
+const emit = defineEmits<{ lock: []; release: []; renew: []; edit: []; copy: [text: string] }>()
 
 const limitId = useId()
 const atLimit = computed(
@@ -47,12 +51,13 @@ const atLimit = computed(
 const canLock = computed(
   () => props.lockable && props.entry.mode === 'exclusive' && !props.entry.lock,
 )
-const canRelease = computed(
+const isMine = computed(
   () =>
-    props.releasable &&
     props.entry.mode === 'exclusive' &&
     lockState(props.entry.lock, props.me, props.now ?? new Date()) === 'mine',
 )
+const canRelease = computed(() => props.releasable && isMine.value)
+const canRenew = computed(() => props.renewable && isMine.value)
 
 const editId = useId()
 const canEdit = computed(() => props.editable && !!props.entry.last_change)
@@ -151,6 +156,17 @@ onBeforeUnmount(() => clearTimeout(timer))
           @click="$emit('lock')"
         >
           Lock
+        </button>
+        <button
+          v-if="canRenew"
+          type="button"
+          :class="styles.action"
+          :disabled="renewing"
+          :aria-busy="renewing || undefined"
+          data-renew
+          @click="$emit('renew')"
+        >
+          {{ renewing ? 'Renewing…' : 'Renew' }}
         </button>
         <button v-if="canRelease" type="button" :class="styles.action" @click="$emit('release')">
           Release

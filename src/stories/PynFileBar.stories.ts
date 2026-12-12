@@ -73,3 +73,9 @@ export const AtLockLimitSeveral: Story = {
     },
   },
 }
+
+const mine = { ...lockedEntry, lock: { ...lockedEntry.lock!, owner: 'jamie' } }
+export const Renewable: Story = { args: { entry: mine, renewable: true, releasable: true } }
+export const Renewing: Story = {
+  args: { entry: mine, renewable: true, releasable: true, renewing: true },
+}

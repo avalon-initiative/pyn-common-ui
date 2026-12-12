@@ -34,6 +34,8 @@ const props = withDefaults(
     renewable?: boolean
     /** Locks one person may hold in this repository; with `me`, shows how many the viewer holds. */
     lockLimit?: number
+    /** Lock limit of each repository by `owner/name`; with `me`, adds a usage line for each listed repository where the viewer holds locks among the loaded ones. */
+    limits?: Record<string, number>
     /** Locks the viewer holds here, for the limit line when only some locks are loaded. */
     heldCount?: number
     /** Adds row checkboxes, a select-all header and Release selected / Release all for the viewer's own locks. */
@@ -101,6 +103,17 @@ const held = computed(
     props.heldCount ??
     props.locks.filter((l) => mine(l) && lockRowState(l, props.me, at.value) !== 'stale').length,
 )
+const usage = computed(() =>
+  Object.entries(props.limits ?? {})
+    .map(([repo, limit]) => ({
+      repo,
+      limit,
+      held: props.locks.filter(
+        (l) => l.repo === repo && mine(l) && lockRowState(l, props.me, at.value) !== 'stale',
+      ).length,
+    }))
+    .filter((u) => u.held > 0),
+)
 const STATE_LABELS = { mine: 'Yours', locked: 'Locked', expiring: 'Expiring', stale: 'Stale' }
 const leaseText = (l: LockListItem) =>
   state(l) === 'stale' ? 'expired' : formatLease(l.expires_at, at.value)
@@ -157,6 +170,12 @@ function confirm(lock: LockListItem, reason: string) {
       {{ lockUsageText(held, lockLimit)
       }}<template v-if="held >= lockLimit">. Release one to lock another file.</template>
     </p>
+    <ul v-if="me && usage.length" :class="styles.limits" aria-label="Lock limits" data-lock-limits>
+      <li v-for="u in usage" :key="u.repo" data-limit-repo>
+        {{ lockUsageText(u.held, u.limit, `in ${u.repo}`)
+        }}<template v-if="u.held >= u.limit">. Release one to lock another file.</template>
+      </li>
+    </ul>
     <PynListSearch v-model="query" label="Search locks" placeholder="Search locks…" />
     <PynLoading v-if="loading" label="Loading locks" variant="block" />
     <p v-else-if="error" :class="styles.error" role="alert">{{ error }}</p>
