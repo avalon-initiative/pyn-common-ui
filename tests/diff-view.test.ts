@@ -92,11 +92,22 @@ describe('PynDiffFile', () => {
   })
 
   it('collapses from the header and emits the viewed mark', async () => {
-    const w = make(PynDiffFile, { props: { file: sourceFile, now } })
+    const w = make(PynDiffFile, { props: { file: sourceFile, now, viewed: false } })
     await w.find('button[aria-expanded]').trigger('click')
     expect(w.emitted('update:collapsed')![0]).toEqual([true])
     await w.find('input[type=checkbox]').setValue(true)
     expect(w.emitted('update:viewed')![0]).toEqual([true])
+  })
+
+  it('leaves out Viewed and the counter where the app does not track it', () => {
+    const file = make(PynDiffFile, { props: { file: sourceFile, now } })
+    expect(file.find('input[type=checkbox]').exists()).toBe(false)
+    const view = make(PynDiffView, { props: { files: diffFiles, now } })
+    expect(view.find('[data-viewed-count]').exists()).toBe(false)
+    expect(view.find('section[id^=diff-] input[type=checkbox]').exists()).toBe(false)
+    const tracked = make(PynDiffView, { props: { files: diffFiles, now, viewed: [] } })
+    expect(tracked.find('[data-viewed-count]').text()).toBe(`0 / ${diffFiles.length} viewed`)
+    expect(tracked.find('section[id^=diff-] input[type=checkbox]').exists()).toBe(true)
   })
 
   it('emits expand requests from the hunk controls', async () => {
@@ -133,7 +144,7 @@ describe('PynDiffView', () => {
   })
 
   it('marking viewed emits the paths and filtering narrows the list', async () => {
-    const w = make(PynDiffView, { props: { files: diffFiles, now } })
+    const w = make(PynDiffView, { props: { files: diffFiles, now, viewed: [] } })
     await w.find('section[id^=diff-] input[type=checkbox]').setValue(true)
     expect(w.emitted('update:viewed')![0]).toEqual([['Cargo.lock']])
     await w.find('input[aria-label="Filter files"]').setValue('docs/')
