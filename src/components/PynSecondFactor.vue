@@ -18,9 +18,14 @@ const props = withDefaults(
     recoveryHint?: string
     /** Optional closing line, for example who can help when no factor is available. */
     helpHint?: string
+    /** For a dialog: no page mark or heading, the card flat, and the cancel button a plain button. */
+    compact?: boolean
+    /** Label of the cancel button; defaults to Cancel when compact, else Back to sign in. */
+    cancelLabel?: string
   }>(),
   {
     methods: undefined,
+    cancelLabel: undefined,
     recoveryHint: 'Recovery codes were shown once when two-step verification was turned on.',
   },
 )
@@ -31,6 +36,9 @@ const offered = computed(() =>
   ORDER.filter((m) =>
     props.methods ? props.methods.includes(m) : m !== 'passkey' || props.passkeys,
   ),
+)
+const cancelText = computed(
+  () => props.cancelLabel ?? (props.compact ? 'Cancel' : 'Back to sign in'),
 )
 const first = () => offered.value[0] ?? 'recovery'
 
@@ -67,11 +75,15 @@ const LABELS: Record<SecondFactorMethod, string> = {
 </script>
 
 <template>
-  <div :class="styles.page">
-    <span :class="styles.mark" aria-hidden="true">PYN</span>
-    <h2 :class="styles.title">Two-step verification</h2>
+  <div :class="[styles.page, compact && styles.compact]" :data-compact="compact || undefined">
+    <span v-if="!compact" :class="styles.mark" aria-hidden="true">PYN</span>
+    <h2 v-if="!compact" :class="styles.title">Two-step verification</h2>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
-    <form :class="styles.card" @submit.prevent="send">
+    <form
+      :class="styles.card"
+      :aria-label="compact ? 'Two-step verification' : undefined"
+      @submit.prevent="send"
+    >
       <template v-if="view === 'passkey'">
         <p :class="styles.note">Use a passkey or security key registered to this account.</p>
         <button type="button" :class="styles.primary" :disabled="busy" @click="emit('passkey')">
@@ -121,7 +133,14 @@ const LABELS: Record<SecondFactorMethod, string> = {
       <p v-if="helpHint" :class="styles.hint" data-help-hint>{{ helpHint }}</p>
     </form>
     <p :class="styles.aside">
-      <button type="button" :class="styles.link" @click="emit('cancel')">Back to sign in</button>
+      <button
+        type="button"
+        :class="compact ? styles.cancel : styles.link"
+        data-cancel
+        @click="emit('cancel')"
+      >
+        {{ cancelText }}
+      </button>
     </p>
   </div>
 </template>
