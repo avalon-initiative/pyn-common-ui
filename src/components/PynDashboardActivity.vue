@@ -92,7 +92,7 @@ const shown = computed(() => groupCheckins(matches.value).slice(0, props.max))
           <span :class="rows.meta">
             <a :href="repoPath(e)" :class="rows.repo">{{ repoSlug(e) }}</a> ·
             <template v-if="e.acting_admin"
-              >acting admin <PynPerson :name="e.acting_admin" account /> ·
+              >acting admin <PynPerson :name="e.acting_admin" /> ·
             </template>
             <time :datetime="e.at" :title="formatDateTime(e.at)">{{
               formatAgo(e.at, now ?? new Date())

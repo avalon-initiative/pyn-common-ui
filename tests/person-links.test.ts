@@ -232,7 +232,7 @@ describe('names that are not a current account', () => {
     expect(evil.find('[data-author] a').exists()).toBe(false)
   })
 
-  it('keep the dashboard actor to its identity, and link the acting administrator', () => {
+  it('keep the dashboard actor and the recorded acting administrator to their identity', () => {
     const entry = {
       id: 1,
       at: '2026-10-08T11:00:00Z',
@@ -244,7 +244,7 @@ describe('names that are not a current account', () => {
     }
     const plain = make(PynDashboardActivity, { entries: [entry] }, profile)
     const hrefs = plain.findAll('a').map((a) => a.attributes('href'))
-    expect(hrefs).toContain('/root')
+    expect(hrefs).not.toContain('/root')
     expect(hrefs).not.toContain('/alice')
     const rich = make(
       PynDashboardActivity,
