@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   PynAccessPage,
   PynAccessSessionBanner,
+  PynAccounts,
   PynActivity,
   PynAttention,
   PynAudit,
@@ -18,6 +19,7 @@ import {
   PynOrgPendingInvitations,
   PynPerson,
   PynPolicyConflictNotice,
+  PynPullCommits,
   PynTeamDetail,
   isAccountName,
   personHrefKey,
@@ -252,6 +254,31 @@ describe('names that are not a current account', () => {
       profile,
     )
     expect(rich.findAll('a').map((a) => a.attributes('href'))).toContain('/alice')
+  })
+
+  it('keep the authors of pull request commits plain, as their identity comes from the written name', () => {
+    const commit = {
+      id: 'a'.repeat(64),
+      message: 'Fix',
+      author: aliceIdentity,
+      committed_at: '2026-10-08T11:00:00Z',
+    }
+    const w = make(PynPullCommits, { commits: [commit] }, profile)
+    expect(w.find('[data-commit]').text()).toContain(aliceIdentity.display_name)
+    expect(w.find('[data-person-link]').exists()).toBe(false)
+  })
+
+  it('link only active accounts on the accounts page', () => {
+    const account = (user: string, status: string) => ({
+      user,
+      status,
+      admin: false,
+      created_at: '2026-10-08T11:00:00Z',
+    })
+    const accounts = [account('alice', 'active'), account('dave', 'disabled')]
+    const w = make(PynAccounts, { accounts, me: 'root' }, profile)
+    const hrefs = w.findAll('[data-person-link]').map((a) => a.attributes('href'))
+    expect(hrefs).toEqual(['/alice'])
   })
 
   it('keep the branch author plain', () => {
