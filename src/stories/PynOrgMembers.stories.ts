@@ -49,3 +49,5 @@ export const InSettings: Story = {
   }),
 }
 export const InSettingsAdding: Story = { ...InSettings, args: { adding: true } }
+export const MoreToLoad: Story = { args: { hasMore: true } }
+export const LoadingMore: Story = { args: { hasMore: true, loadingMore: true } }
