@@ -38,7 +38,7 @@ async function copy(id: string) {
             <a v-if="c.href" :href="c.href" :class="styles.message">{{ c.message }}</a>
             <span v-else :class="styles.message">{{ c.message }}</span>
             <span :class="styles.by">
-              <PynPerson :name="c.author.user" :identity="c.author" /> committed
+              <PynPerson :name="c.author.user" :identity="c.author" :href="null" /> committed
               {{ formatAgo(c.committed_at, now ?? new Date()) }}
             </span>
           </div>

@@ -61,7 +61,7 @@ export function ownerItems(owners: OwnerOption[], current: string, newOrg?: stri
     ...(newOrg
       ? [
           { id: 'sep-new-org', label: '', separator: true },
-          { id: 'new-org', label: 'Create an organization', href: newOrg },
+          { id: 'switch-new-org', label: 'Create an organization', href: newOrg },
         ]
       : []),
   ]
