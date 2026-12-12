@@ -87,6 +87,10 @@ export interface AccessPageProps {
   /** Shows Create team, Add people and Add teams, and the row controls. */
   canManage?: boolean
   busy?: boolean
+  /** Shows Load more after the last page, for when the server has a next page. */
+  hasMore?: boolean
+  /** The next page is loading; `busy` is for changes to access. */
+  loadingMore?: boolean
   loading?: boolean
   error?: string
   title?: string

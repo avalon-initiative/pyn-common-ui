@@ -30,3 +30,5 @@ export const AddingTeams: Story = { args: { adding: 'teams' } }
 export const Inviting: Story = { args: { inviting: true } }
 export const InviteCreated: Story = { args: { inviteCode: 'pyn-invite-3f9a1c' } }
 export const ReadOnly: Story = { args: { canManage: false, canManageVisibility: false } }
+export const MoreToLoad: Story = { args: { hasMore: true } }
+export const LoadingMore: Story = { args: { hasMore: true, loadingMore: true } }

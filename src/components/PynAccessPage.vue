@@ -39,6 +39,7 @@ const emit = defineEmits<{
   setRole: [payload: { name: string; role: string }]
   revoke: [name: string]
   setBaseRole: [role: string | null]
+  more: []
 }>()
 const tab = defineModel<AccessTab>('tab', { default: 'direct' })
 const query = defineModel<string>('query', { default: '' })
@@ -197,11 +198,14 @@ const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElem
         :page-size="pageSize"
         :loading="loading"
         :error="error"
+        :has-more="hasMore"
+        :busy="loadingMore"
         :filtered="filtered"
         :empty-title="empty.title"
         :empty-description="empty.description"
         @control="(id, v) => emit('filter', id, v)"
         @update:page="emit('update:page', $event)"
+        @more="emit('more')"
       >
         <template v-if="inOrg" #tabs>
           <div :class="styles.tabs" role="tablist" aria-label="Access source">

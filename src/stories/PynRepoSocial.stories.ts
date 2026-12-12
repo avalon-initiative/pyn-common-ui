@@ -71,3 +71,27 @@ export const ForksWithIcons: Story = {
   },
   play: openFork,
 }
+export const ForksViewAll: Story = {
+  args: {
+    fork: { count: 12 },
+    forkCount: 12,
+    forksHref: '/studio/game/forks',
+    forks: [
+      { owner: 'bob', name: 'game' },
+      { owner: 'modding-club', name: 'game-mods' },
+    ],
+  },
+  play: openFork,
+}
+export const ForksAllShown: Story = {
+  args: {
+    fork: { count: 2 },
+    forkCount: 2,
+    forksHref: '/studio/game/forks',
+    forks: [
+      { owner: 'bob', name: 'game' },
+      { owner: 'modding-club', name: 'game-mods' },
+    ],
+  },
+  play: openFork,
+}
