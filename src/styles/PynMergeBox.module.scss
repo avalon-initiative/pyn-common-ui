@@ -135,6 +135,98 @@
   @include m.button(var(--pyn-danger));
 }
 
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+  border-top: 1px solid var(--pyn-border);
+}
+
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-2);
+
+  .merge {
+    border-radius: var(--pyn-radius);
+  }
+}
+
+.subheading {
+  margin: 0 0 var(--pyn-space-1);
+  font-size: var(--pyn-text-sm);
+  font-weight: 600;
+}
+
+.message {
+  margin: 0;
+  padding: var(--pyn-space-2) var(--pyn-space-3);
+  background: var(--pyn-bg-inset);
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius);
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.deleted {
+  @include m.muted;
+  padding: 0 var(--pyn-space-4) var(--pyn-space-3);
+}
+
+.binary {
+  @include m.muted;
+  display: flex;
+  flex-basis: 100%;
+  gap: var(--pyn-space-2);
+  padding-bottom: var(--pyn-space-2);
+  font-size: var(--pyn-text-xs);
+
+  a {
+    @include m.accent-link;
+  }
+}
+
+.help {
+  padding: 0 var(--pyn-space-4) var(--pyn-space-3);
+
+  > * + * {
+    margin-top: var(--pyn-space-2);
+  }
+}
+
+.helpSummary {
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  min-height: var(--pyn-control-md);
+  font-size: var(--pyn-text-sm);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  @include m.focus-ring;
+}
+
+.chevron {
+  color: var(--pyn-text-muted);
+  transition: transform 120ms ease;
+
+  .help[open] & {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 // Full width under the row (or the heading) it belongs to.
 .reason {
   flex-basis: 100%;

@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import PynCommandBlock from './PynCommandBlock.vue'
 import PynIcon from './PynIcon.vue'
 import PynLockBadge from './PynLockBadge.vue'
 import PynMenu from './PynMenu.vue'
+import PynModeChip from './PynModeChip.vue'
 import PynReasonForm from './PynReasonForm.vue'
+import PynTextArea from './PynTextArea.vue'
 import styles from '../styles/PynMergeBox.module.scss'
 import {
   MERGE_METHODS,
+  conflictCommands,
+  isBinarySharedConflict,
   isDraft,
   mergeBlockers,
   mergeStatus,
@@ -32,12 +37,26 @@ const props = withDefaults(
     error?: string
     unlockBusy?: boolean
     unlockError?: string
+    /** The merge commit message the confirm step shows; the server's default when omitted. */
+    mergeMessage?: string
+    /** Lets the confirm step edit the message, which `merge` then carries. */
+    messageEditable?: boolean
+    /** Offers Delete branch on a merged pull request, and Restore branch once `branchDeleted`. */
+    canDeleteBranch?: boolean
+    /** The head branch is gone; the app sets it after `deleteBranch` and clears it after `restoreBranch`. */
+    branchDeleted?: boolean
+    branchBusy?: boolean
+    branchError?: string
+    /** Where the policy is edited, linked from the note on a binary file in a shared path. */
+    policyHref?: string
   }>(),
   { canMerge: true, canMarkReady: undefined },
 )
 const method = defineModel<PullMergeMethod>('method', { default: 'allow' })
 const emit = defineEmits<{
-  merge: [method: PullMergeMethod]
+  merge: [method: PullMergeMethod, message?: string]
+  deleteBranch: []
+  restoreBranch: []
   ready: []
   forceUnlock: [{ path: string; reason: string }]
   forceUnlockAll: [{ paths: string[]; reason: string }]
@@ -68,6 +87,33 @@ function confirmForceAll(reason: string) {
   forcingAll.value = false
 }
 const open = computed(() => props.pull.state === 'open')
+const merged = computed(() => props.pull.state === 'merged')
+const confirming = ref(false)
+const message = ref('')
+const mergeButton = ref<HTMLButtonElement>()
+const confirmButton = ref<HTMLButtonElement>()
+const messageField = ref<{ focus: () => void }>()
+const statusTitle = ref<HTMLElement>()
+async function startConfirm() {
+  message.value = props.mergeMessage ?? ''
+  confirming.value = true
+  await nextTick()
+  if (messageField.value) messageField.value.focus()
+  else confirmButton.value?.focus()
+}
+async function cancelConfirm() {
+  confirming.value = false
+  await nextTick()
+  mergeButton.value?.focus()
+}
+async function confirmMerge() {
+  confirming.value = false
+  emit('merge', method.value, props.messageEditable ? message.value.trim() : undefined)
+  await nextTick()
+  statusTitle.value?.focus()
+}
+watch([blocked, open, draft], () => (confirming.value = false))
+const conflictHelp = computed(() => conflictCommands(props.pull))
 const current = computed(() => MERGE_METHODS.find((m) => m.id === method.value)!)
 const menu = computed(() =>
   MERGE_METHODS.map((m) => ({ id: m.id, label: m.label, checked: m.id === method.value })),
@@ -90,7 +136,9 @@ const threads = computed(() => props.pull.threads)
     <div :class="styles.head">
       <span :class="styles.icon" aria-hidden="true"><PynIcon :name="ICON[status.tone]" /></span>
       <div :class="styles.status">
-        <h2 :class="styles.title" data-status>{{ status.title }}</h2>
+        <h2 ref="statusTitle" :class="styles.title" tabindex="-1" data-status>
+          {{ status.title }}
+        </h2>
         <p :class="styles.text">{{ status.text }}</p>
       </div>
       <div v-if="open && draft && canReady" :class="styles.actions">
@@ -104,15 +152,41 @@ const threads = computed(() => props.pull.threads)
           Ready for review
         </button>
       </div>
+      <div v-else-if="merged && canDeleteBranch" :class="styles.actions">
+        <button
+          v-if="!branchDeleted"
+          type="button"
+          :class="styles.danger"
+          :disabled="branchBusy"
+          :aria-label="`Delete branch ${pull.head}`"
+          data-delete-branch
+          @click="emit('deleteBranch')"
+        >
+          Delete branch
+        </button>
+        <button
+          v-else
+          type="button"
+          :class="styles.ready"
+          :disabled="branchBusy"
+          :aria-label="`Restore branch ${pull.head}`"
+          data-restore-branch
+          @click="emit('restoreBranch')"
+        >
+          Restore branch
+        </button>
+      </div>
       <div v-else-if="open && !draft && canMerge" :class="styles.actions">
         <span :class="styles.split">
           <button
+            ref="mergeButton"
             type="button"
             :class="styles.merge"
             :disabled="blocked || busy"
             :title="current.hint"
             data-merge
-            @click="emit('merge', method)"
+            :aria-expanded="confirming"
+            @click="startConfirm"
           >
             {{ busy ? 'Merging…' : current.label }}
           </button>
@@ -131,13 +205,72 @@ const threads = computed(() => props.pull.threads)
       </div>
     </div>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
+    <p v-if="branchError" :class="styles.error" role="alert">{{ branchError }}</p>
+    <p v-if="merged && branchDeleted" :class="styles.deleted" role="status" data-branch-deleted>
+      The branch {{ pull.head }} was deleted.
+    </p>
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- Escape cancels from any field of the step -->
+    <form
+      v-if="confirming"
+      :class="styles.confirm"
+      aria-label="Confirm merge"
+      data-confirm
+      @submit.prevent="confirmMerge"
+      @keydown.esc.stop="cancelConfirm"
+    >
+      <h3 :class="styles.heading">Confirm merge</h3>
+      <p :class="styles.text">
+        {{ current.label }}: {{ pull.head }} into {{ pull.base }}. {{ current.hint }}.
+      </p>
+      <PynTextArea
+        v-if="messageEditable"
+        ref="messageField"
+        v-model="message"
+        label="Merge commit message"
+        :rows="3"
+        mono
+        optional
+      />
+      <div v-else-if="mergeMessage" data-message>
+        <h4 :class="styles.subheading">Merge commit message</h4>
+        <p :class="styles.message">{{ mergeMessage }}</p>
+      </div>
+      <div :class="styles.confirmActions">
+        <button ref="confirmButton" type="submit" :class="styles.merge" data-confirm-merge>
+          Confirm merge
+        </button>
+        <button type="button" :class="styles.ready" data-cancel-merge @click="cancelConfirm">
+          Cancel
+        </button>
+      </div>
+    </form>
     <ul v-if="open && pull.conflicts?.length" :class="styles.list" aria-label="Conflicted paths">
       <li v-for="c in pull.conflicts" :key="c.path" :class="styles.row" data-conflict>
         <PynIcon name="alert" :class="styles.mark" />
         <span :class="styles.path">{{ c.path }}</span>
+        <PynModeChip v-if="c.mode" :mode="c.mode" />
         <span :class="styles.kind">{{ c.kind.replace('_', ' ') }}</span>
+        <p v-if="isBinarySharedConflict(c)" :class="styles.binary" data-binary-note>
+          <PynIcon name="lock" :class="styles.mark" />
+          <span>
+            This file can't be merged. Mark it exclusive in <code>.pyn/pyn.toml</code> so the next
+            person has to take the lock first.
+            <a v-if="policyHref" :href="policyHref">Open the policy</a>
+          </span>
+        </p>
       </li>
     </ul>
+    <details v-if="open && pull.conflicts?.length" :class="styles.help" data-conflict-help>
+      <summary :class="styles.helpSummary">
+        <span>Resolve on the command line</span>
+        <PynIcon name="chevron" :class="styles.chevron" />
+      </summary>
+      <p :class="styles.text">
+        Merge {{ pull.base }} into {{ pull.head }} in your workspace, resolve each file, then push;
+        the pull request follows the branch.
+      </p>
+      <PynCommandBlock :lines="conflictHelp" label="conflict resolution commands" />
+    </details>
     <section v-if="open && others.length" :class="styles.locks" data-locks aria-label="Locks">
       <div :class="styles.locksHead">
         <h3 :class="styles.heading">Locked by others</h3>

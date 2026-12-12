@@ -46,6 +46,10 @@ export interface PullConflict {
   path: string
   /** `MergeConflictKind`. */
   kind: string
+  /** The path's mode in the policy. */
+  mode?: 'shared' | 'exclusive'
+  /** The file cannot be merged by content. */
+  binary?: boolean
 }
 
 export interface PullRequest extends PullRequestSummary {

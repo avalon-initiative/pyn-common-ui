@@ -4,6 +4,7 @@ import type { LockInfo } from '../types/lock.types'
 import type { TabItem } from '../types/tabs.types'
 import type {
   PullCommit,
+  PullConflict,
   PullMergeMethod,
   PullRequest,
   PullRequestState,
@@ -209,4 +210,27 @@ export function matchesPullQuery(pr: PullRequestSummary, input: string): boolean
   if (q.base && pr.base !== q.base) return false
   const t = q.text.toLowerCase()
   return !t || pr.title.toLowerCase().includes(t) || `#${pr.number}` === t
+}
+
+/** A conflict no merge can settle by content, on a path anyone may edit at once. */
+export const isBinarySharedConflict = (c: PullConflict) => c.binary === true && c.mode === 'shared'
+
+const shellWord = (s: string) => (/^[\w@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`)
+
+/** The pyn commands that merge the base into the head branch and conclude it, for the conflict help. */
+export function conflictCommands(pr: Pick<PullRequest, 'base' | 'head' | 'conflicts'>): string[] {
+  const paths = (pr.conflicts ?? []).map((c) => shellWord(c.path))
+  const locks = (pr.conflicts ?? [])
+    .filter((c) => c.mode === 'exclusive')
+    .map((c) => shellWord(c.path))
+  return [
+    `pyn switch ${shellWord(pr.head)}`,
+    'pyn fetch',
+    `pyn merge ${shellWord(`origin/${pr.base}`)}`,
+    '# Edit each conflicted file, or keep one side of it: pyn checkout --ours -- <path> or --theirs',
+    ...paths.map((p) => `pyn add ${p}`),
+    ...locks.map((p) => `pyn lock ${p}`),
+    'pyn commit',
+    'pyn push',
+  ]
 }
