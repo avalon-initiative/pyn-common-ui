@@ -81,8 +81,8 @@ watch(
       <span v-if="thread.outdated" :class="styles.label" data-outdated-label>Outdated</span>
       <span v-if="thread.resolved" :class="styles.resolvedBy">
         <PynIcon name="check" />Resolved<template v-if="thread.resolved_by">
-          by <strong>{{ thread.resolved_by.user }}</strong></template
-        >
+          by <strong><PynPerson :name="thread.resolved_by.user" /></strong
+        ></template>
       </span>
       <button
         v-if="thread.resolved"

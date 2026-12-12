@@ -4,6 +4,7 @@ import PynAvatar from './PynAvatar.vue'
 import PynFilterList from './PynFilterList.vue'
 import PynIcon from './PynIcon.vue'
 import PynSettingsSection from './PynSettingsSection.vue'
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynTeamDetail.module.scss'
 import { formatDate } from '../utils/datetime'
 import { repoPath } from '../state/repo.state'
@@ -139,11 +140,11 @@ function removeChosen() {
                 @change="chosen = toggleMember(chosen, u)"
               />
               <PynAvatar :username="u" size="sm" />
-              <strong>{{ u }}</strong>
+              <strong><PynPerson :name="u" /></strong>
             </label>
             <span v-else :class="styles.who">
               <PynAvatar :username="u" size="sm" />
-              <strong>{{ u }}</strong>
+              <strong><PynPerson :name="u" /></strong>
             </span>
             <button
               v-if="owner"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { watch } from 'vue'
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynTokens.module.scss'
 import { formatDate } from '../utils/datetime'
 import { describeAccess, describeExpiry, describeGrant } from '../state/token.state'
@@ -55,7 +56,7 @@ watch(
           <span v-if="t.revoked_at" :class="styles.meta"> · revoked</span>
           <div v-if="t.description" :class="styles.meta">{{ t.description }}</div>
           <div :class="styles.meta">
-            Owner {{ t.owner }} · {{ describeAccess(t.repository_access) }}
+            Owner <PynPerson :name="t.owner" /> · {{ describeAccess(t.repository_access) }}
             <template v-if="t.repository_access.repos?.length">
               ({{ t.repository_access.repos.join(', ') }})
             </template>

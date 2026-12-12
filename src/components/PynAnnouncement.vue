@@ -3,6 +3,7 @@ import PynIcon from './PynIcon.vue'
 import PynLoading from './PynLoading.vue'
 import PynMarkdown from './PynMarkdown.vue'
 import PynViewError from './PynViewError.vue'
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynAnnouncement.module.scss'
 import { expiryText } from '../state/announcement.state'
 import { isWebLink } from '../state/profile.state'
@@ -41,7 +42,8 @@ const emit = defineEmits<{ back: [event: MouseEvent] }>()
           <span v-if="announcement.expired" :class="styles.expired" data-expired>Expired</span>
         </h1>
         <p :class="styles.meta">
-          Posted by <strong :class="styles.author">{{ announcement.created_by }}</strong>
+          Posted by
+          <strong :class="styles.author"><PynPerson :name="announcement.created_by" /></strong>
           <time
             :datetime="announcement.created_at"
             :title="formatDateTime(announcement.created_at)"

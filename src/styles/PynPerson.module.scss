@@ -1,23 +1,12 @@
-.person {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--pyn-space-2);
-  min-width: 0;
-}
+@use 'mixins' as m;
 
-.text {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
+.link {
+  color: inherit;
+  text-decoration: none;
 
-.display {
-  font-weight: 600;
-}
+  &:hover {
+    text-decoration: underline;
+  }
 
-.display + .account {
-  color: var(--pyn-text-muted);
-}
-
-.written {
-  color: var(--pyn-text-muted);
+  @include m.focus-ring;
 }

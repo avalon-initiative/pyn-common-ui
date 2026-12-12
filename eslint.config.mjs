@@ -21,8 +21,11 @@ export default tseslint.config(
       // Styling lives in a co-located .module.scss, never a <style> block.
       'vue/no-restricted-block': ['error', { element: 'style' }],
       'vue/multi-word-component-names': 'off',
-      // PynPerson renders the visible name.
-      'vuejs-accessibility/anchor-has-content': ['error', { accessibleChildren: ['PynPerson'] }],
+      // PynPerson and PynPersonBody render the visible name.
+      'vuejs-accessibility/anchor-has-content': [
+        'error',
+        { accessibleChildren: ['PynPerson', 'PynPersonBody'] },
+      ],
       // A label that wraps its control is associated; the default demands an id as well.
       'vuejs-accessibility/label-has-for': ['error', { required: { some: ['nesting', 'id'] } }],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],

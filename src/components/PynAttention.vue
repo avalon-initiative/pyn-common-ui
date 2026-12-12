@@ -2,6 +2,7 @@
 import { computed, useId } from 'vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynLockIcon from './PynLockIcon.vue'
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynAttention.module.scss'
 import { byExpiry, formatLease, EXPIRING_SOON_MS } from '../utils/lease'
 import { repoPath, repoSlug } from '../state/repo.state'
@@ -52,7 +53,9 @@ const empty = computed(
         <li v-for="i in invitations" :key="i.org" :class="styles.item" data-invitation>
           <span :class="styles.what">
             <strong>{{ i.org }}</strong>
-            <span :class="styles.meta">Invited by {{ i.invited_by }} as {{ i.role }}</span>
+            <span :class="styles.meta"
+              >Invited by <PynPerson :name="i.invited_by" /> as {{ i.role }}</span
+            >
           </span>
           <a
             :href="invitationHref ? invitationHref(i) : '/_/invitations'"

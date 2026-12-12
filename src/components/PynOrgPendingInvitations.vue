@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynOrgPendingInvitations.module.scss'
 import { formatDate } from '../utils/datetime'
 import type { OrgInvitation } from '../types/org.types'
@@ -23,12 +24,12 @@ const emit = defineEmits<{ cancel: [user: string] }>()
       <tbody>
         <tr v-for="i in invitations" :key="i.user">
           <td>
-            <strong>{{ i.user }}</strong>
+            <strong><PynPerson :name="i.user" /></strong>
           </td>
           <td>
             <span :class="styles.pill" data-role>{{ i.role }}</span>
           </td>
-          <td>{{ i.invited_by }}</td>
+          <td><PynPerson :name="i.invited_by" /></td>
           <td>
             <time :datetime="i.expires_at">{{ formatDate(i.expires_at) }}</time>
           </td>

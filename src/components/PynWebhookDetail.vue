@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, useId, watch } from 'vue'
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynWebhookDetail.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { eventTypesLabel, isRotating } from '../state/webhook.state'
@@ -188,7 +189,9 @@ async function confirm() {
           <dt>Events</dt>
           <dd>{{ eventTypesLabel(webhook.event_types) }}</dd>
           <dt>Created</dt>
-          <dd>{{ webhook.created_by }} · {{ formatDateTime(webhook.created_at) }}</dd>
+          <dd>
+            <PynPerson :name="webhook.created_by" /> · {{ formatDateTime(webhook.created_at) }}
+          </dd>
           <dt>Updated</dt>
           <dd>{{ formatDateTime(webhook.updated_at) }}</dd>
         </dl>

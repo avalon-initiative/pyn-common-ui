@@ -9,6 +9,7 @@ import PynLoadMore from './PynLoadMore.vue'
 import PynLoading from './PynLoading.vue'
 import PynMenu from './PynMenu.vue'
 import PynSettingsLayout from './PynSettingsLayout.vue'
+import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynBranchesPage.module.scss'
 import { availableViews, branchGroups } from '../state/branches-page.state'
 import { branchCount } from '../state/branch-list.state'
@@ -190,7 +191,8 @@ function rename(name: string, newName: string) {
                       :class="styles.author"
                       :title="b.updatedBy.name || b.updatedBy.username"
                       data-author
-                      >{{ b.updatedBy.username }}</span
+                    >
+                      <PynPerson :name="b.updatedBy.username" /></span
                     >{{ ago(b.updatedAt) }}
                   </span>
                   <span v-else :class="styles.none">-</span>

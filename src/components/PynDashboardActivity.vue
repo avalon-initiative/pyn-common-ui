@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PynPerson from './PynPerson.vue'
 import { computed, ref } from 'vue'
 import PynLoadMore from './PynLoadMore.vue'
 import PynAvatar from './PynAvatar.vue'
@@ -64,7 +65,7 @@ const shown = computed(() => groupCheckins(matches.value).slice(0, props.max))
         <span :class="rows.body">
           <span>
             <template v-if="e.actor"
-              ><strong>{{ e.actor_current || e.actor }}</strong>
+              ><strong><PynPerson :name="e.actor_current || e.actor" /></strong>
             </template>
             {{ activityAction(e) }}
             <a v-if="e.path" :href="blobPath(e, e.path)" :class="rows.title">{{ e.path }}</a>
