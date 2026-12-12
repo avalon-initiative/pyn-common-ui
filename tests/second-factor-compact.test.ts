@@ -48,3 +48,38 @@ describe('PynNotices identity_linked', () => {
     expect(w.text()).toContain('https://id.example')
   })
 })
+
+describe('PynSecondFactor without a usable method', () => {
+  it.each([false, true])('shows no form for an empty methods list (compact %s)', (compact) => {
+    const w = mount(PynSecondFactor, {
+      props: { methods: [], compact, helpHint: 'Ask an administrator.', passkeys: true },
+    })
+    expect(w.find('[data-no-method]').text()).toContain('No second-step method can be used here')
+    expect(w.find('input').exists()).toBe(false)
+    expect(w.find('button[type=submit]').exists()).toBe(false)
+    expect(w.find('[data-recovery-hint]').exists()).toBe(false)
+    expect(w.find('[data-help-hint]').text()).toBe('Ask an administrator.')
+    expect(w.find('[data-cancel]').exists()).toBe(true)
+  })
+
+  it('behaves as before with methods unset', () => {
+    const w = mount(PynSecondFactor)
+    expect(w.find('[data-no-method]').exists()).toBe(false)
+    expect(w.find('input').exists()).toBe(true)
+  })
+})
+
+describe('PynSecondFactor methods arriving', () => {
+  it('starts on the first method once the list stops being empty', async () => {
+    const w = mount(PynSecondFactor, { props: { methods: [] } })
+    await w.setProps({ methods: ['totp', 'recovery'] })
+    expect(w.find('[data-no-method]').exists()).toBe(false)
+    expect(w.find('label').text()).toContain('Authentication code')
+  })
+
+  it('announces the empty list politely and has no form around it', () => {
+    const w = mount(PynSecondFactor, { props: { methods: [] } })
+    expect(w.find('[data-no-method]').attributes('role')).toBe('status')
+    expect(w.find('form').exists()).toBe(false)
+  })
+})

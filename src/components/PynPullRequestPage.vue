@@ -68,6 +68,14 @@ const props = withDefaults(
     canManage?: boolean
     merging?: boolean
     mergeError?: string
+    /** Merge box confirm step, branch cleanup and conflict help; see `PynMergeBox`. */
+    mergeMessage?: string
+    messageEditable?: boolean
+    canDeleteBranch?: boolean
+    branchDeleted?: boolean
+    branchBusy?: boolean
+    branchError?: string
+    policyHref?: string
     /** Line comment threads on Files changed; see `PynDiffFile`. */
     discussion?: DiffDiscussion
     /** How the conversation and the line threads list comments; the description stays on top. */
@@ -106,7 +114,9 @@ const reviewing = defineModel<boolean>('reviewing', { default: false })
 /** The review whose dismiss dialog is open. */
 const dismissing = defineModel<number | null>('dismissing', { default: null })
 const emit = defineEmits<{
-  merge: [method: PullMergeMethod]
+  merge: [method: PullMergeMethod, message?: string]
+  deleteBranch: []
+  restoreBranch: []
   ready: []
   forceUnlock: [{ path: string; reason: string }]
   forceUnlockAll: [{ paths: string[]; reason: string }]
@@ -240,7 +250,16 @@ onBeforeUnmount(() => {
             :error="mergeError"
             :unlock-busy="unlockBusy"
             :unlock-error="unlockError"
-            @merge="emit('merge', $event)"
+            :merge-message="mergeMessage"
+            :message-editable="messageEditable"
+            :can-delete-branch="canDeleteBranch"
+            :branch-deleted="branchDeleted"
+            :branch-busy="branchBusy"
+            :branch-error="branchError"
+            :policy-href="policyHref"
+            @merge="(m, message) => emit('merge', m, message)"
+            @delete-branch="emit('deleteBranch')"
+            @restore-branch="emit('restoreBranch')"
             @ready="emit('ready')"
             @force-unlock="emit('forceUnlock', $event)"
             @force-unlock-all="emit('forceUnlockAll', $event)"
