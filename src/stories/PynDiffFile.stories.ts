@@ -36,3 +36,5 @@ export const Composing: Story = {
 export const Replying: Story = {
   args: { file: lockfile, discussion: { ...discussion, replying: 1 } },
 }
+export const ViewedNotTracked: Story = { args: { viewed: undefined } }
+export const ViewedTrackedUnchecked: Story = { args: { viewed: false } }
