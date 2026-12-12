@@ -4,6 +4,7 @@ export const GRACE_DAYS_DEFAULT = 7
 const NOTICE_TITLES: Record<string, string> = {
   two_factor_reset: 'Two-factor authentication was reset',
   passkey_clone_suspected: 'A passkey may have been copied',
+  identity_linked: 'A sign-in provider was linked to your account',
 }
 
 /** A heading for a known notice kind; unknown kinds show their detail alone. */

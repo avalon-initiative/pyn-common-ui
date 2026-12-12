@@ -87,4 +87,10 @@ export const notices: Notice[] = [
     detail: 'The studio moved to a new address.',
     created_at: '2026-10-10T10:00:00Z',
   },
+  {
+    id: 'n3',
+    kind: 'identity_linked',
+    detail: 'An identity from https://id.example was linked to your account.',
+    created_at: '2026-10-11T10:00:00Z',
+  },
 ]
