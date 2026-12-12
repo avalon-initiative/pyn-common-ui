@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
+import PynDialog from '../components/PynDialog.vue'
 import PynSecondFactor from '../components/PynSecondFactor.vue'
 
 const meta: Meta<typeof PynSecondFactor> = {
@@ -24,4 +25,20 @@ export const CustomHints: Story = {
     helpHint: 'Lost every factor? An administrator of this server can help.',
   },
 }
+/** The dialog shape: the dialog supplies the title, and the card is flat. */
+export const InDialog: Story = {
+  args: { compact: true, passkeys: true },
+  render: (args) => ({
+    components: { PynDialog, PynSecondFactor },
+    setup: () => ({ args }),
+    template: `<PynDialog open title="Verify it is you"><PynSecondFactor v-bind="args" /></PynDialog>`,
+  }),
+}
+/** In a dialog that titles itself: no page mark or heading. */
+export const Compact: Story = { args: { compact: true, passkeys: true } }
+export const CompactCancelLabel: Story = {
+  args: { compact: true, passkeys: true, cancelLabel: 'Not now' },
+}
+export const CompactWrongCode: Story = { args: { compact: true, error: 'That code is not right.' } }
+export const CompactBusy: Story = { args: { compact: true, passkeys: true, busy: true } }
 export const Busy: Story = { args: { passkeys: true, busy: true } }
