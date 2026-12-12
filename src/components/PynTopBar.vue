@@ -45,6 +45,8 @@ const props = withDefaults(
     /** For an access session: leaves out what the server refuses (settings, administration, create, people, watching). */
     hideSettings?: boolean
     extraAccount?: MenuItem[]
+    /** Items of the Create menu and of the drawer's Create section, one list for both; an item with `href` links, any other emits `create` with its id. Defaults to New repository and New organization. */
+    createItems?: MenuItem[]
     /** Extra drawer destinations after Explore (and People, Organizations); signed out, also inline in the wide bar. */
     extraLinks?: TopBarLink[]
     /** The person's account and organizations, listed in the owner switcher. */
@@ -80,6 +82,7 @@ const emit = defineEmits<{
   theme: [ThemeChoice]
   signOut: []
   account: [id: string]
+  create: [id: string]
   shortcuts: []
   dismissNotification: [id: string]
   acceptNotification: [id: string]
@@ -107,10 +110,13 @@ const themeItems = computed<MenuItem[]>(() =>
     checked: props.theme === t.id,
   })),
 )
-const create = computed<MenuItem[]>(() => [
-  { id: 'new-repo', label: 'New repository', href: links.value.newRepo },
-  { id: 'new-org', label: 'New organization', href: links.value.newOrg },
-])
+const create = computed<MenuItem[]>(
+  () =>
+    props.createItems ?? [
+      { id: 'new-repo', label: 'New repository', href: links.value.newRepo },
+      { id: 'new-org', label: 'New organization', href: links.value.newOrg },
+    ],
+)
 const switcher = computed(() =>
   ownerItems(props.owners ?? [], owner.value, props.hideSettings ? undefined : links.value.newOrg),
 )
@@ -174,7 +180,13 @@ const drawerItems = computed<MenuItem[]>(() => {
     exploreItem.value,
     ...(props.hideSettings ? [] : directory.value),
     ...withoutNamed(props.extraLinks ?? [], [...directory.value, exploreItem.value]),
-    ...(props.hideSettings ? [] : [{ id: 'sep-new', label: '', separator: true }, ...create.value]),
+    ...(props.hideSettings || !create.value.length
+      ? []
+      : [
+          { id: 'sep-new', label: '', separator: true },
+          { id: 'create-heading', label: 'Create', heading: true },
+          ...create.value,
+        ]),
     ...(props.owners?.length
       ? [{ id: 'sep-owners', label: '', separator: true }, ...switcher.value]
       : []),
@@ -187,9 +199,14 @@ const drawer = ref(false)
 function drawerClick(e: MouseEvent) {
   if ((e.target as HTMLElement).closest('a')) drawer.value = false
 }
-function drawerPick(id: string) {
+const createSet = computed(() => new Set(create.value))
+// The app's reaction (often a dialog) must come after the drawer has closed and given focus back.
+async function drawerPick(id: string, isCreate: boolean) {
   drawer.value = false
-  pick(id)
+  await nextTick()
+  await nextTick()
+  if (isCreate) emit('create', id)
+  else pick(id)
 }
 
 function pick(id: string) {
@@ -339,11 +356,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
     </template>
     <template v-else>
       <PynMenu
-        v-if="!hideSettings"
+        v-if="!hideSettings && create.length"
         label="Create"
         :items="create"
         :class="styles.roomyOnly"
         data-create
+        @select="emit('create', $event)"
       >
         <PynIcon name="plus" /><PynIcon name="chevron" :class="styles.chevron" />
       </PynMenu>
@@ -390,15 +408,39 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
         <template v-for="item in drawerItems" :key="item.id">
           <hr v-if="item.separator" :class="styles.drawerRule" />
           <p v-else-if="item.heading" :class="styles.drawerHeading">{{ item.label }}</p>
+          <p v-else-if="item.note" :class="styles.drawerNote" data-note>{{ item.label }}</p>
           <a v-else-if="item.href" :href="item.href" :class="styles.drawerItem">
-            <span v-if="item.checked !== undefined" :class="styles.drawerCheck">{{
-              item.checked ? '✓' : ''
-            }}</span>{{ item.label }}
+            <span
+              v-if="item.avatar || item.icon || item.checked !== undefined"
+              :class="styles.drawerCheck"
+              ><PynAvatar
+                v-if="item.avatar"
+                :username="item.avatar.name"
+                :src="item.avatar.src"
+                size="xs"
+              /><PynIcon v-else-if="item.icon" :name="item.icon" /><template v-else>{{
+                item.checked ? '✓' : ''
+              }}</template></span
+            >{{ item.label }}
           </a>
-          <button v-else type="button" :class="styles.drawerItem" @click.stop="drawerPick(item.id)">
-            <span v-if="item.checked !== undefined" :class="styles.drawerCheck">{{
-              item.checked ? '✓' : ''
-            }}</span>{{ item.label }}
+          <button
+            v-else
+            type="button"
+            :class="styles.drawerItem"
+            @click.stop="drawerPick(item.id, createSet.has(item))"
+          >
+            <span
+              v-if="item.avatar || item.icon || item.checked !== undefined"
+              :class="styles.drawerCheck"
+              ><PynAvatar
+                v-if="item.avatar"
+                :username="item.avatar.name"
+                :src="item.avatar.src"
+                size="xs"
+              /><PynIcon v-else-if="item.icon" :name="item.icon" /><template v-else>{{
+                item.checked ? '✓' : ''
+              }}</template></span
+            >{{ item.label }}
           </button>
         </template>
       </nav>
