@@ -45,3 +45,8 @@ export function lockState(
   if (me && lock.owner === me) return 'mine'
   return left < EXPIRING_SOON_MS ? 'expiring' : 'locked'
 }
+
+/** "You", or "You (agent-1)" for a lock an agent of the viewer took. */
+export function youLabel(agent: string | null | undefined, you: string): string {
+  return agent ? `${you} (${agent})` : you
+}

@@ -53,7 +53,8 @@ function confirm(reason: string) {
                 :name="lock.owner"
                 :identity="lock.identity"
                 account
-              /><template v-if="lock.owner && lock.expires_at"> · </template
+              /><template v-if="lock.agent"> ({{ lock.agent }})</template
+              ><template v-if="lock.owner && lock.expires_at"> · </template
               >{{ formatLease(lock.expires_at, now ?? new Date()) }}</span
             >
           </span>

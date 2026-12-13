@@ -80,6 +80,7 @@ function releaseAll() {
             <span :class="styles.path"
               ><PynLockIcon :class="styles.lockIcon" />{{ lock.path }}</span
             >
+            <span v-if="lock.agent" :class="styles.meta">Agent {{ lock.agent }}</span>
             <span v-if="failureFor(lock)" :class="styles.failure" role="alert">{{
               failureFor(lock)
             }}</span>

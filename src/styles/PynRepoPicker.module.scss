@@ -1,0 +1,44 @@
+@use 'mixins' as m;
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+}
+
+.input {
+  @include m.input;
+}
+
+.hint {
+  @include m.help;
+}
+
+.matches,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.matches {
+  max-height: 10rem;
+  overflow-y: auto;
+}
+
+.match {
+  @include m.button;
+}
+
+.chip {
+  @include m.pill;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.note {
+  color: var(--pyn-text-muted);
+}

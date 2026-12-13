@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import PynLockIcon from './PynLockIcon.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynLockBadge.module.scss'
-import { formatLease, lockState } from '../utils/lease'
+import { formatLease, lockState, youLabel } from '../utils/lease'
 import type { LockInfo } from '../types/lock.types'
 
 const props = defineProps<{
@@ -19,7 +19,7 @@ const state = computed(() => lockState(props.lock, props.me, at.value))
 const held = computed(() => state.value === 'locked' || state.value === 'expiring')
 const label = computed(() => {
   if (state.value === 'available') return 'Available'
-  return state.value === 'mine' ? 'You' : props.lock!.owner || 'Locked'
+  return state.value === 'mine' ? youLabel(props.lock!.agent, 'You') : props.lock!.owner || 'Locked'
 })
 const lease = computed(() =>
   state.value === 'available' ? '' : formatLease(props.lock!.expires_at, at.value),

@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import PynLockIcon from './PynLockIcon.vue'
 import PynTooltip from './PynTooltip.vue'
 import styles from '../styles/PynLockHolder.module.scss'
-import { formatLease, lockState } from '../utils/lease'
+import { formatLease, lockState, youLabel } from '../utils/lease'
 import type { LockInfo } from '../types/lock.types'
 
 const props = defineProps<{
@@ -21,7 +21,7 @@ const badge = computed(() => {
   const lock = props.lock
   if (lock && state.value !== 'available') {
     const mine = state.value === 'mine'
-    const who = mine ? 'you' : lock.owner
+    const who = mine ? youLabel(lock.agent, 'you') : lock.owner
     const left = formatLease(lock.expires_at, at.value)
     const hint = (who ? `Locked by ${who}` : 'Locked') + (left ? `, ${left} left` : '')
     return { kind: mine ? 'mine' : 'locked', text: who || 'Locked', hint }

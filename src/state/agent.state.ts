@@ -1,0 +1,203 @@
+import { formatDate } from '../utils/datetime'
+import { pluralize } from '../utils/plural'
+import {
+  buildPermissions,
+  describeGrant,
+  expiryAfter,
+  expiryFromDate,
+  TOKEN_RESOURCES,
+} from './token.state'
+import type {
+  AgentAccess,
+  AgentCreated,
+  AgentInfo,
+  AgentRepo,
+  AgentRepositories,
+  AgentStatus,
+} from '../types/agent.types'
+import type { TokenLevel, TokenPermission } from '../types/token.types'
+
+export const AGENT_ACCESS: { value: AgentAccess; label: string; help: string }[] = [
+  {
+    value: 'read',
+    label: 'Read only',
+    help: 'Reads files and history. Cannot push or take a lock.',
+  },
+  {
+    value: 'write',
+    label: 'Read and write',
+    help: 'Reads, pushes and takes locks of its own.',
+  },
+  { value: 'custom', label: 'Custom', help: 'Choose the repository permissions one by one.' },
+  { value: 'full', label: 'Full access', help: 'Everything you can do in these repositories.' },
+]
+
+export const AGENT_ACCESS_LABELS: Record<AgentAccess, string> = {
+  read: 'Read only',
+  write: 'Read and write',
+  custom: 'Custom',
+  full: 'Full access',
+}
+
+/** Repository permissions on offer for a custom agent. */
+export const AGENT_RESOURCES = TOKEN_RESOURCES.filter((r) => r.scope === 'repository')
+
+/** An agent expiring within this many days is flagged. */
+export const AGENT_EXPIRING_DAYS = 7
+
+const RANK: Record<TokenLevel, number> = { read: 0, write: 1, admin: 2 }
+const YOU_WORDS: Record<TokenLevel, string> = {
+  read: 'read only',
+  write: 'read and write',
+  admin: 'admin',
+}
+
+/** The most an access choice asks for in a repository. */
+export function requestedLevel(access: AgentAccess, permissions: TokenPermission[]): TokenLevel {
+  if (access === 'full') return 'admin'
+  if (access === 'write') return 'write'
+  if (access === 'custom')
+    return permissions.reduce<TokenLevel>((m, p) => (RANK[p.level] > RANK[m] ? p.level : m), 'read')
+  return 'read'
+}
+
+/** "read only for you in acme/site" for each chosen repository where the person holds less than asked. */
+export function ceilingNotes(
+  repos: AgentRepo[],
+  chosen: string[],
+  level: TokenLevel,
+): Record<string, string> {
+  const notes: Record<string, string> = {}
+  for (const name of chosen) {
+    const you = repos.find((r) => r.name === name)?.you
+    if (you && RANK[you] < RANK[level]) notes[name] = `${YOU_WORDS[you]} for you in ${name}`
+  }
+  return notes
+}
+
+export function agentStatus(
+  a: Pick<AgentInfo, 'expires_at' | 'revoked_at'>,
+  now: Date,
+): AgentStatus {
+  if (a.revoked_at) return 'revoked'
+  if (!a.expires_at) return 'active'
+  const left = new Date(a.expires_at).getTime() - now.getTime()
+  if (left <= 0) return 'expired'
+  return left < AGENT_EXPIRING_DAYS * 86_400_000 ? 'expiring' : 'active'
+}
+
+export const AGENT_STATUS_LABELS: Record<AgentStatus, string> = {
+  active: 'Active',
+  expiring: 'Expiring soon',
+  expired: 'Expired',
+  revoked: 'Revoked',
+}
+
+export function describeAgentRepos(r: AgentRepositories): string {
+  if (r.mode === 'all') return 'All repositories, including future ones'
+  const n = r.repos?.length ?? 0
+  return n ? r.repos!.join(', ') : 'No repositories'
+}
+
+export function describeAgentAccess(a: Pick<AgentInfo, 'access' | 'permissions'>): string {
+  const label = AGENT_ACCESS_LABELS[a.access]
+  const grants = a.permissions?.filter((p) => p.resource !== 'metadata').map(describeGrant)
+  return a.access === 'custom' && grants?.length ? `${label}: ${grants.join(', ')}` : label
+}
+
+export function describeAgentLocks(n: number): string {
+  return n === 0 ? 'No locks' : pluralize(n, 'lock') + ' held'
+}
+
+export function describeAgentUse(a: Pick<AgentInfo, 'last_used_at'>): string {
+  return a.last_used_at ? formatDate(a.last_used_at) : 'Never used'
+}
+
+export function describeAgentExpiry(
+  a: Pick<AgentInfo, 'expires_at' | 'revoked_at'>,
+  now: Date,
+): string {
+  if (a.revoked_at) return `Revoked ${formatDate(a.revoked_at)}`
+  if (!a.expires_at) return 'Never expires'
+  return `${agentStatus(a, now) === 'expired' ? 'Expired' : 'Expires'} ${formatDate(a.expires_at)}`
+}
+
+function joinNames(names: string[]): string {
+  if (names.length < 3) return names.join(' and ')
+  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+}
+
+/** One sentence on what the agent will be able to do, shown before creating it. */
+export function agentSummary(f: {
+  name: string
+  access: AgentAccess
+  repositories: AgentRepositories
+  permissions: TokenPermission[]
+  expiresAt: string | null
+}): string {
+  const name = f.name.trim() || 'The agent'
+  const where =
+    f.repositories.mode === 'all'
+      ? 'all your repositories, including future ones'
+      : joinNames(f.repositories.repos ?? []) || 'the repositories you choose'
+  const grants = f.permissions.filter((p) => p.resource !== 'metadata').map(describeGrant)
+  const what =
+    f.access === 'read'
+      ? `can read ${where}`
+      : f.access === 'write'
+        ? `can read and write ${where}`
+        : f.access === 'full'
+          ? `can do anything you can do in ${where}`
+          : `can use ${grants.length ? grants.join(', ') : 'the permissions you choose'} in ${where}`
+  const until = f.expiresAt ? ` until ${formatDate(f.expiresAt)}` : ' with no expiry'
+  return `${name} ${what}${until}.`
+}
+
+/** Why the form cannot be submitted yet, by field; empty when it can. */
+export function agentFormProblems(f: {
+  name: string
+  mode: AgentRepositories['mode']
+  repos: string[]
+  access: AgentAccess
+  permissions: TokenPermission[]
+  expiry: string
+  customDate: string
+  now: Date
+}): { name?: string; repositories?: string; access?: string; expiry?: string } {
+  const out: { name?: string; repositories?: string; access?: string; expiry?: string } = {}
+  if (!f.name.trim()) out.name = 'Give the agent a name.'
+  if (f.mode === 'selected' && !f.repos.length) out.repositories = 'Choose at least one repository.'
+  if (f.access === 'custom' && !f.permissions.length) out.access = 'Choose at least one permission.'
+  if (f.expiry === 'custom') {
+    const at = expiryFromDate(f.customDate)
+    if (!at) out.expiry = 'Pick an expiration date.'
+    else if (new Date(at) <= f.now) out.expiry = 'The expiration date must be in the future.'
+  }
+  return out
+}
+
+/** Chosen custom levels as permissions, with metadata read added. */
+export const customPermissions = (levels: Record<string, TokenLevel | ''>) =>
+  buildPermissions(levels, 'account', 'selected')
+
+/** The expiry instant of a form choice, or null for no expiry. */
+export function agentExpiry(
+  expiry: string,
+  customDate: string,
+  days: number | undefined,
+  now: Date,
+): string | null {
+  if (expiry === 'never') return null
+  if (expiry === 'custom') return expiryFromDate(customDate)
+  return days ? expiryAfter(now, days) : null
+}
+
+/** Commands that set an agent up in its own clone, with the server and repository filled in. */
+export function agentSetupLines(c: AgentCreated): string[] {
+  return [
+    '# Run in a clone of its own: two agents in one folder can overwrite each other',
+    `export PYN_SERVER=${c.server}`,
+    `export PYN_TOKEN=${c.secret}`,
+    `pyn clone ${c.repo ?? '<owner>/<repository>'}`,
+  ]
+}
