@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, useId } from 'vue'
+import { computed, onMounted, reactive, ref, useId } from 'vue'
 import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynPermissionFields from './PynPermissionFields.vue'
 import PynRepoPicker from './PynRepoPicker.vue'
@@ -101,6 +101,11 @@ function send() {
   emit('submit', out)
 }
 
+const nameField = ref<HTMLInputElement | null>(null)
+const focus = () => nameField.value?.focus()
+defineExpose({ focus })
+onMounted(focus)
+
 function submit() {
   submitted.value = true
   if (Object.keys(problems.value).length) return
@@ -115,6 +120,7 @@ function submit() {
       <label :for="`${id}-name`">Agent name</label>
       <input
         :id="`${id}-name`"
+        ref="nameField"
         v-model="form.name"
         :class="styles.input"
         placeholder="agent-1"
@@ -136,6 +142,12 @@ function submit() {
         <input v-model="form.mode" type="radio" :name="`${id}-mode`" value="selected" />
         <span>Only the ones I choose<small>None are chosen at first.</small></span>
       </label>
+      <PynRepoPicker
+        v-if="form.mode === 'selected'"
+        v-model="selected"
+        :repos="repos.map((r) => r.name)"
+        :notes="notes"
+      />
       <label :class="styles.choice">
         <input v-model="form.mode" type="radio" :name="`${id}-mode`" value="all" />
         <span
@@ -144,12 +156,6 @@ function submit() {
           ></span
         >
       </label>
-      <PynRepoPicker
-        v-if="form.mode === 'selected'"
-        v-model="selected"
-        :repos="repos.map((r) => r.name)"
-        :notes="notes"
-      />
       <p v-if="fieldErrors.repositories" :class="styles.message" role="alert">
         {{ fieldErrors.repositories }}
       </p>

@@ -55,6 +55,11 @@ function setReply(v: string) {
   emit('replyDraft', v)
 }
 
+watch(
+  () => props.discussion?.replying,
+  () => (localReply.value = ''),
+)
+
 const elsewhere = computed(() => unlisted(props.files, props.discussion))
 
 const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 40rem)').matches

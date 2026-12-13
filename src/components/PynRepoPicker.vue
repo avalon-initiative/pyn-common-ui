@@ -24,6 +24,7 @@ const deselect = (repo: string) => (model.value = model.value.filter((r) => r !=
   <div :class="styles.picker">
     <input
       v-model="query"
+      @keydown.enter.prevent
       type="search"
       :class="styles.input"
       placeholder="Search repositories"

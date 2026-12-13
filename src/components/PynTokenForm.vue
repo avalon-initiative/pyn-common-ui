@@ -154,7 +154,12 @@ function submit() {
         <span>Only select repositories<small>The ones you pick below.</small></span>
       </label>
 
-      <PynRepoPicker v-if="form.mode === 'selected'" v-model="selected" :repos="repos" />
+      <PynRepoPicker
+        v-if="form.mode === 'selected'"
+        :key="form.owner"
+        v-model="selected"
+        :repos="repos"
+      />
     </fieldset>
 
     <fieldset :class="styles.group">

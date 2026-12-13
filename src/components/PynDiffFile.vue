@@ -113,6 +113,10 @@ const replyDraft = computed({
     emit('replyDraft', v)
   },
 })
+watch(
+  () => d.value?.replying,
+  () => (localReply.value = ''),
+)
 const root = ref<HTMLElement | null>(null)
 const composer = ref<{ focus: () => void } | null>(null)
 const setComposer = (el: unknown) => (composer.value = el as { focus: () => void } | null)

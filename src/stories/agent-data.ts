@@ -49,7 +49,7 @@ export const agentList: AgentInfo[] = [
       { resource: 'locks', level: 'admin' },
     ],
     repositories: { mode: 'selected', repos: ['acme/tools'] },
-    locks: [heldLock('tools/build.toml', 'tools', 'agent-3')],
+    locks: [],
     created_at: '2026-11-01T09:00:00Z',
     expires_at: '2026-12-10T09:00:00Z',
     last_used_at: '2026-12-09T11:30:00Z',

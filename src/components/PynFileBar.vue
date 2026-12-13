@@ -80,8 +80,10 @@ const canEdit = computed(() => props.editable && !!props.entry.last_change)
 const editBlocked = computed(() => {
   if (props.entry.mode !== 'exclusive') return ''
   const state = lockState(props.entry.lock, props.me, props.now ?? new Date())
-  if (state === 'mine') return ''
+  if (state === 'mine' && !props.entry.lock?.agent) return ''
   if (state !== 'available') {
+    if (state === 'mine')
+      return `Your agent ${props.entry.lock!.agent} holds the lock, so this file cannot be edited until it is released.`
     const holder = props.entry.lock?.owner ?? 'Someone else'
     return `${holder} holds the lock, so this file cannot be edited until it is released.`
   }

@@ -45,6 +45,8 @@ export const AGENT_RESOURCES = TOKEN_RESOURCES.filter((r) => r.scope === 'reposi
 /** An agent expiring within this many days is flagged. */
 export const AGENT_EXPIRING_DAYS = 7
 
+/** Resources only a repository administrator holds, whatever the level. */
+const ADMIN_ONLY = new Set(['policy', 'members', 'administration', 'audit'])
 const RANK: Record<TokenLevel, number> = { read: 0, write: 1, admin: 2 }
 const YOU_WORDS: Record<TokenLevel, string> = {
   read: 'read only',
@@ -57,7 +59,10 @@ export function requestedLevel(access: AgentAccess, permissions: TokenPermission
   if (access === 'full') return 'admin'
   if (access === 'write') return 'write'
   if (access === 'custom')
-    return permissions.reduce<TokenLevel>((m, p) => (RANK[p.level] > RANK[m] ? p.level : m), 'read')
+    return permissions.reduce<TokenLevel>((m, p) => {
+      const need = ADMIN_ONLY.has(p.resource) ? 'admin' : p.level
+      return RANK[need] > RANK[m] ? need : m
+    }, 'read')
   return 'read'
 }
 
@@ -196,8 +201,10 @@ export function agentExpiry(
 export function agentSetupLines(c: AgentCreated): string[] {
   return [
     '# Run in a clone of its own: two agents in one folder can overwrite each other',
+    '# Paste the token where <token> stands, or put it in the secret settings of the agent',
+    '# instead of typing it here, so it stays out of your shell history',
     `export PYN_SERVER=${c.server}`,
-    `export PYN_TOKEN=${c.secret}`,
+    'export PYN_TOKEN=<token>',
     `pyn clone ${c.repo ?? '<owner>/<repository>'}`,
   ]
 }

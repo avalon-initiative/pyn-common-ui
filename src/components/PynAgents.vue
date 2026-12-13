@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import PynAgentForm from './PynAgentForm.vue'
 import PynAgentItem from './PynAgentItem.vue'
 import PynCommandBlock from './PynCommandBlock.vue'
@@ -42,12 +42,23 @@ const emit = defineEmits<{
 const adding = defineModel<boolean>('adding', { default: false })
 const revoking = ref<AgentInfo>()
 
+const addButton = ref<HTMLButtonElement | null>(null)
+const token = ref<HTMLElement | null>(null)
+
 watch(
   () => props.created,
-  (created) => {
-    if (created) adding.value = false
+  async (created) => {
+    if (!created) return
+    adding.value = false
+    await nextTick()
+    token.value?.focus()
   },
 )
+watch(adding, async (open, was) => {
+  if (open || !was || props.created) return
+  await nextTick()
+  if (!document.activeElement || document.activeElement === document.body) addButton.value?.focus()
+})
 
 function revoke() {
   if (revoking.value) emit('revoke', revoking.value.id)
@@ -64,11 +75,13 @@ function revoke() {
     </p>
 
     <template v-if="created">
-      <PynSecretReveal
-        :secret="created.secret"
-        message="Copy this agent's token now. It is shown once."
-        @dismiss="emit('dismiss')"
-      />
+      <div ref="token" tabindex="-1" :class="styles.token">
+        <PynSecretReveal
+          :secret="created.secret"
+          message="Copy this agent's token now. It is shown once."
+          @dismiss="emit('dismiss')"
+        />
+      </div>
       <section :class="styles.setup" aria-labelledby="pyn-agent-setup">
         <h3 id="pyn-agent-setup" :class="styles.subheading">Set the agent up</h3>
         <PynCommandBlock :lines="agentSetupLines(created)" label="agent setup commands" />
@@ -87,12 +100,14 @@ function revoke() {
         @release-all="emit('releaseAll', a.id)"
       />
     </ul>
-    <div v-else-if="!adding" :class="styles.empty">
+    <div v-else-if="!adding && !created" :class="styles.empty">
       <p>
         No coding agents yet. Add one when you run a coding agent, so its locks stay apart from
         yours and from other agents'.
       </p>
-      <button type="button" :class="styles.primary" @click="adding = true">Add agent</button>
+      <button ref="addButton" type="button" :class="styles.primary" @click="adding = true">
+        Add agent
+      </button>
     </div>
 
     <p v-if="error && !adding" :class="styles.error" role="alert">{{ error }}</p>
@@ -105,7 +120,13 @@ function revoke() {
       @submit="emit('create', $event)"
       @cancel="adding = false"
     />
-    <button v-else-if="agents.length" type="button" :class="styles.primary" @click="adding = true">
+    <button
+      v-else-if="agents.length && !created"
+      ref="addButton"
+      type="button"
+      :class="styles.primary"
+      @click="adding = true"
+    >
       Add agent
     </button>
 

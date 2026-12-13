@@ -49,3 +49,13 @@
 .error {
   @include m.error;
 }
+
+.token {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+
+  &:focus {
+    outline: none;
+  }
+}

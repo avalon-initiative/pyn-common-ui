@@ -80,6 +80,8 @@ const props = defineProps<{
   restoring?: boolean
   /** Why the last restore failed. */
   restoreError?: string
+  /** The revision `restoreError` belongs to; defaults to the one last restored. */
+  restoreErrorFor?: number
   now?: Date
 }>()
 const emit = defineEmits<{
@@ -129,6 +131,11 @@ async function copy(commit: string) {
   copyTimer = setTimeout(() => (copied.value = null), 2000)
 }
 
+const tried = ref<number>()
+const triedRestore = (rev: Revision) => {
+  tried.value = rev.id
+  emit('restore', rev)
+}
 const restoreProps = (rev: Revision) => ({
   path: rev.path,
   mode: rev.mode,
@@ -137,7 +144,7 @@ const restoreProps = (rev: Revision) => ({
   now: props.now,
   version: rev.commit ? shortHash(rev.commit) : `r${rev.id}`,
   busy: props.restoring,
-  error: props.restoreError,
+  error: rev.id === (props.restoreErrorFor ?? tried.value) ? props.restoreError : undefined,
 })
 
 const pick = (e: Event) => (e.target as HTMLSelectElement).value
@@ -273,7 +280,7 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
                     v-if="restorable?.(rev)"
                     :class="styles.restore"
                     v-bind="restoreProps(rev)"
-                    @restore="emit('restore', rev)"
+                    @restore="triedRestore(rev)"
                   />
                 </li>
               </ul>
@@ -310,7 +317,7 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
                 v-if="path && restorable?.(head(c))"
                 :class="styles.restore"
                 v-bind="restoreProps(head(c))"
-                @restore="emit('restore', head(c))"
+                @restore="triedRestore(head(c))"
               />
               <a
                 v-if="browseHref"

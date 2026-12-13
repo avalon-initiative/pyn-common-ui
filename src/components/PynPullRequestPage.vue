@@ -153,6 +153,18 @@ const emit = defineEmits<{
   draft: [body: string]
 }>()
 
+// The forms may be unmounted when they close, so the text is cleared here.
+watch(
+  () => props.discussion?.replying,
+  () => (replyDraft.value = ''),
+)
+watch(reviewing, (open) => {
+  if (open) return
+  reviewBody.value = ''
+  reviewVerdict.value = 'comment'
+})
+watch(dismissing, () => (dismissMessage.value = ''))
+
 const reviewable = computed(() => props.canReview && props.pull.state === 'open')
 
 const tabs = computed(() => pullTabs(props.pull, props.basePath, props.tab))
@@ -169,7 +181,11 @@ const timeline = computed<PullEvent[]>(() => [
 
 const threads = computed(() =>
   props.discussion
-    ? { ...props.discussion, order: props.order, replyDraft: replyDraft.value }
+    ? {
+        ...props.discussion,
+        order: props.order ?? props.discussion.order,
+        replyDraft: replyDraft.value || props.discussion.replyDraft,
+      }
     : undefined,
 )
 
@@ -304,7 +320,7 @@ onBeforeUnmount(() => {
             :owner="owner"
             :name="name"
             :now="now"
-            :order="order"
+            :order="order ?? discussion?.order"
             pin-first
             :has-more="hasMoreEvents"
             :more-at="eventsMoreAt === undefined ? undefined : eventsMoreAt + 1"

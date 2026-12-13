@@ -29,8 +29,14 @@ const state = computed(() =>
     ? lockState(props.lock, props.me, props.now ?? new Date())
     : 'available',
 )
-const holder = computed(() => props.lock?.owner || 'someone else')
-const blocked = computed(() => state.value === 'locked' || state.value === 'expiring')
+const holder = computed(() =>
+  byAgent.value ? `Your agent ${props.lock!.agent}` : props.lock?.owner || 'someone else',
+)
+// A lock of the viewer's own agent is not the viewer's: it must be released first.
+const byAgent = computed(() => state.value === 'mine' && !!props.lock?.agent)
+const blocked = computed(
+  () => state.value === 'locked' || state.value === 'expiring' || byAgent.value,
+)
 const target = computed(() => (props.version ? `${props.path} at ${props.version}` : props.path))
 
 watch(

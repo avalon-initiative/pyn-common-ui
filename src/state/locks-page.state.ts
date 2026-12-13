@@ -47,4 +47,5 @@ export const lockRowFromMine = (l: MyLock, holder: string): LockListItem => ({
   repoHref: `/${l.owner}/${l.name}`,
   acquired_at: l.acquired_at,
   expires_at: l.expires_at,
+  agent: l.agent,
 })
