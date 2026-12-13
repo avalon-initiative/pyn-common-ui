@@ -291,3 +291,9 @@
 .error {
   @include m.error;
 }
+
+.restore {
+  @include m.button;
+  min-height: var(--pyn-control-sm);
+  font-size: var(--pyn-text-xs);
+}

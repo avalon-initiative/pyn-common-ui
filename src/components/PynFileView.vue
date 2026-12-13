@@ -74,6 +74,14 @@ const props = withDefaults(
     creatable?: boolean
     /** Adds a New branch button beside the picker; it emits `newBranch`. */
     newBranchButton?: boolean
+    /** Shows Restore this version; the app sets it for an older version the viewer may restore. */
+    restorable?: boolean
+    /** Names the version in view, such as a short commit hash. */
+    version?: string
+    /** A restore is running. */
+    restoring?: boolean
+    /** Why the last restore failed. */
+    restoreError?: string
     /** The panel's collapsed state; omitted lets it keep its own. */
     collapsed?: boolean
   }>(),
@@ -86,6 +94,7 @@ const emit = defineEmits<{
   release: []
   renew: []
   edit: []
+  restore: []
   toggleFolder: [path: string]
   selectBranch: [name: string, kind: RefKind]
   createBranch: [name: string]
@@ -178,6 +187,10 @@ onBeforeUnmount(() => clearTimeout(timer))
               (body?.kind === 'code' || body?.kind === 'markdown' || body?.kind === 'empty')
             "
             :lock-limit="lockLimit"
+            :restorable="restorable"
+            :version="version"
+            :restoring="restoring"
+            :restore-error="restoreError"
             :stats="
               body?.kind === 'code' || body?.kind === 'markdown' ? textStats(body.text) : undefined
             "
@@ -188,6 +201,7 @@ onBeforeUnmount(() => clearTimeout(timer))
             @release="$emit('release')"
             @renew="$emit('renew')"
             @edit="$emit('edit')"
+            @restore="$emit('restore')"
           >
             <template v-if="$slots.note" #note><slot name="note" /></template>
           </PynFileBar>

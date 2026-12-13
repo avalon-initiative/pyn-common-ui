@@ -151,6 +151,49 @@ export const OneFile: Story = {
     path: 'Content/Maps/Main.umap',
   },
 }
+const mainHistory = revisions.filter((r) => r.path === 'Content/Maps/Main.umap')
+const openRestore = ({ canvasElement }: { canvasElement: HTMLElement }) =>
+  (canvasElement.querySelector('[data-restore]') as HTMLElement | null)?.click()
+const restoreArgs = {
+  revisions: mainHistory,
+  path: 'Content/Maps/Main.umap',
+  me: 'alice',
+  restorable: (r: Revision) => r.id !== mainHistory[0]!.id,
+}
+/** The newest version has no Restore; older ones do. */
+export const Restorable: Story = { args: restoreArgs }
+export const RestorableInRepositoryView: Story = {
+  args: { ...restoreArgs, revisions, path: undefined },
+}
+/** The path is exclusive and free: the dialog says its lock is taken first. */
+export const RestoreAsksFirst: Story = { args: restoreArgs, play: openRestore }
+export const RestoreWhileLockedByOther: Story = {
+  args: {
+    ...restoreArgs,
+    restoreLock: () => ({
+      path: 'Content/Maps/Main.umap',
+      owner: 'bob',
+      expires_at: '2026-10-10T12:00:00Z',
+    }),
+  },
+  play: openRestore,
+}
+export const RestoreWhileLockedByYou: Story = {
+  args: {
+    ...restoreArgs,
+    restoreLock: () => ({
+      path: 'Content/Maps/Main.umap',
+      owner: 'alice',
+      expires_at: '2026-10-10T12:00:00Z',
+    }),
+  },
+  play: openRestore,
+}
+export const Restoring: Story = { args: { ...restoreArgs, restoring: true }, play: openRestore }
+export const RestoreFailed: Story = {
+  args: { ...restoreArgs, restoreError: 'Could not restore: the lock was taken a moment ago.' },
+  play: openRestore,
+}
 export const Loading: Story = { args: { revisions: [], loading: true } }
 export const Empty: Story = { args: { revisions: [] } }
 export const NoMatch: Story = { args: { revisions: [], filter: '*.xyz' } }
