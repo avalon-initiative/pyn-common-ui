@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import {
   PynAgents,
   PynFileBar,
+  PynFileView,
   PynLocksPage,
   PynMergeBox,
   PynMyLocks,
@@ -43,6 +44,26 @@ const bar = (props = {}) =>
   )
 
 describe('Take over', () => {
+  it('reaches the file view', () => {
+    const w = track(
+      mount(PynFileView, {
+        props: {
+          owner: 'acme',
+          name: 'q',
+          path: agentEntry.path,
+          body: { kind: 'binary' },
+          me: 'jamie',
+          now,
+          entry: agentEntry,
+          takeable: true,
+        },
+      }),
+    )
+    w.findComponent(PynFileBar).vm.$emit('takeOver')
+    expect(w.find('[data-take-over]').exists()).toBe(true)
+    expect(w.emitted('takeOver')).toHaveLength(1)
+  })
+
   it('is off without takeable and without an agent lock', () => {
     expect(bar().find('[data-take-over]').exists()).toBe(false)
     const plain = { ...lockedEntry, lock: { ...lockedEntry.lock!, owner: 'jamie' } }
