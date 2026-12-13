@@ -46,7 +46,19 @@ const emit = defineEmits<{
   resolve: [thread: number]
   unresolve: [thread: number]
   draft: [body: string]
+  replyDraft: [body: string]
 }>()
+
+const localReply = ref('')
+function setReply(v: string) {
+  localReply.value = v
+  emit('replyDraft', v)
+}
+
+watch(
+  () => props.discussion?.replying,
+  () => (localReply.value = ''),
+)
 
 const elsewhere = computed(() => unlisted(props.files, props.discussion))
 
@@ -215,6 +227,7 @@ function toggleFolder(path: string) {
           @resolve="emit('resolve', $event)"
           @unresolve="emit('unresolve', $event)"
           @draft="emit('draft', $event)"
+          @reply-draft="emit('replyDraft', $event)"
         />
       </div>
       <section
@@ -239,6 +252,7 @@ function toggleFolder(path: string) {
           :can-reply="discussion.canReply"
           :can-resolve="mayResolve(t, discussion.me, discussion.canResolve, discussion.frozen)"
           :replying="discussion.replying === t.id"
+          :draft="discussion.replying === t.id ? (discussion.replyDraft ?? localReply) : ''"
           :busy="discussion.busy"
           :error="
             discussion.replying === t.id || discussion.acting === t.id
@@ -246,6 +260,7 @@ function toggleFolder(path: string) {
               : undefined
           "
           @update:replying="emit('replyTo', $event ? t.id : null)"
+          @update:draft="setReply($event)"
           @reply="emit('reply', { thread: t.id, body: $event })"
           @resolve="emit('resolve', t.id)"
           @unresolve="emit('unresolve', t.id)"

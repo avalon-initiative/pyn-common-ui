@@ -4,6 +4,7 @@ import PynLoadMore from './PynLoadMore.vue'
 import PynBranchPicker from './PynBranchPicker.vue'
 import PynIcon from './PynIcon.vue'
 import PynPerson from './PynPerson.vue'
+import PynRestoreAction from './PynRestoreAction.vue'
 import PynSignatureBadge from './PynSignatureBadge.vue'
 import styles from '../styles/PynHistory.module.scss'
 import { formatAgo } from '../utils/ago'
@@ -22,6 +23,7 @@ import {
 import type { CommitGroup, HistoryRange } from '../state/history.state'
 import type { BranchOption } from '../types/branch.types'
 import type { RefKind, TagOption } from '../types/tag.types'
+import type { LockInfo } from '../types/lock.types'
 import type { Revision } from '../types/repo.types'
 
 const uid = useId()
@@ -68,6 +70,18 @@ const props = defineProps<{
   browseHref?: (rev: Revision) => string
   /** Where a commit's short hash links; omitted shows it as plain text. */
   commitHref?: (commit: string) => string
+  /** Offers Restore this version on a revision when it returns true; omitted offers none. */
+  restorable?: (rev: Revision) => boolean
+  /** The lock on a revision's path, so an exclusive path says who holds it. */
+  restoreLock?: (rev: Revision) => LockInfo | null | undefined
+  /** The signed-in user, so their own lock reads as held by them. */
+  me?: string
+  /** A restore is running. */
+  restoring?: boolean
+  /** Why the last restore failed. */
+  restoreError?: string
+  /** The revision `restoreError` belongs to; defaults to the one last restored. */
+  restoreErrorFor?: number
   now?: Date
 }>()
 const emit = defineEmits<{
@@ -80,6 +94,7 @@ const emit = defineEmits<{
   selectRange: [range: HistoryRange]
   copy: [commit: string]
   commit: [commit: string]
+  restore: [rev: Revision]
 }>()
 
 const typed = ref(props.filter ?? '')
@@ -115,6 +130,22 @@ async function copy(commit: string) {
   clearTimeout(copyTimer)
   copyTimer = setTimeout(() => (copied.value = null), 2000)
 }
+
+const tried = ref<number>()
+const triedRestore = (rev: Revision) => {
+  tried.value = rev.id
+  emit('restore', rev)
+}
+const restoreProps = (rev: Revision) => ({
+  path: rev.path,
+  mode: rev.mode,
+  lock: props.restoreLock?.(rev),
+  me: props.me,
+  now: props.now,
+  version: rev.commit ? shortHash(rev.commit) : `r${rev.id}`,
+  busy: props.restoring,
+  error: rev.id === (props.restoreErrorFor ?? tried.value) ? props.restoreError : undefined,
+})
 
 const pick = (e: Event) => (e.target as HTMLSelectElement).value
 </script>
@@ -245,6 +276,12 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
                   <span v-if="rev.restored_from != null" :class="styles.pill"
                     >restored from r{{ rev.restored_from }}</span
                   >
+                  <PynRestoreAction
+                    v-if="restorable?.(rev)"
+                    :class="styles.restore"
+                    v-bind="restoreProps(rev)"
+                    @restore="triedRestore(rev)"
+                  />
                 </li>
               </ul>
             </div>
@@ -276,6 +313,12 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
                 :title="`Revision ${head(c).id}`"
                 >r{{ head(c).id }}</code
               >
+              <PynRestoreAction
+                v-if="path && restorable?.(head(c))"
+                :class="styles.restore"
+                v-bind="restoreProps(head(c))"
+                @restore="triedRestore(head(c))"
+              />
               <a
                 v-if="browseHref"
                 :href="browseHref(head(c))"

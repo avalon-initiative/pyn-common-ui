@@ -58,6 +58,8 @@
   --pyn-available-bg: var(--pyn-success-bg);
   --pyn-locked: var(--pyn-attention);
   --pyn-locked-bg: var(--pyn-attention-bg);
+  --pyn-lock-other: var(--pyn-done);
+  --pyn-lock-other-bg: light-dark(#fbefff, #ab7df826);
   --pyn-mine: var(--pyn-accent);
   --pyn-mine-bg: var(--pyn-accent-bg);
 }

@@ -47,6 +47,38 @@ export const EditBlocked: Story = {
     editable: true,
   },
 }
+const openRestore = ({ canvasElement }: { canvasElement: HTMLElement }) =>
+  (canvasElement.querySelector('[data-restore]') as HTMLElement | null)?.click()
+/** An older version in view: the app sets `restorable`. */
+export const OlderVersion: Story = { args: { restorable: true, version: '2d1461c' } }
+export const RestoreExclusive: Story = {
+  args: {
+    path: lockedEntry.path,
+    entry: { ...lockedEntry, lock: null },
+    body: { kind: 'binary' },
+    restorable: true,
+    version: '2d1461c',
+  },
+  play: openRestore,
+}
+export const RestoreLockedByOther: Story = {
+  args: {
+    path: lockedEntry.path,
+    entry: lockedEntry,
+    body: { kind: 'binary' },
+    restorable: true,
+    version: '2d1461c',
+  },
+  play: openRestore,
+}
+export const Restoring: Story = {
+  args: { restorable: true, restoring: true },
+  play: openRestore,
+}
+export const RestoreFailed: Story = {
+  args: { restorable: true, restoreError: 'Could not restore. Try again.' },
+  play: openRestore,
+}
 export const LinkedLines: Story = { args: { lines: { start: 2, end: 4 } } }
 export const Markdown: Story = {
   args: { path: 'Source/Notes.md', body: { kind: 'markdown', text: readmeText } },

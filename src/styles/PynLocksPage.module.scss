@@ -20,7 +20,7 @@ $stack: 48rem;
 }
 
 .row[data-state='locked'] > td:first-child {
-  box-shadow: inset 3px 0 0 var(--pyn-locked);
+  box-shadow: inset 3px 0 0 var(--pyn-lock-other);
 }
 
 .row[data-state='expiring'] > td:first-child {
@@ -43,7 +43,7 @@ $stack: 48rem;
 .lockIcon {
   flex: none;
   margin-top: var(--pyn-space-half);
-  color: var(--pyn-locked);
+  color: var(--pyn-lock-other);
 }
 
 // Stacked, the state bar runs down the whole row.
@@ -61,7 +61,7 @@ $stack: 48rem;
   }
 
   .row[data-state='locked'] {
-    box-shadow: inset 3px 0 0 var(--pyn-locked);
+    box-shadow: inset 3px 0 0 var(--pyn-lock-other);
   }
 
   .row[data-state='expiring'] {
@@ -75,6 +75,10 @@ $stack: 48rem;
 
 .row[data-state='mine'] .lockIcon {
   color: var(--pyn-mine);
+}
+
+.row[data-state='expiring'] .lockIcon {
+  color: var(--pyn-attention);
 }
 
 .row[data-state='stale'] .lockIcon {
@@ -123,7 +127,7 @@ $stack: 48rem;
 }
 
 .state.locked {
-  @include m.status-label(var(--pyn-locked), var(--pyn-locked-bg));
+  @include m.status-label(var(--pyn-lock-other), var(--pyn-lock-other-bg));
 }
 
 .state.expiring {

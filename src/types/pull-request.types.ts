@@ -218,6 +218,8 @@ export interface DiffDiscussion {
   replying?: number | null
   /** The open comment form's text, kept by the app so a reload does not lose it; see the `draft` event. */
   draft?: string
+  /** The open reply form's text, kept like `draft`; see the `replyDraft` event. */
+  replyDraft?: string
   /** The thread being resolved or reopened; `error` shows on it. */
   acting?: number | null
   /** The owner is frozen: nothing may be resolved, whoever started the thread. */

@@ -158,3 +158,15 @@ export const FilesNewestFirst: Story = {
 export const HiddenEvents: Story = {
   args: { ...Reviews.args, hasMoreEvents: true, eventsMoreAt: 1, hiddenEvents: 120 },
 }
+/** Text typed and not sent, held by the app so it survives a change of tab. */
+export const UnsentReviewSummary: Story = {
+  args: {
+    pull: reviewedPull,
+    canReview: true,
+    reviewing: true,
+    reviewBody: 'A summary I have not sent yet.',
+  },
+}
+export const UnsentTitleEdit: Story = {
+  args: { editingTitle: true, titleDraft: 'A title I have not saved yet' },
+}

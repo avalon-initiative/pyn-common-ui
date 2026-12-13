@@ -4,6 +4,7 @@ import PynIcon from './PynIcon.vue'
 import PynLatestChange from './PynLatestChange.vue'
 import PynLockBadge from './PynLockBadge.vue'
 import PynModeChip from './PynModeChip.vue'
+import PynRestoreAction from './PynRestoreAction.vue'
 import styles from '../styles/PynFileBar.module.scss'
 import { baseName, contentUrl, historyLink } from '../state/blob.state'
 import { lockUsageText } from '../state/lock-limit.state'
@@ -40,9 +41,24 @@ const props = defineProps<{
   text?: string
   /** The viewer's locks in this repository; at the limit, Lock is disabled with the reason. */
   lockLimit?: LockUsage
+  /** Shows Restore this version; the app sets it for an older version the viewer may restore. */
+  restorable?: boolean
+  /** Names the version in view, such as a short commit hash. */
+  version?: string
+  /** A restore is running. */
+  restoring?: boolean
+  /** Why the last restore failed. */
+  restoreError?: string
 }>()
 
-const emit = defineEmits<{ lock: []; release: []; renew: []; edit: []; copy: [text: string] }>()
+const emit = defineEmits<{
+  lock: []
+  release: []
+  renew: []
+  edit: []
+  restore: []
+  copy: [text: string]
+}>()
 
 const limitId = useId()
 const atLimit = computed(
@@ -64,8 +80,10 @@ const canEdit = computed(() => props.editable && !!props.entry.last_change)
 const editBlocked = computed(() => {
   if (props.entry.mode !== 'exclusive') return ''
   const state = lockState(props.entry.lock, props.me, props.now ?? new Date())
-  if (state === 'mine') return ''
+  if (state === 'mine' && !props.entry.lock?.agent) return ''
   if (state !== 'available') {
+    if (state === 'mine')
+      return `Your agent ${props.entry.lock!.agent} holds the lock, so this file cannot be edited until it is released.`
     const holder = props.entry.lock?.owner ?? 'Someone else'
     return `${holder} holds the lock, so this file cannot be edited until it is released.`
   }
@@ -147,6 +165,19 @@ onBeforeUnmount(() => clearTimeout(timer))
         >
           <PynIcon name="edit" />
         </button>
+        <PynRestoreAction
+          v-if="restorable"
+          :class="styles.action"
+          :path="entry.path"
+          :mode="entry.mode"
+          :lock="entry.lock"
+          :me="me"
+          :now="now"
+          :version="version"
+          :busy="restoring"
+          :error="restoreError"
+          @restore="emit('restore')"
+        />
         <button
           v-if="canLock"
           type="button"

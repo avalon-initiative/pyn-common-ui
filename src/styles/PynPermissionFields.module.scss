@@ -1,0 +1,21 @@
+@use 'mixins' as m;
+
+.input {
+  @include m.input;
+}
+
+.permission {
+  display: grid;
+  grid-template-columns: 1fr minmax(10rem, auto);
+  gap: var(--pyn-space-3);
+  align-items: center;
+
+  small {
+    display: block;
+    color: var(--pyn-text-muted);
+  }
+
+  @include m.narrow {
+    grid-template-columns: 1fr;
+  }
+}

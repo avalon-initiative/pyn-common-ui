@@ -9,6 +9,8 @@ export interface LockInfo {
   /** Left out, like `owner`, when the viewer may not see the lease. */
   acquired_at?: string | null
   expires_at?: string | null
+  /** The holder's own coding agent that took the lock; sent only to the account it belongs to. */
+  agent?: string | null
 }
 
 export type LockState = 'available' | 'locked' | 'mine' | 'expiring'
@@ -33,6 +35,8 @@ export interface MyLock {
   path: string
   acquired_at: string
   expires_at: string
+  /** The coding agent that took it, when one did. */
+  agent?: string | null
 }
 
 /** A lock that could not be released, with the reason shown beside it. */

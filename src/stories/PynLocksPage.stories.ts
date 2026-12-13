@@ -112,3 +112,9 @@ export const LimitsPerRepository: Story = {
     renewable: true,
   },
 }
+
+export const YourAgentHoldsOne: Story = {
+  args: {
+    locks: locksPageLocks.map((l) => (l.owner === 'alice' ? { ...l, agent: 'agent-1' } : l)),
+  },
+}

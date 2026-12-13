@@ -26,3 +26,4 @@ export const Replying: Story = { args: { replying: true } }
 export const ReadOnly: Story = { args: { canReply: false, canResolve: false } }
 export const NewestFirst: Story = { args: { order: 'newest_first' } }
 export const ResolveFailed: Story = { args: { error: 'Could not resolve the conversation.' } }
+export const UnsentReply: Story = { args: { replying: true, draft: 'I will check the allocator' } }

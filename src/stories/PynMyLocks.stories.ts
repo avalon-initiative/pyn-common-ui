@@ -60,3 +60,7 @@ export const WithLimitsAndRenew: Story = {
     limits: { 'alice/castle-quest': 2, 'studio/core-engine': 5 },
   },
 }
+
+export const TakenByAgents: Story = {
+  args: { locks: locks.map((l, i) => (i < 2 ? { ...l, agent: `agent-${i + 1}` } : l)), now },
+}

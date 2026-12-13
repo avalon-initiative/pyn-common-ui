@@ -38,3 +38,7 @@ export const StickyBarDraft: Story = {
       '<PynPullRequestBar :number="42" title="Add level two and rebalance the tutorial" state="open" draft />',
   }),
 }
+
+export const UnsentTitleEdit: Story = {
+  args: { editable: true, editing: true, draft: 'Add level two and rebalance the first' },
+}

@@ -17,3 +17,10 @@ export const HiddenHolders: Story = {
   args: { locks: demoLocks.map(({ path }) => ({ path })) },
 }
 export const Empty: Story = { args: { locks: [] } }
+
+export const MineWithAgent: Story = {
+  args: {
+    me: 'alice',
+    locks: demoLocks.map((l) => (l.owner === 'alice' ? { ...l, agent: 'agent-1' } : l)),
+  },
+}

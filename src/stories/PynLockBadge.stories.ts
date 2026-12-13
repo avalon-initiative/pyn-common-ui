@@ -21,6 +21,9 @@ type Story = StoryObj<typeof PynLockBadge>
 export const Available: Story = {}
 export const LockedByOther: Story = { args: { lock: lock('bob', 222) } }
 export const LockedByYou: Story = { args: { lock: lock('alice', 222) } }
+export const LockedByYourAgent: Story = {
+  args: { lock: { ...lock('alice', 222), agent: 'agent-1' } },
+}
 export const ExpiringSoon: Story = { args: { lock: lock('bob', 12) } }
 export const ExpiredReadsAsAvailable: Story = { args: { lock: lock('bob', -5) } }
 export const LockedWithIdentity: Story = {

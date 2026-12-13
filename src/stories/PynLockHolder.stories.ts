@@ -12,6 +12,9 @@ type Story = StoryObj<typeof PynLockHolder>
 
 export const LockedByOther: Story = { args: { lock: lock('Level02.umap', 'bob', 300) } }
 export const LockedByMe: Story = { args: { lock: lock('Level02.umap', 'jamie', 300) } }
+export const LockedByMyAgent: Story = {
+  args: { lock: { ...lock('Level02.umap', 'jamie', 300), agent: 'agent-1' } },
+}
 export const FolderCount: Story = { args: { count: 3 } }
 export const Unlocked: Story = { args: {} }
 /** A public repository hides the holder from outsiders. */

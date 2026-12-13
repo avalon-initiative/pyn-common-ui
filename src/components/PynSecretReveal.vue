@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import styles from '../styles/PynSecretReveal.module.scss'
 import { copyText } from '../utils/copy'
 
@@ -17,6 +17,14 @@ const emit = defineEmits<{ dismiss: [] }>()
 
 const copied = ref<'secret' | 'link'>()
 const copyFailed = ref(false)
+
+watch(
+  () => props.secret,
+  () => {
+    copied.value = undefined
+    copyFailed.value = false
+  },
+)
 
 async function copy(what: 'secret' | 'link') {
   const done = await copyText(what === 'secret' ? props.secret : props.link!)

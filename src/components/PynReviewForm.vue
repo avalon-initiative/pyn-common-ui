@@ -22,8 +22,9 @@ const emit = defineEmits<{ submit: [PullReviewSubmit]; cancel: [] }>()
 const adding = defineModel<boolean>('adding', { default: false })
 
 const id = useId()
-const body = ref('')
-const verdict = ref<PullReviewVerdict>('comment')
+/** The summary typed so far and the chosen outcome; an app that binds them can tell unsent text from none. */
+const body = defineModel<string>('body', { default: '' })
+const verdict = defineModel<PullReviewVerdict>('verdict', { default: 'comment' })
 const area = ref<InstanceType<typeof PynTextArea> | null>(null)
 const button = ref<HTMLButtonElement | null>(null)
 // The text area exposes focus(), which is all useReveal calls.

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useId, watch } from 'vue'
+import PynPermissionFields from './PynPermissionFields.vue'
+import PynRepoPicker from './PynRepoPicker.vue'
 import styles from '../styles/PynTokenForm.module.scss'
 import {
   availableResources,
@@ -8,8 +10,6 @@ import {
   expiryAfter,
   expiryFromDate,
   expiryPreview,
-  filterRepos,
-  LEVEL_LABELS,
   TOKEN_EXPIRY_CHOICES,
   TOKEN_RESOURCES,
   tokenFormProblem,
@@ -37,11 +37,10 @@ const form = reactive({
   customDate: '',
   mode: 'public' as TokenAccessMode,
 })
-const levels = reactive<Record<string, TokenLevel | ''>>(
+const levels = ref<Record<string, TokenLevel | ''>>(
   Object.fromEntries(TOKEN_RESOURCES.map((r) => [r.resource, ''])),
 )
 const selected = ref<string[]>([])
-const query = ref('')
 const submitted = ref(false)
 
 const clock = computed(() => (props.now ? new Date(props.now) : new Date()))
@@ -50,10 +49,7 @@ const resources = computed(() => availableResources(kind.value, form.mode))
 const choice = computed(
   () => TOKEN_EXPIRY_CHOICES.find((c) => c.value === form.expiry) ?? TOKEN_EXPIRY_CHOICES[1],
 )
-const matches = computed(() =>
-  filterRepos(props.repos, query.value).filter((r) => !selected.value.includes(r)),
-)
-const permissions = computed(() => buildPermissions(levels, kind.value, form.mode))
+const permissions = computed(() => buildPermissions(levels.value, kind.value, form.mode))
 const problem = computed(() =>
   tokenFormProblem({
     name: form.name,
@@ -70,19 +66,10 @@ watch(
   () => form.owner,
   (owner) => {
     selected.value = []
-    query.value = ''
-    for (const k of Object.keys(levels)) levels[k] = ''
+    for (const k of Object.keys(levels.value)) levels.value[k] = ''
     emit('owner-change', owner)
   },
 )
-
-function select(repo: string) {
-  selected.value = [...selected.value, repo]
-}
-
-function deselect(repo: string) {
-  selected.value = selected.value.filter((r) => r !== repo)
-}
 
 function submit() {
   submitted.value = true
@@ -167,27 +154,12 @@ function submit() {
         <span>Only select repositories<small>The ones you pick below.</small></span>
       </label>
 
-      <div v-if="form.mode === 'selected'" :class="styles.picker">
-        <input
-          v-model="query"
-          type="search"
-          :class="styles.input"
-          placeholder="Search repositories"
-          aria-label="Search repositories"
-        />
-        <ul v-if="matches.length" :class="styles.matches">
-          <li v-for="r in matches" :key="r">
-            <button type="button" :class="styles.match" @click="select(r)">{{ r }}</button>
-          </li>
-        </ul>
-        <p v-else :class="styles.hint">No repositories match.</p>
-        <ul v-if="selected.length" :class="styles.chips" aria-label="Selected repositories">
-          <li v-for="r in selected" :key="r" :class="styles.chip">
-            {{ r }}
-            <button type="button" :aria-label="`Remove ${r}`" @click="deselect(r)">&times;</button>
-          </li>
-        </ul>
-      </div>
+      <PynRepoPicker
+        v-if="form.mode === 'selected'"
+        :key="form.owner"
+        v-model="selected"
+        :repos="repos"
+      />
     </fieldset>
 
     <fieldset :class="styles.group">
@@ -195,25 +167,7 @@ function submit() {
       <p v-if="form.mode === 'public'" :class="styles.hint">
         Public access takes no repository permissions.
       </p>
-      <div v-for="r in resources" :key="r.resource" :class="styles.permission">
-        <label :for="`${id}-${r.resource}`">
-          {{ r.label }}<small>{{ r.description }}</small>
-        </label>
-        <select
-          v-if="r.resource !== 'metadata'"
-          :id="`${id}-${r.resource}`"
-          v-model="levels[r.resource]"
-          :class="styles.input"
-        >
-          <option value="">No access</option>
-          <option v-for="l in r.levels" :key="l" :value="l">
-            {{ l === 'read' && r.levels.length === 1 ? 'Read' : LEVEL_LABELS[l] }}
-          </option>
-        </select>
-        <select v-else :id="`${id}-${r.resource}`" :class="styles.input" disabled>
-          <option>Read</option>
-        </select>
-      </div>
+      <PynPermissionFields v-model="levels" :resources="resources" />
     </fieldset>
 
     <p v-if="submitted && problem" :class="styles.message" role="alert">{{ problem }}</p>

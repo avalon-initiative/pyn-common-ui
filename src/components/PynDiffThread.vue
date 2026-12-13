@@ -33,7 +33,8 @@ const replying = defineModel<boolean>('replying', { default: false })
 const emit = defineEmits<{ reply: [body: string]; resolve: []; unresolve: [] }>()
 
 const comments = computed(() => inCommentOrder(props.thread.comments, props.order))
-const draft = ref('')
+/** The reply typed so far; an app that binds it can tell unsent text from none. */
+const draft = defineModel<string>('draft', { default: '' })
 const open = ref(!props.thread.resolved || props.targeted)
 watch(
   () => props.targeted,

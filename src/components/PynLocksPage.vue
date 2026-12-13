@@ -16,7 +16,7 @@ import { blobPath } from '../state/blob.state'
 import { takesViewClick } from '../state/tabs.state'
 import { formatAgo } from '../utils/ago'
 import { formatDateTime } from '../utils/datetime'
-import { formatLease } from '../utils/lease'
+import { formatLease, youLabel } from '../utils/lease'
 import type { LockListItem, LockView } from '../types/lock.types'
 import type { SettingsSection } from '../types/tabs.types'
 import type { DataColumn } from '../types/table.types'
@@ -258,7 +258,7 @@ function confirm(lock: LockListItem, reason: string) {
           <span v-if="l.error" :class="styles.failure" role="alert">{{ l.error }}</span>
         </template>
         <template #cell-holder="{ row: l }">
-          <span v-if="mine(l)" :class="styles.you">You</span>
+          <span v-if="mine(l)" :class="styles.you">{{ youLabel(l.agent, 'You') }}</span>
           <PynPerson v-else-if="l.owner" :name="l.owner" :identity="l.identity" account />
           <span v-else :class="styles.nameless">Locked</span>
         </template>

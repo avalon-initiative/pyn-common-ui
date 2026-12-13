@@ -1,0 +1,12 @@
+@use 'mixins' as m;
+
+.text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.warning {
+  @include m.alert;
+  @include m.alert-role(attention);
+  margin: 0;
+}

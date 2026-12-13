@@ -190,6 +190,13 @@ export { default as PynAccounts } from './components/PynAccounts.vue'
 export { default as PynIdentities } from './components/PynIdentities.vue'
 export { default as PynTokenForm } from './components/PynTokenForm.vue'
 export { default as PynTokens } from './components/PynTokens.vue'
+export { default as PynAgentForm } from './components/PynAgentForm.vue'
+export { default as PynAgentItem } from './components/PynAgentItem.vue'
+export { default as PynAgents } from './components/PynAgents.vue'
+export { default as PynOrgAgentSetting } from './components/PynOrgAgentSetting.vue'
+export { default as PynPermissionFields } from './components/PynPermissionFields.vue'
+export { default as PynRepoPicker } from './components/PynRepoPicker.vue'
+export { default as PynRestoreAction } from './components/PynRestoreAction.vue'
 export { default as PynSecretReveal } from './components/PynSecretReveal.vue'
 export { default as PynWebhookDeliveries } from './components/PynWebhookDeliveries.vue'
 export { default as PynWebhookDetail } from './components/PynWebhookDetail.vue'
@@ -248,7 +255,7 @@ export type {
 export { formatAgo } from './utils/ago'
 export { formatWait } from './utils/wait'
 export { pluralize, pluralWord } from './utils/plural'
-export { EXPIRING_SOON_MS, byExpiry, formatLease, lockState } from './utils/lease'
+export { EXPIRING_SOON_MS, byExpiry, formatLease, lockState, youLabel } from './utils/lease'
 export type { LockInfo, LockState } from './types/lock.types'
 export type { Crumb, TreeMode } from './types/tree.types'
 export { initials, linkLabel, profileTabs } from './state/profile.state'
@@ -317,6 +324,34 @@ export {
   filterRepos,
   tokenFormProblem,
 } from './state/token.state'
+export type {
+  AgentAccess,
+  AgentCreated,
+  AgentForm,
+  AgentFormErrors,
+  AgentInfo,
+  AgentRepo,
+  AgentRepositories,
+  AgentStatus,
+} from './types/agent.types'
+export {
+  AGENT_ACCESS,
+  AGENT_ACCESS_LABELS,
+  AGENT_EXPIRING_DAYS,
+  AGENT_RESOURCES,
+  AGENT_STATUS_LABELS,
+  agentFormProblems,
+  agentSetupLines,
+  agentStatus,
+  agentSummary,
+  ceilingNotes,
+  describeAgentAccess,
+  describeAgentExpiry,
+  describeAgentLocks,
+  describeAgentRepos,
+  describeAgentUse,
+  requestedLevel,
+} from './state/agent.state'
 export type {
   WebhookConfirm,
   WebhookCreate,
