@@ -119,10 +119,24 @@ export function describeAgentRepos(r: AgentRepositories): string {
   return n ? r.repos!.join(', ') : 'No repositories'
 }
 
+/** The preset a custom grant list amounts to: contents and locks at read, or at write; metadata may add read. */
+function presetOf(perms: TokenPermission[]): AgentAccess | undefined {
+  if (perms.some((p) => p.resource === 'metadata' && p.level !== 'read')) return undefined
+  const rest = perms.filter((p) => p.resource !== 'metadata')
+  const levels = new Map(rest.map((p) => [p.resource, p.level]))
+  if (rest.length !== 2 || levels.size !== 2) return undefined
+  for (const level of ['read', 'write'] as const)
+    if (levels.get('contents') === level && levels.get('locks') === level) return level
+  return undefined
+}
+
 export function describeAgentAccess(a: Pick<AgentInfo, 'access' | 'permissions'>): string {
-  const label = AGENT_ACCESS_LABELS[a.access]
+  const preset = a.access === 'custom' && a.permissions ? presetOf(a.permissions) : undefined
+  const label = AGENT_ACCESS_LABELS[preset ?? a.access]
   const grants = a.permissions?.filter((p) => p.resource !== 'metadata').map(describeGrant)
-  return a.access === 'custom' && grants?.length ? `${label}: ${grants.join(', ')}` : label
+  return !preset && a.access === 'custom' && grants?.length
+    ? `${label}: ${grants.join(', ')}`
+    : label
 }
 
 export function describeAgentLocks(n: number): string {

@@ -46,6 +46,11 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   restore: 'Restored',
   force_unlock: 'Force released',
   delete: 'Deleted',
+  pull_opened: 'Opened pull request',
+  pull_reviewed: 'Reviewed pull request',
+  pull_merged: 'Merged pull request',
+  pull_closed: 'Closed pull request',
+  pull_reopened: 'Reopened pull request',
 }
 
 /** Readable label for an audit action code ("branch_created" -> "Branch created"). */

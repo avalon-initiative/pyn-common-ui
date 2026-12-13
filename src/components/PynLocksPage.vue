@@ -107,6 +107,9 @@ const held = computed(
     props.heldCount ??
     props.locks.filter((l) => mine(l) && lockRowState(l, props.me, at.value) !== 'stale').length,
 )
+const agentsHold = computed(() =>
+  props.locks.some((l) => l.agent && mine(l) && lockRowState(l, props.me, at.value) !== 'stale'),
+)
 const usage = computed(() =>
   Object.entries(props.limits ?? {})
     .map(([repo, limit]) => ({
@@ -115,6 +118,10 @@ const usage = computed(() =>
       held: props.locks.filter(
         (l) => l.repo === repo && mine(l) && lockRowState(l, props.me, at.value) !== 'stale',
       ).length,
+      agents: props.locks.some(
+        (l) =>
+          l.repo === repo && l.agent && mine(l) && lockRowState(l, props.me, at.value) !== 'stale',
+      ),
     }))
     .filter((u) => u.held > 0),
 )
@@ -171,12 +178,12 @@ function confirm(lock: LockListItem, reason: string) {
     @select="select"
   >
     <p v-if="me && lockLimit !== undefined" :class="styles.usage" data-lock-usage>
-      {{ lockUsageText(held, lockLimit)
+      {{ lockUsageText(held, lockLimit, undefined, agentsHold)
       }}<template v-if="held >= lockLimit">. Release one to lock another file.</template>
     </p>
     <ul v-if="me && usage.length" :class="styles.limits" aria-label="Lock limits" data-lock-limits>
       <li v-for="u in usage" :key="u.repo" data-limit-repo>
-        {{ lockUsageText(u.held, u.limit, `in ${u.repo}`)
+        {{ lockUsageText(u.held, u.limit, `in ${u.repo}`, u.agents)
         }}<template v-if="u.held >= u.limit">. Release one to lock another file.</template>
       </li>
     </ul>

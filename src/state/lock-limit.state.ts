@@ -17,6 +17,11 @@ export const LOCK_LIMIT_SOURCES: Record<LockLimitSource, string> = {
   default: 'server default',
 }
 
-/** "You hold 1 of 5 locks in this repository"; an empty `where` ends after "locks". */
-export const lockUsageText = (held: number, limit: number, where = 'in this repository') =>
-  `You hold ${held} of ${limit} locks${where ? ` ${where}` : ''}`
+/** "You hold 1 of 5 locks in this repository"; an empty `where` ends after "locks", `withAgents` says "You and your agents hold". */
+export const lockUsageText = (
+  held: number,
+  limit: number,
+  where = 'in this repository',
+  withAgents = false,
+) =>
+  `${withAgents ? 'You and your agents hold' : 'You hold'} ${held} of ${limit} locks${where ? ` ${where}` : ''}`

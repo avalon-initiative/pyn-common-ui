@@ -31,6 +31,9 @@ describe('lock limit', () => {
     expect(lockLimitSource({ max_locks_per_user_setting: null })).toBe('default')
     expect(lockUsageText(1, 5)).toBe('You hold 1 of 5 locks in this repository')
     expect(lockUsageText(1, 5, '')).toBe('You hold 1 of 5 locks')
+    expect(lockUsageText(4, 5, undefined, true)).toBe(
+      'You and your agents hold 4 of 5 locks in this repository',
+    )
   })
 
   it('PynRepoDetails shows the limit, its source and the longest hold only when given', () => {
