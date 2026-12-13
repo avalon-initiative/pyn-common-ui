@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import PynBranchPull from './PynBranchPull.vue'
 import PynAvatar from './PynAvatar.vue'
 import PynBranchDialog from './PynBranchDialog.vue'
 import PynEmptyState from './PynEmptyState.vue'
@@ -72,6 +73,7 @@ const sections = computed<SettingsSection[]>(() =>
 const groups = computed(() =>
   branchGroups(props.branches, view.value, query.value, filters.value, props.defaultBranch),
 )
+const showPull = computed(() => props.branches.some((b) => b.pull))
 const searching = computed(() => query.value.trim() !== '')
 const copied = ref('')
 const renaming = ref('')
@@ -147,11 +149,12 @@ function rename(name: string, newName: string) {
           </h3>
         </component>
         <div :class="styles.box">
-          <table :class="styles.table">
+          <table :class="[styles.table, showPull && styles.withPull]">
             <thead>
               <tr>
                 <th scope="col">Branch</th>
                 <th scope="col" :class="styles.updated">Updated</th>
+                <th v-if="showPull" scope="col" :class="styles.pullCol">Pull request</th>
                 <th scope="col" :class="styles.num">Behind</th>
                 <th scope="col" :class="styles.num">Ahead</th>
                 <th scope="col" :class="styles.actions">
@@ -160,7 +163,12 @@ function rename(name: string, newName: string) {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="b in g.rows" :key="b.name" :data-default="b.isDefault || undefined">
+              <tr
+                v-for="b in g.rows"
+                :key="b.name"
+                :data-default="b.isDefault || undefined"
+                :data-merged="b.pull?.state === 'merged' || undefined"
+              >
                 <td :class="styles.branch">
                   <span :class="styles.chipRow">
                     <a v-if="b.href" :href="b.href" :class="styles.chip" :title="b.name">{{
@@ -177,6 +185,12 @@ function rename(name: string, newName: string) {
                       <PynIcon :name="copied === b.name ? 'check' : 'copy'" />
                     </button>
                   </span>
+                  <PynBranchPull
+                    v-if="b.pull"
+                    :pull="b.pull"
+                    :class="styles.pullUnder"
+                    data-pull-inline
+                  />
                 </td>
                 <td :class="styles.updated">
                   <span v-if="b.updatedAt" :class="styles.who">
@@ -197,6 +211,9 @@ function rename(name: string, newName: string) {
                   </span>
                   <span v-else :class="styles.none">-</span>
                 </td>
+                <td v-if="showPull" :class="styles.pullCol">
+                  <PynBranchPull v-if="b.pull" :pull="b.pull" data-pull />
+                </td>
                 <template v-if="b.isDefault">
                   <td colspan="2" :class="styles.num">
                     <span :class="styles.badge">Default</span>
@@ -213,7 +230,17 @@ function rename(name: string, newName: string) {
                 <td :class="styles.actions">
                   <span :class="styles.tools">
                     <button
-                      v-if="canDelete && !b.isDefault"
+                      v-if="canDelete && !b.isDefault && b.pull?.state === 'merged'"
+                      type="button"
+                      :class="styles.deleteMain"
+                      :aria-label="`Delete branch ${b.name}`"
+                      data-delete-main
+                      @click="emit('delete', b.name)"
+                    >
+                      Delete
+                    </button>
+                    <button
+                      v-else-if="canDelete && !b.isDefault"
                       type="button"
                       :class="styles.icon"
                       :aria-label="`Delete branch ${b.name}`"

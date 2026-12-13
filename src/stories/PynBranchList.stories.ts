@@ -83,20 +83,7 @@ export const WithPullRequests: Story = {
         ahead: 0,
         behind: 3,
         compareHref: '/c',
-        deletable: true,
         pull: { number: 7, state: 'merged' as const, href: '/alice/game/pulls/7' },
-      },
-    ],
-  },
-}
-export const MergedWithDelete: Story = {
-  args: {
-    branches: [
-      {
-        name: 'a-merged-branch-with-a-rather-long-name-for-a-phone',
-        deletable: true,
-        compareHref: '/c',
-        pull: { number: 7, state: 'merged', href: '/alice/game/pulls/7' },
       },
     ],
   },

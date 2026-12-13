@@ -31,8 +31,6 @@ export interface BranchListItem extends BranchSummary {
   compareHref?: string
   /** The newest pull request from this branch. */
   pull?: { number: number; state: PullRequestState; draft?: boolean; href?: string }
-  /** Offers Delete; on a merged branch it replaces Compare as the main action. */
-  deletable?: boolean
   /** Who made the last change, shown beside the updated time. */
   updatedBy?: { username: string; name?: string | null; avatarUrl?: string | null }
 }

@@ -47,6 +47,7 @@
 
 .box {
   @include m.flat-box;
+  container-type: inline-size;
   position: relative;
   overflow-x: auto;
 }
@@ -66,8 +67,32 @@
   }
 }
 
+.pullCol {
+  width: 9rem;
+  white-space: nowrap;
+
+  // Too little room for a column: the pull request moves under the name.
+  @container (max-width: 52rem) {
+    display: none;
+  }
+}
+
+.pullUnder {
+  display: none;
+  margin-top: var(--pyn-space-1);
+
+  @container (max-width: 52rem) {
+    display: inline-flex;
+  }
+}
+
+.deleteMain {
+  @include m.button-danger;
+  min-height: var(--pyn-control-sm);
+}
+
 .num {
-  width: 5rem;
+  width: 4rem;
 
   @include m.narrow {
     width: 3.5rem;
@@ -101,6 +126,7 @@ th.num {
 
 .chipRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--pyn-space-2);
 }
@@ -145,7 +171,7 @@ a.chip:hover {
 }
 
 .updated {
-  width: 15rem;
+  width: 12rem;
 
   @include m.narrow {
     display: none;
@@ -187,4 +213,16 @@ a.chip:hover {
 
 .hidden {
   @include m.visually-hidden;
+}
+
+.withPull {
+  @include m.narrow {
+    .actions {
+      width: 7rem;
+    }
+
+    .num {
+      width: 3rem;
+    }
+  }
 }
