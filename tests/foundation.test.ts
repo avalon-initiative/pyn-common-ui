@@ -75,6 +75,9 @@ const textPairs: [string, string][] = [
   ['--pyn-success', '--pyn-bg'],
   ['--pyn-success', '--pyn-success-bg'],
   ['--pyn-attention', '--pyn-bg'],
+  ['--pyn-lock-other', '--pyn-bg'],
+  ['--pyn-lock-other', '--pyn-lock-other-bg'],
+  ['--pyn-mine', '--pyn-mine-bg'],
   ['--pyn-attention', '--pyn-attention-bg'],
   ['--pyn-danger', '--pyn-bg'],
   ['--pyn-danger', '--pyn-danger-bg'],
@@ -118,6 +121,8 @@ const nonTextPairs: [string, string][] = [
   // PynCard accent borders.
   ['--pyn-available', '--pyn-bg'],
   ['--pyn-locked', '--pyn-bg'],
+  ['--pyn-lock-other', '--pyn-bg'],
+  ['--pyn-mine', '--pyn-bg'],
 ]
 
 describe('tokens.css', () => {

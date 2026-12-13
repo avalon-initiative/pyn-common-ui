@@ -18,8 +18,9 @@
   text-overflow: ellipsis;
 }
 
+// A lock someone else holds reads purple and one you hold blue, as in the VS Code extension.
 .locked {
-  @include m.status-label(var(--pyn-locked), var(--pyn-locked-bg));
+  @include m.status-label(var(--pyn-lock-other), var(--pyn-lock-other-bg));
 }
 
 .mine {
