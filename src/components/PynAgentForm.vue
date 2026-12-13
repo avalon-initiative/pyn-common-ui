@@ -183,8 +183,8 @@ function submit() {
         </p>
         <p>
           It can never delete, transfer or rename a repository or change who can see it, leave or
-          change an organization, or manage people, webhooks, tokens, agents or the server. It
-          cannot change how you sign in, start an administrator session or delete your account.
+          change an organization, or manage people, tokens, agents or the server. It cannot change
+          how you sign in, start an administrator session or delete your account.
         </p>
       </div>
       <p v-if="fieldErrors.access" :class="styles.message" role="alert">{{ fieldErrors.access }}</p>
