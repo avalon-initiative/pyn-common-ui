@@ -79,3 +79,11 @@ export const Renewable: Story = { args: { entry: mine, renewable: true, releasab
 export const Renewing: Story = {
   args: { entry: mine, renewable: true, releasable: true, renewing: true },
 }
+
+export const OwnAgentLock: Story = {
+  args: {
+    entry: { ...lockedEntry, lock: { ...lockedEntry.lock!, owner: 'jamie', agent: 'agent-1' } },
+    releasable: true,
+    takeable: true,
+  },
+}

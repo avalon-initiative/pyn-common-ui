@@ -76,6 +76,8 @@ const props = withDefaults(
     newBranchButton?: boolean
     /** Shows Restore this version; the app sets it for an older version the viewer may restore. */
     restorable?: boolean
+    /** Offers Take over on a lock of the viewer's own agent; see `PynFileBar`. */
+    takeable?: boolean
     /** Names the version in view, such as a short commit hash. */
     version?: string
     /** A restore is running. */
@@ -95,6 +97,7 @@ const emit = defineEmits<{
   renew: []
   edit: []
   restore: []
+  takeOver: []
   toggleFolder: [path: string]
   selectBranch: [name: string, kind: RefKind]
   createBranch: [name: string]
@@ -188,6 +191,7 @@ onBeforeUnmount(() => clearTimeout(timer))
             "
             :lock-limit="lockLimit"
             :restorable="restorable"
+            :takeable="takeable"
             :version="version"
             :restoring="restoring"
             :restore-error="restoreError"
@@ -202,6 +206,7 @@ onBeforeUnmount(() => clearTimeout(timer))
             @renew="$emit('renew')"
             @edit="$emit('edit')"
             @restore="$emit('restore')"
+            @take-over="$emit('takeOver')"
           >
             <template v-if="$slots.note" #note><slot name="note" /></template>
           </PynFileBar>

@@ -12,6 +12,8 @@ const props = defineProps<{
   owners: TokenOwnerOption[]
   repos: string[]
   secret?: string
+  /** Link to the coding agents page, shown in the introduction. */
+  agentsHref?: string
   busy?: boolean
   error?: string
 }>()
@@ -40,6 +42,9 @@ watch(
     <p :class="styles.note">
       Tokens let scripts and automation act as you, for one owner, with only the permissions you
       choose. A token never grants more than your role allows and cannot be edited once created.
+      <a v-if="agentsHref" :href="agentsHref" :class="styles.link" data-agents-link
+        >Coding agents</a
+      >
     </p>
 
     <div v-if="secret" :class="styles.secret" role="status">

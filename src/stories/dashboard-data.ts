@@ -152,6 +152,18 @@ export const repoActivity: RecentActivity[] = [
   },
 ]
 
+export const pullActivity: RecentActivity = act(
+  0,
+  'studio',
+  'core-engine',
+  'bob',
+  'pull',
+  'opened pull request #12',
+  null,
+  'Add level two',
+  '2026-10-07T15:00:00Z',
+)
+
 export const announcementBody = `Pushes and locks pause for about **twenty minutes** while the database is upgraded.
 
 - Clones and the web pages stay readable.

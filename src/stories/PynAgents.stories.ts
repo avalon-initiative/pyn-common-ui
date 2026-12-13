@@ -21,3 +21,6 @@ export const Refused: Story = { args: { error: 'Could not reach the server. Try 
 export const NameInUse: Story = {
   args: { adding: true, errors: { name: 'You already have an agent named agent-1.' } },
 }
+
+/** Each lock an agent holds offers Take over beside Release. */
+export const TakeOver: Story = { args: { takeable: true, tokensHref: '/settings/tokens' } }

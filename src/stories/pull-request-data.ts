@@ -354,3 +354,9 @@ export const discussion: DiffDiscussion = {
   owner: 'acme',
   name: 'castle-quest',
 }
+
+export const agentLockedPull: PullRequest = {
+  ...openPull,
+  locked: 1,
+  locks: [{ ...lock('Content/Levels/Level01.umap', 'jamie', 90), agent: 'agent-1' }],
+}

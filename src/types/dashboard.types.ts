@@ -57,7 +57,7 @@ export interface UpdateAnnouncementRequest {
   expires_in_hours?: number | null
 }
 
-export type ActivityKind = 'push' | 'branch' | 'tag' | 'lock' | 'access'
+export type ActivityKind = 'push' | 'branch' | 'tag' | 'lock' | 'access' | 'pull'
 
 /** One event in a repository the viewer can read; `owner` and `name` identify the repository. */
 export interface RecentActivity extends ActivityEntry {

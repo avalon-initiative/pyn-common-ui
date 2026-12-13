@@ -5,6 +5,7 @@ import PynLatestChange from './PynLatestChange.vue'
 import PynLockBadge from './PynLockBadge.vue'
 import PynModeChip from './PynModeChip.vue'
 import PynRestoreAction from './PynRestoreAction.vue'
+import PynTakeOverAction from './PynTakeOverAction.vue'
 import styles from '../styles/PynFileBar.module.scss'
 import { baseName, contentUrl, historyLink } from '../state/blob.state'
 import { lockUsageText } from '../state/lock-limit.state'
@@ -31,6 +32,8 @@ const props = defineProps<{
   renewable?: boolean
   /** The renewal is running: Renew is disabled and reads Renewing…. */
   renewing?: boolean
+  /** Shows Take over on an exclusive file that one of the viewer's own agents holds. */
+  takeable?: boolean
   /** Shows the pencil; disabled while someone else holds the lock or the lock limit is reached. */
   editable?: boolean
   /** Drops the box border so a parent can frame it. */
@@ -57,6 +60,7 @@ const emit = defineEmits<{
   renew: []
   edit: []
   restore: []
+  takeOver: []
   copy: [text: string]
 }>()
 
@@ -74,6 +78,8 @@ const isMine = computed(
 )
 const canRelease = computed(() => props.releasable && isMine.value)
 const canRenew = computed(() => props.renewable && isMine.value)
+const agentLock = computed(() => (isMine.value ? props.entry.lock?.agent : null))
+const canTakeOver = computed(() => props.takeable && !!agentLock.value)
 
 const editId = useId()
 const canEdit = computed(() => props.editable && !!props.entry.last_change)
@@ -199,6 +205,13 @@ onBeforeUnmount(() => clearTimeout(timer))
         >
           {{ renewing ? 'Renewing…' : 'Renew' }}
         </button>
+        <PynTakeOverAction
+          v-if="canTakeOver"
+          :class="styles.action"
+          :path="entry.path"
+          :agent="agentLock!"
+          @take-over="emit('takeOver')"
+        />
         <button v-if="canRelease" type="button" :class="styles.action" @click="$emit('release')">
           Release
         </button>

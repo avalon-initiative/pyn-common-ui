@@ -6,6 +6,7 @@ import {
   closedPull,
   conflictedPull,
   draftPull,
+  agentLockedPull,
   lockedPull,
   mergedPull,
   openPull,
@@ -34,6 +35,8 @@ export const ReadOnlyViewer: Story = { args: { canMerge: false } }
 export const Busy: Story = { args: { busy: true } }
 export const Draft: Story = { args: { pull: draftPull } }
 export const DraftReadOnly: Story = { args: { pull: draftPull, canMerge: false } }
+/** The viewer's own agent holds the lock, so the merge is refused. */
+export const OwnAgentLock: Story = { args: { pull: agentLockedPull, me: 'jamie' } }
 export const ForceUnlock: Story = { args: { pull: lockedPull, canForceUnlock: true } }
 export const ForceUnlockReason: Story = {
   args: { pull: lockedPull, canForceUnlock: true },
