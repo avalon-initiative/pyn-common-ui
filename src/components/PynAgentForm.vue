@@ -177,15 +177,14 @@ function submit() {
       <div v-if="form.access === 'full'" :class="styles.warning" role="note" data-full-warning>
         <strong>Full access is powerful.</strong>
         <p>
-          The agent can do everything you can do in these repositories, such as change their policy
-          and release or take over other people's locks where you may. With all repositories it can
-          also manage your organizations and create repositories. Its actions are logged under your
-          name.
+          The agent can do all the daily work you can do in these repositories, such as change their
+          policy and release or take over other people's locks where you may. With all repositories
+          it can also create repositories. Everything it does is done in your name.
         </p>
         <p>
-          It can never create or revoke tokens and agents, or change your password, two-factor
-          methods, linked identities or SSH keys. It cannot delete your account, start an
-          administrator session or manage the server.
+          It can never delete, transfer or rename a repository or change who can see it, leave or
+          change an organization, or manage people, webhooks, tokens, agents or the server. It
+          cannot change how you sign in, start an administrator session or delete your account.
         </p>
       </div>
       <p v-if="fieldErrors.access" :class="styles.message" role="alert">{{ fieldErrors.access }}</p>
