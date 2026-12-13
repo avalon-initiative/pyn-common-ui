@@ -78,8 +78,8 @@ watch(
     <p v-else-if="mode === 'exclusive'" :class="styles.text" data-restore-lock>
       {{
         state === 'mine'
-          ? 'You hold its lock.'
-          : 'This file is exclusive: its lock is taken first, and you hold it afterwards.'
+          ? 'You hold its lock. It is released after the restore.'
+          : 'This file is exclusive: its lock is taken for the restore and released after it.'
       }}
     </p>
   </PynConfirmDialog>

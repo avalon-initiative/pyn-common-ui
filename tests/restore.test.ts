@@ -53,7 +53,9 @@ describe('PynRestoreAction', () => {
   it('says the lock is taken first on a free exclusive path', async () => {
     const w = make()
     await w.find('[data-restore]').trigger('click')
-    expect(dialog()!.querySelector('[data-restore-lock]')!.textContent).toContain('taken first')
+    expect(dialog()!.querySelector('[data-restore-lock]')!.textContent).toContain(
+      'released after it',
+    )
   })
 
   it('names who holds the lock and turns the action off', async () => {
@@ -75,7 +77,9 @@ describe('PynRestoreAction', () => {
     mounted.pop()
     const own = make({ lock: { path: 'x', owner: 'alice', expires_at: '2026-10-08T15:00:00Z' } })
     await own.find('[data-restore]').trigger('click')
-    expect(dialog()!.querySelector('[data-restore-lock]')!.textContent).toContain('You hold')
+    expect(dialog()!.querySelector('[data-restore-lock]')!.textContent).toContain(
+      'released after the restore',
+    )
   })
 
   it('shows busy and error states', async () => {
