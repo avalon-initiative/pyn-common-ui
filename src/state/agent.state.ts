@@ -43,12 +43,18 @@ export const AGENT_ACCESS_LABELS: Record<AgentAccess, string> = {
   full: 'Full access',
 }
 
-/** Resources the server never lets an agent change. */
-const NEVER_FOR_AGENTS = new Set(['members', 'administration'])
-
-/** Repository permissions on offer for a custom agent. */
+/** Managing people is never an agent's; administration covers the ordinary settings only. */
 export const AGENT_RESOURCES = TOKEN_RESOURCES.filter(
-  (r) => r.scope === 'repository' && !NEVER_FOR_AGENTS.has(r.resource),
+  (r) => r.scope === 'repository' && r.resource !== 'members',
+).map((r) =>
+  r.resource === 'administration'
+    ? {
+        ...r,
+        label: 'Settings',
+        description:
+          'Change settings and webhooks. Never delete, rename, transfer or change who can see it.',
+      }
+    : r,
 )
 
 /** An agent expiring within this many days is flagged. */

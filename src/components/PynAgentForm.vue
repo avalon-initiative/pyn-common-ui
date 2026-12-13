@@ -178,8 +178,8 @@ function submit() {
         <strong>Full access is powerful.</strong>
         <p>
           The agent can do all the daily work you can do in these repositories, such as change their
-          policy and release or take over other people's locks where you may. With all repositories
-          it can also create repositories. Everything it does is done in your name.
+          settings and policy and release or take over other people's locks where you may. With all
+          repositories it can also create repositories. Everything it does is done in your name.
         </p>
         <p>
           It can never delete, transfer or rename a repository or change who can see it, leave or

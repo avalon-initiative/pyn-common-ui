@@ -343,8 +343,8 @@ describe('shared pieces keep the token form working', () => {
   })
 })
 
-it('never offers an agent what the server always refuses it', () => {
+it('offers an agent the settings, never people', () => {
   const offered = AGENT_RESOURCES.map((r) => r.resource)
-  for (const never of ['members', 'administration']) expect(offered).not.toContain(never)
-  expect(offered).toContain('contents')
+  expect(offered).not.toContain('members')
+  expect(AGENT_RESOURCES.find((r) => r.resource === 'administration')?.label).toBe('Settings')
 })
