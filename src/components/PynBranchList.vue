@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynIcon from './PynIcon.vue'
 import PynLoading from './PynLoading.vue'
+import PynPullStateChip from './PynPullStateChip.vue'
 import styles from '../styles/PynBranchList.module.scss'
 import { branchCounts } from '../state/branch-list.state'
 import { formatAgo } from '../utils/ago'
@@ -16,6 +17,7 @@ const props = defineProps<{
   defaultBranch?: string
   now?: Date
 }>()
+const emit = defineEmits<{ delete: [name: string] }>()
 
 const isDefault = (b: BranchListItem) => b.isDefault || b.name === props.defaultBranch
 const rows = computed(() => props.branches.map((b) => ({ ...b, isDefault: isDefault(b) })))
@@ -49,6 +51,22 @@ const rows = computed(() => props.branches.map((b) => ({ ...b, isDefault: isDefa
         <span v-if="b.updatedAt" :class="styles.meta" data-updated>{{
           `Updated ${formatAgo(b.updatedAt, now ?? new Date())}`
         }}</span>
+        <span v-if="b.pull" :class="styles.pull" data-pull>
+          <a v-if="b.pull.href" :href="b.pull.href" :class="styles.pullLink" data-pull-link
+            >#{{ b.pull.number }}</a
+          >
+          <span v-else :class="styles.pullLink">#{{ b.pull.number }}</span>
+          <PynPullStateChip :state="b.pull.state" :draft="b.pull.draft" />
+        </span>
+        <button
+          v-if="b.deletable"
+          type="button"
+          :class="[styles.delete, b.pull?.state === 'merged' && styles.main]"
+          data-delete
+          @click="emit('delete', b.name)"
+        >
+          Delete<span :class="styles.hidden"> {{ b.name }}</span>
+        </button>
         <a v-if="b.compareHref" :href="b.compareHref" :class="styles.compare" data-compare
           >Compare<span :class="styles.hidden"> {{ b.name }}</span></a
         >

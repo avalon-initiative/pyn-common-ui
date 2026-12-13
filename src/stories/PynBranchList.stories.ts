@@ -65,3 +65,39 @@ export const LongNames: Story = {
   },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
 }
+
+const pulls = [
+  { name: 'open-pr', pull: { number: 12, state: 'open' as const, href: '/alice/game/pulls/12' } },
+  { name: 'draft-pr', pull: { number: 13, state: 'open' as const, draft: true } },
+  {
+    name: 'closed-pr',
+    pull: { number: 9, state: 'closed' as const, href: '/alice/game/pulls/9' },
+  },
+]
+export const WithPullRequests: Story = {
+  args: {
+    branches: [
+      ...pulls.map((b) => ({ ...b, ahead: 2, behind: 0, compareHref: '/c' })),
+      {
+        name: 'merged-pr',
+        ahead: 0,
+        behind: 3,
+        compareHref: '/c',
+        deletable: true,
+        pull: { number: 7, state: 'merged' as const, href: '/alice/game/pulls/7' },
+      },
+    ],
+  },
+}
+export const MergedWithDelete: Story = {
+  args: {
+    branches: [
+      {
+        name: 'a-merged-branch-with-a-rather-long-name-for-a-phone',
+        deletable: true,
+        compareHref: '/c',
+        pull: { number: 7, state: 'merged', href: '/alice/game/pulls/7' },
+      },
+    ],
+  },
+}

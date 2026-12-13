@@ -99,3 +99,43 @@ a.name {
 .hidden {
   @include m.visually-hidden;
 }
+
+.pull {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+}
+
+.pullLink {
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-sm);
+  text-decoration: none;
+}
+
+a.pullLink {
+  &:hover {
+    color: var(--pyn-accent);
+    text-decoration: underline;
+  }
+
+  @include m.touch-target($display: inline-flex);
+
+  @include m.focus-ring;
+}
+
+.delete {
+  @include m.button-danger;
+  min-height: var(--pyn-control-sm);
+}
+
+.main {
+  margin-left: auto;
+
+  @include m.narrow {
+    margin-left: 0;
+  }
+}
+
+.main ~ .compare {
+  margin-left: 0;
+}

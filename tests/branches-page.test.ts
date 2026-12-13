@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { PynBranchesPage, availableViews, branchGroups } from '../src'
+import { PynBranchList, PynBranchesPage, availableViews, branchGroups } from '../src'
 import { branchesPageBranches as branches } from '../src/stories/branches-page-data'
 
 const now = new Date('2026-11-22T12:00:00Z')
@@ -138,5 +138,36 @@ describe('PynBranchesPage', () => {
   it('shows loading and error states', () => {
     expect(make({ loading: true }).find('[role=status]').exists()).toBe(true)
     expect(make({ error: 'boom' }).find('[role=alert]').text()).toBe('boom')
+  })
+})
+
+describe('PynBranchList pull requests', () => {
+  const list = (branches: object[]) =>
+    mount(PynBranchList, { props: { branches: branches as never } })
+
+  it('looks as before without pull data', () => {
+    const w = list([{ name: 'topic' }])
+    expect(w.find('[data-pull]').exists()).toBe(false)
+    expect(w.find('[data-delete]').exists()).toBe(false)
+  })
+
+  it('shows the number as a link with the state chip and draft', () => {
+    const w = list([
+      { name: 'a', pull: { number: 12, state: 'open', href: '/p/12' } },
+      { name: 'b', pull: { number: 13, state: 'open', draft: true } },
+    ])
+    const pulls = w.findAll('[data-pull]')
+    expect(pulls[0]!.find('a').attributes('href')).toBe('/p/12')
+    expect(pulls[0]!.text()).toContain('#12')
+    expect(pulls[0]!.text()).toContain('Open')
+    expect(pulls[1]!.find('a').exists()).toBe(false)
+    expect(pulls[1]!.text()).toContain('Draft')
+  })
+
+  it('offers Delete on a deletable branch and emits its name', async () => {
+    const w = list([{ name: 'done', deletable: true, pull: { number: 7, state: 'merged' } }])
+    expect(w.find('[data-pull]').text()).toContain('Merged')
+    await w.find('[data-delete]').trigger('click')
+    expect(w.emitted('delete')![0]).toEqual(['done'])
   })
 })
