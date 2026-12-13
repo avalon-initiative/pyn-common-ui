@@ -216,13 +216,14 @@ a.chip:hover {
 }
 
 .withPull {
-  @include m.narrow {
-    .actions {
-      width: 7rem;
-    }
+  .actions {
+    width: 8rem;
+  }
 
+  // As on GitHub, the counts give way to the branch name on a phone.
+  @include m.narrow {
     .num {
-      width: 3rem;
+      display: none;
     }
   }
 }

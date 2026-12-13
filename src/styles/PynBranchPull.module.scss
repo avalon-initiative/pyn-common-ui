@@ -2,7 +2,8 @@
 
 .pull {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
   align-items: center;
   gap: var(--pyn-space-2);
 }
