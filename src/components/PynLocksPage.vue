@@ -9,6 +9,7 @@ import PynLockIcon from './PynLockIcon.vue'
 import PynPerson from './PynPerson.vue'
 import PynReasonForm from './PynReasonForm.vue'
 import PynSettingsLayout from './PynSettingsLayout.vue'
+import PynTakeOverAction from './PynTakeOverAction.vue'
 import styles from '../styles/PynLocksPage.module.scss'
 import { filterLockRows, lockRowKey, lockRowState, lockViews } from '../state/locks-page.state'
 import { lockUsageText } from '../state/lock-limit.state'
@@ -38,6 +39,8 @@ const props = withDefaults(
     limits?: Record<string, number>
     /** Locks the viewer holds here, for the limit line when only some locks are loaded. */
     heldCount?: number
+    /** Shows Take over on locks held by the viewer's own agents. */
+    takeable?: boolean
     /** Adds row checkboxes, a select-all header and Release selected / Release all for the viewer's own locks. */
     bulk?: boolean
     loading?: boolean
@@ -54,6 +57,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   release: [lock: LockListItem]
   renew: [lock: LockListItem]
+  takeOver: [lock: LockListItem]
   releaseMany: [locks: LockListItem[]]
   forceRelease: [payload: { lock: LockListItem; reason: string }]
   more: [view: LockView]
@@ -287,6 +291,14 @@ function confirm(lock: LockListItem, reason: string) {
           >
             Renew
           </button>
+          <PynTakeOverAction
+            v-if="mine(l) && takeable && l.agent"
+            :class="styles.quiet"
+            :path="l.path"
+            :agent="l.agent"
+            :disabled="busy"
+            @take-over="emit('takeOver', l)"
+          />
           <button
             v-if="mine(l)"
             type="button"

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynDashboardActivity from '../components/PynDashboardActivity.vue'
-import { now, repoActivity } from './dashboard-data'
+import { now, pullActivity, repoActivity } from './dashboard-data'
 
 const meta: Meta<typeof PynDashboardActivity> = {
   title: 'Dashboard/PynDashboardActivity',
@@ -43,3 +43,5 @@ export const MergedAndLinked: Story = {
     ],
   },
 }
+/** A pull request event beside the other kinds. */
+export const WithPull: Story = { args: { entries: [pullActivity, ...repoActivity] } }

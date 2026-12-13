@@ -197,6 +197,7 @@ export { default as PynOrgAgentSetting } from './components/PynOrgAgentSetting.v
 export { default as PynPermissionFields } from './components/PynPermissionFields.vue'
 export { default as PynRepoPicker } from './components/PynRepoPicker.vue'
 export { default as PynRestoreAction } from './components/PynRestoreAction.vue'
+export { default as PynTakeOverAction } from './components/PynTakeOverAction.vue'
 export { default as PynSecretReveal } from './components/PynSecretReveal.vue'
 export { default as PynWebhookDeliveries } from './components/PynWebhookDeliveries.vue'
 export { default as PynWebhookDetail } from './components/PynWebhookDetail.vue'

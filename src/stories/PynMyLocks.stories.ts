@@ -64,3 +64,11 @@ export const WithLimitsAndRenew: Story = {
 export const TakenByAgents: Story = {
   args: { locks: locks.map((l, i) => (i < 2 ? { ...l, agent: `agent-${i + 1}` } : l)), now },
 }
+
+export const TakeOver: Story = {
+  args: {
+    locks: locks.map((l, i) => (i < 2 ? { ...l, agent: `agent-${i + 1}` } : l)),
+    now,
+    takeable: true,
+  },
+}

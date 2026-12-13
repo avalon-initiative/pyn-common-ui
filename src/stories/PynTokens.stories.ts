@@ -18,3 +18,5 @@ export const Creating: Story = { args: { tokens: tokenList, adding: true } }
 export const Refused: Story = {
   args: { tokens: tokenList, adding: true, error: 'unknown repository acme/nope' },
 }
+
+export const WithAgentsLink: Story = { args: { tokens: tokenList, agentsHref: '/settings/agents' } }

@@ -376,7 +376,10 @@ const threads = computed(() => props.pull.threads)
         <li v-for="l in others" :key="l.path" :class="styles.row" data-lock>
           <PynIcon name="file" :class="styles.mark" />
           <span :class="styles.path">{{ l.path }}</span>
-          <PynLockBadge :lock="l" :me="me" :now="now" />
+          <span v-if="l.agent && l.owner === me" :class="styles.agentLock" data-agent-lock
+            >Your agent {{ l.agent }}</span
+          >
+          <PynLockBadge v-else :lock="l" :me="me" :now="now" />
           <button
             v-if="canForceUnlock && forcing !== l.path"
             type="button"

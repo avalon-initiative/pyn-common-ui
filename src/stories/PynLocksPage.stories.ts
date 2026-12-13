@@ -118,3 +118,10 @@ export const YourAgentHoldsOne: Story = {
     locks: locksPageLocks.map((l) => (l.owner === 'alice' ? { ...l, agent: 'agent-1' } : l)),
   },
 }
+
+export const TakeOver: Story = {
+  args: {
+    locks: locksPageLocks.map((l) => (l.owner === 'alice' ? { ...l, agent: 'agent-1' } : l)),
+    takeable: true,
+  },
+}

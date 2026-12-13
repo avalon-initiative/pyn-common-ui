@@ -25,6 +25,10 @@ const props = defineProps<{
   created?: AgentCreated
   now?: Date
   busy?: boolean
+  /** Shows Take over on each agent's locks. */
+  takeable?: boolean
+  /** Link to the tokens page, shown in the introduction. */
+  tokensHref?: string
   /** Server refusals shown beside their field in the form. */
   errors?: AgentFormErrors
   error?: string
@@ -34,6 +38,7 @@ const emit = defineEmits<{
   create: [AgentForm]
   revoke: [string]
   releaseLock: [agent: string, lock: MyLock]
+  takeOver: [agent: string, lock: MyLock]
   releaseAll: [agent: string]
   dismiss: []
 }>()
@@ -72,6 +77,9 @@ function revoke() {
     <p :class="styles.note">
       A coding agent works with a token and locks of its own, so one agent cannot overwrite what
       another holds. Each agent has only the access you give it, never more than you have.
+      <a v-if="tokensHref" :href="tokensHref" :class="styles.link" data-tokens-link
+        >Personal access tokens</a
+      >
     </p>
 
     <template v-if="created">
@@ -95,8 +103,10 @@ function revoke() {
         :agent="a"
         :now="now"
         :busy="busy"
+        :takeable="takeable"
         @revoke="revoking = a"
         @release-lock="emit('releaseLock', a.id, $event)"
+        @take-over="emit('takeOver', a.id, $event)"
         @release-all="emit('releaseAll', a.id)"
       />
     </ul>

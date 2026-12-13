@@ -61,9 +61,9 @@ export function pullTabs(
   ]
 }
 
-/** Locks held by someone other than `me`; these block a merge. */
+/** Locks held by someone other than `me`, or by one of their agents; these block a merge. */
 export const pullLocksByOthers = (locks: LockInfo[] | undefined, me?: string): LockInfo[] =>
-  (locks ?? []).filter((l) => l.owner !== me)
+  (locks ?? []).filter((l) => l.owner !== me || !!l.agent)
 
 export type MergeBlocker = 'draft' | 'conflicts' | 'locks' | 'reviews'
 

@@ -18,8 +18,15 @@ const props = defineProps<{
   agent: AgentInfo
   now?: Date
   busy?: boolean
+  /** Shows Take over on the agent's locks. */
+  takeable?: boolean
 }>()
-const emit = defineEmits<{ revoke: [string]; releaseLock: [MyLock]; releaseAll: [] }>()
+const emit = defineEmits<{
+  revoke: [string]
+  releaseLock: [MyLock]
+  takeOver: [MyLock]
+  releaseAll: []
+}>()
 
 const open = ref(false)
 const id = useId()
@@ -83,7 +90,10 @@ const ended = computed(() => status.value === 'expired' || status.value === 'rev
         :locks="agent.locks"
         :now="now"
         :busy="busy"
+        :takeable="takeable"
+        :agent="agent.name"
         @release="emit('releaseLock', $event)"
+        @take-over="emit('takeOver', $event)"
         @release-all="emit('releaseAll')"
       />
     </div>

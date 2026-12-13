@@ -89,3 +89,8 @@
   font-family: var(--pyn-font-mono);
   overflow-wrap: anywhere;
 }
+
+.link {
+  @include m.accent-link;
+  margin-inline-start: var(--pyn-space-1);
+}

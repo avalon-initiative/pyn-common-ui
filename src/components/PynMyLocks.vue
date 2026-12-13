@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import PynLockIcon from './PynLockIcon.vue'
+import PynTakeOverAction from './PynTakeOverAction.vue'
 import styles from '../styles/PynMyLocks.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { formatLease } from '../utils/lease'
@@ -17,12 +18,21 @@ const props = defineProps<{
   error?: string
   /** Shows Renew on each lock. */
   renewable?: boolean
+  /** Shows Take over on each lock an agent holds. */
+  takeable?: boolean
+  /** The agent every lock here belongs to, when the locks carry no `agent` of their own. */
+  agent?: string
   /** Lock limit of each repository by `owner/name`; adds a usage line for each listed repository that has locks here. */
   limits?: Record<string, number>
   /** Replaces the empty message; an empty string or the `empty` slot replaces it entirely. */
   empty?: string
 }>()
-const emit = defineEmits<{ release: [MyLock]; renew: [MyLock]; releaseAll: [] }>()
+const emit = defineEmits<{
+  release: [MyLock]
+  renew: [MyLock]
+  takeOver: [MyLock]
+  releaseAll: []
+}>()
 
 const confirming = ref(false)
 
@@ -99,6 +109,14 @@ function releaseAll() {
             >
               Renew
             </button>
+            <PynTakeOverAction
+              v-if="takeable && (lock.agent || agent)"
+              :class="styles.quiet"
+              :path="lock.path"
+              :agent="(lock.agent || agent)!"
+              :disabled="busy"
+              @take-over="emit('takeOver', lock)"
+            />
             <button
               type="button"
               :class="styles.quiet"
