@@ -70,3 +70,22 @@ export const ViewsInPlace: Story = {
     template: `<PynBranchesPage v-bind="args" v-model:view="view" />`,
   }),
 }
+
+const withPulls = branchesPageBranches.map((b, i) => {
+  const pulls = [
+    undefined,
+    { number: 12, state: 'open' as const, href: '#' },
+    { number: 7, state: 'merged' as const, href: '#' },
+    { number: 13, state: 'open' as const, draft: true, href: '#' },
+  ]
+  return { ...b, pull: pulls[i % pulls.length] }
+})
+/** A pull request column; a merged branch gets Delete as its main action. */
+export const WithPullRequests: Story = {
+  args: { branches: withPulls, canDelete: true },
+}
+export const PullRequestsOnPhone: Story = {
+  ...WithPullRequests,
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+}
+export const MergedReadOnly: Story = { args: { ...WithPullRequests.args, canDelete: false } }

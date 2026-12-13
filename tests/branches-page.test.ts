@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { PynBranchesPage, availableViews, branchGroups } from '../src'
+import { PynBranchList, PynBranchesPage, availableViews, branchGroups } from '../src'
 import { branchesPageBranches as branches } from '../src/stories/branches-page-data'
 
 const now = new Date('2026-11-22T12:00:00Z')
@@ -138,5 +138,79 @@ describe('PynBranchesPage', () => {
   it('shows loading and error states', () => {
     expect(make({ loading: true }).find('[role=status]').exists()).toBe(true)
     expect(make({ error: 'boom' }).find('[role=alert]').text()).toBe('boom')
+  })
+})
+
+describe('PynBranchList pull requests', () => {
+  const list = (branches: object[]) =>
+    mount(PynBranchList, { props: { branches: branches as never } })
+
+  it('looks as before without pull data', () => {
+    const w = list([{ name: 'topic' }])
+    expect(w.find('[data-pull]').exists()).toBe(false)
+  })
+
+  it('shows the number as a link with the state chip and draft', () => {
+    const w = list([
+      { name: 'a', pull: { number: 12, state: 'open', href: '/p/12' } },
+      { name: 'b', pull: { number: 13, state: 'open', draft: true } },
+    ])
+    const pulls = w.findAll('[data-pull]')
+    expect(pulls[0]!.find('a').attributes('href')).toBe('/p/12')
+    expect(pulls[0]!.text()).toContain('#12')
+    expect(pulls[0]!.text()).toContain('Open')
+    expect(pulls[1]!.find('a').exists()).toBe(false)
+    expect(pulls[1]!.text()).toContain('Draft')
+  })
+})
+
+describe('PynBranchesPage pull requests', () => {
+  const withPulls = [
+    { name: 'main', isDefault: true },
+    { name: 'open-one', ahead: 1, behind: 0, pull: { number: 12, state: 'open', href: '/p/12' } },
+    { name: 'done', ahead: 0, behind: 2, pull: { number: 7, state: 'merged' } },
+  ]
+  const page = (props = {}) =>
+    mount(PynBranchesPage, {
+      props: { branches: withPulls as never, defaultBranch: 'main', canDelete: true, ...props },
+    })
+
+  it('has no pull request column without the data', () => {
+    const w = page({
+      branches: [
+        { name: 'main', isDefault: true },
+        { name: 'x', ahead: 1 },
+      ],
+    })
+    expect(w.text()).not.toContain('Pull request')
+    expect(w.find('[data-pull]').exists()).toBe(false)
+  })
+
+  it('adds a column with the number, link and state, and a copy under the name for phones', () => {
+    const w = page()
+    expect(w.find('th').text()).toBe('Branch')
+    expect(w.text()).toContain('Pull request')
+    const cells = w.findAll('[data-pull]')
+    expect(cells).toHaveLength(2)
+    expect(cells[0]!.find('a').attributes('href')).toBe('/p/12')
+    expect(cells[0]!.text()).toContain('Open')
+    expect(w.findAll('[data-pull-inline]')).toHaveLength(2)
+  })
+
+  it('marks a merged branch and makes Delete its main action', async () => {
+    const w = page()
+    const row = w.find('tr[data-merged]')
+    expect(row.text()).toContain('Merged')
+    const del = row.find('[data-delete-main]')
+    expect(del.text()).toBe('Delete')
+    await del.trigger('click')
+    expect(w.emitted('delete')![0]).toEqual(['done'])
+    expect(w.findAll('[data-delete-main]')).toHaveLength(1)
+  })
+
+  it('keeps the icon Delete on other branches and none when read-only', () => {
+    const w = page()
+    expect(w.findAll('[aria-label="Delete branch open-one"]')).toHaveLength(1)
+    expect(page({ canDelete: false }).find('[data-delete-main]').exists()).toBe(false)
   })
 })

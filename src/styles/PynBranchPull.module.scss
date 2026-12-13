@@ -1,0 +1,26 @@
+@use 'mixins' as m;
+
+.pull {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+}
+
+.link {
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-sm);
+  text-decoration: none;
+}
+
+a.link {
+  &:hover {
+    color: var(--pyn-accent);
+    text-decoration: underline;
+  }
+
+  @include m.touch-target($display: inline-flex);
+
+  @include m.focus-ring;
+}

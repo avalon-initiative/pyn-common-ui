@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynIcon from './PynIcon.vue'
 import PynLoading from './PynLoading.vue'
+import PynBranchPull from './PynBranchPull.vue'
 import styles from '../styles/PynBranchList.module.scss'
 import { branchCounts } from '../state/branch-list.state'
 import { formatAgo } from '../utils/ago'
@@ -49,6 +50,7 @@ const rows = computed(() => props.branches.map((b) => ({ ...b, isDefault: isDefa
         <span v-if="b.updatedAt" :class="styles.meta" data-updated>{{
           `Updated ${formatAgo(b.updatedAt, now ?? new Date())}`
         }}</span>
+        <PynBranchPull v-if="b.pull" :pull="b.pull" data-pull />
         <a v-if="b.compareHref" :href="b.compareHref" :class="styles.compare" data-compare
           >Compare<span :class="styles.hidden"> {{ b.name }}</span></a
         >
