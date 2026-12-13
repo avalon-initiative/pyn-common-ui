@@ -58,6 +58,11 @@ const VERBS: Record<string, string> = {
   team_access_removed: 'removed team access',
   base_role_changed: 'changed the base role',
   repo_created: 'created a repository',
+  pull_opened: 'opened pull request',
+  pull_reviewed: 'reviewed pull request',
+  pull_merged: 'merged pull request',
+  pull_closed: 'closed pull request',
+  pull_reopened: 'reopened pull request',
 }
 
 type Detailed = ActivityEntry & { detail?: string }
@@ -95,7 +100,7 @@ function sentence(e: Detailed): { verb: string; detail: string } {
   const detail = e.detail ?? ''
   const phrase = detailPhrase(e.action, detail, e.actor ?? '')
   if (phrase) return { verb: phrase, detail: '' }
-  const verb = VERBS[e.action] ?? e.action
+  const verb = VERBS[e.action] ?? e.action.replaceAll('_', ' ')
   return { verb: detail && isAccessPhrased(e.action) ? `${verb}:` : verb, detail }
 }
 

@@ -64,7 +64,7 @@ export type LockLimitSource = 'policy' | 'setting' | 'default'
 /** The viewer's locks in one repository against its limit; `href` of a held lock links to it. */
 export interface LockUsage {
   limit: number
-  held: { path: string; href?: string }[]
+  held: { path: string; href?: string; agent?: string | null }[]
   /** Where "and N more" links when several locks are held. */
   locksHref?: string
 }

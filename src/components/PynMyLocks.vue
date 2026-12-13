@@ -45,6 +45,7 @@ const usage = computed(() =>
       repo,
       limit,
       held: props.locks.filter((l) => repoSlug(l) === repo).length,
+      agents: props.locks.some((l) => repoSlug(l) === repo && (l.agent || props.agent)),
     }))
     .filter((u) => u.held > 0),
 )
@@ -80,7 +81,7 @@ function releaseAll() {
       </div>
       <ul v-if="usage.length" :class="styles.usage" aria-label="Lock limits">
         <li v-for="u in usage" :key="u.repo">
-          {{ lockUsageText(u.held, u.limit, `in ${u.repo}`) }}
+          {{ lockUsageText(u.held, u.limit, `in ${u.repo}`, u.agents) }}
         </li>
       </ul>
       <ul :class="styles.list">

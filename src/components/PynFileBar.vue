@@ -224,7 +224,14 @@ onBeforeUnmount(() => clearTimeout(timer))
       {{ editBlocked }}
     </p>
     <p v-if="canLock && atLimit && lockLimit" :id="limitId" :class="styles.limit" data-lock-limit>
-      {{ lockUsageText(lockLimit.held.length, lockLimit.limit, '') }}:
+      {{
+        lockUsageText(
+          lockLimit.held.length,
+          lockLimit.limit,
+          '',
+          lockLimit.held.some((h) => h.agent),
+        )
+      }}:
       <template v-if="lockLimit.held[0]"
         ><a v-if="lockLimit.held[0].href" :href="lockLimit.held[0].href" :class="styles.held">{{
           lockLimit.held[0].path

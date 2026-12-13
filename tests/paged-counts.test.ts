@@ -85,6 +85,16 @@ describe('PynLocksPage limits', () => {
     expect(w.find('[aria-label="Lock limits"]').exists()).toBe(true)
   })
 
+  it('says you and your agents when an agent of the viewer holds one', () => {
+    const mineIdx = inRepos.findIndex((l) => l.owner === 'alice' && l.repo === 'alice/game')
+    const withAgent = inRepos.map((l, i) => (i === mineIdx ? { ...l, agent: 'bot' } : l))
+    const w = mount(PynLocksPage, {
+      props: { ...props, locks: withAgent, limits: { 'alice/game': 5 }, lockLimit: 5 },
+    })
+    expect(w.find('[data-limit-repo]').text()).toContain('You and your agents hold')
+    expect(w.find('[data-lock-usage]').text()).toContain('You and your agents hold')
+  })
+
   it('says to release one at the limit, and is absent when signed out or without limits', () => {
     const at = mount(PynLocksPage, { props: { ...props, limits: { 'alice/game': 1 } } })
     expect(at.find('[data-limit-repo]').text()).toContain('Release one to lock another file.')
