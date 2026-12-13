@@ -29,7 +29,11 @@ export const AGENT_ACCESS: { value: AgentAccess; label: string; help: string }[]
     help: 'Reads, pushes and takes locks of its own.',
   },
   { value: 'custom', label: 'Custom', help: 'Choose the repository permissions one by one.' },
-  { value: 'full', label: 'Full access', help: 'Everything you can do in these repositories.' },
+  {
+    value: 'full',
+    label: 'Full access',
+    help: 'All the daily work you can do in these repositories.',
+  },
 ]
 
 export const AGENT_ACCESS_LABELS: Record<AgentAccess, string> = {
@@ -39,8 +43,19 @@ export const AGENT_ACCESS_LABELS: Record<AgentAccess, string> = {
   full: 'Full access',
 }
 
-/** Repository permissions on offer for a custom agent. */
-export const AGENT_RESOURCES = TOKEN_RESOURCES.filter((r) => r.scope === 'repository')
+/** Managing people is never an agent's; administration covers the ordinary settings only. */
+export const AGENT_RESOURCES = TOKEN_RESOURCES.filter(
+  (r) => r.scope === 'repository' && r.resource !== 'members',
+).map((r) =>
+  r.resource === 'administration'
+    ? {
+        ...r,
+        label: 'Settings',
+        description:
+          'Change settings and webhooks. Never delete, rename, transfer or change who can see it.',
+      }
+    : r,
+)
 
 /** An agent expiring within this many days is flagged. */
 export const AGENT_EXPIRING_DAYS = 7
@@ -152,7 +167,7 @@ export function agentSummary(f: {
       : f.access === 'write'
         ? `can read and write ${where}`
         : f.access === 'full'
-          ? `can do anything you can do in ${where}`
+          ? `can do all the daily work you can do in ${where}`
           : `can use ${grants.length ? grants.join(', ') : 'the permissions you choose'} in ${where}`
   const until = f.expiresAt ? ` until ${formatDate(f.expiresAt)}` : ' with no expiry'
   return `${name} ${what}${until}.`

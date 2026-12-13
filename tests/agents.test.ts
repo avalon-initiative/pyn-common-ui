@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
+  AGENT_RESOURCES,
   PynAgentForm,
   PynAgents,
   PynLockBadge,
@@ -179,8 +180,8 @@ describe('PynAgentForm', () => {
     await w.find('[data-repositories] input[value=all]').setValue()
     await w.find('[data-access] input[value=full]').setValue()
     const warning = w.find('[data-full-warning]').text()
-    expect(warning).toContain('never create or revoke tokens and agents')
-    expect(warning).toContain('password')
+    expect(warning).toContain('never delete, transfer or rename a repository')
+    expect(warning).toContain('how you sign in')
     expect(warning).toContain('administrator session')
     expect(warning).not.toMatch(/commit/i)
     await w.find('form').trigger('submit')
@@ -340,4 +341,10 @@ describe('shared pieces keep the token form working', () => {
     expect(w.find('input[type=search]').exists()).toBe(true)
     expect(w.findAll('select').length).toBeGreaterThan(3)
   })
+})
+
+it('offers an agent the settings, never people', () => {
+  const offered = AGENT_RESOURCES.map((r) => r.resource)
+  expect(offered).not.toContain('members')
+  expect(AGENT_RESOURCES.find((r) => r.resource === 'administration')?.label).toBe('Settings')
 })
