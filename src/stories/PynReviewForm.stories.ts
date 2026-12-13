@@ -23,3 +23,7 @@ export const AsAuthor: Story = {
 export const Failed: Story = {
   args: { adding: true, error: 'The head moved since the page loaded. Reload and review again.' },
 }
+/** The app holds the unsent summary, so it survives a change of tab. */
+export const WithUnsentSummary: Story = {
+  args: { adding: true, body: 'Two things before this can merge.', verdict: 'request_changes' },
+}

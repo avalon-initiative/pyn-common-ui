@@ -27,3 +27,11 @@ export const DismissFailed: Story = {
   },
 }
 export const SubmitFailed: Story = { args: { error: 'Could not save the review.' } }
+export const UnsentDismissMessage: Story = {
+  args: {
+    status: changesRequestedStatus,
+    canDismiss: true,
+    dismissing: 9,
+    message: 'The change was reworked.',
+  },
+}

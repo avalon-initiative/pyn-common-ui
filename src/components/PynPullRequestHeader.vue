@@ -22,8 +22,9 @@ const props = defineProps<{
 const emit = defineEmits<{ editTitle: []; saveTitle: [title: string] }>()
 
 // The editor closes on Cancel, on an unchanged Save, or when the saved title arrives.
-const editing = ref(false)
-const typed = ref('')
+/** The title editor is open, and its text; an app that binds them can tell unsent text from none. */
+const editing = defineModel<boolean>('editing', { default: false })
+const typed = defineModel<string>('draft', { default: '' })
 const field = ref<InstanceType<typeof PynTextField> | null>(null)
 async function startEdit() {
   typed.value = props.pull.title

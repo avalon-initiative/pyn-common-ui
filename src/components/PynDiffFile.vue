@@ -69,6 +69,7 @@ const emit = defineEmits<{
   resolve: [thread: number]
   unresolve: [thread: number]
   draft: [body: string]
+  replyDraft: [body: string]
 }>()
 
 const d = computed(() => props.discussion)
@@ -104,6 +105,14 @@ const draft = computed({
     emit('draft', v)
   },
 })
+const localReply = ref('')
+const replyDraft = computed({
+  get: () => d.value?.replyDraft ?? localReply.value,
+  set: (v: string) => {
+    localReply.value = v
+    emit('replyDraft', v)
+  },
+})
 const root = ref<HTMLElement | null>(null)
 const composer = ref<{ focus: () => void } | null>(null)
 const setComposer = (el: unknown) => (composer.value = el as { focus: () => void } | null)
@@ -129,6 +138,7 @@ const threadProps = (t: PullThread, showLine = false) => ({
   canReply: d.value!.canReply,
   canResolve: mayResolve(t, d.value!.me, d.value!.canResolve, d.value!.frozen),
   replying: d.value!.replying === t.id,
+  draft: d.value!.replying === t.id ? replyDraft.value : '',
   busy: d.value!.busy,
   error: threadError(t),
   order: d.value!.order,
@@ -394,6 +404,7 @@ const expand = (
                         :key="t.id"
                         v-bind="threadProps(t)"
                         @update:replying="emit('replyTo', $event ? t.id : null)"
+                        @update:draft="replyDraft = $event"
                         @reply="emit('reply', { thread: t.id, body: $event })"
                         @resolve="emit('resolve', t.id)"
                         @unresolve="emit('unresolve', t.id)"
@@ -448,6 +459,7 @@ const expand = (
           :key="t.id"
           v-bind="threadProps(t, true)"
           @update:replying="emit('replyTo', $event ? t.id : null)"
+          @update:draft="replyDraft = $event"
           @reply="emit('reply', { thread: t.id, body: $event })"
           @resolve="emit('resolve', t.id)"
           @unresolve="emit('unresolve', t.id)"

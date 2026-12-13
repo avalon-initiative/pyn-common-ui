@@ -26,6 +26,7 @@ import type {
   PullMergeMethod,
   PullRequest,
   PullReviewSubmit,
+  PullReviewVerdict,
   PullTab,
 } from '../types/pull-request.types'
 
@@ -113,6 +114,13 @@ const filter = defineModel<string>('filter', { default: '' })
 const reviewing = defineModel<boolean>('reviewing', { default: false })
 /** The review whose dismiss dialog is open. */
 const dismissing = defineModel<number | null>('dismissing', { default: null })
+/** Text typed and not sent yet. An app that binds these can ask before dropping it; unbound they still survive a change of tab. */
+const editingTitle = defineModel<boolean>('editingTitle', { default: false })
+const titleDraft = defineModel<string>('titleDraft', { default: '' })
+const reviewBody = defineModel<string>('reviewBody', { default: '' })
+const reviewVerdict = defineModel<PullReviewVerdict>('reviewVerdict', { default: 'comment' })
+const dismissMessage = defineModel<string>('dismissMessage', { default: '' })
+const replyDraft = defineModel<string>('replyDraft', { default: '' })
 const emit = defineEmits<{
   merge: [method: PullMergeMethod, message?: string]
   deleteBranch: []
@@ -160,7 +168,9 @@ const timeline = computed<PullEvent[]>(() => [
 ])
 
 const threads = computed(() =>
-  props.discussion && props.order ? { ...props.discussion, order: props.order } : props.discussion,
+  props.discussion
+    ? { ...props.discussion, order: props.order, replyDraft: replyDraft.value }
+    : undefined,
 )
 
 const context = computed(() =>
@@ -170,8 +180,8 @@ const context = computed(() =>
 )
 
 // The editor closes on Cancel, on an unchanged Save, or when the saved description arrives.
-const editingBody = ref(false)
-const bodyDraft = ref('')
+const editingBody = defineModel<boolean>('editingBody', { default: false })
+const bodyDraft = defineModel<string>('bodyDraft', { default: '' })
 function editBody() {
   bodyDraft.value = props.pull.body
   editingBody.value = true
@@ -229,6 +239,8 @@ onBeforeUnmount(() => {
           :editable="editable"
           :title-saving="titleSaving"
           :title-error="titleError"
+          v-model:editing="editingTitle"
+          v-model:draft="titleDraft"
           @edit-title="emit('editTitle')"
           @save-title="emit('saveTitle', $event)"
         />
@@ -267,6 +279,7 @@ onBeforeUnmount(() => {
           <PynPullReviews
             v-if="pull.reviews"
             v-model:dismissing="dismissing"
+            v-model:message="dismissMessage"
             :status="pull.reviews"
             :now="now"
             :can-dismiss="canDismissReviews && pull.state === 'open'"
@@ -277,6 +290,8 @@ onBeforeUnmount(() => {
           <PynReviewForm
             v-if="reviewable"
             v-model:adding="reviewing"
+            v-model:body="reviewBody"
+            v-model:verdict="reviewVerdict"
             :can-approve="canApprove"
             :approve-note="approveNote"
             :pending="discussion?.pending?.length"
@@ -355,6 +370,8 @@ onBeforeUnmount(() => {
         <PynReviewForm
           v-if="reviewable"
           v-model:adding="reviewing"
+          v-model:body="reviewBody"
+          v-model:verdict="reviewVerdict"
           :class="styles.review"
           :can-approve="canApprove"
           :approve-note="approveNote"
@@ -384,6 +401,7 @@ onBeforeUnmount(() => {
           @resolve="emit('resolve', $event)"
           @unresolve="emit('unresolve', $event)"
           @draft="emit('draft', $event)"
+          @reply-draft="replyDraft = $event"
         >
           <template #toolbar><slot name="files-toolbar" /></template>
         </PynDiffView>

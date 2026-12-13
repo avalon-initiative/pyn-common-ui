@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynIcon from './PynIcon.vue'
 import PynPerson from './PynPerson.vue'
@@ -26,7 +26,8 @@ const rows = computed(() => reviewerRows(props.status))
 const reviewOf = (id: number | null) =>
   props.status.reviewers.find((r) => r.review === id) as PullReviewer | undefined
 const target = computed(() => reviewOf(dismissing.value))
-const message = ref('')
+/** The dismiss message typed so far; an app that binds it can tell unsent text from none. */
+const message = defineModel<string>('message', { default: '' })
 watch(dismissing, () => (message.value = ''))
 
 const LABEL = {
