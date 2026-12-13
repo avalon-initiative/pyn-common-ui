@@ -65,3 +65,13 @@ jobs:
         run: gh release create "${GITHUB_REF_NAME}" ./*.tgz --title "${GITHUB_REF_NAME}" --generate-notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  announce:
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    permissions: {}
+    uses: avalon-initiative/.github/.github/workflows/announce-release.yml@main
+    with:
+      product: PYN UI components
+    secrets:
+      webhook: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
