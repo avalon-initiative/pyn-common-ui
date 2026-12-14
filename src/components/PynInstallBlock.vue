@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynChecklist from './PynChecklist.vue'
 import PynCommandBlock from './PynCommandBlock.vue'
 import PynFeatureSection from './PynFeatureSection.vue'

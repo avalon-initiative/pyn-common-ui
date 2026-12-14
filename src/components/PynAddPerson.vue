@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import styles from '../styles/PynAddPerson.module.scss'
 import type { NewUser } from '../types/repo.types'

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref, useId, watch } from 'vue'
 import PynSelect from './PynSelect.vue'
 import PynSwitch from './PynSwitch.vue'

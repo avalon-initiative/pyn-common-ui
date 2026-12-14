@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import styles from '../styles/PynDeviceApproval.module.scss'
 import PynIcon from './PynIcon.vue'

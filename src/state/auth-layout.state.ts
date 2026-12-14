@@ -1,12 +1,4 @@
-import type { AuthLayoutTexts, AuthPicture, AuthPictureInline } from '../types/auth-layout.types'
-
-export const AUTH_LAYOUT_TEXTS: AuthLayoutTexts = {
-  line: 'Work together, not over each other.',
-  project: 'PYN',
-  poweredBy: 'Runs on PYN',
-  version: 'Version {version}',
-  linksLabel: 'Links',
-}
+import type { AuthPicture, AuthPictureInline } from '../types/auth-layout.types'
 
 const raw = (load: () => Promise<{ default: string }>) => () => load().then((m) => m.default)
 
@@ -30,6 +22,7 @@ export function pickPicture(
   return pictures[Math.floor(random() * pictures.length)] ?? null
 }
 
+/** Fills `{version}` in a host's own `texts.version`. */
 export function formatVersion(template: string, version: string): string {
   return template.replace('{version}', version)
 }

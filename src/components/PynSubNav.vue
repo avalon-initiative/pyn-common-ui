@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynSubNav.module.scss'
 import type { NavItem } from '../state/shell.state'

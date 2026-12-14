@@ -749,7 +749,6 @@ export {
   railBranches,
   takesViewClick,
 } from './state/tabs.state'
-export { NO_EMAIL_NOTE } from './state/account.state'
 export type { SettingsGroup, SettingsSection, TabItem } from './types/tabs.types'
 export type { DataColumn } from './types/table.types'
 export type { BranchSummary } from './types/branch.types'
@@ -972,4 +971,8 @@ export type {
   AuthPictureFile,
   AuthPictureInline,
 } from './types/auth-layout.types'
-export { AUTH_LAYOUT_TEXTS, AUTH_PICTURES, pickPicture } from './state/auth-layout.state'
+export { AUTH_PICTURES, pickPicture } from './state/auth-layout.state'
+export { addPynMessages, setPynPluralRule, useT } from './state/i18n.state'
+export { followPynLocale, setPynLocale } from './state/locale.state'
+export { default as PynI18nT } from './components/PynI18nT.vue'
+export type { MessageKey, PartialMessages, Translate } from './types/i18n.types'

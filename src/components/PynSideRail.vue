@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, nextTick, ref } from 'vue'
 import PynAvatar from './PynAvatar.vue'
 import PynIcon from './PynIcon.vue'

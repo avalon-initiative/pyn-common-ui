@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, reactive, ref, useId, watch } from 'vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynServerInvitations.module.scss'

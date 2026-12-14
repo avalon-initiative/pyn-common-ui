@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynEmptyState from './PynEmptyState.vue'
 import PynLoadMore from './PynLoadMore.vue'
 import PynLoading from './PynLoading.vue'

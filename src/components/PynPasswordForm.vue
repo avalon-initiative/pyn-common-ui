@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref, watch } from 'vue'
 import styles from '../styles/PynPasswordForm.module.scss'
 import { passwordProblem } from '../state/password.state'

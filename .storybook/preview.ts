@@ -7,6 +7,11 @@ import '@fontsource-variable/pixelify-sans/wght.css'
 import { applyTheme } from '../src/state/theme.state'
 import type { ThemeChoice } from '../src/state/theme.state'
 import { fontSets } from '../src/state/font-set.state'
+import { addPynMessages } from '../src/state/i18n.state'
+import { setPynLocale } from '../src/state/locale.state'
+import { SPANISH_SAMPLE } from '../src/stories/locale-data'
+
+addPynMessages('es', SPANISH_SAMPLE)
 
 const preview: Preview = {
   parameters: { layout: 'padded' },
@@ -33,11 +38,24 @@ const preview: Preview = {
         items: fontSets.map((f) => ({ value: f.id, title: f.label })),
       },
     },
+    locale: {
+      description: 'Language of the library texts',
+      toolbar: {
+        title: 'Language',
+        icon: 'globe',
+        dynamicTitle: true,
+        items: [
+          { value: 'en', title: 'English' },
+          { value: 'es', title: 'Español (sample)' },
+        ],
+      },
+    },
   },
-  initialGlobals: { theme: 'system', fontSet: 'default' },
+  initialGlobals: { theme: 'system', fontSet: 'default', locale: 'en' },
   decorators: [
     (story, context) => {
       applyTheme(context.globals.theme as ThemeChoice)
+      setPynLocale(context.globals.locale as string)
       document.documentElement.dataset.pynFontSet = context.globals.fontSet as string
       return story()
     },

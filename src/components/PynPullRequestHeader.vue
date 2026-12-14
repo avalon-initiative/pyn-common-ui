@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import PynDiffStat from './PynDiffStat.vue'
 import PynIcon from './PynIcon.vue'

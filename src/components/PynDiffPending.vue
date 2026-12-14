@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import styles from '../styles/PynDiffPending.module.scss'
 import type { PullLineComment } from '../types/pull-request.types'
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import styles from '../styles/PynActingAsBanner.module.scss'
 import {

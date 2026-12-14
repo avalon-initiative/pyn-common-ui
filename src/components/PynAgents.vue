@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { nextTick, ref, watch } from 'vue'
 import PynAgentForm from './PynAgentForm.vue'
 import PynAgentItem from './PynAgentItem.vue'

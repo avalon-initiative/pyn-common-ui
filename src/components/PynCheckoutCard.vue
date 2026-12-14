@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynLockIcon from './PynLockIcon.vue'
 import styles from '../styles/PynCheckoutCard.module.scss'
 </script>

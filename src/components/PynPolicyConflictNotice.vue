@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynPolicyConflictNotice.module.scss'
 import type { PolicyNoticeKind, PolicyProblem } from '../types/policy.types'

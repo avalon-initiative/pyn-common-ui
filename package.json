@@ -30,6 +30,7 @@
     "./tokens.css": "./dist/tokens.css",
     "./global.css": "./dist/global.css",
     "./fonts.css": "./dist/fonts.css",
+    "./locales/en.json": "./dist/locales/en.json",
     "./logo/pyn-mark.svg": "./dist/logo/pyn-mark.svg",
     "./logo/pyn-mark-small.svg": "./dist/logo/pyn-mark-small.svg",
     "./logo/pyn-icon.svg": "./dist/logo/pyn-icon.svg",
@@ -40,12 +41,13 @@
   },
   "scripts": {
     "build": "vite build && npm run build:types && npm run build:assets",
-    "build:types": "vue-tsc -p tsconfig.build.json",
-    "build:assets": "cp src/styles/tokens.css src/styles/global.css dist/ && cp -r src/assets/logo dist/ && node scripts/build-fonts.mjs dist",
-    "typecheck": "vue-tsc --noEmit",
+    "build:types": "node scripts/locales.mjs && vue-tsc -p tsconfig.build.json && node scripts/build-locale-types.mjs",
+    "build:assets": "cp src/styles/tokens.css src/styles/global.css dist/ && cp -r src/assets/logo dist/ && mkdir -p dist/locales && cp src/locales/en.json dist/locales/ && node scripts/build-fonts.mjs dist",
+    "typecheck": "node scripts/locales.mjs && vue-tsc --noEmit",
     "lint": "npm run lint:js && npm run lint:css",
-    "lint:js": "eslint --max-warnings 0 .",
+    "lint:js": "node scripts/locales.mjs && eslint --max-warnings 0 .",
     "lint:css": "stylelint --max-warnings 0 'src/**/*.{css,scss}'",
+    "locales": "node scripts/locales.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
@@ -60,6 +62,7 @@
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource-variable/pixelify-sans": "^5.3.1",
+    "@intlify/eslint-plugin-vue-i18n": "^4.5.1",
     "@lucide/icons": "^1.89.0",
     "@storybook/vue3": "^10.6.8",
     "@storybook/vue3-vite": "^10.6.8",
@@ -86,7 +89,8 @@
   "dependencies": {
     "dompurify": "3.5.1",
     "highlight.js": "11.12.0",
-    "marked": "18.4.1"
+    "marked": "18.4.1",
+    "vue-i18n": "^11.5.0"
   },
   "overrides": {
     "minimatch": "^11.0.12",

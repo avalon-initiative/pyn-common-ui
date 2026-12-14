@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { ref } from 'vue'
 import styles from '../styles/PynTotpEnrolment.module.scss'
 import PynQrCode from './PynQrCode.vue'

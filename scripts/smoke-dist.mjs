@@ -1,7 +1,10 @@
 // Smoke test for the built package: imports dist/ the way a consumer would,
 // checks every name exported from src/index.ts resolves, renders a component
 // to HTML, and confirms every path in package.json's exports exists.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import ts from 'typescript'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
@@ -176,6 +179,49 @@ const logo = await renderToString(
 )
 if (!logo.includes('aria-label="PYN"') || !logo.includes('src="data:image/svg+xml'))
   throw new Error(`PynLogo did not render inlined SVGs: ${logo}`)
+
+const open = await renderToString(
+  createSSRApp({ render: () => h(built.PynSignIn, { registration: 'open' }) }),
+)
+if (!open.includes('Create an account') || open.includes('signIn.'))
+  throw new Error(`PynSignIn did not render its English texts: ${open}`)
+built.addPynMessages('en', { signIn: { title: { signIn: 'Log in' } } })
+const renamed = await renderToString(
+  createSSRApp({ render: () => h(built.PynSignIn, { registration: 'open' }) }),
+)
+if (!renamed.includes('Log in')) throw new Error('addPynMessages did not replace a text')
+built.addPynMessages('en', { signIn: { title: { signIn: 'Sign in' } } })
+
+// A consumer with skipLibCheck must still get an error for a key that does not exist.
+const consumerDir = mkdtempSync(join(tmpdir(), 'pyn-consumer-'))
+const consumerFile = join(consumerDir, 'consumer.ts')
+const typeErrors = (source) => {
+  writeFileSync(consumerFile, source)
+  const program = ts.createProgram([consumerFile], {
+    strict: true,
+    skipLibCheck: true,
+    noEmit: true,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    target: ts.ScriptTarget.ES2022,
+    types: [],
+  })
+  return ts.getPreEmitDiagnostics(program).filter((d) => d.file?.fileName === consumerFile)
+}
+const typesEntry = JSON.stringify(resolve('dist/types/types/i18n.types'))
+if (
+  typeErrors(
+    `import type { MessageKey } from ${typesEntry}\nexport const k: MessageKey = 'signIn.title.signIn'\n`,
+  ).length > 0
+)
+  throw new Error('a valid message key does not compile for a consumer')
+if (
+  typeErrors(
+    `import type { MessageKey } from ${typesEntry}\nexport const k: MessageKey = 'signIn.nope'\n`,
+  ).length === 0
+)
+  throw new Error('a wrong message key compiles for a consumer: the keys are not shipped')
+rmSync(consumerDir, { recursive: true, force: true })
 
 const targets = Object.values(pkg.exports).flatMap((v) =>
   typeof v === 'string' ? [v] : Object.values(v),

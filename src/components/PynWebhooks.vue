@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import styles from '../styles/PynWebhooks.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { pluralize } from '../utils/plural'

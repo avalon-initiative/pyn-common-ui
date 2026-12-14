@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed } from 'vue'
 import styles from '../styles/PynQrCode.module.scss'
 import { qrMatrix } from '../utils/qr'

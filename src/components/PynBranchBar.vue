@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynBranchPicker from './PynBranchPicker.vue'
 import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynBranchBar.module.scss'

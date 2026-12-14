@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, reactive, ref, useId } from 'vue'
 import styles from '../styles/PynWebhookForm.module.scss'
 import { webhookNameProblem, webhookUrlProblem } from '../state/webhook.state'

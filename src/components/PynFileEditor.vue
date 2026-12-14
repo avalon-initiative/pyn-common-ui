@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynDialog from './PynDialog.vue'

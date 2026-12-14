@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, nextTick, ref, watch, type Ref } from 'vue'
 import PynCommentForm from './PynCommentForm.vue'
 import PynIcon from './PynIcon.vue'

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import styles from '../styles/PynPeopleList.module.scss'
 import PynAvatar from './PynAvatar.vue'
 import PynLoadMore from './PynLoadMore.vue'

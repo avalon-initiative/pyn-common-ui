@@ -1,4 +1,6 @@
 import type { BlockedStatus } from '../types/auth.types'
+import { translate } from './i18n.state'
+import type { Translate } from '../types/i18n.types'
 
 export const NOTICE_TITLES: Record<BlockedStatus, string> = {
   pending_verification: 'Check your email',
@@ -18,29 +20,31 @@ export const NOTICE_TEXT: Record<BlockedStatus, string> = {
 export const VERIFICATION_GUIDANCE =
   'The email can take a few minutes. Check your spam folder. If it still does not arrive, ask a server administrator.'
 
-export const EMAIL_OPTIONAL_HINT =
-  'Used for mail about your account, if the server sends mail. You can change it later in Settings.'
-
-export const NO_EMAIL_NOTE =
-  'This server does not send a confirmation email: your account is active as soon as you sign up (or after approval).'
-
 export const VERIFICATION_NOT_REQUIRED_TEXT = 'This account is not active yet.'
 
-const SIGN_IN_ERRORS: Record<string, string> = {
-  external_sign_in_failed: 'Sign-in with the provider did not complete. Try again.',
-  external_account_not_linked:
-    'No account is linked to that identity. Sign in with your password and link it, or ask an administrator.',
-  external_identity_taken: 'That identity is already linked to another account.',
-  external_provider_unavailable: 'The sign-in provider is not reachable right now.',
-  account_disabled: 'An administrator disabled this account.',
-  approval_pending: 'An administrator must approve this account before it can sign in.',
-  email_not_verified: 'Verify your email address before signing in.',
-  too_many_attempts: 'Too many attempts. Try again later.',
-}
-
 /** Text for the `error` code the server puts on the sign-in page after a provider round trip. */
-export const signInErrorMessage = (code: string) =>
-  SIGN_IN_ERRORS[code] ?? 'Sign-in with the provider failed.'
+export function signInErrorMessage(code: string, t: Translate = translate): string {
+  switch (code) {
+    case 'external_sign_in_failed':
+      return t('signIn.errors.externalSignInFailed')
+    case 'external_account_not_linked':
+      return t('signIn.errors.externalAccountNotLinked')
+    case 'external_identity_taken':
+      return t('signIn.errors.externalIdentityTaken')
+    case 'external_provider_unavailable':
+      return t('signIn.errors.externalProviderUnavailable')
+    case 'account_disabled':
+      return t('signIn.errors.accountDisabled')
+    case 'approval_pending':
+      return t('signIn.errors.approvalPending')
+    case 'email_not_verified':
+      return t('signIn.errors.emailNotVerified')
+    case 'too_many_attempts':
+      return t('signIn.errors.tooManyAttempts')
+    default:
+      return t('signIn.errors.unknown')
+  }
+}
 
 /** The provider's start URL, asking to come back to `returnTo` (an app path). */
 export function externalSignInUrl(signInUrl: string, returnTo = '/'): string {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynSettingsLayout from './PynSettingsLayout.vue'
 import type { SettingsSection } from '../types/tabs.types'
 

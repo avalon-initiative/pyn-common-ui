@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, useId } from 'vue'
 import PynTextEditor from './PynTextEditor.vue'
 import styles from '../styles/PynPolicyEditor.module.scss'

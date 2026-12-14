@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
 import styles from '../styles/PynAuthLayout.module.scss'
-import {
-  AUTH_LAYOUT_TEXTS,
-  AUTH_PICTURES,
-  formatVersion,
-  pickPicture,
-} from '../state/auth-layout.state'
+import { AUTH_PICTURES, formatVersion, pickPicture } from '../state/auth-layout.state'
+import { useT } from '../state/i18n.state'
 import type {
   AuthLayoutLink,
   AuthLayoutTexts,
@@ -35,8 +31,13 @@ const props = withDefaults(
 )
 
 const slots = useSlots()
-const text = computed(() => ({ ...AUTH_LAYOUT_TEXTS, ...props.texts }))
-const caption = computed(() => (props.line ?? text.value.line).trim())
+const { t } = useT()
+const caption = computed(() => (props.line ?? props.texts?.line ?? t('authLayout.line')).trim())
+const versionText = computed(() =>
+  props.texts?.version
+    ? formatVersion(props.texts.version, props.version ?? '')
+    : t('authLayout.version', { version: props.version }),
+)
 const art = ref<HTMLElement | null>(null)
 const chosen = ref<AuthPicture | null>(null)
 const loaded = ref(false)
@@ -148,16 +149,22 @@ onBeforeUnmount(() => {
       <slot name="foot">
         <div :class="styles.foot" data-foot>
           <p :class="styles.brand">
-            <span data-brand>{{ name ?? text.project }}</span>
-            <span v-if="name" :class="styles.credit">{{ text.poweredBy }}</span>
+            <span data-brand>{{ name ?? texts?.project ?? 'PYN' }}</span>
+            <span v-if="name" :class="styles.credit">{{
+              texts?.poweredBy ?? t('authLayout.poweredBy')
+            }}</span>
           </p>
-          <ul v-if="links.length" :class="styles.links" :aria-label="text.linksLabel">
+          <ul
+            v-if="links.length"
+            :class="styles.links"
+            :aria-label="texts?.linksLabel ?? t('authLayout.linksLabel')"
+          >
             <li v-for="link in links" :key="link.href">
               <a :href="link.href" :class="styles.link">{{ link.label }}</a>
             </li>
           </ul>
           <p v-if="version" :class="styles.version" data-version>
-            {{ formatVersion(text.version, version) }}
+            {{ versionText }}
           </p>
         </div>
       </slot>

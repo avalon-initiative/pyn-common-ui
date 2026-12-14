@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { ref, watch } from 'vue'
 import styles from '../styles/PynSecretReveal.module.scss'
 import { copyText } from '../utils/copy'

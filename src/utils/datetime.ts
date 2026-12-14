@@ -1,4 +1,8 @@
+import { pynLocale } from '../state/locale.state'
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+const isEnglish = (language: string) => language === 'en' || language.startsWith('en-')
 
 function parts(iso: string, timeZone?: string): Record<string, string> {
   const fmt = new Intl.DateTimeFormat('en-US', {
@@ -16,14 +20,30 @@ function parts(iso: string, timeZone?: string): Record<string, string> {
   return { ...p, month: MONTHS[Number(p.month) - 1] }
 }
 
-/** "Jun 09 2026" in the browser's timezone (or `timeZone`). */
-export function formatDate(iso: string, timeZone?: string): string {
+/** The date in the language in use: "Jun 09 2026" in English, the language's own order and month names otherwise. */
+function format(iso: string, timeZone: string | undefined, time: boolean): string {
+  const language = pynLocale().value
+  if (!isEnglish(language)) {
+    const fmt = new Intl.DateTimeFormat(language, {
+      timeZone,
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      ...(time ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' as const } : {}),
+    })
+    return fmt.format(new Date(iso))
+  }
   const p = parts(iso, timeZone)
-  return `${p.month} ${p.day} ${p.year}`
+  const day = `${p.month} ${p.day} ${p.year}`
+  return time ? `${day} ${p.hour}:${p.minute}` : day
 }
 
-/** "Jun 09 2026 14:05", 24-hour clock. */
+/** "Jun 09 2026" in the browser's timezone (or `timeZone`), in the language in use. */
+export function formatDate(iso: string, timeZone?: string): string {
+  return format(iso, timeZone, false)
+}
+
+/** "Jun 09 2026 14:05", 24-hour clock, in the language in use. */
 export function formatDateTime(iso: string, timeZone?: string): string {
-  const p = parts(iso, timeZone)
-  return `${p.month} ${p.day} ${p.year} ${p.hour}:${p.minute}`
+  return format(iso, timeZone, true)
 }

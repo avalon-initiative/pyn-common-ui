@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { onBeforeUnmount, ref } from 'vue'
 import PynBreadcrumb from './PynBreadcrumb.vue'
 import PynCodeView from './PynCodeView.vue'

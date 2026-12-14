@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, reactive, ref, useId } from 'vue'
 import styles from '../styles/PynSetup.module.scss'
 import { REGISTRATION_LABELS, SETUP_STEPS, stepComplete } from '../state/setup.state'

@@ -5,12 +5,8 @@ import PynAccountNotice from './PynAccountNotice.vue'
 import PynDismissButton from './PynDismissButton.vue'
 import PynLogo from './PynLogo.vue'
 import { AUTO_DISMISS_MS, useAutoDismiss } from '../state/auto-dismiss.state'
-import {
-  EMAIL_OPTIONAL_HINT,
-  NO_EMAIL_NOTE,
-  externalSignInUrl,
-  signInErrorMessage,
-} from '../state/account.state'
+import { externalSignInUrl, signInErrorMessage } from '../state/account.state'
+import { useT } from '../state/i18n.state'
 import type {
   BlockedStatus,
   ExternalProvider,
@@ -79,6 +75,7 @@ const emit = defineEmits<{
   'update:view': [view: SignInView]
 }>()
 
+const { t } = useT()
 const nameMessageId = useId()
 const confirmMessageId = useId()
 const canonicalId = useId()
@@ -94,7 +91,7 @@ watch(view, (v) => emit('update:view', v))
 const adminForm = ref(false)
 const showForm = computed(() => props.passwordSignIn || adminForm.value)
 const shownError = computed(
-  () => props.error || (props.callbackError ? signInErrorMessage(props.callbackError) : ''),
+  () => props.error || (props.callbackError ? signInErrorMessage(props.callbackError, t) : ''),
 )
 const errorFade = useAutoDismiss({
   delay: () => (props.errorPersistent ? 0 : props.errorAutoDismissMs),
@@ -134,7 +131,9 @@ const showNoEmailNote = computed(
 const needsInvite = computed(() => props.registration === 'invite')
 const mismatch = computed(() => view.value === 'register' && password.value !== confirm.value)
 const showMismatch = computed(() => mismatch.value && confirm.value !== '')
-const title = computed(() => ({ 'sign-in': 'Sign in', register: 'Create an account' })[view.value])
+const title = computed(() =>
+  view.value === 'register' ? t('signIn.title.register') : t('signIn.title.signIn'),
+)
 
 function submit() {
   if (mismatch.value) return
@@ -169,7 +168,7 @@ function submit() {
   />
   <div v-else :class="styles.page">
     <div :class="styles.logo" data-logo>
-      <a v-if="homeHref" :href="homeHref" :class="styles.home" aria-label="Home">
+      <a v-if="homeHref" :href="homeHref" :class="styles.home" :aria-label="t('signIn.homeLabel')">
         <slot name="logo"><PynLogo variant="full" decorative :size="40" /></slot>
       </a>
       <slot v-else name="logo"><PynLogo variant="full" decorative :size="40" /></slot>
@@ -189,7 +188,7 @@ function submit() {
     <form :class="styles.card" @submit.prevent="submit">
       <template v-if="showForm">
         <label :class="styles.field"
-          >User name
+          >{{ t('signIn.username.label') }}
           <input
             v-model.trim="username"
             :class="styles.input"
@@ -199,19 +198,20 @@ function submit() {
             :aria-invalid="nameMessage ? 'true' : undefined"
             @input="emit('nameInput', username)"
           />
-          <span v-if="showCanonical" :id="canonicalId" :class="styles.hint" data-canonical
-            >Will be created as: {{ nameCanonical }}</span
-          >
+          <span v-if="showCanonical" :id="canonicalId" :class="styles.hint" data-canonical>{{
+            t('signIn.username.canonical', { name: nameCanonical })
+          }}</span>
           <span v-if="nameMessage" :id="nameMessageId" :class="styles.message">{{
             nameMessage
           }}</span>
         </label>
         <label v-if="view === 'sign-in' && rememberOption" :class="styles.check"
-          ><input v-model="remember" type="checkbox" data-remember />Remember my user name on this
-          device</label
+          ><input v-model="remember" type="checkbox" data-remember />{{
+            t('signIn.remember')
+          }}</label
         >
         <label :class="styles.field"
-          >Password
+          >{{ t('signIn.password.label') }}
           <input
             v-model="password"
             :class="styles.input"
@@ -229,11 +229,12 @@ function submit() {
           >
         </label>
         <label v-if="view === 'sign-in' && staySignedInOption" :class="styles.check"
-          ><input v-model="staySignedIn" type="checkbox" data-stay-signed-in />Keep me signed in on
-          this device</label
+          ><input v-model="staySignedIn" type="checkbox" data-stay-signed-in />{{
+            t('signIn.staySignedIn')
+          }}</label
         >
         <label v-if="view === 'register'" :class="styles.field"
-          >Confirm password
+          >{{ t('signIn.confirm.label') }}
           <input
             v-model="confirm"
             :class="styles.input"
@@ -243,16 +244,16 @@ function submit() {
             :aria-describedby="showMismatch ? confirmMessageId : undefined"
             :aria-invalid="showMismatch ? 'true' : undefined"
           />
-          <span v-if="showMismatch" :id="confirmMessageId" :class="styles.message" role="alert"
-            >The passwords do not match.</span
-          >
+          <span v-if="showMismatch" :id="confirmMessageId" :class="styles.message" role="alert">{{
+            t('signIn.confirm.mismatch')
+          }}</span>
         </label>
         <label v-if="view === 'register' && needsInvite" :class="styles.field"
-          >Invitation code
+          >{{ t('signIn.invite.label') }}
           <input v-model.trim="invite" :class="styles.input" autocomplete="off" required />
         </label>
         <label v-if="view === 'register'" :class="styles.field"
-          >{{ emailRequired ? 'Email address' : 'Email (optional)' }}
+          >{{ emailRequired ? t('signIn.email.labelRequired') : t('signIn.email.labelOptional') }}
           <input
             v-model.trim="email"
             :class="styles.input"
@@ -262,13 +263,13 @@ function submit() {
             :aria-describedby="emailRequired ? undefined : emailHintId"
           />
           <span v-if="!emailRequired" :id="emailHintId" :class="styles.hint" data-email-hint>{{
-            EMAIL_OPTIONAL_HINT
+            t('signIn.email.hint')
           }}</span>
         </label>
       </template>
 
       <p v-if="showNoEmailNote" :class="styles.note" data-no-email>
-        {{ noEmailNote ?? NO_EMAIL_NOTE }}
+        {{ noEmailNote ?? t('signIn.email.noMailNote') }}
       </p>
 
       <button v-if="showForm" type="submit" :class="styles.primary" :disabled="busy || mismatch">
@@ -282,32 +283,36 @@ function submit() {
         :disabled="busy"
         @click="emit('passkey')"
       >
-        Sign in with a passkey
+        {{ t('signIn.passkey') }}
       </button>
       <a
         v-if="external"
         :class="styles.provider"
         :href="externalSignInUrl(external.sign_in_url, returnTo)"
-        >Sign in with {{ external.name }}</a
+        >{{ t('signIn.provider', { name: external.name }) }}</a
       >
     </form>
 
     <p v-if="!showForm" :class="styles.aside">
       <button type="button" :class="styles.link" @click="adminForm = true">
-        Administrator sign-in
+        {{ t('signIn.adminSignIn') }}
       </button>
     </p>
 
     <p v-if="showForm && (view === 'register' || canRegister)" :class="styles.aside">
-      <span v-if="view === 'sign-in' && canRegister" :class="styles.asideText">New here?</span>
-      <span v-else-if="view === 'register'" :class="styles.asideText">Already registered?</span>
+      <span v-if="view === 'sign-in' && canRegister" :class="styles.asideText">{{
+        t('signIn.newHere')
+      }}</span>
+      <span v-else-if="view === 'register'" :class="styles.asideText">{{
+        t('signIn.alreadyRegistered')
+      }}</span>
       <button
         v-if="view !== 'sign-in'"
         type="button"
         :class="styles.link"
         @click="view = 'sign-in'"
       >
-        Sign in
+        {{ t('signIn.title.signIn') }}
       </button>
       <button
         v-if="view !== 'register' && canRegister"
@@ -315,7 +320,7 @@ function submit() {
         :class="styles.link"
         @click="view = 'register'"
       >
-        {{ needsInvite ? 'I have an invitation' : 'Create an account' }}
+        {{ needsInvite ? t('signIn.haveInvitation') : t('signIn.title.register') }}
       </button>
       <a
         v-if="view === 'sign-in' && needsInvite && inviteLink"

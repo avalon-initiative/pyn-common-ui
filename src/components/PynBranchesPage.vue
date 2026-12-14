@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref } from 'vue'
 import PynBranchPull from './PynBranchPull.vue'
 import PynAvatar from './PynAvatar.vue'

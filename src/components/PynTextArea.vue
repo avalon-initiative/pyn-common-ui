@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref, useId } from 'vue'
 import styles from '../styles/PynTextArea.module.scss'
 import { fieldDescribedBy, showsCounter } from '../state/text-field.state'

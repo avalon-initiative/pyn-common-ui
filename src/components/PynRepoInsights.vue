@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed } from 'vue'
 import PynActivity from './PynActivity.vue'
 import PynCommitActivity from './PynCommitActivity.vue'
