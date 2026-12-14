@@ -1,26 +1,20 @@
 name: Release
 
-# Pushing a v<X.Y.Z>[-title] tag (created by `make release-publish`) publishes that
-# exact version of @avalon-initiative/pyn-common-ui to the registry set in env below.
+# Pushing a v<X.Y.Z>[-title] tag (created by `make release-publish`) packs that exact version of
+# @avalon-initiative/pyn-common-ui once and publishes the tarball to npm and to GitHub Packages.
 on:
   push:
     tags: ["v*"]
 
-# The one place to change the registry: scope and URL for publishing.
-env:
-  NPM_REGISTRY: https://npm.pkg.github.com
-  NPM_SCOPE: "@avalon-initiative"
-
 permissions:
-  contents: write
-  packages: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -44,8 +38,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          registry-url: ${{ env.NPM_REGISTRY }}
-          scope: ${{ env.NPM_SCOPE }}
 
       - name: Install dependencies
         run: npm ci
@@ -54,14 +46,73 @@ jobs:
         run: bash scripts/release-checks.sh
 
       - name: Pack
-        run: npm pack
+        run: mkdir npm-package && npm pack --pack-destination npm-package
 
-      - name: Publish package
-        run: npm publish --tag latest
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-package
+          path: npm-package/*.tgz
+          if-no-files-found: error
+
+  github-packages:
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: "@avalon-initiative"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+          path: npm-package
+
+      - name: Publish to GitHub Packages
+        run: npm publish ./npm-package/*.tgz --tag latest
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # npm trusts this repository and this file name (trusted publishing), so no token is stored.
+  npm:
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # Trusted publishing needs npm 11.5.1 or newer, which Node 22 does not bundle.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+          path: npm-package
+
+      - name: Publish to npm
+        run: npm publish ./npm-package/*.tgz --tag latest --access public --registry https://registry.npmjs.org
+
+  release:
+    needs: [build, github-packages, npm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+          path: npm-package
+
       - name: Create GitHub Release
-        run: gh release create "${GITHUB_REF_NAME}" ./*.tgz --title "${GITHUB_REF_NAME}" --generate-notes
+        run: gh release create "${GITHUB_REF_NAME}" ./npm-package/*.tgz --repo "${GITHUB_REPOSITORY}" --title "${GITHUB_REF_NAME}" --generate-notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
