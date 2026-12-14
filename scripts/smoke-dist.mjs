@@ -177,6 +177,18 @@ const logo = await renderToString(
 if (!logo.includes('aria-label="PYN"') || !logo.includes('src="data:image/svg+xml'))
   throw new Error(`PynLogo did not render inlined SVGs: ${logo}`)
 
+const open = await renderToString(
+  createSSRApp({ render: () => h(built.PynSignIn, { registration: 'open' }) }),
+)
+if (!open.includes('Create an account') || open.includes('signIn.'))
+  throw new Error(`PynSignIn did not render its English texts: ${open}`)
+built.addPynMessages('en', { signIn: { title: { signIn: 'Log in' } } })
+const renamed = await renderToString(
+  createSSRApp({ render: () => h(built.PynSignIn, { registration: 'open' }) }),
+)
+if (!renamed.includes('Log in')) throw new Error('addPynMessages did not replace a text')
+built.addPynMessages('en', { signIn: { title: { signIn: 'Sign in' } } })
+
 const targets = Object.values(pkg.exports).flatMap((v) =>
   typeof v === 'string' ? [v] : Object.values(v),
 )

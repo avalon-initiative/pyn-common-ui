@@ -5,7 +5,8 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import PynAuthLayout from '../src/components/PynAuthLayout.vue'
 import PynSignIn from '../src/components/PynSignIn.vue'
-import { AUTH_LAYOUT_TEXTS, AUTH_PICTURES, pickPicture } from '../src/state/auth-layout.state'
+import { AUTH_PICTURES, pickPicture } from '../src/state/auth-layout.state'
+import en from '../src/locales/en.json'
 import type { AuthPicture, AuthPictureInline } from '../src/types/auth-layout.types'
 
 const SVG = '<svg viewBox="0 0 10 10"><path d="M0 0h1v1z"></path></svg>'
@@ -81,10 +82,10 @@ describe('added pictures', () => {
 
 describe('PynAuthLayout', () => {
   it('shows the line in a card, a caption slot instead, and no card for an empty line', () => {
-    expect(AUTH_LAYOUT_TEXTS.line).toBe('Work together, not over each other.')
+    expect(en.authLayout.line).toBe('Work together, not over each other.')
     const mine = { props: { pictures: [mk('a')] } }
     expect(mount(PynAuthLayout, mine).get('[data-caption] [data-line]').text()).toBe(
-      AUTH_LAYOUT_TEXTS.line,
+      en.authLayout.line,
     )
     const slotted = mount(PynAuthLayout, { ...mine, slots: { caption: '<b data-own>Mine</b>' } })
     expect(slotted.get('[data-caption] [data-own]').text()).toBe('Mine')
@@ -116,7 +117,7 @@ describe('PynAuthLayout', () => {
     const w = mount(PynAuthLayout, { props: { pictures: [mk('a')] } })
     await settle()
     expect(art(w).attributes('aria-hidden')).toBe('true')
-    expect(w.get('[data-line]').text()).toBe(AUTH_LAYOUT_TEXTS.line)
+    expect(w.get('[data-line]').text()).toBe(en.authLayout.line)
     expect(w.get('[data-line]').element.closest('[aria-hidden]')).toBeNull()
   })
 

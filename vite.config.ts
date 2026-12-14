@@ -19,7 +19,7 @@ export default defineConfig({
     },
     cssCodeSplit: false,
     sourcemap: true,
-    rollupOptions: { external: ['vue', /^(dompurify|highlight\.js|marked)(\/|$)/] },
+    rollupOptions: { external: ['vue', /^(dompurify|highlight\.js|marked|vue-i18n)(\/|$)/] },
   },
   test: {
     environment: 'jsdom',

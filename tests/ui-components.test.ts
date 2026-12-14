@@ -3056,8 +3056,11 @@ describe('PynSignIn', () => {
   })
 
   it('explains a provider error and falls back for unknown codes', () => {
-    expect(signInErrorMessage('external_account_not_linked')).toContain('No account is linked')
-    expect(signInErrorMessage('???')).toBe('Sign-in with the provider failed.')
+    const key = (k: string) => k
+    expect(signInErrorMessage('external_account_not_linked', key as never)).toBe(
+      'signIn.errors.externalAccountNotLinked',
+    )
+    expect(signInErrorMessage('???', key as never)).toBe('signIn.errors.unknown')
   })
 
   it('offers the provider next to the password form', () => {
