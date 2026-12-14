@@ -1,0 +1,151 @@
+@use 'mixins' as m;
+
+$wide: 56rem;
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--pyn-bg);
+  color: var(--pyn-text);
+
+  @media (min-width: $wide) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 27rem;
+  }
+}
+
+.side {
+  position: relative;
+  flex: none;
+  height: 6rem;
+  overflow: hidden;
+  background: var(--pyn-bg-subtle);
+  border-bottom: 1px solid var(--pyn-border);
+
+  @media (min-width: $wide) {
+    height: auto;
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--pyn-border);
+  }
+}
+
+.layout[data-picture='none'] .side {
+  display: none;
+
+  @media (min-width: $wide) {
+    display: block;
+  }
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 0.4s ease;
+  }
+}
+
+.loaded {
+  opacity: 1;
+}
+
+.caption {
+  display: none;
+
+  @media (min-width: $wide) {
+    position: absolute;
+    inset-block-end: var(--pyn-space-8);
+    inset-inline-start: var(--pyn-space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--pyn-space-1);
+    box-sizing: border-box;
+    max-width: min(26rem, calc(100% - var(--pyn-space-8) * 2));
+    padding: var(--pyn-space-4) var(--pyn-space-6);
+    background: color-mix(in srgb, var(--pyn-bg) 90%, transparent);
+    border: 1px solid var(--pyn-border);
+    border-radius: var(--pyn-radius-lg);
+    backdrop-filter: blur(6px);
+  }
+}
+
+.name {
+  margin: 0;
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-xs);
+  letter-spacing: 0.04em;
+}
+
+.line {
+  margin: 0;
+  color: var(--pyn-text);
+  font-family: var(--pyn-font-display);
+  font-size: var(--pyn-text-lg);
+  font-variant-ligatures: var(--pyn-display-ligatures);
+  line-height: var(--pyn-leading-tight);
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--pyn-space-4);
+  background: var(--pyn-bg);
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.foot {
+  display: flex;
+  flex-flow: row wrap;
+  gap: var(--pyn-space-2) var(--pyn-space-4);
+  align-items: center;
+  justify-content: center;
+  padding-block: var(--pyn-space-4) var(--pyn-space-2);
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-sm);
+}
+
+.brand,
+.version {
+  margin: 0;
+}
+
+.brand {
+  display: flex;
+  gap: var(--pyn-space-2);
+  font-weight: 600;
+}
+
+.credit {
+  font-weight: 400;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  @include m.accent-link;
+}
