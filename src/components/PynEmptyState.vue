@@ -16,7 +16,7 @@ const KIND_DEFAULTS: Record<
   },
   unsupported: {
     title: 'Not supported yet',
-    description: 'This feature is not available in pyn yet.',
+    description: 'This feature is not available in PYN yet.',
     icon: 'info',
   },
   wip: {

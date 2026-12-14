@@ -380,7 +380,7 @@ onBeforeUnmount(() => {
         kind="unsupported"
         icon="check-circle"
         title="Checks are not supported yet"
-        description="Commit statuses and checks are not available in pyn yet."
+        description="Commit statuses and checks are not available in PYN yet."
       />
       <template v-else>
         <PynReviewForm

@@ -160,7 +160,9 @@ const signedOutLinks = computed(() =>
   props.signedOut ? withoutNamed(props.extraLinks ?? [], [exploreItem.value]) : [],
 )
 const drawerItems = computed<MenuItem[]>(() => {
-  const items: MenuItem[] = [{ id: 'home', label: 'Dashboard', href: links.value.home }]
+  const items: MenuItem[] = [
+    { id: 'home', label: props.signedOut ? 'Home' : 'Dashboard', href: links.value.home },
+  ]
   if (props.signedOut) {
     return [
       ...items,

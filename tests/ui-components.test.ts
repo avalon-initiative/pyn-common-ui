@@ -1047,7 +1047,7 @@ describe('PynVersionFooter', () => {
     expect(a.attributes('href')).toBe('https://example.org/support')
     expect(a.attributes('target')).toBe('_blank')
     expect(a.attributes('rel')).toBe('noopener')
-    expect(a.text()).toContain('Support pyn')
+    expect(a.text()).toContain('Support PYN')
     expect(a.find('svg[aria-hidden="true"]').exists()).toBe(true)
   })
   it('uses a custom support label and drops a non-http href', () => {
@@ -6065,6 +6065,12 @@ describe('PynPageNotFound links', () => {
   it('keeps the single home link by default', () => {
     const w = mount(PynPageNotFound)
     expect(w.findAll('a').map((a) => a.attributes('href'))).toEqual(['/'])
+  })
+
+  it('labels the home link for a visitor', () => {
+    const w = mount(PynPageNotFound, { props: { homeLabel: 'Go to the home page' } })
+    expect(w.find('a[href="/"]').text()).toBe('Go to the home page')
+    expect(mount(PynPageNotFound).find('a[href="/"]').text()).toBe('Back to your repositories')
   })
 
   it('adds a back link with a default or given label', () => {

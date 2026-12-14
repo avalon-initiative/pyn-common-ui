@@ -326,3 +326,12 @@ describe('font sets', () => {
     expect(block("[data-pyn-font-set='system']")).not.toMatch(/Geist|Pixelify/)
   })
 })
+
+describe('signed-out page styles', () => {
+  const css = (n: string) => readFileSync(`src/styles/${n}.module.scss`, 'utf8')
+  it('caps form width, fits the segmented track and spaces an action after a list', () => {
+    expect(css('PynForm')).toContain('max-width: var(--pyn-form-max')
+    expect(css('PynSegmentedControl')).toContain('align-items: flex-start')
+    expect(css('PynCardGrid')).toMatch(/:is\(ul, ol\) \+ :is\(a, button\)/)
+  })
+})

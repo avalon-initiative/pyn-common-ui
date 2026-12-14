@@ -41,7 +41,7 @@ describe('PynSlimFooter', () => {
     })
     expect(w.find('[data-support-link]').exists()).toBe(false)
     const b = w.get('button[data-support-button]')
-    expect(b.text()).toBe('Support pyn')
+    expect(b.text()).toBe('Support PYN')
     await b.trigger('click')
     expect(w.emitted('support')).toHaveLength(1)
   })

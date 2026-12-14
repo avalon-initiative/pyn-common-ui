@@ -251,7 +251,7 @@ onBeforeUnmount(() => document.removeEventListener('click', away))
           v-if="onTags && !tags"
           kind="unsupported"
           title="Tags are not supported yet"
-          description="Tags are not available in pyn yet."
+          description="Tags are not available in PYN yet."
           compact
           :heading-level="4"
         />

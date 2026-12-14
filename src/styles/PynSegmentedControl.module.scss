@@ -3,6 +3,7 @@
 .group {
   display: inline-flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--pyn-space-2);
   min-width: 0;
   margin: 0;
@@ -21,6 +22,7 @@
 
 .track {
   display: inline-flex;
+  max-width: 100%;
   flex-wrap: wrap;
   padding: var(--pyn-space-1);
   background: var(--pyn-bg-subtle);

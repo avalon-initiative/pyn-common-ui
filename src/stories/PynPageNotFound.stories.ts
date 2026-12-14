@@ -17,3 +17,4 @@ export const WithActions: Story = {
     template: `<PynPageNotFound><template #actions><a href="/explore">Explore</a></template></PynPageNotFound>`,
   }),
 }
+export const SignedOut: Story = { args: { homeLabel: 'Go to the home page' } }

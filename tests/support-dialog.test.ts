@@ -22,7 +22,7 @@ const dialog = (props: Record<string, unknown> = {}) =>
 describe('PynSupportDialog', () => {
   it('renders the title, intro, QR code and a new-tab button', () => {
     const w = dialog({ intro: 'Thanks for helping.' })
-    expect(w.get('h2').text()).toBe('Support pyn')
+    expect(w.get('h2').text()).toBe('Support PYN')
     expect(w.text()).toContain('Thanks for helping.')
     const img = w.get('img')
     expect(img.attributes('src')).toBe(kofi.qrSrc)
@@ -126,7 +126,7 @@ describe('PynVersionFooter support button', () => {
     expect(w.find('[data-support-link]').exists()).toBe(false)
     const b = w.get('button[data-support-button]')
     expect(b.attributes('type')).toBe('button')
-    expect(b.text()).toBe('Support pyn')
+    expect(b.text()).toBe('Support PYN')
     expect(b.find('svg').exists()).toBe(true)
     await b.trigger('click')
     expect(w.emitted('support')).toHaveLength(1)
