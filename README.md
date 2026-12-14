@@ -147,8 +147,8 @@ release workflow: it verifies the tag matches `package.json`, requires the
 tagged commit to be on `main`, reruns the checks and packs the library once. That
 tarball is published to npm and to GitHub Packages, and attached to a GitHub Release.
 npm accepts it through [trusted publishing](https://docs.npmjs.com/trusted-publishers),
-which is tied to this repository and the file name `release.yml`, so no npm token is
-stored. If one registry fails, rerun the failed jobs: the other is not published again.
+which is tied to this repository and the file name `release.yml` and must allow
+`npm publish`, so no npm token is stored. If one registry fails, rerun the failed jobs: the other is not published again.
 Published versions are immutable; ship a fix as a new version.
 
 ## Components
