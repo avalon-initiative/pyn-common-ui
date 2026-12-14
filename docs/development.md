@@ -18,7 +18,7 @@ Conventions:
   `.module.scss` (CSS Modules, one per component, bound with `:class`), the
   plain `tokens.css` and `global.css`, and `_mixins.scss` (library-internal,
   pulled in with `@use 'mixins' as m;` and never shipped on its own); `src/stories/` holds `.stories.ts` and the shared `*-data.ts` fixtures they use;
-  `src/types/` holds `*.types.ts`; `src/locales/` holds the message files (`en.json`); `src/state/` holds extracted script logic
+  `src/types/` holds `*.types.ts`; `src/locales/en/` holds the message files, one per component or page; `src/state/` holds extracted script logic
   that is not markup; `src/utils/` holds pure helpers; `src/assets/logo/` holds the logo SVGs.
 - Components are named `Pyn<Name>`.
 - No `<style>` blocks in `.vue` files (lint enforces it) and `<script setup>`
@@ -44,36 +44,51 @@ Conventions:
 
 ## Texts and translations
 
-Every text a person reads lives in `src/locales/en.json` and is shown through `t('some.key')`.
-`PynSignIn` and `PynAuthLayout` are the worked example: copy what they do.
+Every text a person reads lives in a message file under `src/locales/en/` and is shown through `t('some.key')`.
+`PynSignIn` and `PynAuthLayout` are the worked example; `PynAccountPendingDeletion` is a second one, with a name in
+bold and a date inside a sentence. Copy what they do.
 
-**How it works.** The library has its own `vue-i18n` instance (messages under their own name space, so
-they never clash with an app's). An app that does nothing sees the English texts and needs no setup: no
-plugin to install, no warning. Keys are typed from `en.json`, so a wrong one does not compile.
+**How it works.** The library has its own `vue-i18n` instance, created on the first text shown (an app that shows no
+moved component never loads it), and never installed in the app, so it cannot clash with the app's messages. An app
+that does nothing sees the English texts and needs no setup: no plugin, no warning. Keys are typed from the message
+files, so a wrong one does not compile, also in an app.
+
+### Where a message goes
+
+One small file per component or page: `src/locales/en/<name>.json`, such as `signIn.json` or
+`accountPendingDeletion.json`. The file name, in camelCase, is the first part of every key in it, so the file holds
+`{ "title": { "signIn": "Sign in" } }` and the key is `signIn.title.signIn`. Nobody edits a file that another
+component owns, so two people never conflict. The build puts the files together into `src/locales/en.json` (not
+committed: `npm run locales`, run by lint, typecheck, build and the dev server) and into the
+`locales/en.json` that apps and translators get. A text two components share goes in a file named for what it is
+(`common.json`: `common.cancel`).
 
 ### Moving a component
 
-1. Add the component's texts to `src/locales/en.json` under its own key (see naming below). Keep the words
-   as they are.
+1. Create `src/locales/en/<name>.json` with the component's texts. Keep the words as they are.
 2. In the script: `import { useT } from '../state/i18n.state'` and `const { t } = useT()`.
-3. Replace each text in the template, and in its text attributes (`label`, `title`, `placeholder`,
-   `alt`, `aria-label`, ...), with `{{ t('signIn.password.label') }}` or `:aria-label="t('signIn.homeLabel')"`.
+3. Replace each text in the template, and in every attribute whose name ends in a word for text (`label`,
+   `title`, `placeholder`, `alt`, `description`, `heading`, `help`, `hint`, `caption`, `message`, `confirm-label`,
+   `aria-label`, ...), with `{{ t('signIn.password.label') }}` or `:aria-label="t('signIn.homeLabel')"`. Texts in
+   prop defaults (`withDefaults(..., { label: 'Dismiss' })`) go the same way: leave the prop unset and show
+   `label ?? t('x.label')`.
 4. A prop that sets a text keeps working and wins: `{{ noEmailNote ?? t('signIn.email.noMailNote') }}`.
-5. Texts made in `src/state/` follow the pattern below.
-6. Delete the component's line from `scripts/texts-todo.txt`. `make lint` fails if a file stays on the
-   list with no text left, and fails for any file off the list that still has one. The list only
-   shrinks: never add a file to it.
-7. Add a story or test for the component as usual; tests see the English text, so they rarely change.
+5. Delete the `/* eslint-disable pyn-texts/no-raw-text */` line at the top of the component's script. Lint fails
+   when the line stays and the component has no text left, and fails for a component without it that still has text.
+6. Add a story or test for the component as usual; tests see the English text, so they rarely change.
+
+Call `t` in the template or in a `computed`, never once in `setup` (`const title = t('a.b')` would not follow a
+language change). A text may be one sentence with a symbol or the name PYN (`·`, `/`, `×`, `✓`, PYN stay as they are).
 
 ### Naming a key
 
 Keys go by page and part, in camelCase: `signIn.title.register`, `signIn.password.label`,
-`branches.empty.title`. The first part is the component or page, then the part of it, then what it is
-(`label`, `hint`, `title`, `error`). A text two components share gets the name of what it is, not of a
-component (`common.cancel`). Never build a key out of pieces (`'a.' + code`): the check cannot see it, so
-write one `t('...')` call per key.
+`branches.empty.title`. The first part is the file name (the component or page), then the part of it, then what it
+is (`label`, `hint`, `title`, `error`). Never build a key out of pieces (`'a.' + code`): the check cannot see it,
+so write one `t('...')` call per key. Labels chosen by a code are not kept in a map of texts; write a function in
+`src/state/` with one `t('...')` per case (see below).
 
-### Placeholders and plurals
+### Placeholders, escapes and plurals
 
 Never join pieces of a sentence: other languages put the words in another order. Write one message with a
 placeholder and pass the value:
@@ -86,8 +101,12 @@ placeholder and pass the value:
 t('signIn.username.canonical', { name })
 ```
 
+The characters `{ } @ | $` mean something in a message. To show one, write it as a literal inside braces: `{'@'}`,
+`{'{'}`, `{'}'}`, `{'|'}`, `{'$'}`; `make lint` refuses a malformed message.
+
 A count uses the plural form: the forms are separated by `|` (`none | one | many`, or `one | many`), and a
-number as the second argument picks the form and fills `{count}`; with other values too, give them first and the count last (`t(key, { name }, 3)`):
+number as the second argument picks the form and fills `{count}`; with other values too, give them first and the
+count last (`t(key, { name }, 3)`):
 
 ```json
 "seconds": "{count} second | {count} seconds"
@@ -98,17 +117,41 @@ t('wait.seconds', 5) // 5 seconds
 t('wait.seconds', 1) // 1 second
 ```
 
-`formatWait` in `src/utils/wait.ts` is the one to follow when it moves. Dates and numbers: `const { d, n } = useT()`,
-then `d(date, { dateStyle: 'medium' })`, so the language decides the format; do not call `toLocaleString`
-with `'en-US'`. `PynSignIn` has no plural or date, so `tests/i18n.test.ts` shows both.
+A language with more than two forms needs its rule: `setPynPluralRule('ru', (choice, choices) => index)`.
+
+### Markup inside a sentence
+
+Keep the sentence one message and mark the parts with slots named after the placeholders. `PynI18nT` takes the key
+and the slots; import it as `I18nT` so that the check sees the key:
+
+```json
+"account": "Account {user}."
+```
+
+```vue
+<I18nT keypath="accountPendingDeletion.account">
+  <template #user><strong>{{ user }}</strong></template>
+</I18nT>
+```
+
+A translation may move the name anywhere in the sentence. `PynI18nT` is bound to the library's own instance, which
+the app's `<i18n-t>` is not. `tag` wraps the result in an element.
+
+### Dates and numbers
+
+Use the helpers in `src/utils/datetime.ts` (`formatDate`, `formatDateTime`), never `toLocaleString` with `'en-US'`
+and never `d()` in a component. They keep today's English form (`Jun 09 2026 14:05`) and follow the language in
+use; another language gets its own order and month names. Numbers: `const { n } = useT()`, then `n(value)`.
+`tests/i18n.test.ts` shows plurals, dates and a sentence with a name in bold.
 
 ### Text made in `src/state/`
 
-A function that returns text takes `t` as its last argument and calls it with a literal key; it stays pure
-and is tested with a fake `t`:
+A function that returns text takes `t` as its last argument, optional (it falls back to the library's own
+translate, so the function never breaks a caller that passes none), and calls it with a literal key; it stays pure
+and is tested with a fake `t`. Any exported function that gets a `t` later does the same:
 
 ```ts
-export function signInErrorMessage(code: string, t: Translate): string {
+export function signInErrorMessage(code: string, t: Translate = translate): string {
   return code === 'account_disabled'
     ? t('signIn.errors.accountDisabled')
     : t('signIn.errors.unknown')
@@ -117,20 +160,21 @@ export function signInErrorMessage(code: string, t: Translate): string {
 // in the test:       signInErrorMessage('account_disabled', (key) => key) === 'signIn.errors.accountDisabled'
 ```
 
-Do not read the language inside the function, keep a text in a constant, or build a key from a variable.
+Do not read the language inside the function, keep a text in a constant, or build a key from a variable. The
+`translate` import is `import { translate } from './i18n.state'`.
 
 ### What is not translated
 
 Names people typed (users, repositories, branches), paths, commands, code, file contents, the server's
-stored data, and the brand `PYN`. A key that holds only such a value does not belong in `en.json`.
-The server's error codes are mapped to messages by code (`signInErrorMessage`); the server's own English
-is not shown as it is.
+stored data, and the brand PYN (a literal in the template is allowed). A key that holds only such a value does not
+belong in a message file. The server's error codes are mapped to messages by code (`signInErrorMessage`); the
+server's own English is not shown as it is.
 
 ### Trying another language in Storybook
 
 The toolbar has a Language menu. `Español (sample)` loads `SPANISH_SAMPLE` from
-`src/stories/locale-data.ts`, which covers the sign-in page only; texts it leaves out stay English.
-To try your own language, add it to that file (any key of `en.json` may be left out), register it in
+`src/stories/locale-data.ts`, which covers the sign-in page and the pending-deletion screen; texts it leaves out
+stay English. To try your own language, add it to that file (any key may be left out), register it in
 `.storybook/preview.ts` and add an item to the menu.
 
 ### What an app does
@@ -146,13 +190,26 @@ addPynMessages('en', { signIn: { title: { signIn: 'Log in' } } }) // replace a s
 `setPynLocale('es')` switches by hand. Messages the app does not give fall back to English without a
 warning. The base file for translators is `@avalon-initiative/pyn-common-ui/locales/en.json`.
 
-### Running the check
+Two things to know:
 
-`make lint` (part of `make check`) runs it: `npm run lint:js` refuses a text in a template or text
-attribute, a key that is not in `en.json`, a key nothing uses, a key built at run time and a malformed
-message; `npm run lint:texts` refuses a file on `scripts/texts-todo.txt` that has no text left. The rules
-come from `@intlify/eslint-plugin-vue-i18n`, set in `eslint.config.mjs`; `tests/texts-check.test.ts` tests the
-check itself. A text in a `<script>` or in `src/state/` is not found by the check: put it in `en.json` as well.
+- The library's messages are compiled in the browser. An app built with vue-i18n's `dropMessageCompiler`
+  (or aliased to the runtime-only build) loses the placeholders in the library's texts; keep the compiler.
+- There is one instance for the whole process. With server rendering, a language set while rendering one request is
+  still set for the next: set it at the start of every request, or render in one language per process.
+
+### What the check cannot see
+
+`make lint` (part of `make check`) runs `pyn-texts/no-raw-text` (`scripts/texts-rule.mjs`) on every component:
+text in a template, a text in a mustache, `v-text` or a bound attribute (also in a conditional, `??`, `||` or a
+template literal) and a text default of a prop, for every attribute or prop whose name ends in `label`, `title`,
+`placeholder`, `alt`, `description`, `heading`, `help`, `hint`, `text`, `caption`, `message`, `tooltip`, `summary` or
+`legend`. The plugin rules refuse a key that is not in the message files, a key nothing uses, a key built at run
+time and a malformed message. A component not moved yet starts with `/* eslint-disable pyn-texts/no-raw-text */`;
+unused disable comments are an error. `tests/texts-check.test.ts` tests the check itself.
+
+It does not see: texts in `<script>` or `src/state/` (constants, maps, error strings), props whose name does not
+end in a text word, texts in a render function or `.ts` file, texts a function returns, and the app's own props. Put
+those in the message files as well.
 
 ## Working on the library from an app (dev link)
 
