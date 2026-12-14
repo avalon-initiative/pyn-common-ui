@@ -151,6 +151,7 @@ export { default as PynTeamDelete } from './components/PynTeamDelete.vue'
 export { default as PynTeamGrant } from './components/PynTeamGrant.vue'
 export { default as PynDismissButton } from './components/PynDismissButton.vue'
 export { default as PynSignIn } from './components/PynSignIn.vue'
+export { default as PynAuthLayout } from './components/PynAuthLayout.vue'
 export { default as PynVerifyEmail } from './components/PynVerifyEmail.vue'
 export { default as PynAccountSettings } from './components/PynAccountSettings.vue'
 export { default as PynAccessMode } from './components/PynAccessMode.vue'
@@ -964,3 +965,11 @@ export { default as PynLockList } from './components/PynLockList.vue'
 export type { CommandLine, CommandLineKind } from './types/command-block.types'
 export { default as PynLogo } from './components/PynLogo.vue'
 export type { LogoLayout, LogoTone, LogoVariant } from './types/logo.types'
+export type {
+  AuthLayoutLink,
+  AuthLayoutTexts,
+  AuthPicture,
+  AuthPictureFile,
+  AuthPictureInline,
+} from './types/auth-layout.types'
+export { AUTH_LAYOUT_TEXTS, AUTH_PICTURES, pickPicture } from './state/auth-layout.state'
