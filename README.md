@@ -9,25 +9,21 @@ Components take data in through props and report intent through events.
 
 ## Install
 
-The release workflow currently publishes to GitHub Packages, which requires an
-auth token with `read:packages` even for public packages. Map the scope in your
-`.npmrc`:
+```bash
+npm install @avalon-initiative/pyn-common-ui
+```
+
+The package is on the public npm registry from 0.3.7 on, so no account or token is needed.
+
+Every version is also on GitHub Packages, which requires a token with `read:packages`
+even for public packages. To install from there, map the scope in your `.npmrc`:
 
 ```ini
 @avalon-initiative:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
 ```
 
-```bash
-npm install @avalon-initiative/pyn-common-ui
-```
-
-Locally, `NODE_AUTH_TOKEN` is a personal access token with `read:packages`
-(`export NODE_AUTH_TOKEN=$(gh auth token)` works once `gh auth refresh -s read:packages`
-has been run). In GitHub Actions, give the job `permissions: packages: read`, set
-`registry-url: https://npm.pkg.github.com` and `scope: '@avalon-initiative'` on
-`actions/setup-node`, and pass `NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` to the
-install step.
+If a project already has that mapping, remove it to install from npm.
 
 `vue` (^3.5) is a peer dependency.
 
@@ -148,9 +144,11 @@ the `X.Y.Z` in `package.json`, published to the `latest` dist-tag.
 
 Pushing the tag starts the
 release workflow: it verifies the tag matches `package.json`, requires the
-tagged commit to be on `main`, reruns the checks, publishes the package, and
-creates a GitHub Release with the packed tarball. The registry and scope are
-set in the `env` block at the top of `.github/workflows/release.yml`.
+tagged commit to be on `main`, reruns the checks and packs the library once. That
+tarball is published to npm and to GitHub Packages, and attached to a GitHub Release.
+npm accepts it through [trusted publishing](https://docs.npmjs.com/trusted-publishers),
+which is tied to this repository and the file name `release.yml`, so no npm token is
+stored. If one registry fails, rerun the failed jobs: the other is not published again.
 Published versions are immutable; ship a fix as a new version.
 
 ## Components
