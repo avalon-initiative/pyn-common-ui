@@ -6,10 +6,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import PynAuthLayout from '../src/components/PynAuthLayout.vue'
 import PynSignIn from '../src/components/PynSignIn.vue'
 import { AUTH_LAYOUT_TEXTS, AUTH_PICTURES, pickPicture } from '../src/state/auth-layout.state'
-import type { AuthPicture } from '../src/types/auth-layout.types'
+import type { AuthPicture, AuthPictureInline } from '../src/types/auth-layout.types'
 
 const SVG = '<svg viewBox="0 0 10 10"><path d="M0 0h1v1z"></path></svg>'
-const mk = (id: string, load = vi.fn(async () => SVG)): AuthPicture => ({ id, load })
+const mk = (id: string, load = vi.fn(async () => SVG)): AuthPictureInline => ({ id, load })
 const art = (w: ReturnType<typeof mount>) => w.get('[aria-hidden="true"]')
 const settle = async () => {
   await new Promise((r) => setTimeout(r, 5))
@@ -32,7 +32,70 @@ describe('picking', () => {
   })
 })
 
+describe('added pictures', () => {
+  const file: AuthPicture = { id: 'mine', src: '/a.png', srcDark: '/a-dark.png' }
+  afterEach(() => delete document.documentElement.dataset.theme)
+
+  it('shows an image element, only after the form, never as markup', async () => {
+    const w = mount(PynAuthLayout, { props: { pictures: [file, mk('b')], picture: 'mine' } })
+    expect(w.find('img').exists()).toBe(false)
+    await settle()
+    const img = w.get('[data-image]')
+    expect(img.attributes('src')).toBe('/a.png')
+    expect(img.attributes('alt')).toBe('')
+    expect(img.element.closest('[aria-hidden="true"]')).not.toBeNull()
+    expect(w.find('svg').exists()).toBe(false)
+  })
+
+  it('follows the theme and falls back to src without a dark one', async () => {
+    document.documentElement.dataset.theme = 'dark'
+    const w = mount(PynAuthLayout, { props: { pictures: [file], picture: 'mine' } })
+    await settle()
+    expect(w.get('[data-image]').attributes('src')).toBe('/a-dark.png')
+    document.documentElement.dataset.theme = 'light'
+    await settle()
+    expect(w.get('[data-image]').attributes('src')).toBe('/a.png')
+    const plain = mount(PynAuthLayout, {
+      props: { pictures: [{ id: 'p', src: '/p.webp' }], picture: 'p' },
+    })
+    document.documentElement.dataset.theme = 'dark'
+    await settle()
+    expect(plain.get('[data-image]').attributes('src')).toBe('/p.webp')
+  })
+
+  it('leaves the plain side when the file cannot be loaded', async () => {
+    const w = mount(PynAuthLayout, { props: { pictures: [file], picture: 'mine' } })
+    await settle()
+    await w.get('[data-image]').trigger('error')
+    expect(w.find('[data-image]').exists()).toBe(false)
+    expect(w.find('[data-line]').exists()).toBe(true)
+  })
+
+  it('mixes with the built-in list, which a host can extend', () => {
+    expect(AUTH_PICTURES.length).toBe(5)
+    const all = [...AUTH_PICTURES, file]
+    expect(pickPicture(all, 'mine')).toBe(file)
+    expect(pickPicture(all, undefined, () => 0.99)).toBe(file)
+  })
+})
+
 describe('PynAuthLayout', () => {
+  it('shows the line in a card, a caption slot instead, and no card for an empty line', () => {
+    expect(AUTH_LAYOUT_TEXTS.line).toBe('Work together, not over each other.')
+    const mine = { props: { pictures: [mk('a')] } }
+    expect(mount(PynAuthLayout, mine).get('[data-caption] [data-line]').text()).toBe(
+      AUTH_LAYOUT_TEXTS.line,
+    )
+    const slotted = mount(PynAuthLayout, { ...mine, slots: { caption: '<b data-own>Mine</b>' } })
+    expect(slotted.get('[data-caption] [data-own]').text()).toBe('Mine')
+    expect(slotted.find('[data-line]').exists()).toBe(false)
+    expect(
+      mount(PynAuthLayout, { props: { ...mine.props, line: '  ' } })
+        .find('[data-caption]')
+        .exists(),
+    ).toBe(false)
+  })
+
   it('shows the form at once and loads only the chosen picture afterwards', async () => {
     const a = mk('a'),
       b = mk('b')

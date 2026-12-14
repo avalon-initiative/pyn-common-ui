@@ -965,5 +965,11 @@ export { default as PynLockList } from './components/PynLockList.vue'
 export type { CommandLine, CommandLineKind } from './types/command-block.types'
 export { default as PynLogo } from './components/PynLogo.vue'
 export type { LogoLayout, LogoTone, LogoVariant } from './types/logo.types'
-export type { AuthLayoutLink, AuthLayoutTexts, AuthPicture } from './types/auth-layout.types'
+export type {
+  AuthLayoutLink,
+  AuthLayoutTexts,
+  AuthPicture,
+  AuthPictureFile,
+  AuthPictureInline,
+} from './types/auth-layout.types'
 export { AUTH_LAYOUT_TEXTS, AUTH_PICTURES, pickPicture } from './state/auth-layout.state'

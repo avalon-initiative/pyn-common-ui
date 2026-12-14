@@ -3,11 +3,21 @@ export interface AuthLayoutLink {
   href: string
 }
 
-/** One picture for the side of the page: `load` resolves to its SVG markup. */
-export interface AuthPicture {
+/** A built-in picture: `load` resolves to its SVG markup, which is put in the page inline. */
+export interface AuthPictureInline {
   id: string
   load: () => Promise<string>
 }
+
+/** An added picture: the address of an image file, shown in an `img`, never as markup. */
+export interface AuthPictureFile {
+  id: string
+  src: string
+  /** Shown instead of `src` in the dark theme. */
+  srcDark?: string
+}
+
+export type AuthPicture = AuthPictureInline | AuthPictureFile
 
 export interface AuthLayoutTexts {
   /** The short line on the picture side. */

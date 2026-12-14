@@ -1,7 +1,7 @@
-import type { AuthLayoutTexts, AuthPicture } from '../types/auth-layout.types'
+import type { AuthLayoutTexts, AuthPicture, AuthPictureInline } from '../types/auth-layout.types'
 
 export const AUTH_LAYOUT_TEXTS: AuthLayoutTexts = {
-  line: 'Merge what can be merged. Lock what should not be.',
+  line: 'Work together, not over each other.',
   project: 'PYN',
   poweredBy: 'Runs on PYN',
   version: 'Version {version}',
@@ -11,7 +11,7 @@ export const AUTH_LAYOUT_TEXTS: AuthLayoutTexts = {
 const raw = (load: () => Promise<{ default: string }>) => () => load().then((m) => m.default)
 
 /** The built-in pictures; each is its own chunk, loaded only when chosen. */
-export const AUTH_PICTURES: AuthPicture[] = [
+export const AUTH_PICTURES: AuthPictureInline[] = [
   { id: 'workbench', load: raw(() => import('../assets/signin/workbench.svg?raw')) },
   { id: 'rails', load: raw(() => import('../assets/signin/rails.svg?raw')) },
   { id: 'city', load: raw(() => import('../assets/signin/city.svg?raw')) },

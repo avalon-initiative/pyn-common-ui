@@ -55,6 +55,18 @@ export const OwnName: Story = {
   },
 }
 
+/** The `caption` slot replaces the card's content. */
+export const OwnCaption: Story = {
+  render: (args) => ({
+    components: { PynAuthLayout, PynSignIn },
+    setup: () => ({ args }),
+    template: `<PynAuthLayout v-bind="args"><template #caption><strong>Acme Studio</strong> internal sign-in</template><PynSignIn registration="invite" /></PynAuthLayout>`,
+  }),
+}
+
+/** An empty line shows no card. */
+export const NoCard: Story = { args: { line: '' } }
+
 /** A host's own wording, for translations. */
 export const OwnTexts: Story = {
   args: {
@@ -73,3 +85,14 @@ export const Rails: Story = { args: { picture: 'rails' } }
 export const City: Story = { args: { picture: 'city' } }
 export const Station: Story = { args: { picture: 'station' } }
 export const Library: Story = { args: { picture: 'library' } }
+
+const added = (fill: string) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 10"><rect width="16" height="10" fill="${fill}"/><circle cx="12" cy="3" r="1.5" fill="#fff"/></svg>`)}`
+
+/** A picture added by the host: an image file shown in an `img`, with an optional one for dark. */
+export const AddedPicture: Story = {
+  args: {
+    picture: 'studio',
+    pictures: [{ id: 'studio', src: added('#4f7bd9'), srcDark: added('#1b2a5c') }],
+  },
+}
