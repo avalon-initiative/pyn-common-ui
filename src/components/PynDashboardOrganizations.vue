@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynDashboardCard from './PynDashboardCard.vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynOrgList from './PynOrgList.vue'

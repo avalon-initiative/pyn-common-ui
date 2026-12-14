@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { reactive, ref } from 'vue'
 import PynLoadMore from './PynLoadMore.vue'
 import PynPerson from './PynPerson.vue'

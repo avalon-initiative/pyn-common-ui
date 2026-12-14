@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed } from 'vue'
 import PynAccessPage from './PynAccessPage.vue'
 import PynAddPerson from './PynAddPerson.vue'

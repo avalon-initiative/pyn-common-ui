@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import PynCommentForm from './PynCommentForm.vue'
 import PynDiffView from './PynDiffView.vue'

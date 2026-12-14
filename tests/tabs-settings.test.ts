@@ -1,8 +1,8 @@
 // Tests for the shared tab bar, settings layout, lock strip, branches panel and no-email note.
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import en from '../src/locales/en.json'
 import {
-  NO_EMAIL_NOTE,
   PynAccountNotice,
   PynAccountSettings,
   PynAdminLayout,
@@ -307,7 +307,7 @@ describe('no confirmation email note', () => {
       .findAll('button')
       .find((b) => b.text() === 'Create an account')!
       .trigger('click')
-    expect(w.find('[data-no-email]').text()).toBe(NO_EMAIL_NOTE)
+    expect(w.find('[data-no-email]').text()).toBe(en.signIn.email.noMailNote)
   })
 
   it('takes the app text and stays hidden when verification is on or absent', async () => {

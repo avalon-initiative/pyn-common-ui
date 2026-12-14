@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import styles from '../styles/PynNotices.module.scss'
 import { noticeTitle } from '../state/two-factor.state'
 import { formatDate } from '../utils/datetime'

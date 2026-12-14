@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynEmptyState from './PynEmptyState.vue'
 
 withDefaults(defineProps<{ newRepoHref?: string; newOrgHref?: string }>(), {

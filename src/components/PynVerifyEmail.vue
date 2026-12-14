@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import styles from '../styles/PynVerifyEmail.module.scss'
 import type { AccountStatus, VerifyOutcome } from '../types/auth.types'
 import PynResendForm from './PynResendForm.vue'

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import styles from '../styles/PynAccountPendingDeletion.module.scss'
+import I18nT from './PynI18nT.vue'
+import { useT } from '../state/i18n.state'
 import { formatDateTime } from '../utils/datetime'
 
 defineProps<{
@@ -10,20 +12,23 @@ defineProps<{
   error?: string
 }>()
 const emit = defineEmits<{ restore: [] }>()
+const { t } = useT()
 </script>
 
 <template>
   <section :class="styles.card">
-    <h2 :class="styles.title">This account is scheduled for deletion</h2>
+    <h2 :class="styles.title">{{ t('accountPendingDeletion.title') }}</h2>
     <p :class="styles.text">
-      <template v-if="user"
-        >Account <strong>{{ user }}</strong>.
-      </template>
-      It is deleted on {{ formatDateTime(deadline) }}. Restore it before then to keep it.
+      <I18nT v-if="user" keypath="accountPendingDeletion.account">
+        <template #user>
+          <strong>{{ user }}</strong>
+        </template>
+      </I18nT>
+      {{ t('accountPendingDeletion.deadline', { date: formatDateTime(deadline) }) }}
     </p>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <button type="button" :class="styles.restore" :disabled="busy" @click="emit('restore')">
-      Restore account
+      {{ t('accountPendingDeletion.restore') }}
     </button>
   </section>
 </template>

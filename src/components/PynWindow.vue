@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynTabs from './PynTabs.vue'
 import styles from '../styles/PynWindow.module.scss'
 import type { TabItem } from '../types/tabs.types'

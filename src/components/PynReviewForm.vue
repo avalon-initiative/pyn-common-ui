@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref, useId, type Ref } from 'vue'
 import PynIcon from './PynIcon.vue'
 import PynTextArea from './PynTextArea.vue'

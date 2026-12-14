@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { ref } from 'vue'
 import PynLockIcon from './PynLockIcon.vue'
 import PynPerson from './PynPerson.vue'

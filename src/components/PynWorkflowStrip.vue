@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynCommandBlock from './PynCommandBlock.vue'
 import styles from '../styles/PynWorkflowStrip.module.scss'
 import type { PublicHeadingLevel, WorkflowStep } from '../types/public-page.types'

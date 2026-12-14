@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
 import PynLoadMore from './PynLoadMore.vue'
 import PynBranchPicker from './PynBranchPicker.vue'

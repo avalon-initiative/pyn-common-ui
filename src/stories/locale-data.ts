@@ -1,7 +1,13 @@
 import type { PartialMessages } from '../types/i18n.types'
 
-/** A sample Spanish for the sign-in page, to try the language switch in Storybook and in tests. */
+/** A sample Spanish for the sign-in page and the pending-deletion screen, to try the language switch in Storybook and in tests. */
 export const SPANISH_SAMPLE: PartialMessages = {
+  accountPendingDeletion: {
+    title: 'Esta cuenta está programada para eliminarse',
+    account: 'La cuenta {user}.',
+    deadline: 'Se elimina el {date}. Restáurala antes de esa fecha para conservarla.',
+    restore: 'Restaurar cuenta',
+  },
   authLayout: {
     line: 'Trabajen juntos, no unos sobre otros.',
     poweredBy: 'Funciona con PYN',

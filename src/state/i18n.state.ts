@@ -1,38 +1,48 @@
 import { createI18n } from 'vue-i18n'
-import { watch } from 'vue'
-import type { Ref, WatchSource } from 'vue'
+import { effectScope, watch } from 'vue'
+import type { Composer, PluralizationRule } from 'vue-i18n'
+import type { Ref } from 'vue'
 import en from '../locales/en.json'
+import { formatNumber, pynLocale } from './locale.state'
 import type { PartialMessages, Translate } from '../types/i18n.types'
 
-// A private instance, never installed in the app: nothing to set up, and no clash with the app's own messages.
-const i18n = createI18n({
-  legacy: false,
-  locale: 'en',
-  fallbackLocale: 'en',
-  messages: { en: structuredClone(en) },
-  missingWarn: false,
-  fallbackWarn: false,
-})
-const composer = i18n.global
-const locale = composer.locale as Ref<string>
+const locale = pynLocale()
+const pluralRules: Record<string, PluralizationRule> = {}
+let composer: Composer | undefined
 
-const t = composer.t.bind(composer) as unknown as Translate
-
-/** The translate function and the formatters of the library's messages, following the current language. */
-export function useT() {
-  return { t, d: composer.d.bind(composer), n: composer.n.bind(composer), locale }
+// Created on first use: an app that shows no moved component never loads vue-i18n.
+// A private instance, never installed in the app, so it cannot clash with the app's own messages.
+function instance(): Composer {
+  if (composer) return composer
+  const own = createI18n({
+    legacy: false,
+    locale: locale.value,
+    fallbackLocale: 'en',
+    messages: { en: structuredClone(en) },
+    pluralRules,
+    missingWarn: false,
+    fallbackWarn: false,
+  }).global as unknown as Composer
+  composer = own
+  effectScope(true).run(() => watch(locale, (next) => (own.locale.value = next), { flush: 'sync' }))
+  return own
 }
 
-export function setPynLocale(next: string): void {
-  locale.value = next
-}
+/** Translates a key of the library's messages in the language in use. */
+export const translate: Translate = ((key: string, ...rest: unknown[]) =>
+  (instance().t as (...a: unknown[]) => string)(key, ...rest)) as Translate
 
-/** Switches the library to the language of `source` now and whenever it changes, such as the app's own `i18n.global.locale`. */
-export function followPynLocale(source: WatchSource<string>): () => void {
-  return watch(source, setPynLocale, { immediate: true })
+/** The translate function of the library's messages and the language in use; call `t` in a template or a `computed`, never once in setup. */
+export function useT(): { t: Translate; n: typeof formatNumber; locale: Ref<string> } {
+  return { t: translate, n: formatNumber, locale }
 }
 
 /** Replaces single texts of a language, or adds a language; texts left out fall back to English. */
 export function addPynMessages(language: string, messages: PartialMessages): void {
-  composer.mergeLocaleMessage(language, messages as Record<string, never>)
+  instance().mergeLocaleMessage(language, messages as Record<string, never>)
+}
+
+/** Sets how a language picks a plural form, for languages with more than two forms. */
+export function setPynPluralRule(language: string, rule: PluralizationRule): void {
+  pluralRules[language] = rule
 }

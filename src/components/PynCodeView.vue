@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed } from 'vue'
 import styles from '../styles/PynCodeView.module.scss'
 import { capLines, highlightLines } from '../state/code.state'

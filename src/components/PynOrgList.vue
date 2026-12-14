@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import styles from '../styles/PynOrgList.module.scss'
 import { formatDate } from '../utils/datetime'
 import { orgPath } from '../state/org.state'

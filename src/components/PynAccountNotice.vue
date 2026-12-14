@@ -1,13 +1,14 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed } from 'vue'
 import styles from '../styles/PynAccountNotice.module.scss'
 import {
   NOTICE_TEXT,
-  NO_EMAIL_NOTE,
   NOTICE_TITLES,
   VERIFICATION_GUIDANCE,
   VERIFICATION_NOT_REQUIRED_TEXT,
 } from '../state/account.state'
+import { useT } from '../state/i18n.state'
 import type { BlockedStatus } from '../types/auth.types'
 import PynIcon from './PynIcon.vue'
 import PynResendForm from './PynResendForm.vue'
@@ -23,6 +24,7 @@ const props = defineProps<{
   error?: string
 }>()
 const emit = defineEmits<{ resend: [string]; back: [] }>()
+const { t } = useT()
 const showNote = computed(
   () => props.emailVerification === false && props.status !== 'account_disabled',
 )
@@ -46,7 +48,9 @@ const text = computed(() =>
     <p v-if="status === 'pending_verification' && emailVerification" :class="styles.text">
       {{ VERIFICATION_GUIDANCE }}
     </p>
-    <p v-if="showNote" :class="styles.text" data-no-email>{{ noEmailNote ?? NO_EMAIL_NOTE }}</p>
+    <p v-if="showNote" :class="styles.text" data-no-email>
+      {{ noEmailNote ?? t('signIn.email.noMailNote') }}
+    </p>
     <PynResendForm
       v-if="status === 'pending_verification'"
       :busy="busy"

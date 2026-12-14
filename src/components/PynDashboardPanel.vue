@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { nextTick, ref, useId } from 'vue'
 import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynDashboardPanel.module.scss'

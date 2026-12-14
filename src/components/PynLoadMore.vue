@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynButton from './PynButton.vue'
 import styles from '../styles/PynLoadMore.module.scss'
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import styles from '../styles/PynOwnerUsage.module.scss'
 import PynUsageMeter from './PynUsageMeter.vue'
 import { formatBytes } from '../utils/bytes'

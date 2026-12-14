@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref, useId } from 'vue'
 import styles from '../styles/PynAccessMode.module.scss'
 import { ACCESS_EFFECTS, ACCESS_LABELS, otherMode } from '../state/access.state'

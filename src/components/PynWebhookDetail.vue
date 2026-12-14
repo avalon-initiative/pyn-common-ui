@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { nextTick, ref, useId, watch } from 'vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynWebhookDetail.module.scss'

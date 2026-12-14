@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, reactive, ref, useId } from 'vue'
 import PynSettingsSection from './PynSettingsSection.vue'
 import styles from '../styles/PynTeamForm.module.scss'

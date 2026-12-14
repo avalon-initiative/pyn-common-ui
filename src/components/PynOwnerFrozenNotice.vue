@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import styles from '../styles/PynOwnerFrozenNotice.module.scss'
 import type { OwnerFreeze } from '../types/org.types'
 import { formatDateTime } from '../utils/datetime'

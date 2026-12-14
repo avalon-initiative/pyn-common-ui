@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref, inject } from 'vue'
 import styles from '../styles/PynRepoDelete.module.scss'
 import { DANGER_ZONE } from '../state/settings-section.state'

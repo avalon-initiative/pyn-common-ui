@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref } from 'vue'
 import styles from '../styles/PynEmailAddresses.module.scss'
 import { formatDate } from '../utils/datetime'

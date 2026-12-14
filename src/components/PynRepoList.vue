@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref, watch } from 'vue'
 import PynFilterList from './PynFilterList.vue'
 import PynLoadMore from './PynLoadMore.vue'

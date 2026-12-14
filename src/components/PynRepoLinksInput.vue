@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref, useId } from 'vue'
 import PynTextField from './PynTextField.vue'
 import styles from '../styles/PynRepoLinksInput.module.scss'

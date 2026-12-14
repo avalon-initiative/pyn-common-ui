@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { reactive, watch } from 'vue'
 import styles from '../styles/PynTeamGrant.module.scss'
 

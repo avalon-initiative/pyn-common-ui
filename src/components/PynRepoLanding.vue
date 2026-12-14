@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed } from 'vue'
 import PynBranchBar from './PynBranchBar.vue'
 import PynBreadcrumb from './PynBreadcrumb.vue'

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, reactive, useId, watch } from 'vue'
 import styles from '../styles/PynRoles.module.scss'
 import {

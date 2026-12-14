@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import styles from '../styles/PynOrgInvitations.module.scss'
 import PynOrgInvitation from './PynOrgInvitation.vue'
 import type { OrgInvitation } from '../types/org.types'

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { ref, useId, watch } from 'vue'
 import PynDialog from './PynDialog.vue'
 import PynRepoLinksInput from './PynRepoLinksInput.vue'

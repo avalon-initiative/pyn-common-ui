@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynAccessSessionItem.module.scss'
 import { formatDateTime } from '../utils/datetime'

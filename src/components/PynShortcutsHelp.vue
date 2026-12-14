@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import styles from '../styles/PynShortcutsHelp.module.scss'
 import PynDialog from './PynDialog.vue'
 import type { ShortcutGroup } from '../types/command-palette.types'

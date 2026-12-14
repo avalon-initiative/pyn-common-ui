@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref, useId, watch } from 'vue'
 import styles from '../styles/PynTextEditor.module.scss'
 import { lineAtOffset, lineOfCaret, problemsByLine } from '../state/policy.state'

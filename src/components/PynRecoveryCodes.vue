@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref } from 'vue'
 import styles from '../styles/PynRecoveryCodes.module.scss'
 import { copyText } from '../utils/copy'

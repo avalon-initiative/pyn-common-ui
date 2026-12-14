@@ -1,0 +1,46 @@
+{
+  "title": {
+    "signIn": "Sign in",
+    "register": "Create an account"
+  },
+  "homeLabel": "Home",
+  "username": {
+    "label": "User name",
+    "canonical": "Will be created as: {name}"
+  },
+  "remember": "Remember my user name on this device",
+  "password": {
+    "label": "Password"
+  },
+  "staySignedIn": "Keep me signed in on this device",
+  "confirm": {
+    "label": "Confirm password",
+    "mismatch": "The passwords do not match."
+  },
+  "invite": {
+    "label": "Invitation code"
+  },
+  "email": {
+    "labelRequired": "Email address",
+    "labelOptional": "Email (optional)",
+    "hint": "Used for mail about your account, if the server sends mail. You can change it later in Settings.",
+    "noMailNote": "This server does not send a confirmation email: your account is active as soon as you sign up (or after approval)."
+  },
+  "passkey": "Sign in with a passkey",
+  "provider": "Sign in with {name}",
+  "adminSignIn": "Administrator sign-in",
+  "newHere": "New here?",
+  "alreadyRegistered": "Already registered?",
+  "haveInvitation": "I have an invitation",
+  "errors": {
+    "externalSignInFailed": "Sign-in with the provider did not complete. Try again.",
+    "externalAccountNotLinked": "No account is linked to that identity. Sign in with your password and link it, or ask an administrator.",
+    "externalIdentityTaken": "That identity is already linked to another account.",
+    "externalProviderUnavailable": "The sign-in provider is not reachable right now.",
+    "accountDisabled": "An administrator disabled this account.",
+    "approvalPending": "An administrator must approve this account before it can sign in.",
+    "emailNotVerified": "Verify your email address before signing in.",
+    "tooManyAttempts": "Too many attempts. Try again later.",
+    "unknown": "Sign-in with the provider failed."
+  }
+}

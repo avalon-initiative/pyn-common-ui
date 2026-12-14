@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { reactive, ref } from 'vue'
 import styles from '../styles/PynAddAccount.module.scss'
 import { useReveal } from '../state/reveal.state'

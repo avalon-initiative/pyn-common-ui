@@ -149,7 +149,7 @@ onBeforeUnmount(() => {
       <slot name="foot">
         <div :class="styles.foot" data-foot>
           <p :class="styles.brand">
-            <span data-brand>{{ name ?? texts?.project ?? t('authLayout.project') }}</span>
+            <span data-brand>{{ name ?? texts?.project ?? 'PYN' }}</span>
             <span v-if="name" :class="styles.credit">{{
               texts?.poweredBy ?? t('authLayout.poweredBy')
             }}</span>

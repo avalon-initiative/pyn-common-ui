@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, useId } from 'vue'
 import styles from '../styles/PynCommitActivity.module.scss'
 import { INSIGHT_WEEKS, commitsPerWeek } from '../state/insights.state'

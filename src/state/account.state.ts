@@ -1,4 +1,5 @@
 import type { BlockedStatus } from '../types/auth.types'
+import { translate } from './i18n.state'
 import type { Translate } from '../types/i18n.types'
 
 export const NOTICE_TITLES: Record<BlockedStatus, string> = {
@@ -19,13 +20,10 @@ export const NOTICE_TEXT: Record<BlockedStatus, string> = {
 export const VERIFICATION_GUIDANCE =
   'The email can take a few minutes. Check your spam folder. If it still does not arrive, ask a server administrator.'
 
-export const NO_EMAIL_NOTE =
-  'This server does not send a confirmation email: your account is active as soon as you sign up (or after approval).'
-
 export const VERIFICATION_NOT_REQUIRED_TEXT = 'This account is not active yet.'
 
 /** Text for the `error` code the server puts on the sign-in page after a provider round trip. */
-export function signInErrorMessage(code: string, t: Translate): string {
+export function signInErrorMessage(code: string, t: Translate = translate): string {
   switch (code) {
     case 'external_sign_in_failed':
       return t('signIn.errors.externalSignInFailed')

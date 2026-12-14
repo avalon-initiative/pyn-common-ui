@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { useId } from 'vue'
 import styles from '../styles/PynPermissionFields.module.scss'
 import { LEVEL_LABELS } from '../state/token.state'

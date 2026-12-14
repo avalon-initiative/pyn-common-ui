@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref, watch } from 'vue'
 import styles from '../styles/PynProfileForm.module.scss'
 import {

@@ -5,7 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PynAuthLayout from '../src/components/PynAuthLayout.vue'
 import PynSignIn from '../src/components/PynSignIn.vue'
 import en from '../src/locales/en.json'
-import { addPynMessages, followPynLocale, setPynLocale, useT } from '../src/state/i18n.state'
+import PynAccountPendingDeletion from '../src/components/PynAccountPendingDeletion.vue'
+import { signInErrorMessage } from '../src/state/account.state'
+import { addPynMessages, setPynPluralRule, useT } from '../src/state/i18n.state'
+import { followPynLocale, setPynLocale } from '../src/state/locale.state'
+import { formatDate, formatDateTime } from '../src/utils/datetime'
 import { SPANISH_SAMPLE } from '../src/stories/locale-data'
 
 const noise = () => [
@@ -98,17 +102,86 @@ describe('overriding and adding', () => {
 })
 
 describe('plurals and dates', () => {
-  it('picks the plural form from a count and formats a date in the language', () => {
-    addPynMessages('en', {
-      demo: { files: 'no files | one file | {count} files', on: 'Saved on {when}' },
-    } as never)
-    const { d } = useT()
+  it('picks the plural form from a count', () => {
+    addPynMessages('en', { demo: { files: 'no files | one file | {count} files' } } as never)
     const tr = useT().t as (key: string, ...args: unknown[]) => string
-    const files = (n: number) => tr('demo.files', n)
-    expect([files(0), files(1), files(5)]).toEqual(['no files', 'one file', '5 files'])
-    const day = new Date('2026-03-04T12:00:00Z')
-    expect(tr('demo.on', { when: d(day, { dateStyle: 'medium' }) })).toBe('Saved on Mar 4, 2026')
+    expect([0, 1, 5].map((n) => tr('demo.files', n))).toEqual(['no files', 'one file', '5 files'])
+  })
+
+  it('takes a plural rule for a language with more than two forms', () => {
+    addPynMessages('ru', { demo: { files: '{n} файл | {n} файла | {n} файлов' } } as never)
+    setPynPluralRule('ru', (choice) => {
+      const mod10 = choice % 10
+      const mod100 = choice % 100
+      if (mod10 === 1 && mod100 !== 11) return 0
+      return mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? 1 : 2
+    })
+    setPynLocale('ru')
+    const tr = useT().t as (key: string, ...args: unknown[]) => string
+    expect([1, 3, 5, 21].map((n) => tr('demo.files', { n }, n))).toEqual([
+      '1 файл',
+      '3 файла',
+      '5 файлов',
+      '21 файл',
+    ])
+  })
+
+  it('keeps today’s English dates and follows the language', () => {
+    expect(formatDate('2026-06-09T14:05:00Z')).toBe('Jun 09 2026')
+    expect(formatDateTime('2026-06-09T14:05:00Z')).toBe('Jun 09 2026 14:05')
     setPynLocale('es')
-    expect(d(day, { dateStyle: 'medium' })).toBe('4 mar 2026')
+    expect(formatDate('2026-06-09T14:05:00Z')).toBe('09 jun 2026')
+    expect(formatDateTime('2026-06-09T14:05:00Z')).toBe('09 jun 2026, 14:05')
+  })
+})
+
+describe('a text with a marked part', () => {
+  const props = { deadline: '2026-12-01T10:00:00Z', user: 'alice' }
+
+  it('keeps the sentence whole around the name in bold', () => {
+    const w = mount(PynAccountPendingDeletion, { props })
+    expect(w.get('strong').text()).toBe('alice')
+    expect(w.get('p').text()).toBe(
+      'Account alice. It is deleted on Dec 01 2026 10:00. Restore it before then to keep it.',
+    )
+  })
+
+  it('moves the name with the sentence in another language', () => {
+    addPynMessages('es', {
+      accountPendingDeletion: {
+        account: 'La cuenta {user} existe.',
+        deadline: 'Se borra el {date}.',
+      },
+    })
+    setPynLocale('es')
+    const w = mount(PynAccountPendingDeletion, { props })
+    expect(w.get('p').text()).toBe('La cuenta alice existe. Se borra el 01 dic 2026, 10:00.')
+    expect(w.get('strong').text()).toBe('alice')
+  })
+})
+
+describe('texts made in functions', () => {
+  it('uses the library’s own translate when none is given, and a given one when there is', () => {
+    expect(signInErrorMessage('account_disabled')).toBe(en.signIn.errors.accountDisabled)
+    expect(signInErrorMessage('account_disabled', (key) => key)).toBe(
+      'signIn.errors.accountDisabled',
+    )
+  })
+})
+
+describe('creating the instance', () => {
+  it('waits for the first text', async () => {
+    vi.resetModules()
+    const createI18n = vi.fn(() => ({
+      global: { t: () => 'x', locale: { value: 'en' }, mergeLocaleMessage: () => {} },
+    }))
+    vi.doMock('vue-i18n', () => ({ createI18n }))
+    const state = await import('../src/state/i18n.state')
+    expect(createI18n).not.toHaveBeenCalled()
+    expect(state.translate('signIn.title.signIn')).toBe('x')
+    state.translate('signIn.title.signIn')
+    expect(createI18n).toHaveBeenCalledTimes(1)
+    vi.doUnmock('vue-i18n')
+    vi.resetModules()
   })
 })

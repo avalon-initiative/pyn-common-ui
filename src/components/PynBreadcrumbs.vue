@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import crumb from '../styles/PynBreadcrumb.module.scss'
 import styles from '../styles/PynBreadcrumbs.module.scss'

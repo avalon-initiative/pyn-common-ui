@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref, useId } from 'vue'
 import PynMyLocks from './PynMyLocks.vue'
 import styles from '../styles/PynAgentItem.module.scss'

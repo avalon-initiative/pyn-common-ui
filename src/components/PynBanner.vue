@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynDismissButton from './PynDismissButton.vue'
 import styles from '../styles/PynBanner.module.scss'
 

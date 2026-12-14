@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import styles from '../styles/PynVersionInfo.module.scss'
 
 defineProps<{ webVersion: string; serverVersion?: string; mismatch: boolean }>()

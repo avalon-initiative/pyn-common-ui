@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import styles from '../styles/PynBreadcrumb.module.scss'
 import type { Crumb } from '../types/tree.types'
 

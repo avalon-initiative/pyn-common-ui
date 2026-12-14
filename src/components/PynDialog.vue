@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynDialog.module.scss'

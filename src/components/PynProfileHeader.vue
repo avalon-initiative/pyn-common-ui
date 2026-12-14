@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import styles from '../styles/PynProfileHeader.module.scss'
 import PynAvatar from './PynAvatar.vue'
 import PynIcon from './PynIcon.vue'

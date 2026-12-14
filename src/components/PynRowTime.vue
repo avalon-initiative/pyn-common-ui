@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { formatDateTime } from '../utils/datetime'
 import type { RowTime } from '../state/files.state'
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { ref } from 'vue'
 import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynSettingsSection from './PynSettingsSection.vue'

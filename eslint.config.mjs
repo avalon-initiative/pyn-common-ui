@@ -4,9 +4,10 @@ import vue from 'eslint-plugin-vue'
 import vueA11y from 'eslint-plugin-vuejs-accessibility'
 import globals from 'globals'
 import vueI18n from '@intlify/eslint-plugin-vue-i18n'
-import { RAW_TEXT_RULE, todoList } from './scripts/texts-rule.mjs'
+import { RAW_TEXT_RULE, pynTexts } from './scripts/texts-rule.mjs'
 
 export default tseslint.config(
+  { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   { ignores: ['dist/**', 'node_modules/**', 'storybook-static/**', 'coverage/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -25,10 +26,13 @@ export default tseslint.config(
       '@intlify/vue-i18n/valid-message-syntax': 'error',
       '@intlify/vue-i18n/no-duplicate-keys-in-locale': 'error',
       '@intlify/vue-i18n/no-v-html': 'error',
-      '@intlify/vue-i18n/no-raw-text': RAW_TEXT_RULE,
     },
   },
-  { files: todoList(), rules: { '@intlify/vue-i18n/no-raw-text': 'off' } },
+  {
+    files: ['src/**/*.vue'],
+    plugins: { 'pyn-texts': pynTexts },
+    rules: { [RAW_TEXT_RULE]: 'error' },
+  },
   {
     files: ['**/*.{js,mjs,cjs,ts,vue}'],
     languageOptions: {

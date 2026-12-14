@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynMembers.module.scss'
 import { isEditable, sourceNote } from '../state/team.state'

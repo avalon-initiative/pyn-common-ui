@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import { ref, useId, watch } from 'vue'
 import styles from '../styles/PynCommentOrder.module.scss'
 import type { CommentOrder } from '../types/pull-request.types'

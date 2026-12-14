@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/* eslint-disable pyn-texts/no-raw-text */
 import styles from '../styles/PynLoading.module.scss'
 
 withDefaults(defineProps<{ label?: string; variant?: 'inline' | 'block' | 'compact' }>(), {
