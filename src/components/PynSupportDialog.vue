@@ -13,7 +13,7 @@ const props = withDefaults(
     intro?: string
     options: SupportOption[]
   }>(),
-  { title: 'Support pyn', intro: '' },
+  { title: 'Support PYN', intro: '' },
 )
 const emit = defineEmits<{ close: [] }>()
 

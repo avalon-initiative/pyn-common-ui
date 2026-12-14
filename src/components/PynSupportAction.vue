@@ -11,12 +11,12 @@ const props = defineProps<{
 const emit = defineEmits<{ support: [] }>()
 
 const buttonLabel = computed(() =>
-  props.supportButton ? props.supportButton.label || 'Support pyn' : null,
+  props.supportButton ? props.supportButton.label || 'Support PYN' : null,
 )
 const link = computed(() => {
   const link = props.supportLink
   if (!link || !/^https?:\/\//i.test(link.href)) return null
-  return { href: link.href, label: link.label || 'Support pyn' }
+  return { href: link.href, label: link.label || 'Support PYN' }
 })
 </script>
 

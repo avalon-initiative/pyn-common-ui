@@ -1,13 +1,13 @@
 /** An outbound link to support the project, shown in the footer. */
 export interface SupportLink {
   href: string
-  /** Defaults to "Support pyn". */
+  /** Defaults to "Support PYN". */
   label?: string
 }
 
 /** A footer button that asks the host to open its support dialog. */
 export interface SupportButton {
-  /** Defaults to "Support pyn". */
+  /** Defaults to "Support PYN". */
   label?: string
 }
 

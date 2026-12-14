@@ -392,6 +392,16 @@ describe('top bar navigation drawer', () => {
     }
   })
 
+  it('names the first entry Home for a visitor and Dashboard when signed in', async () => {
+    const out = make({ signedOut: true, user: undefined })
+    await trigger(out, 'Open navigation').trigger('click')
+    const first = out.find('nav[aria-label="Main"] a')
+    expect(first.text()).toBe('Home')
+    const inn = make({})
+    await trigger(inn, 'Open navigation').trigger('click')
+    expect(inn.find('nav[aria-label="Main"] a').text()).toBe('Dashboard')
+  })
+
   it('takes the actions the drawer repeats off narrow bars', async () => {
     const w = make({ locksHeld: 2 })
     const has = (sel: string, name: string) =>

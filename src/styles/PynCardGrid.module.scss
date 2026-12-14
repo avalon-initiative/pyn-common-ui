@@ -10,6 +10,10 @@
     min-width: 0;
   }
 
+  :is(ul, ol) + :is(a, button) {
+    margin-top: var(--pyn-space-4);
+  }
+
   @media (min-width: 40rem) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

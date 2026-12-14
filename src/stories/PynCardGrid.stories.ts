@@ -34,3 +34,10 @@ export const AsList: Story = {
     template: `<PynCardGrid v-bind="args"><li v-for="c in cards" :key="c.title">${card}</li></PynCardGrid>`,
   }),
 }
+export const ActionAfterList: Story = {
+  render: (args) => ({
+    components: { PynCardGrid },
+    setup: () => ({ args }),
+    template: `<PynCardGrid v-bind="args"><article style="padding:var(--pyn-space-6);border:1px solid var(--pyn-border);border-radius:var(--pyn-radius-lg)"><h3>Plan</h3><ul><li>One</li><li>Two</li></ul><a href="#" style="display:inline-block">Get started</a></article></PynCardGrid>`,
+  }),
+}

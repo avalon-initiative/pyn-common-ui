@@ -14,7 +14,7 @@ withDefaults(defineProps<{ title?: string }>(), { title: 'Pinned' })
         kind="unsupported"
         icon="repo"
         title="Pinned repositories"
-        description="Pinning repositories is not supported in pyn yet."
+        description="Pinning repositories is not supported in PYN yet."
         :class="styles.state"
         data-pinned-unsupported
       />

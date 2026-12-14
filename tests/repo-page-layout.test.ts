@@ -283,7 +283,7 @@ describe('PynQuickSetup', () => {
     const w = make(PynQuickSetup, { props })
     await w.findAll('[role=tab]')[1]!.trigger('click')
     expect(w.find('[data-ssh-unsupported]').text()).toBe(
-      'SSH is not supported yet by pyn. Please try again next release.',
+      'SSH is not supported yet by PYN. Please try again next release.',
     )
     expect(w.find('input').exists()).toBe(false)
     const ssh = make(PynQuickSetup, { props: { ...props, sshUrl: 'ssh://h/a/game' } })

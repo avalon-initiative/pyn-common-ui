@@ -95,7 +95,7 @@ async function copyAddress() {
           </button>
         </div>
         <p v-else :class="styles.notice" role="status" data-ssh-unsupported>
-          <PynIcon name="info" />SSH is not supported yet by pyn. Please try again next release.
+          <PynIcon name="info" />SSH is not supported yet by PYN. Please try again next release.
         </p>
       </div>
       <p v-if="failed" :class="styles.error" role="status">Could not copy</p>
