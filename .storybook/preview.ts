@@ -7,7 +7,8 @@ import '@fontsource-variable/pixelify-sans/wght.css'
 import { applyTheme } from '../src/state/theme.state'
 import type { ThemeChoice } from '../src/state/theme.state'
 import { fontSets } from '../src/state/font-set.state'
-import { addPynMessages, setPynLocale } from '../src/state/i18n.state'
+import { addPynMessages } from '../src/state/i18n.state'
+import { setPynLocale } from '../src/state/locale.state'
 import { SPANISH_SAMPLE } from '../src/stories/locale-data'
 
 addPynMessages('es', SPANISH_SAMPLE)
