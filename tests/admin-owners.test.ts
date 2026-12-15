@@ -1,4 +1,5 @@
 import { DOMWrapper, mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PynAdminOwners, freezeReasonProblem, limitKeys, limitSource, parseCount } from '../src'
 import { frozenOwner, orgOwner, ownerDefaults, userOwner } from '../src/stories/owner-admin-data'
@@ -20,7 +21,7 @@ afterEach(() => {
 describe('owner admin state', () => {
   it('lists members only for an organization', () => {
     expect(limitKeys('org')).toEqual(['repositories', 'members', 'storage_bytes'])
-    expect(limitKeys('user')).toEqual(['repositories', 'storage_bytes'])
+    expect(limitKeys('user')).toEqual(['repositories', 'owned_orgs', 'storage_bytes'])
   })
   it('names the source of a limit', () => {
     expect(limitSource(orgOwner.limits.own, 'repositories')).toBe('own')
@@ -54,7 +55,7 @@ describe('PynAdminOwners', () => {
       'storage_bytes',
     ])
     expect(rows[0]!.find('[data-source]').text()).toBe('Own')
-    expect(rows[2]!.find('[data-source]').text()).toBe('Server default')
+    expect(rows[2]!.find('[data-source]').text()).toBe('Server default (10 GB)')
     expect(rows[2]!.find('[data-value]').text()).toBe('10 GB')
   })
   it('has no member limit for a user', () => {
@@ -94,9 +95,12 @@ describe('PynAdminOwners', () => {
     const confirm = [...document.body.querySelectorAll('button')].find(
       (b) => b.textContent?.trim() === 'Freeze owner',
     )!
-    expect(confirm.disabled).toBe(true)
-    await new DOMWrapper(document.body.querySelector('textarea')!).setValue('  Abuse report  ')
     expect(confirm.disabled).toBe(false)
+    confirm.click()
+    await nextTick()
+    expect(w.emitted('freeze')).toBeUndefined()
+    expect(document.body.textContent).toContain('Enter a reason.')
+    await new DOMWrapper(document.body.querySelector('textarea')!).setValue('  Abuse report  ')
     confirm.click()
     expect(w.emitted('freeze')![0]).toEqual(['acme', 'Abuse report'])
   })
@@ -111,6 +115,74 @@ describe('PynAdminOwners', () => {
     )!
     confirm.click()
     expect(w.emitted('unfreeze')![0]).toEqual(['acme'])
+  })
+  it('keeps the limit editor and the freeze dialog errors apart', async () => {
+    const w = view({ owner: orgOwner })
+    await w.find('[data-limit="repositories"] [data-edit]').trigger('click')
+    await w.find('[data-limit-input]').setValue('')
+    await w.find('[data-limit="repositories"] form').trigger('submit')
+    await w.find('[data-limit="repositories"] button[type="button"]').trigger('click')
+    await w.find('[data-freeze-open]').trigger('click')
+    expect(document.body.textContent).not.toContain('Enter a reason.')
+  })
+  it('announces an invalid limit', async () => {
+    const w = view({ owner: orgOwner })
+    await w.find('[data-limit="repositories"] [data-edit]').trigger('click')
+    await w.find('[data-limit-input]').setValue('')
+    await w.find('[data-limit="repositories"] form').trigger('submit')
+    expect(w.find('[role="alert"]:not([data-not-found])').text()).toContain('whole number')
+  })
+  it('returns focus to the Edit button after save, cancel and clear', async () => {
+    const w = view({ owner: orgOwner })
+    const edit = () => w.find('[data-limit="repositories"] [data-edit]')
+    await edit().trigger('click')
+    await w.find('[data-limit-input]').setValue('5')
+    await w.find('[data-limit="repositories"] form').trigger('submit')
+    await nextTick()
+    expect(document.activeElement).toBe(edit().element)
+    await edit().trigger('click')
+    await w.find('[data-limit="repositories"] button[type="button"]').trigger('click')
+    await nextTick()
+    expect(document.activeElement).toBe(edit().element)
+    await w.find('[data-limit="repositories"] [data-clear]').trigger('click')
+    await nextTick()
+    expect(document.activeElement).toBe(edit().element)
+  })
+  it('returns focus to the freeze heading after freeze and unfreeze', async () => {
+    const w = view({ owner: orgOwner })
+    await w.find('[data-freeze-open]').trigger('click')
+    await new DOMWrapper(document.body.querySelector('textarea')!).setValue('Abuse')
+    ;[...document.body.querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Freeze owner')!
+      .click()
+    await nextTick()
+    await nextTick()
+    expect(document.activeElement?.tagName).toBe('H3')
+    await w.setProps({ owner: frozenOwner })
+    await w.find('[data-unfreeze]').trigger('click')
+    ;[...document.body.querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Unfreeze owner')!
+      .click()
+    await nextTick()
+    await nextTick()
+    expect(document.activeElement?.tagName).toBe('H3')
+  })
+  it('shows the server default value', async () => {
+    const w = view({ owner: orgOwner })
+    expect(w.find('[data-limit="storage_bytes"] [data-source]').text()).toBe(
+      'Server default (10 GB)',
+    )
+    expect(w.find('[data-limit="members"] [data-clear]').text()).toBe(
+      'Use server default (Unlimited)',
+    )
+    expect(w.find('[data-limit="repositories"] [data-clear]').text()).toBe(
+      'Use server default (50)',
+    )
+  })
+  it('limits owned organizations of a user only', () => {
+    const user = view({ owner: userOwner })
+    expect(user.find('[data-limit="owned_orgs"] [data-value]').text()).toBe('3')
+    expect(view({ owner: orgOwner }).find('[data-limit="owned_orgs"]').exists()).toBe(false)
   })
   it('says when nothing matched', () => {
     expect(view({ notFound: 'nobody' }).find('[data-not-found]').text()).toContain('nobody')

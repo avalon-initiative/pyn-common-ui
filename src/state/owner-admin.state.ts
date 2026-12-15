@@ -3,16 +3,16 @@ import type { Limits } from '../types/usage.types'
 
 export const FREEZE_REASON_MAX = 512
 
-/** The limits an owner of this kind has; members only for an organization. */
+/** The limits an owner of this kind has; members only for an organization and owned organizations only for a user. */
 export function limitKeys(kind: 'user' | 'org'): LimitKey[] {
   return kind === 'org'
     ? ['repositories', 'members', 'storage_bytes']
-    : ['repositories', 'storage_bytes']
+    : ['repositories', 'owned_orgs', 'storage_bytes']
 }
 
 /** Whether a limit is the owner's own or follows the server default. */
 export function limitSource(own: Limits, key: LimitKey): 'own' | 'default' {
-  return own[key] === null ? 'default' : 'own'
+  return (own[key] ?? null) === null ? 'default' : 'own'
 }
 
 /** Bytes of a reason, which is how the server counts it. */

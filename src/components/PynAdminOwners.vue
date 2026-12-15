@@ -46,13 +46,17 @@ const draft = reactive({ value: '' as string, unit: 'GB', tried: false })
 const list = ref<HTMLElement | null>(null)
 const dialog = ref<'freeze' | 'unfreeze' | null>(null)
 const reason = ref('')
+const freezeTried = ref(false)
+const freezeHeading = ref<HTMLElement | null>(null)
 
 const keys = computed(() => (props.owner ? limitKeys(props.owner.limits.kind) : []))
 const frozen = computed(() => props.owner?.freeze.frozen ?? false)
 const reasonProblem = computed(() => freezeReasonProblem(reason.value))
 const reasonError = computed(() => {
   if (reasonProblem.value === 'long') return t('ownersAdmin.reasonLong', { max: FREEZE_REASON_MAX })
-  return reasonProblem.value === 'empty' && draft.tried ? t('ownersAdmin.reasonEmpty') : undefined
+  return reasonProblem.value === 'empty' && freezeTried.value
+    ? t('ownersAdmin.reasonEmpty')
+    : undefined
 })
 
 watch(
@@ -65,6 +69,7 @@ watch(
 
 function limitLabel(key: LimitKey): string {
   if (key === 'repositories') return t('ownersAdmin.limit.repositories')
+  if (key === 'owned_orgs') return t('ownersAdmin.limit.owned_orgs')
   return key === 'members' ? t('ownersAdmin.limit.members') : t('ownersAdmin.limit.storage_bytes')
 }
 
@@ -73,9 +78,28 @@ function show(value: number | null, key: LimitKey): string {
   return key === 'storage_bytes' ? formatBytes(value) : n(value)
 }
 
+function showDefault(key: LimitKey): string {
+  return show(props.defaults[key] ?? null, key)
+}
+
 function search() {
   const name = query.value.trim()
   if (name) emit('search', name)
+}
+
+async function focusEdit(key: LimitKey) {
+  await nextTick()
+  list.value?.querySelector<HTMLElement>(`[data-limit="${key}"] [data-edit]`)?.focus()
+}
+
+async function focusFreeze() {
+  await nextTick()
+  freezeHeading.value?.focus()
+}
+
+function cancelEdit(key: LimitKey) {
+  editing.value = null
+  void focusEdit(key)
 }
 
 async function edit(key: LimitKey) {
@@ -100,31 +124,33 @@ function save(key: LimitKey) {
   const next = value(key)
   if (next === null || !props.owner) return
   emit('setLimits', props.owner.owner, { [key]: next })
-  editing.value = null
+  cancelEdit(key)
 }
 
 function clear(key: LimitKey) {
   if (!props.owner) return
   emit('setLimits', props.owner.owner, { [key]: null })
-  editing.value = null
+  cancelEdit(key)
 }
 
 function openFreeze() {
   reason.value = props.owner?.freeze.reason ?? ''
-  draft.tried = false
+  freezeTried.value = false
   dialog.value = 'freeze'
 }
 
 function confirmFreeze() {
-  draft.tried = true
+  freezeTried.value = true
   if (reasonProblem.value || !props.owner) return
   emit('freeze', props.owner.owner, reason.value.trim())
   dialog.value = null
+  void focusFreeze()
 }
 
 function confirmUnfreeze() {
   if (props.owner) emit('unfreeze', props.owner.owner)
   dialog.value = null
+  void focusFreeze()
 }
 </script>
 
@@ -170,7 +196,7 @@ function confirmUnfreeze() {
               <span :class="styles.label">{{ limitLabel(key) }}</span>
               <template v-if="editing !== key">
                 <span :class="styles.value" data-value>{{
-                  show(owner.limits.effective[key], key)
+                  show(owner.limits.effective[key] ?? null, key)
                 }}</span>
                 <span
                   :class="[
@@ -181,7 +207,7 @@ function confirmUnfreeze() {
                   >{{
                     limitSource(owner.limits.own, key) === 'own'
                       ? t('ownersAdmin.sourceOwn')
-                      : t('ownersAdmin.sourceDefault')
+                      : t('ownersAdmin.sourceDefaultValue', { value: showDefault(key) })
                   }}</span
                 >
               </template>
@@ -219,11 +245,12 @@ function confirmUnfreeze() {
               <button type="submit" :class="styles.primary" :disabled="busy">
                 {{ t('ownersAdmin.save') }}
               </button>
-              <button type="button" :class="styles.cancel" @click="editing = null">
+              <button type="button" :class="styles.cancel" @click="cancelEdit(key)">
                 {{ t('ownersAdmin.cancel') }}
               </button>
               <span
                 v-if="draft.tried && value(key) === null"
+                role="alert"
                 :id="`${id}-${key}`"
                 :class="styles.message"
                 >{{ t('ownersAdmin.invalid') }}</span
@@ -254,12 +281,13 @@ function confirmUnfreeze() {
                   t('ownersAdmin.useDefaultLimit', {
                     limit: limitLabel(key),
                     owner: owner.owner,
+                    value: showDefault(key),
                   })
                 "
                 data-clear
                 @click="clear(key)"
               >
-                {{ t('ownersAdmin.useDefault') }}
+                {{ t('ownersAdmin.useDefault', { value: showDefault(key) }) }}
               </button>
             </div>
           </li>
@@ -267,7 +295,9 @@ function confirmUnfreeze() {
       </section>
 
       <section :aria-labelledby="`${id}-freeze`" :class="styles.section">
-        <h3 :id="`${id}-freeze`" :class="styles.heading">{{ t('ownersAdmin.freezeTitle') }}</h3>
+        <h3 :id="`${id}-freeze`" ref="freezeHeading" tabindex="-1" :class="styles.heading">
+          {{ t('ownersAdmin.freezeTitle') }}
+        </h3>
         <div :class="styles.card" data-freeze>
           <template v-if="frozen">
             <p :class="styles.state">
@@ -332,7 +362,7 @@ function confirmUnfreeze() {
         :confirm-label="frozen ? t('ownersAdmin.refreezeConfirm') : t('ownersAdmin.freezeConfirm')"
         :cancel-label="t('ownersAdmin.cancel')"
         danger
-        :confirm-disabled="reasonProblem !== null"
+        :confirm-disabled="reasonProblem === 'long'"
         :busy="busy"
         @confirm="confirmFreeze"
         @close="dialog = null"

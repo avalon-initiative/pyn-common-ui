@@ -3,7 +3,12 @@ import type { Limits } from '../types/usage.types'
 
 const GB = 1024 ** 3
 
-export const ownerDefaults: Limits = { repositories: 50, members: null, storage_bytes: 10 * GB }
+export const ownerDefaults: Limits = {
+  repositories: 50,
+  members: null,
+  storage_bytes: 10 * GB,
+  owned_orgs: 3,
+}
 
 export const orgOwner: AdminOwner = {
   owner: 'acme',
@@ -29,7 +34,7 @@ export const userOwner: AdminOwner = {
     owner_id: 'user-alice',
     kind: 'user',
     effective: ownerDefaults,
-    own: { repositories: null, members: null, storage_bytes: null },
+    own: { repositories: null, members: null, storage_bytes: null, owned_orgs: null },
   },
   freeze: { ...orgOwner.freeze, owner: 'alice', owner_id: 'user-alice', kind: 'user' },
 }
