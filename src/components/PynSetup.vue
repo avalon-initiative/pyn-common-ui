@@ -1,8 +1,9 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, reactive, ref, useId } from 'vue'
+import I18nT from './PynI18nT.vue'
 import styles from '../styles/PynSetup.module.scss'
-import { REGISTRATION_LABELS, SETUP_STEPS, stepComplete } from '../state/setup.state'
+import { useT } from '../state/i18n.state'
+import { SETUP_STEPS, registrationLabel, stepComplete } from '../state/setup.state'
 import type { RegistrationMode, SetupForm } from '../types/auth.types'
 
 const props = defineProps<{
@@ -23,6 +24,9 @@ const emit = defineEmits<{
   nameInput: [name: string]
 }>()
 
+const { t } = useT()
+const SETUP_TOKEN_ENV = 'PYN_SETUP_TOKEN'
+const ADDRESS_PLACEHOLDER = 'https://pyn.example.com'
 const nameMessageId = useId()
 const confirmMessageId = useId()
 
@@ -41,14 +45,15 @@ const confirm = ref('')
 
 const step = computed(() => SETUP_STEPS[index.value])
 const last = computed(() => index.value === SETUP_STEPS.length - 1)
-const titles: Record<(typeof SETUP_STEPS)[number], string> = {
-  welcome: 'Set Up Your Server',
-  token: 'Setup Token',
-  admin: 'First Administrator',
-  server: 'Server Name and Address',
-  registration: 'Who Can Sign Up',
-  review: 'Review',
-}
+const title = computed(() => {
+  if (step.value === 'token') return t('setup.title.token')
+  if (step.value === 'admin') return t('setup.title.admin')
+  if (step.value === 'server') return t('setup.title.server')
+  if (step.value === 'registration') return t('setup.title.registration')
+  if (step.value === 'review') return t('setup.title.review')
+  return t('setup.title.welcome')
+})
+const modes = ['open', 'invite', 'closed'] as const
 
 const mismatch = computed(() => step.value === 'admin' && form.password !== confirm.value)
 const showMismatch = computed(() => mismatch.value && confirm.value !== '')
@@ -63,51 +68,57 @@ function next() {
 <template>
   <div v-if="done" :class="styles.page">
     <span :class="styles.mark" aria-hidden="true">PYN</span>
-    <h2 :class="styles.title">Your server is ready</h2>
+    <h2 :class="styles.title">{{ t('setup.done.title') }}</h2>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <section :class="styles.card">
       <p :class="styles.note">
-        {{ form.username }} is the administrator. Sign in to start creating repositories.
+        {{ t('setup.done.note', { user: form.username }) }}
       </p>
       <p v-if="suggestSecondAdmin" :class="styles.note">
-        With one administrator, losing this account locks you out of managing the server. After
-        signing in, make a second administrator on the
-        <button type="button" :class="styles.link" @click="emit('manageAdmins')">
-          accounts administration page</button
-        >.
+        <I18nT keypath="setup.done.secondAdmin">
+          <template #page>
+            <button type="button" :class="styles.link" @click="emit('manageAdmins')">
+              {{ t('setup.done.adminPage') }}
+            </button>
+          </template>
+        </I18nT>
       </p>
       <button type="button" :class="styles.primary" :disabled="busy" @click="emit('signIn')">
-        Sign in
+        {{ t('setup.done.signIn') }}
       </button>
     </section>
   </div>
   <div v-else :class="styles.page">
     <span :class="styles.mark" aria-hidden="true">PYN</span>
-    <h2 :class="styles.title">{{ titles[step] }}</h2>
-    <p :class="styles.progress">Step {{ index + 1 }} of {{ SETUP_STEPS.length }}</p>
+    <h2 :class="styles.title">{{ title }}</h2>
+    <p :class="styles.progress">
+      {{ t('setup.progress', { step: index + 1, total: SETUP_STEPS.length }) }}
+    </p>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <form :class="styles.card" @submit.prevent="next">
       <template v-if="step === 'welcome'">
         <p :class="styles.note">
-          This server has not been set up yet. You will create the first administrator and choose
-          how people join. It takes a minute.
+          {{ t('setup.welcome') }}
         </p>
       </template>
 
       <template v-else-if="step === 'token'">
         <p :class="styles.note">
-          Find the setup token in the server's log when it starts, or in its
-          <code>PYN_SETUP_TOKEN</code> setting.
+          <I18nT keypath="setup.token.note">
+            <template #setting
+              ><code>{{ SETUP_TOKEN_ENV }}</code></template
+            >
+          </I18nT>
         </p>
         <label :class="styles.field"
-          >Setup token
+          >{{ t('setup.token.label') }}
           <input v-model.trim="form.token" :class="styles.input" autocomplete="off" required />
         </label>
       </template>
 
       <template v-else-if="step === 'admin'">
         <label :class="styles.field"
-          >User name
+          >{{ t('setup.admin.username') }}
           <input
             v-model.trim="form.username"
             :class="styles.input"
@@ -122,7 +133,7 @@ function next() {
           }}</span>
         </label>
         <label :class="styles.field"
-          >Password
+          >{{ t('setup.admin.password') }}
           <input
             v-model="form.password"
             :class="styles.input"
@@ -132,7 +143,7 @@ function next() {
           />
         </label>
         <label :class="styles.field"
-          >Confirm password
+          >{{ t('setup.admin.confirm') }}
           <input
             v-model="confirm"
             :class="styles.input"
@@ -142,12 +153,12 @@ function next() {
             :aria-describedby="showMismatch ? confirmMessageId : undefined"
             :aria-invalid="showMismatch ? 'true' : undefined"
           />
-          <span v-if="showMismatch" :id="confirmMessageId" :class="styles.message" role="alert"
-            >The passwords do not match.</span
-          >
+          <span v-if="showMismatch" :id="confirmMessageId" :class="styles.message" role="alert">{{
+            t('setup.admin.mismatch')
+          }}</span>
         </label>
         <label :class="styles.field"
-          >Email address (optional)
+          >{{ t('setup.admin.email') }}
           <input
             v-model.trim="form.email"
             :class="styles.input"
@@ -159,50 +170,51 @@ function next() {
 
       <template v-else-if="step === 'server'">
         <label :class="styles.field"
-          >Server name (optional)
+          >{{ t('setup.server.name') }}
           <input v-model.trim="form.server_name" :class="styles.input" />
         </label>
         <label :class="styles.field"
-          >Public address
+          >{{ t('setup.server.address') }}
           <input
             v-model.trim="form.public_url"
             :class="styles.input"
             type="url"
-            placeholder="https://pyn.example.com"
+            :placeholder="ADDRESS_PLACEHOLDER"
           />
         </label>
       </template>
 
       <template v-else-if="step === 'registration'">
-        <label v-for="(label, mode) in REGISTRATION_LABELS" :key="mode" :class="styles.choice"
+        <label v-for="mode in modes" :key="mode" :class="styles.choice"
           ><input v-model="form.registration" type="radio" name="registration" :value="mode" />
-          {{ label }}</label
+          {{ registrationLabel(mode, t) }}</label
         >
         <p :class="styles.note">
-          Email is only written to the server log until a mail sender is configured, so verification
-          and invitation emails will not reach anyone yet.
+          {{ t('setup.registration.mailNote') }}
         </p>
       </template>
 
       <dl v-else :class="styles.review">
-        <dt>Administrator</dt>
+        <dt>{{ t('setup.review.admin') }}</dt>
         <dd>{{ form.username }}</dd>
-        <dt>Email</dt>
-        <dd>{{ form.email || 'none' }}</dd>
-        <dt>Server name</dt>
-        <dd>{{ form.server_name || 'none' }}</dd>
-        <dt>Public address</dt>
-        <dd>{{ form.public_url || 'none' }}</dd>
-        <dt>Registration</dt>
-        <dd>{{ REGISTRATION_LABELS[form.registration] }}</dd>
+        <dt>{{ t('setup.review.email') }}</dt>
+        <dd>{{ form.email || t('setup.review.none') }}</dd>
+        <dt>{{ t('setup.review.name') }}</dt>
+        <dd>{{ form.server_name || t('setup.review.none') }}</dd>
+        <dt>{{ t('setup.review.address') }}</dt>
+        <dd>{{ form.public_url || t('setup.review.none') }}</dd>
+        <dt>{{ t('setup.review.registration') }}</dt>
+        <dd>{{ registrationLabel(form.registration, t) }}</dd>
       </dl>
 
       <div :class="styles.actions">
         <button v-if="index > 0" type="button" :class="styles.link" @click="index -= 1">
-          Back
+          {{ t('setup.back') }}
         </button>
         <button type="submit" :class="styles.primary" :disabled="busy || mismatch">
-          {{ last ? 'Finish setup' : step === 'welcome' ? 'Begin' : 'Continue' }}
+          {{
+            last ? t('setup.finish') : step === 'welcome' ? t('setup.begin') : t('setup.continue')
+          }}
         </button>
       </div>
     </form>

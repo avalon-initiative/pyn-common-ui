@@ -1,0 +1,52 @@
+{
+  "title": {
+    "welcome": "Set Up Your Server",
+    "token": "Setup Token",
+    "admin": "First Administrator",
+    "server": "Server Name and Address",
+    "registration": "Who Can Sign Up",
+    "review": "Review"
+  },
+  "done": {
+    "title": "Your Server Is Ready",
+    "note": "{user} is the administrator. Sign in to start creating repositories.",
+    "secondAdmin": "With one administrator, losing this account locks you out of managing the server. After signing in, make a second administrator on the {page}.",
+    "adminPage": "accounts administration page",
+    "signIn": "Sign in"
+  },
+  "progress": "Step {step} of {total}",
+  "welcome": "This server has not been set up yet. You will create the first administrator and choose how people join. It takes a minute.",
+  "token": {
+    "note": "Find the setup token in the server's log when it starts, or in its {setting} setting.",
+    "label": "Setup token"
+  },
+  "admin": {
+    "username": "User name",
+    "password": "Password",
+    "confirm": "Confirm password",
+    "mismatch": "The passwords do not match.",
+    "email": "Email address (optional)"
+  },
+  "server": {
+    "name": "Server name (optional)",
+    "address": "Public address"
+  },
+  "registration": {
+    "open": "Open: anyone can create an account",
+    "invite": "Invitation only",
+    "closed": "Closed: administrators add accounts",
+    "mailNote": "Email is only written to the server log until a mail sender is configured, so verification and invitation emails will not reach anyone yet."
+  },
+  "review": {
+    "admin": "Administrator",
+    "email": "Email",
+    "name": "Server name",
+    "address": "Public address",
+    "registration": "Registration",
+    "none": "none"
+  },
+  "back": "Back",
+  "finish": "Finish setup",
+  "begin": "Begin",
+  "continue": "Continue"
+}

@@ -1,0 +1,33 @@
+{
+  "title": "Registration: {mode}",
+  "note": "Who can create an account. This is separate from whether the server is public or private.",
+  "unprotected": {
+    "title": "Sign-up is unprotected",
+    "text": "Registration is open with neither email verification nor approval, so anyone can create an account and use it at once."
+  },
+  "applyWhenOpen": "These apply once registration is open.",
+  "unknown": "Whether email verification and administrator approval are on is not available.",
+  "legend": "Registration mode",
+  "change": "Change registration",
+  "on": "On",
+  "off": "Off",
+  "emailVerification": "Email verification",
+  "approval": "Administrator approval",
+  "name": {
+    "open": "Open",
+    "invite": "Invitation only",
+    "closed": "Closed"
+  },
+  "help": {
+    "open": "Anyone can create an account.",
+    "invite": "Only people with an invitation can create an account.",
+    "closed": "Nobody can sign up; administrators add accounts."
+  },
+  "dialog": {
+    "title": "Open registration?",
+    "confirm": "Open registration",
+    "effect": "Anyone who can reach the server will be able to create an account.",
+    "bothOff": "With both off, new accounts work at once.",
+    "unknown": "Whether email verification or administrator approval is on is not available. With both off, new accounts work at once."
+  }
+}

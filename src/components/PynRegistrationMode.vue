@@ -1,10 +1,15 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref, useId, watch } from 'vue'
+import I18nT from './PynI18nT.vue'
 import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynViewNotice from './PynViewNotice.vue'
 import styles from '../styles/PynRegistrationMode.module.scss'
-import { REGISTRATION_MODE_HELP, REGISTRATION_MODE_NAMES } from '../state/registration.state'
+import { useT } from '../state/i18n.state'
+import {
+  REGISTRATION_MODES,
+  registrationModeHelp,
+  registrationModeName,
+} from '../state/registration.state'
 import type { RegistrationMode, SignUpProtections } from '../types/auth.types'
 
 const props = defineProps<{
@@ -19,6 +24,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ change: [registration: RegistrationMode] }>()
 
+const { t } = useT()
 const id = useId()
 const chosen = ref<RegistrationMode>(props.registration)
 const confirming = ref(false)
@@ -33,10 +39,13 @@ const off = computed(
 )
 const rows = computed(() => {
   if (!props.protections) return []
-  const onOff = (on: boolean) => (on ? 'On' : 'Off')
+  const onOff = (on: boolean) => (on ? t('registrationMode.on') : t('registrationMode.off'))
   return [
-    { name: 'Email verification', value: onOff(props.protections.email_verification) },
-    { name: 'Administrator approval', value: onOff(props.protections.approval) },
+    {
+      name: t('registrationMode.emailVerification'),
+      value: onOff(props.protections.email_verification),
+    },
+    { name: t('registrationMode.approval'), value: onOff(props.protections.approval) },
   ]
 })
 const locked = computed(() => props.busy || props.readonly)
@@ -57,15 +66,22 @@ function confirm() {
 <template>
   <section :class="styles.panel" :aria-labelledby="`${id}-title`">
     <h2 :id="`${id}-title`" :class="styles.title">
-      Registration: <span data-current>{{ REGISTRATION_MODE_NAMES[registration] }}</span>
+      <I18nT keypath="registrationMode.title">
+        <template #mode
+          ><span data-current>{{ registrationModeName(registration, t) }}</span></template
+        >
+      </I18nT>
     </h2>
     <p :class="styles.note">
-      Who can create an account. This is separate from whether the server is public or private.
+      {{ t('registrationMode.note') }}
     </p>
 
-    <PynViewNotice v-if="open && off" tone="warning" title="Sign-up is unprotected">
-      Registration is open with neither email verification nor approval, so anyone can create an
-      account and use it at once.
+    <PynViewNotice
+      v-if="open && off"
+      tone="warning"
+      :title="t('registrationMode.unprotected.title')"
+    >
+      {{ t('registrationMode.unprotected.text') }}
     </PynViewNotice>
 
     <template v-if="protections">
@@ -75,16 +91,16 @@ function confirm() {
           <dd>{{ row.value }}</dd>
         </template>
       </dl>
-      <p v-if="!open" :class="styles.note">These apply once registration is open.</p>
+      <p v-if="!open" :class="styles.note">{{ t('registrationMode.applyWhenOpen') }}</p>
     </template>
     <p v-else :class="styles.note" data-protections-unknown>
-      Whether email verification and administrator approval are on is not available.
+      {{ t('registrationMode.unknown') }}
     </p>
 
     <form :class="styles.form" @submit.prevent="submit">
       <fieldset :class="styles.choices" :disabled="locked">
-        <legend :class="styles.legend">Registration mode</legend>
-        <div v-for="(name, mode) in REGISTRATION_MODE_NAMES" :key="mode" :class="styles.choice">
+        <legend :class="styles.legend">{{ t('registrationMode.legend') }}</legend>
+        <div v-for="mode in REGISTRATION_MODES" :key="mode" :class="styles.choice">
           <input
             :id="`${id}-${mode}`"
             v-model="chosen"
@@ -93,28 +109,30 @@ function confirm() {
             :value="mode"
             :aria-describedby="`${id}-${mode}-help`"
           />
-          <label :for="`${id}-${mode}`" :class="styles.label">{{ name }}</label>
+          <label :for="`${id}-${mode}`" :class="styles.label">{{
+            registrationModeName(mode, t)
+          }}</label>
           <span :id="`${id}-${mode}-help`" :class="styles.help">{{
-            REGISTRATION_MODE_HELP[mode]
+            registrationModeHelp(mode, t)
           }}</span>
         </div>
       </fieldset>
       <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
       <button type="submit" :class="styles.primary" :disabled="locked || !changed">
-        Change registration
+        {{ t('registrationMode.change') }}
       </button>
     </form>
 
     <PynConfirmDialog
       :open="confirming"
-      title="Open registration?"
-      confirm-label="Open registration"
+      :title="t('registrationMode.dialog.title')"
+      :confirm-label="t('registrationMode.dialog.confirm')"
       :busy="busy"
       @close="confirming = false"
       @confirm="confirm"
     >
       <p :class="styles.effect">
-        Anyone who can reach the server will be able to create an account.
+        {{ t('registrationMode.dialog.effect') }}
       </p>
       <template v-if="protections">
         <dl :class="styles.protections">
@@ -124,12 +142,11 @@ function confirm() {
           </template>
         </dl>
         <p v-if="off" :class="styles.effect">
-          <strong>With both off, new accounts work at once.</strong>
+          <strong>{{ t('registrationMode.dialog.bothOff') }}</strong>
         </p>
       </template>
       <p v-else :class="styles.effect">
-        Whether email verification or administrator approval is on is not available. With both off,
-        new accounts work at once.
+        {{ t('registrationMode.dialog.unknown') }}
       </p>
     </PynConfirmDialog>
   </section>

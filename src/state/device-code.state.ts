@@ -1,3 +1,6 @@
+import { translate } from './i18n.state'
+import type { Translate } from '../types/i18n.types'
+
 /** Letters a device user code is drawn from: consonants without Y. */
 export const DEVICE_CODE_ALPHABET = 'BCDFGHJKLMNPQRSTVWXZ'
 export const DEVICE_CODE_LENGTH = 8
@@ -23,12 +26,12 @@ export function isDeviceCode(code: string): boolean {
 }
 
 /** "in 9 minutes", "in less than a minute", or null once `iso` has passed. */
-export function formatExpiresIn(iso: string, now: Date): string | null {
+export function formatExpiresIn(iso: string, now: Date, t: Translate = translate): string | null {
   const ms = new Date(iso).getTime() - now.getTime()
   if (ms <= 0) return null
-  if (ms < 60_000) return 'in less than a minute'
+  if (ms < 60_000) return t('deviceApproval.expires.lessThanMinute')
   const minutes = Math.floor(ms / 60_000)
-  if (minutes < 60) return `in ${minutes} minute${minutes === 1 ? '' : 's'}`
+  if (minutes < 60) return t('deviceApproval.expires.minutes', minutes)
   const hours = Math.floor(minutes / 60)
-  return `in ${hours} hour${hours === 1 ? '' : 's'}`
+  return t('deviceApproval.expires.hours', hours)
 }
