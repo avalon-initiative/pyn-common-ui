@@ -6,7 +6,6 @@ import {
   PynEmailAddresses,
   PynKeys,
   PynServerInvitations,
-  PynTokens,
   PynInvites,
   PynOrgMembers,
   PynRepoCollaborators,
@@ -223,17 +222,5 @@ describe('account and administrator forms', () => {
     const w = mount(PynServerInvitations, { props: { invitations: [], adding: true } })
     await w.setProps({ created: 'pyni_x' })
     expect(w.emitted('update:adding')?.at(-1)).toEqual([false])
-  })
-
-  it('PynTokens opens from v-model:adding and shows errors while closed', () => {
-    const props = { tokens: [], owners: [], repos: [] }
-    expect(
-      mount(PynTokens, { props: { ...props, adding: true } })
-        .find('form')
-        .exists(),
-    ).toBe(true)
-    const closed = mount(PynTokens, { props: { ...props, error: 'nope' } })
-    expect(closed.find('form').exists()).toBe(false)
-    expect(closed.find('[role=alert]').text()).toBe('nope')
   })
 })

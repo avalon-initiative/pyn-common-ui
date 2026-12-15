@@ -201,12 +201,12 @@ import {
   splitAuditIds,
   formatDateTime,
 } from '../src'
-import type { SetupForm } from '../src'
+import type { SetupForm, TokenInfo } from '../src'
 import { accounts, adminAccounts } from '../src/stories/admin-data'
 import { invitations, roles, targets } from '../src/stories/server-invitation-data'
 import { emptyStatus, notices, status as twoFactorStatus } from '../src/stories/two-factor-data'
 import { codeText, fileEntry, imageSrc, lockedEntry, readmeText } from '../src/stories/file-data'
-import { signInToken } from '../src/stories/token-data'
+import { expiredToken, signInToken } from '../src/stories/token-data'
 import {
   orgInvitations,
   orgMembers,
@@ -3663,8 +3663,12 @@ describe('token state', () => {
 })
 
 describe('PynTokens', () => {
+  const props = { now: new Date(tokenProps.now) }
+  const make = (tokens: TokenInfo[], extra = {}) =>
+    mount(PynTokens, { props: { tokens, ...props, ...extra } })
+
   it('lists owner, access, grants and expiry and only offers revoke for live ones', () => {
-    const w = mount(PynTokens, { props: { tokens: tokenList, ...tokenProps } })
+    const w = make(tokenList)
     expect(w.text()).toContain('Owner acme')
     expect(w.text()).toContain('1 selected repository')
     expect(w.text()).toContain('acme/game')
@@ -3674,39 +3678,52 @@ describe('PynTokens', () => {
     expect(w.findAll('button').filter((b) => b.text() === 'Revoke')).toHaveLength(1)
   })
 
-  it('names the pyn login token once', () => {
-    const w = mount(PynTokens, { props: { tokens: [signInToken], ...tokenProps } })
-    expect(w.find('strong').text()).toBe('pyn login')
-    expect(w.text()).toContain('(command-line sign-in)')
-    expect(w.text()).not.toContain('sign-in · sign-in')
+  it('keeps sign-ins in their own list, named pyn login', () => {
+    const w = make([...tokenList, signInToken])
+    const own = w.find('[data-list=own]')
+    const signIns = w.find('[data-list=signIns]')
+    expect(own.find('h3').text()).toBe('Your Tokens')
+    expect(signIns.find('h3').text()).toBe('Command-Line Sign-Ins')
+    expect(signIns.find('strong').text()).toBe('pyn login')
+    expect(own.text()).not.toContain('pyn login')
   })
 
-  it('says so when there are no tokens', () => {
-    const w = mount(PynTokens, { props: { tokens: [], ...tokenProps } })
-    expect(w.text()).toContain('No tokens yet')
+  it('folds revoked and expired tokens under a count and says when a list is empty', () => {
+    const w = make([...tokenList, expiredToken])
+    const own = w.find('[data-list=own]')
+    expect(own.find('[data-folded] summary').text()).toBe('Revoked and expired (2)')
+    expect(own.find('[data-folded]').text()).toContain('docs build')
+    expect(own.find('[data-folded]').text()).toContain('expired')
+    expect(own.findAll('[data-folded] button')).toHaveLength(0)
+    expect(w.find('[data-list=signIns]').text()).toContain('No command-line sign-ins.')
+    expect(w.find('[data-list=signIns] [data-folded]').exists()).toBe(false)
+    expect(make([]).text()).toContain('No tokens yet.')
   })
 
-  it('opens the form and relays its events', async () => {
-    const w = mount(PynTokens, { props: { tokens: [], ...tokenProps } })
+  it('asks the app to open the page that makes a token', async () => {
+    const w = make([])
+    await w.find('button').trigger('click')
+    expect(w.emitted('new')).toHaveLength(1)
     expect(w.find('form').exists()).toBe(false)
-    await w.find('button').trigger('click')
-    expect(w.find('form').exists()).toBe(true)
-    await w.find('select').setValue('acme')
-    expect(w.emitted('owner-change')?.[0]).toEqual(['acme'])
+    const link = make([], { newHref: '/settings/tokens/new' }).find(
+      'a[href="/settings/tokens/new"]',
+    )
+    expect(link.text()).toBe('Generate new token')
   })
 
-  it('shows the secret once and closes the form', async () => {
-    const w = mount(PynTokens, { props: { tokens: [], ...tokenProps } })
-    await w.find('button').trigger('click')
-    await w.setProps({ secret: 'pyn_abc' })
+  it('shows the secret once and relays Done', async () => {
+    const w = make([], { secret: 'pyn_abc' })
     expect(w.text()).toContain('pyn_abc')
-    expect(w.find('form').exists()).toBe(false)
     await w.find('[role=status] button').trigger('click')
     expect(w.emitted('dismiss')).toHaveLength(1)
   })
 
+  it('shows an error above the lists', () => {
+    expect(make(tokenList, { error: 'nope' }).find('[role=alert]').text()).toBe('nope')
+  })
+
   it('emits the id to revoke', async () => {
-    const w = mount(PynTokens, { props: { tokens: tokenList, ...tokenProps } })
+    const w = make(tokenList)
     await w
       .findAll('button')
       .find((b) => b.text() === 'Revoke')!

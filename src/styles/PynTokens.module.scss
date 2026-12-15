@@ -6,12 +6,33 @@
   gap: var(--pyn-space-4);
 }
 
-.subheading {
-  margin: 0;
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--pyn-space-3);
+  border-bottom: 1px solid var(--pyn-border);
+
+  .heading {
+    flex: 1 1 auto;
+    margin: 0;
+    border-bottom: 0;
+  }
+
+  > * {
+    margin-bottom: var(--pyn-space-2);
+  }
 }
 
 .heading {
   @include m.settings-title;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
 }
 
 .subheading {
@@ -54,10 +75,6 @@
 .input {
   @include m.input;
   font-family: var(--pyn-font-mono);
-}
-
-.primary {
-  @include m.button-primary;
 }
 
 .remove {

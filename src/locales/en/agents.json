@@ -1,0 +1,18 @@
+{
+  "add": "Add agent",
+  "empty": "No coding agents yet. Add one when you run a coding agent, so its locks stay apart from yours and from other agents'.",
+  "title": "Coding Agents",
+  "intro": "A coding agent works with a token and locks of its own, so one agent cannot overwrite what another holds. Each agent has only the access you give it, never more than you have.",
+  "tokensLink": "Personal access tokens",
+  "secretMessage": "Copy this agent's token now. It is shown once.",
+  "setupTitle": "Set the Agent Up",
+  "setupLabel": "agent setup commands",
+  "listLabel": "Coding agents",
+  "endedLabel": "Revoked and expired coding agents",
+  "revokeTitle": "Revoke {name}?",
+  "revokeFallback": "agent",
+  "revokeConfirm": "Revoke agent",
+  "revokeBody": "The agent stops working at once",
+  "revokeLocks": "and its {count} lock is released | and its {count} locks are released",
+  "revokeNoLocks": ". It holds no locks"
+}

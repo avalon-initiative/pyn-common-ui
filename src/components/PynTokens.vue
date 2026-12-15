@@ -1,106 +1,89 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
-import { watch } from 'vue'
-import PynPerson from './PynPerson.vue'
+import { computed } from 'vue'
+import PynButton from './PynButton.vue'
+import PynFolded from './PynFolded.vue'
+import PynTokenItem from './PynTokenItem.vue'
 import styles from '../styles/PynTokens.module.scss'
-import { formatDate } from '../utils/datetime'
-import { describeAccess, describeExpiry, describeGrant } from '../state/token.state'
-import PynTokenForm from './PynTokenForm.vue'
-import type { TokenForm, TokenInfo, TokenOwnerOption } from '../types/token.types'
+import { useT } from '../state/i18n.state'
+import { tokenEnded } from '../state/token.state'
+import type { TokenInfo } from '../types/token.types'
 
 const props = defineProps<{
   tokens: TokenInfo[]
-  owners: TokenOwnerOption[]
-  repos: string[]
   secret?: string
+  /** Link to the page that makes a token; without it the button only emits `new`. */
+  newHref?: string
   /** Link to the coding agents page, shown in the introduction. */
   agentsHref?: string
+  /** Reference time for expiry; defaults to the current time. */
+  now?: Date
   busy?: boolean
   error?: string
 }>()
 
 const emit = defineEmits<{
-  create: [TokenForm]
+  new: []
   revoke: [string]
   dismiss: []
-  'owner-change': [string]
 }>()
 
-/** Create form open; Generate new token shows while closed. A new `secret` closes it. */
-const creating = defineModel<boolean>('adding', { default: false })
-
-watch(
-  () => props.secret,
-  (secret) => {
-    if (secret) creating.value = false
-  },
-)
+const { t } = useT()
+const lists = computed(() => {
+  const at = props.now ?? new Date()
+  return (['own', 'signIns'] as const).map((key) => {
+    const mine = props.tokens.filter((x) => x.sign_in === (key === 'signIns'))
+    return {
+      key,
+      title: key === 'own' ? t('tokens.own.title') : t('tokens.signIns.title'),
+      empty: key === 'own' ? t('tokens.own.empty') : t('tokens.signIns.empty'),
+      live: mine.filter((x) => !tokenEnded(x, at)),
+      ended: mine.filter((x) => tokenEnded(x, at)),
+    }
+  })
+})
 </script>
 
 <template>
   <section :class="styles.page">
-    <h2 :class="styles.heading">Personal Access Tokens</h2>
+    <div :class="styles.head">
+      <h2 :class="styles.heading">{{ t('tokens.title') }}</h2>
+      <PynButton :label="t('tokens.generate')" :href="newHref" @click="emit('new')" />
+    </div>
     <p :class="styles.note">
-      Tokens let scripts and automation act as you, for one owner, with only the permissions you
-      choose. A token never grants more than your role allows and cannot be edited once created.
-      <a v-if="agentsHref" :href="agentsHref" :class="styles.link" data-agents-link
-        >Coding agents</a
-      >
+      {{ t('tokens.intro') }}
+      <a v-if="agentsHref" :href="agentsHref" :class="styles.link" data-agents-link>{{
+        t('tokens.agentsLink')
+      }}</a>
     </p>
 
     <div v-if="secret" :class="styles.secret" role="status">
-      <strong>Copy your new token now. It is shown once.</strong>
+      <strong>{{ t('tokens.secret.message') }}</strong>
       <code :class="styles.code">{{ secret }}</code>
-      <button type="button" :class="styles.remove" @click="emit('dismiss')">Done</button>
+      <button type="button" :class="styles.remove" @click="emit('dismiss')">
+        {{ t('tokens.secret.done') }}
+      </button>
     </div>
 
-    <ul v-if="tokens.length" :class="styles.list">
-      <li v-for="t in tokens" :key="t.id" :class="styles.item">
-        <div>
-          <strong>{{ t.sign_in ? 'pyn login' : t.name }}</strong>
-          <span v-if="t.sign_in" :class="styles.meta"> (command-line sign-in)</span>
-          <span v-if="t.revoked_at" :class="styles.meta"> · revoked</span>
-          <div v-if="t.description" :class="styles.meta">{{ t.description }}</div>
-          <div :class="styles.meta">
-            Owner <PynPerson :name="t.owner" account /> · {{ describeAccess(t.repository_access) }}
-            <template v-if="t.repository_access.repos?.length">
-              ({{ t.repository_access.repos.join(', ') }})
-            </template>
-          </div>
-          <div v-if="t.permissions.length" :class="styles.meta">
-            {{ t.permissions.map(describeGrant).join(', ') }}
-          </div>
-          <div :class="styles.meta">
-            Created {{ formatDate(t.created_at) }} · {{ describeExpiry(t) }} ·
-            {{ t.last_used_at ? `last used ${formatDate(t.last_used_at)}` : 'never used' }}
-          </div>
-        </div>
-        <button
-          v-if="!t.revoked_at"
-          type="button"
-          :class="styles.remove"
-          :disabled="busy"
-          @click="emit('revoke', t.id)"
-        >
-          Revoke
-        </button>
-      </li>
-    </ul>
-    <p v-else :class="styles.empty">No tokens yet.</p>
+    <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
 
-    <p v-if="error && !creating" :class="styles.error" role="alert">{{ error }}</p>
-    <PynTokenForm
-      v-if="creating"
-      :owners="owners"
-      :repos="repos"
-      :busy="busy"
-      :error="error"
-      @submit="emit('create', $event)"
-      @cancel="creating = false"
-      @owner-change="emit('owner-change', $event)"
-    />
-    <button v-else type="button" :class="styles.primary" @click="creating = true">
-      Generate new token
-    </button>
+    <section v-for="l in lists" :key="l.key" :class="styles.group" :data-list="l.key">
+      <h3 :class="styles.subheading">{{ l.title }}</h3>
+      <p v-if="l.key === 'signIns'" :class="styles.note">{{ t('tokens.signIns.help') }}</p>
+      <ul v-if="l.live.length" :class="styles.list">
+        <PynTokenItem
+          v-for="x in l.live"
+          :key="x.id"
+          :token="x"
+          :busy="busy"
+          @revoke="emit('revoke', $event)"
+        />
+      </ul>
+      <p v-else :class="styles.empty">{{ l.empty }}</p>
+      <PynFolded :count="l.ended.length">
+        <ul :class="styles.list">
+          <PynTokenItem v-for="x in l.ended" :key="x.id" :token="x" ended />
+        </ul>
+      </PynFolded>
+    </section>
   </section>
 </template>

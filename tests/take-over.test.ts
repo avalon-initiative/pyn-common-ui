@@ -11,12 +11,12 @@ import {
   pullLocksByOthers,
 } from '../src'
 import type { ActivityKind } from '../src'
-import { agentList, agentNow, agentRepos } from '../src/stories/agent-data'
+import { agentList, agentNow } from '../src/stories/agent-data'
 import { lockedEntry } from '../src/stories/file-data'
 import { now } from '../src/stories/landing-data'
 import { locksPageLocks, locksPageNow } from '../src/stories/locks-page-data'
 import { agentLockedPull, lockedPull } from '../src/stories/pull-request-data'
-import { tokenList, tokenOwners, tokenRepos } from '../src/stories/token-data'
+import { tokenList } from '../src/stories/token-data'
 
 const mounted: ReturnType<typeof mount>[] = []
 const track = <T extends ReturnType<typeof mount>>(w: T): T => {
@@ -103,7 +103,7 @@ describe('Take over', () => {
     const a = track(
       mount(PynAgents, {
         attachTo: document.body,
-        props: { agents: agentList, repos: agentRepos, now: agentNow, takeable: true },
+        props: { agents: agentList, now: agentNow, takeable: true },
       }),
     )
     await a.find('button[aria-expanded]').trigger('click')
@@ -126,18 +126,18 @@ describe('own agent locks and links', () => {
   it('links the tokens and agents pages to each other', () => {
     const t = track(
       mount(PynTokens, {
-        props: { tokens: tokenList, owners: tokenOwners, repos: tokenRepos, agentsHref: '/a' },
+        props: { tokens: tokenList, agentsHref: '/a' },
       }),
     )
     expect(t.find('[data-agents-link]').attributes('href')).toBe('/a')
     const a = track(
       mount(PynAgents, {
-        props: { agents: [], repos: agentRepos, tokensHref: '/t' },
+        props: { agents: [], tokensHref: '/t' },
       }),
     )
     expect(a.find('[data-tokens-link]').attributes('href')).toBe('/t')
     expect(
-      track(mount(PynAgents, { props: { agents: [], repos: [] } }))
+      track(mount(PynAgents, { props: { agents: [] } }))
         .find('[data-tokens-link]')
         .exists(),
     ).toBe(false)

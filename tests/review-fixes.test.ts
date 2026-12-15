@@ -126,7 +126,7 @@ describe('token shown once', () => {
 
   it('hides Add agent while the token is shown and focuses the token', async () => {
     const w = make(PynAgents, {
-      props: { agents: agentList, repos: agentRepos, now: agentNow },
+      props: { agents: agentList, now: agentNow },
     })
     expect(w.findAll('button').some((b) => b.text() === 'Add agent')).toBe(true)
     await w.setProps({ created: agentCreated })
@@ -137,21 +137,6 @@ describe('token shown once', () => {
 })
 
 describe('focus in the add flow', () => {
-  it('Add agent focuses the name and Cancel returns to the button', async () => {
-    const w = make(PynAgents, { props: { agents: agentList, repos: agentRepos, now: agentNow } })
-    const add = w.findAll('button').find((b) => b.text() === 'Add agent')!
-    await add.trigger('click')
-    await w.vm.$nextTick()
-    expect(document.activeElement).toBe(w.find('input[placeholder=agent-1]').element)
-    await w
-      .findAll('button')
-      .find((b) => b.text() === 'Cancel')!
-      .trigger('click')
-    await w.vm.$nextTick()
-    await w.vm.$nextTick()
-    expect(document.activeElement?.textContent?.trim()).toBe('Add agent')
-  })
-
   it('puts the repository picker under "Only the ones I choose"', () => {
     const w = make(PynAgentForm, { props: { repos: agentRepos } })
     const kids = w.findAll('[data-repositories] > *')

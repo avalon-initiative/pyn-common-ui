@@ -40,6 +40,18 @@ export const tokenList: TokenInfo[] = [
   },
 ]
 
+export const expiredToken: TokenInfo = {
+  id: 'dddddddddddd',
+  user: 'alice',
+  name: 'docs build',
+  owner: 'alice',
+  repository_access: { mode: 'all' },
+  permissions: [{ resource: 'contents', level: 'read' }],
+  sign_in: false,
+  created_at: '2026-08-01T09:00:00Z',
+  expires_at: '2026-09-01T09:00:00Z',
+}
+
 export const signInToken: TokenInfo = {
   id: 'cccccccccccc',
   user: 'alice',

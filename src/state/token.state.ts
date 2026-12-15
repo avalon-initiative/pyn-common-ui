@@ -274,3 +274,8 @@ export function tokenSummary(f: {
     ? t('tokenForm.summary.until', { what, date: formatDate(f.expiresAt) })
     : t('tokenForm.summary.never', { what })
 }
+
+/** A revoked token, or one whose expiry has passed. */
+export function tokenEnded(t: Pick<TokenInfo, 'expires_at' | 'revoked_at'>, now: Date): boolean {
+  return !!t.revoked_at || (!!t.expires_at && new Date(t.expires_at).getTime() <= now.getTime())
+}
