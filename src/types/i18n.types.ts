@@ -21,3 +21,6 @@ export interface Translate {
   (key: MessageKey, count: number): string
   (key: MessageKey, named: Named, count: number): string
 }
+
+/** Picks the plural form for a count: the index into the forms of a message, given how many forms it has. */
+export type PluralRule = (choice: number, choicesLength: number, orgRule?: PluralRule) => number
