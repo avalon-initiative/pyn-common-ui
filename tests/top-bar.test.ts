@@ -83,14 +83,9 @@ describe('top bar structure', () => {
     expect(w.find('[data-owner]').text()).toBe('studio')
     await trigger(w, 'Switch owner').trigger('click')
     const links = w.findAll('[role=menu] a[role=menuitem]')
-    expect(links.map((l) => l.attributes('href'))).toEqual([
-      '/alice',
-      '/studio',
-      '/modding-club',
-      '/_/new-org',
-    ])
+    expect(links.map((l) => l.attributes('href'))).toEqual(['/alice', '/studio', '/modding-club'])
     expect(w.find('[aria-current="true"]').text()).toContain('studio')
-    expect(w.text()).toContain('Create an organization')
+    expect(w.text()).not.toContain('Create an organization')
   })
 
   it('links the owner name to its page and opens the switcher only from the arrow', async () => {
@@ -133,7 +128,7 @@ describe('top bar structure', () => {
   })
 
   it('builds owner items without organizations', () => {
-    const items = ownerItems([{ name: 'alice', kind: 'user' }], 'alice', '/n')
+    const items = ownerItems([{ name: 'alice', kind: 'user' }], 'alice')
     expect(items.some((i) => i.id === 'h-orgs')).toBe(false)
   })
 
@@ -387,7 +382,7 @@ describe('top bar navigation drawer', () => {
     const w = make({ notifications: 4, locksHeld: 1 })
     await trigger(w, 'Open navigation').trigger('click')
     const text = w.find('nav[aria-label="Main"]').text()
-    for (const t of ['Dashboard', 'Repositories', 'Your locks', 'New repository']) {
+    for (const t of ['Dashboard', 'Repositories', 'Your locks']) {
       expect(text).toContain(t)
     }
   })
@@ -410,13 +405,15 @@ describe('top bar navigation drawer', () => {
         .classes()
         .some((c) => c.includes(name))
     expect(has('[data-locks]', 'wideOnly')).toBe(true)
-    expect(has('[data-create]', 'roomyOnly')).toBe(true)
+    expect(has('[data-create]', 'roomyOnly')).toBe(false)
+    expect(has('[data-create]', 'wideOnly')).toBe(false)
     expect(has('[data-explore]', 'roomyOnly')).toBe(true)
     await trigger(w, 'Open navigation').trigger('click')
     const menu = w.find('nav[aria-label="Main"]')
     expect(menu.find('a[href="/_/locks"]').text()).toBe('Your locks (2)')
-    for (const href of ['/_/new', '/_/new-org', '/_/explore']) {
-      expect(menu.find(`a[href="${href}"]`).exists()).toBe(true)
+    expect(menu.find('a[href="/_/explore"]').exists()).toBe(true)
+    for (const href of ['/_/new', '/_/new-org']) {
+      expect(menu.find(`a[href="${href}"]`).exists()).toBe(false)
     }
   })
 
@@ -509,19 +506,23 @@ describe('top bar named destinations', () => {
   })
 })
 
-describe('create items in the drawer', () => {
+describe('creating is behind the + only', () => {
   const drawerLinks = (w: ReturnType<typeof mount>) =>
     w.findAll('nav[aria-label="Main"] a').map((a) => a.attributes('href'))
 
-  it('lists the create menu items in a Create section of the drawer', async () => {
+  it('offers nothing to create in the drawer or the owner switcher', async () => {
     const w = make()
     await trigger(w, 'Open navigation').trigger('click')
     const nav = w.find('nav[aria-label="Main"]')
-    expect(nav.text()).toContain('Create')
-    expect(drawerLinks(w)).toEqual(expect.arrayContaining(['/_/new', '/_/new-org']))
+    expect(nav.text()).not.toContain('Create')
+    expect(nav.text()).not.toContain('New repository')
+    expect(drawerLinks(w)).not.toContain('/_/new')
+    expect(drawerLinks(w)).not.toContain('/_/new-org')
+    const items = nav.findAll('hr, p, a, button')
+    expect(items.at(-1)!.element.tagName).not.toBe('HR')
   })
 
-  it('takes one list for the menu and the drawer, and emits create for an item without a link', async () => {
+  it('takes the list of the + menu, and emits create for an item without a link', async () => {
     const createItems = [
       { id: 'new-repo', label: 'New repository', href: '/_/new' },
       { id: 'new-team', label: 'New team' },
@@ -536,22 +537,12 @@ describe('create items in the drawer', () => {
     expect(w.emitted('create')).toEqual([['new-team']])
 
     await trigger(w, 'Open navigation').trigger('click')
-    const nav = w.find('nav[aria-label="Main"]')
-    expect(nav.text()).not.toContain('New organization')
-    await nav
-      .findAll('button')
-      .find((b) => b.text() === 'New team')!
-      .trigger('click')
-    expect(w.emitted('create')).toEqual([['new-team'], ['new-team']])
+    expect(w.find('nav[aria-label="Main"]').text()).not.toContain('New team')
   })
 
-  it('leaves the Create section out for an access session or an empty list', async () => {
+  it('has no + for an access session or an empty list', () => {
     for (const props of [{ hideSettings: true }, { createItems: [] }]) {
-      const w = make(props)
-      await trigger(w, 'Open navigation').trigger('click')
-      const nav = w.find('nav[aria-label="Main"]')
-      expect(nav.text()).not.toContain('New repository')
-      expect(nav.findAll('p').map((p) => p.text())).not.toContain('Create')
+      expect(trigger(make(props), 'Create').exists()).toBe(false)
     }
   })
 })
@@ -570,11 +561,8 @@ describe('drawer items that emit', () => {
       .find((b) => b.text().includes(text))!
       .trigger('click')
 
-  it('emits after the drawer has closed and returned focus, for create items and Keyboard shortcuts', async () => {
-    for (const [text, event, props] of [
-      ['New team', 'create', { createItems: [{ id: 'new-team', label: 'New team' }] }],
-      ['Keyboard shortcuts', 'shortcuts', {}],
-    ] as const) {
+  it('emits after the drawer has closed and returned focus, for Keyboard shortcuts', async () => {
+    for (const [text, event, props] of [['Keyboard shortcuts', 'shortcuts', {}]] as const) {
       const before = document.body.style.overflow
       const { w, opener } = await open(props)
       expect(document.body.style.overflow).toBe('hidden')
@@ -598,36 +586,7 @@ describe('drawer items that emit', () => {
     }
   })
 
-  it('emits create for a Create item even when extraAccount has the same id', async () => {
-    const { w } = await open({
-      createItems: [{ id: 'dup', label: 'Dup create' }],
-      extraAccount: [{ id: 'dup', label: 'Dup account' }],
-    })
-    await pickIn(w, 'Dup create')
-    await tick()
-    await tick()
-    expect(w.emitted('create')).toEqual([['dup']])
-    expect(w.emitted('account')).toBeUndefined()
-  })
-
-  it('shows notes as text, and icons and avatars, as the Create menu does', async () => {
-    const createItems = [
-      { id: 'n', label: 'Pick one', note: true },
-      { id: 'a', label: 'With icon', icon: 'plus' },
-      { id: 'b', label: 'With avatar', avatar: { name: 'studio' } },
-    ]
-    const { w } = await open({ createItems })
-    const nav = w.find('nav[aria-label="Main"]')
-    expect(nav.find('p[data-note]').text()).toBe('Pick one')
-    expect(nav.findAll('button').find((b) => b.text() === 'Pick one')).toBeUndefined()
-    const icon = nav.findAll('button').find((b) => b.text() === 'With icon')!
-    expect(icon.find('svg, [class*=icon]').exists()).toBe(true)
-    const av = nav.findAll('button').find((b) => b.text().includes('With avatar'))!
-    expect(av.find('[data-initials], img, [class*=avatar]').exists()).toBe(true)
-  })
-
-  it('hides the + button for an empty createItems list', () => {
-    expect(trigger(make({ createItems: [] }), 'Create').exists()).toBe(false)
+  it('keeps the + button for the default list', () => {
     expect(trigger(make(), 'Create').exists()).toBe(true)
   })
 })

@@ -203,8 +203,8 @@ const createItems = [
   { id: 'new-team', label: 'New team' },
 ]
 export const CustomCreateItems: Story = { args: { createItems }, play: openMenu('Create') }
-export const NarrowDrawerWithCreateItems: Story = {
+export const NarrowCreateMenu: Story = {
   args: { createItems },
   parameters: narrow,
-  play: openMenu('Open navigation'),
+  play: openMenu('Create'),
 }

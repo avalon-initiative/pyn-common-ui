@@ -46,7 +46,7 @@ const props = withDefaults(
     /** For an access session: leaves out what the server refuses (settings, administration, create, people, watching). */
     hideSettings?: boolean
     extraAccount?: MenuItem[]
-    /** Items of the Create menu and of the drawer's Create section, one list for both; an item with `href` links, any other emits `create` with its id. Defaults to New repository and New organization. */
+    /** Items of the Create menu behind the +, at every width; an item with `href` links, any other emits `create` with its id. Defaults to New repository and New organization. */
     createItems?: MenuItem[]
     /** Extra drawer destinations after Explore (and People, Organizations); signed out, also inline in the wide bar. */
     extraLinks?: TopBarLink[]
@@ -118,9 +118,7 @@ const create = computed<MenuItem[]>(
       { id: 'new-org', label: 'New organization', href: links.value.newOrg },
     ],
 )
-const switcher = computed(() =>
-  ownerItems(props.owners ?? [], owner.value, props.hideSettings ? undefined : links.value.newOrg),
-)
+const switcher = computed(() => ownerItems(props.owners ?? [], owner.value))
 const directory = computed<MenuItem[]>(() => [
   { id: 'people', label: 'People', href: links.value.people },
   { id: 'orgs', label: 'Organizations', href: links.value.orgs },
@@ -183,13 +181,6 @@ const drawerItems = computed<MenuItem[]>(() => {
     exploreItem.value,
     ...(props.hideSettings ? [] : directory.value),
     ...withoutNamed(props.extraLinks ?? [], [...directory.value, exploreItem.value]),
-    ...(props.hideSettings || !create.value.length
-      ? []
-      : [
-          { id: 'sep-new', label: '', separator: true },
-          { id: 'create-heading', label: 'Create', heading: true },
-          ...create.value,
-        ]),
     ...(props.owners?.length
       ? [{ id: 'sep-owners', label: '', separator: true }, ...switcher.value]
       : []),
@@ -202,14 +193,12 @@ const drawer = ref(false)
 function drawerClick(e: MouseEvent) {
   if ((e.target as HTMLElement).closest('a')) drawer.value = false
 }
-const createSet = computed(() => new Set(create.value))
 // The app's reaction (often a dialog) must come after the drawer has closed and given focus back.
-async function drawerPick(id: string, isCreate: boolean) {
+async function drawerPick(id: string) {
   drawer.value = false
   await nextTick()
   await nextTick()
-  if (isCreate) emit('create', id)
-  else pick(id)
+  pick(id)
 }
 
 function pick(id: string) {
@@ -362,7 +351,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
         v-if="!hideSettings && create.length"
         label="Create"
         :items="create"
-        :class="styles.roomyOnly"
         data-create
         @select="emit('create', $event)"
       >
@@ -426,12 +414,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
               }}</template></span
             >{{ item.label }}
           </a>
-          <button
-            v-else
-            type="button"
-            :class="styles.drawerItem"
-            @click.stop="drawerPick(item.id, createSet.has(item))"
-          >
+          <button v-else type="button" :class="styles.drawerItem" @click.stop="drawerPick(item.id)">
             <span
               v-if="item.avatar || item.icon || item.checked !== undefined"
               :class="styles.drawerCheck"
