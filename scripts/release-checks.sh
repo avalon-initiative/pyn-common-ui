@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Pre-release validation gate: lint, format check, type-check, component tests, library
-# build, built-package smoke test, and Storybook build.
+# build, built-package smoke test, Storybook build, and the
+# axe accessibility check of every story.
 #
 # `make release` runs this before it changes anything, so a broken build fails
 # locally instead of after a tag has been pushed. CI runs the same script.
@@ -24,5 +25,7 @@ echo "release-checks: built-package smoke test"
 node scripts/smoke-dist.mjs
 echo "release-checks: Storybook build"
 npm run build-storybook
+echo "release-checks: accessibility (axe on every story)"
+node scripts/a11y.mjs
 
 echo "release-checks: all checks passed"

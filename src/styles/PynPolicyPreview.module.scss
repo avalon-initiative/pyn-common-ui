@@ -137,6 +137,9 @@
 }
 
 .path {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
   padding: 0;
   color: var(--pyn-accent);
   background: none;

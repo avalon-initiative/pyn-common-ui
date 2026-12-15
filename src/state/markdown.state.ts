@@ -175,6 +175,7 @@ function render(source: string, repo: Repo | null, dir: string, branch?: string)
     if (path !== null && repo) img.setAttribute('src', contentUrl(repo, path, undefined, branch))
     else img.replaceWith(externalImage(img, src))
   }
+  for (const table of doc.querySelectorAll('table')) table.setAttribute('tabindex', '0')
   assignHeadingIds(doc)
   const host = document.createElement('div')
   host.append(doc)

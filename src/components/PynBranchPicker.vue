@@ -250,16 +250,22 @@ onBeforeUnmount(() => document.removeEventListener('click', away))
         </div>
         <PynEmptyState
           v-if="onTags && !tags"
+          :id="listId"
           kind="unsupported"
           title="Tags are not supported yet"
           description="Tags are not available in PYN yet."
           compact
           :heading-level="4"
         />
-        <p v-else-if="onTags ? tagsLoading : loading" :class="styles.note" role="status">
+        <p
+          v-else-if="onTags ? tagsLoading : loading"
+          :id="listId"
+          :class="styles.note"
+          role="status"
+        >
           {{ onTags ? 'Loading tags…' : 'Loading branches…' }}
         </p>
-        <p v-else-if="onTags ? tagsError : error" :class="styles.error" role="alert">
+        <p v-else-if="onTags ? tagsError : error" :id="listId" :class="styles.error" role="alert">
           {{ onTags ? tagsError : error }}
         </p>
         <template v-else>

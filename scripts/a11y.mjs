@@ -1,5 +1,5 @@
 // Runs axe (WCAG 2 A and AA, 2.1, 2.2) on every story of the static Storybook build (npm run build-storybook) in light and dark.
-// Exits 1 on any violation not listed in scripts/a11y-exceptions.json. Needs a Playwright Chromium (npx playwright install chromium).
+// Exits 1 on any violation not listed in scripts/a11y-exceptions.json (story, rule, reason; rule "*" skips the story). Needs a Playwright Chromium (npx playwright install chromium).
 // Usage: node scripts/a11y.mjs [story-id-prefix ...]
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -28,12 +28,16 @@ if (!existsSync(path.join(siteDir, 'index.json'))) {
 }
 const exceptions = JSON.parse(readFileSync(path.join(root, 'scripts/a11y-exceptions.json'), 'utf8'))
 const allowed = new Set(exceptions.map((e) => `${e.story}|${e.rule}`))
+const skipped = new Set(exceptions.filter((e) => e.rule === '*').map((e) => e.story))
 
 const prefixes = process.argv.slice(2)
 const index = JSON.parse(readFileSync(path.join(siteDir, 'index.json'), 'utf8'))
 const stories = Object.values(index.entries)
   .filter(
-    (e) => e.type === 'story' && (!prefixes.length || prefixes.some((p) => e.id.startsWith(p))),
+    (e) =>
+      e.type === 'story' &&
+      !skipped.has(e.id) &&
+      (!prefixes.length || prefixes.some((p) => e.id.startsWith(p))),
   )
   .map((e) => e.id)
 
@@ -159,7 +163,7 @@ try {
 
 if (!prefixes.length) {
   for (const key of allowed) {
-    if (!used.has(key)) {
+    if (!used.has(key) && !key.endsWith('|*')) {
       console.error(`FAIL stale exception: ${key}`)
       failures++
     }

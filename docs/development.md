@@ -7,10 +7,15 @@ below, and run `make check` before submitting a pull request.
 make install         # npm ci
 make storybook       # Storybook on http://localhost:6006
 make watch           # rebuild dist/ on change, for a linked app
-make check           # lint, format check, type-check, component tests, build, smoke test
+make check           # lint, format check, type-check, component tests, build, smoke test, accessibility check
 make build-storybook # static Storybook build
 make help            # everything else
 ```
+
+`make a11y` builds Storybook and runs axe (WCAG 2.0 to 2.2, levels A and AA) on every story in light and dark; any violation
+fails it. Run `npx playwright install chromium` once for the browser. A violation that cannot be fixed in the library is
+listed with a reason in `scripts/a11y-exceptions.json` (per story and axe rule); `node scripts/a11y.mjs <story-id-prefix>`
+checks a part. A new story must pass or carry an entry.
 
 Conventions:
 

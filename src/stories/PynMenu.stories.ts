@@ -7,7 +7,8 @@ const meta: Meta<typeof PynMenu> = {
   render: (args) => ({
     components: { PynMenu },
     setup: () => ({ args }),
-    template: '<div style="min-height: 14rem"><PynMenu v-bind="args">{{ args.label }}</PynMenu></div>',
+    template:
+      '<div style="min-height: 14rem"><PynMenu v-bind="args">{{ args.label }}</PynMenu></div>',
   }),
 }
 export default meta
