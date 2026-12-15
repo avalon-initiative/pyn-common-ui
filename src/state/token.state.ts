@@ -1,3 +1,4 @@
+import { translate as t } from './i18n.state'
 import { formatDate } from '../utils/datetime'
 import type {
   RepositoryAccess,
@@ -7,6 +8,7 @@ import type {
   TokenOwnerKind,
   TokenPermission,
   TokenResource,
+  TokenScope,
 } from '../types/token.types'
 
 export const TOKEN_RESOURCES: TokenResource[] = [
@@ -121,6 +123,20 @@ export const TOKEN_EXPIRY_CHOICES: TokenExpiryChoice[] = [
 
 export const DEFAULT_EXPIRY = '30'
 
+/** The menu text of a level: "Read-only", "Read and write" or "Admin". */
+export function levelLabel(level: TokenLevel): string {
+  if (level === 'write') return t('permissionFields.levels.write')
+  if (level === 'admin') return t('permissionFields.levels.admin')
+  return t('permissionFields.levels.read')
+}
+
+/** The name of a group of permissions by scope. */
+export function scopeLabel(scope: TokenScope): string {
+  if (scope === 'org') return t('permissionFields.groups.org')
+  if (scope === 'account') return t('permissionFields.groups.account')
+  return t('permissionFields.groups.repository')
+}
+
 export const LEVEL_LABELS: Record<TokenLevel, string> = {
   read: 'Read',
   write: 'Read and write',
@@ -211,4 +227,50 @@ export function describeGrant(p: TokenPermission): string {
 
 export function describeExpiry(t: Pick<TokenInfo, 'expires_at'>): string {
   return t.expires_at ? `expires ${formatDate(t.expires_at)}` : 'never expires'
+}
+
+/** What the token may do, where and until when, in one sentence. */
+export function tokenSummary(f: {
+  owner: string
+  kind: TokenOwnerKind
+  mode: RepositoryAccess['mode']
+  repos: string[]
+  permissions: TokenPermission[]
+  expiresAt: string | null
+  locale?: string
+}): string {
+  const list = new Intl.ListFormat(f.locale, { type: 'conjunction' })
+  const grants = (scope: (s: TokenResource['scope']) => boolean) =>
+    list.format(
+      f.permissions.flatMap((p) => {
+        const r = TOKEN_RESOURCES.find((x) => x.resource === p.resource)
+        if (!r || !scope(r.scope) || r.resource === 'metadata') return []
+        return t('tokenForm.summary.grant', {
+          resource: r.label,
+          level: levelLabel(p.level),
+        })
+      }),
+    )
+  const parts: string[] = []
+  if (f.mode === 'public') parts.push(t('tokenForm.summary.publicRead'))
+  const inRepos = grants((s) => s === 'repository')
+  if (f.mode !== 'public' && inRepos) {
+    const where =
+      f.mode === 'all'
+        ? t('tokenForm.summary.whereAll', { owner: f.owner })
+        : f.repos.length
+          ? list.format(f.repos)
+          : t('tokenForm.summary.whereNone')
+    parts.push(t('tokenForm.summary.inRepos', { grants: inRepos, where }))
+  }
+  const onOwner = grants((s) => s !== 'repository')
+  if (onOwner && f.kind === 'org')
+    parts.push(t('tokenForm.summary.onOrg', { grants: onOwner, owner: f.owner }))
+  else if (onOwner)
+    parts.push(t('tokenForm.summary.onAccount', { grants: onOwner, owner: f.owner }))
+  if (!f.permissions.length && f.mode !== 'public') return t('tokenForm.summary.none')
+  const what = list.format(parts)
+  return f.expiresAt
+    ? t('tokenForm.summary.until', { what, date: formatDate(f.expiresAt) })
+    : t('tokenForm.summary.never', { what })
 }

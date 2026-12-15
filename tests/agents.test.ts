@@ -14,6 +14,7 @@ import {
   ceilingNotes,
   youLabel,
 } from '../src'
+import { addPermission, chooseRepo } from './pick-helpers'
 import { agentCreated, agentList, agentNow, agentRepos } from '../src/stories/agent-data'
 import { tokenNow, tokenOwners, tokenRepos } from '../src/stories/token-data'
 
@@ -90,7 +91,7 @@ describe('PynAgentForm', () => {
       true,
     )
     expect(w.find('[data-access] input[value=read]').element).toHaveProperty('checked', true)
-    expect(w.find('select').element).toHaveProperty('value', '30')
+    expect(w.find('select[id$=-expiry]').element).toHaveProperty('value', '30')
     expect(w.find('[data-summary]').text()).toContain('the repositories you choose')
   })
 
@@ -113,11 +114,7 @@ describe('PynAgentForm', () => {
   it('notes a repository the person only reads when write is asked', async () => {
     const w = form()
     await w.find('input[placeholder=agent-1]').setValue('agent-1')
-    for (const r of ['alice/game', 'acme/site'])
-      await w
-        .findAll('button')
-        .find((b) => b.text() === r)!
-        .trigger('click')
+    for (const r of ['alice/game', 'acme/site']) await chooseRepo(w, r)
     expect(w.find('[aria-label="Selected repositories"]').text()).not.toContain('for you')
     await w.find('[data-access] input[value=write]').setValue()
     expect(w.find('[aria-label="Selected repositories"]').text()).toContain(
@@ -129,10 +126,7 @@ describe('PynAgentForm', () => {
   it('submits read only access with the chosen repositories', async () => {
     const w = form()
     await w.find('input[placeholder=agent-1]').setValue('  agent-1 ')
-    await w
-      .findAll('button')
-      .find((b) => b.text() === 'alice/game')!
-      .trigger('click')
+    await chooseRepo(w, 'alice/game')
     await w.find('form').trigger('submit')
     expect(w.emitted('submit')![0]).toEqual([
       {
@@ -148,7 +142,7 @@ describe('PynAgentForm', () => {
     const w = form()
     await w.find('input[placeholder=agent-1]').setValue('agent-2')
     await w.find('[data-repositories] input[value=all]').setValue()
-    await w.find('select').setValue('90')
+    await w.find('select[id$=-expiry]').setValue('90')
     await w.find('form').trigger('submit')
     const sent = w.emitted('submit')![0]![0] as { repositories: unknown; expires_at: string }
     expect(sent.repositories).toEqual({ mode: 'all' })
@@ -160,10 +154,11 @@ describe('PynAgentForm', () => {
     await w.find('input[placeholder=agent-1]').setValue('agent-3')
     await w.find('[data-repositories] input[value=all]').setValue()
     await w.find('[data-access] input[value=custom]').setValue()
+    for (const name of ['Contents', 'Locks'])
+      await w.find(`button[aria-label="Remove ${name}"]`).trigger('click')
     await w.find('form').trigger('submit')
     expect(w.text()).toContain('Choose at least one permission.')
-    const locks = w.findAll('select').find((s) => s.attributes('id')?.endsWith('-locks'))!
-    await locks.setValue('admin')
+    await addPermission(w, 'Locks', 'admin')
     await w.find('form').trigger('submit')
     expect(w.emitted('submit')![0]![0]).toMatchObject({
       access: 'custom',
@@ -338,8 +333,11 @@ describe('shared pieces keep the token form working', () => {
       props: { owners: tokenOwners, repos: tokenRepos, now: tokenNow },
     })
     await w.find('input[value=selected]').setValue()
-    expect(w.find('input[type=search]').exists()).toBe(true)
-    expect(w.findAll('select').length).toBeGreaterThan(3)
+    await chooseRepo(w, 'acme/game')
+    expect(w.find('[aria-label="Selected repositories"]').text()).toContain('acme/game')
+    await w.find('input[value=all]').setValue()
+    await addPermission(w, 'Contents', 'write')
+    expect(w.find('select[aria-label="Access level for Contents"]').exists()).toBe(true)
   })
 })
 

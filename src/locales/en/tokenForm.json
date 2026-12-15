@@ -1,0 +1,23 @@
+{
+  "repositories": {
+    "title": "Repository Access",
+    "help": "Choose the repositories the token may reach."
+  },
+  "permissions": {
+    "title": "Permissions",
+    "help": "Add the permissions the token needs, each with its own level.",
+    "public": "Public access takes no repository permissions."
+  },
+  "summary": {
+    "none": "This token has no permissions yet.",
+    "publicRead": "read public repositories",
+    "inRepos": "use {grants} in {where}",
+    "onAccount": "use {grants} on the account {owner}",
+    "onOrg": "use {grants} on the organization {owner}",
+    "grant": "{resource} ({level})",
+    "whereAll": "all repositories of {owner}",
+    "whereNone": "the repositories you select",
+    "until": "This token can {what} until {date}.",
+    "never": "This token can {what} and never expires."
+  }
+}

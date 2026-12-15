@@ -5,6 +5,7 @@ import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynPermissionFields from './PynPermissionFields.vue'
 import PynRepoPicker from './PynRepoPicker.vue'
 import styles from '../styles/PynAgentForm.module.scss'
+import { useT } from '../state/i18n.state'
 import {
   AGENT_ACCESS,
   AGENT_RESOURCES,
@@ -17,6 +18,7 @@ import {
 } from '../state/agent.state'
 import { DEFAULT_EXPIRY, expiryPreview, TOKEN_EXPIRY_CHOICES } from '../state/token.state'
 import type { AgentAccess, AgentForm, AgentFormErrors, AgentRepo } from '../types/agent.types'
+import type { RepoOption } from '../types/picker-list.types'
 import type { TokenLevel } from '../types/token.types'
 
 const props = defineProps<{
@@ -28,8 +30,17 @@ const props = defineProps<{
   /** Server refusals shown beside their field, such as a name already in use. */
   errors?: AgentFormErrors
   error?: string
+  /** More repositories exist than are loaded. */
+  hasMoreRepos?: boolean
+  loadingRepos?: boolean
 }>()
-const emit = defineEmits<{ submit: [AgentForm]; cancel: [] }>()
+const emit = defineEmits<{
+  submit: [AgentForm]
+  cancel: []
+  'search-repos': [string]
+  'more-repos': []
+}>()
+const { t } = useT()
 
 const id = useId()
 const form = reactive({
@@ -43,6 +54,22 @@ const levels = ref<Record<string, TokenLevel | ''>>(
   Object.fromEntries(AGENT_RESOURCES.map((r) => [r.resource, ''])),
 )
 const selected = ref<string[]>([])
+
+// The quick choices fill these permissions; changing them makes the choice Custom.
+const PRESET_RESOURCES = ['contents', 'locks']
+function presetLevels(level: TokenLevel): Record<string, TokenLevel | ''> {
+  return Object.fromEntries(
+    AGENT_RESOURCES.map((r) => [r.resource, PRESET_RESOURCES.includes(r.resource) ? level : '']),
+  )
+}
+levels.value = presetLevels('read')
+function chooseAccess(access: AgentAccess) {
+  if (access === 'read' || access === 'write') levels.value = presetLevels(access)
+}
+function editLevels(next: Record<string, TokenLevel | ''>) {
+  levels.value = next
+  if (form.access === 'read' || form.access === 'write') form.access = 'custom'
+}
 const submitted = ref(false)
 const confirming = ref(false)
 
@@ -56,13 +83,19 @@ const permissions = computed(() =>
 const expiresAt = computed(() =>
   agentExpiry(form.expiry, form.customDate, choice.value.days, clock.value),
 )
+const repoOptions = computed<RepoOption[]>(() => {
+  const level = requestedLevel(form.access, permissions.value)
+  const notes = ceilingNotes(
+    props.repos,
+    props.repos.map((r) => r.name),
+    level,
+  )
+  return props.repos.map((r) => ({ name: r.name, visibility: r.visibility, note: notes[r.name] }))
+})
 const repositories = computed(() =>
   form.mode === 'all'
     ? { mode: 'all' as const }
     : { mode: 'selected' as const, repos: selected.value },
-)
-const notes = computed(() =>
-  ceilingNotes(props.repos, selected.value, requestedLevel(form.access, permissions.value)),
 )
 const problems = computed(() =>
   agentFormProblems({
@@ -137,8 +170,9 @@ function submit() {
       >
     </div>
 
-    <fieldset :class="styles.group" data-repositories>
-      <legend>Repositories</legend>
+    <fieldset :class="styles.section" data-repositories>
+      <legend :class="styles.title">{{ t('agentForm.repositories.title') }}</legend>
+      <p :class="styles.hint">{{ t('agentForm.repositories.help') }}</p>
       <label :class="styles.choice">
         <input v-model="form.mode" type="radio" :name="`${id}-mode`" value="selected" />
         <span>Only the ones I choose<small>None are chosen at first.</small></span>
@@ -146,8 +180,11 @@ function submit() {
       <PynRepoPicker
         v-if="form.mode === 'selected'"
         v-model="selected"
-        :repos="repos.map((r) => r.name)"
-        :notes="notes"
+        :repos="repoOptions"
+        :has-more="hasMoreRepos"
+        :loading="loadingRepos"
+        @search="emit('search-repos', $event)"
+        @more="emit('more-repos')"
       />
       <label :class="styles.choice">
         <input v-model="form.mode" type="radio" :name="`${id}-mode`" value="all" />
@@ -162,18 +199,26 @@ function submit() {
       </p>
     </fieldset>
 
-    <fieldset :class="styles.group" data-access>
-      <legend>Access</legend>
+    <fieldset :class="styles.section" data-access>
+      <legend :class="styles.title">{{ t('agentForm.permissions.title') }}</legend>
+      <p :class="styles.hint">{{ t('agentForm.permissions.help') }}</p>
       <label v-for="a in AGENT_ACCESS" :key="a.value" :class="styles.choice">
-        <input v-model="form.access" type="radio" :name="`${id}-access`" :value="a.value" />
+        <input
+          v-model="form.access"
+          type="radio"
+          :name="`${id}-access`"
+          :value="a.value"
+          @change="chooseAccess(a.value)"
+        />
         <span
           >{{ a.label }}<small>{{ a.help }}</small></span
         >
       </label>
       <PynPermissionFields
-        v-if="form.access === 'custom'"
-        v-model="levels"
+        v-if="form.access !== 'full'"
+        :model-value="levels"
         :resources="AGENT_RESOURCES"
+        @update:model-value="editLevels"
       />
       <div v-if="form.access === 'full'" :class="styles.warning" role="note" data-full-warning>
         <strong>Full access is powerful.</strong>

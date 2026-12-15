@@ -4,6 +4,7 @@ import { computed, reactive, ref, useId, watch } from 'vue'
 import PynPermissionFields from './PynPermissionFields.vue'
 import PynRepoPicker from './PynRepoPicker.vue'
 import styles from '../styles/PynTokenForm.module.scss'
+import { useT } from '../state/i18n.state'
 import {
   availableResources,
   buildPermissions,
@@ -14,20 +15,32 @@ import {
   TOKEN_EXPIRY_CHOICES,
   TOKEN_RESOURCES,
   tokenFormProblem,
+  tokenSummary,
 } from '../state/token.state'
+import type { RepoOption } from '../types/picker-list.types'
 import type { TokenAccessMode, TokenForm, TokenLevel, TokenOwnerOption } from '../types/token.types'
 
 const props = defineProps<{
   /** The account and the organizations the creator belongs to; the first is the default. */
   owners: TokenOwnerOption[]
   /** Repositories of the chosen owner, offered by the picker for `selected` access. */
-  repos: string[]
+  repos: (string | RepoOption)[]
+  /** More repositories exist than are loaded. */
+  hasMoreRepos?: boolean
+  loadingRepos?: boolean
   /** ISO instant used to compute expiry dates; defaults to the current time. */
   now?: string
   busy?: boolean
   error?: string
 }>()
-const emit = defineEmits<{ submit: [TokenForm]; cancel: []; 'owner-change': [string] }>()
+const emit = defineEmits<{
+  submit: [TokenForm]
+  cancel: []
+  'owner-change': [string]
+  'search-repos': [string]
+  'more-repos': []
+}>()
+const { t, locale } = useT()
 
 const id = useId()
 const form = reactive({
@@ -51,6 +64,26 @@ const choice = computed(
   () => TOKEN_EXPIRY_CHOICES.find((c) => c.value === form.expiry) ?? TOKEN_EXPIRY_CHOICES[1],
 )
 const permissions = computed(() => buildPermissions(levels.value, kind.value, form.mode))
+const expiresAt = computed(() =>
+  form.expiry === 'never'
+    ? null
+    : form.expiry === 'custom'
+      ? expiryFromDate(form.customDate)
+      : choice.value?.days
+        ? expiryAfter(clock.value, choice.value.days)
+        : null,
+)
+const summary = computed(() =>
+  tokenSummary({
+    owner: form.owner,
+    kind: kind.value,
+    mode: form.mode,
+    repos: selected.value,
+    permissions: permissions.value,
+    expiresAt: expiresAt.value,
+    locale: locale.value,
+  }),
+)
 const problem = computed(() =>
   tokenFormProblem({
     name: form.name,
@@ -140,8 +173,9 @@ function submit() {
       </span>
     </label>
 
-    <fieldset :class="styles.group">
-      <legend>Repository access</legend>
+    <fieldset :class="styles.section">
+      <legend :class="styles.title">{{ t('tokenForm.repositories.title') }}</legend>
+      <p :class="styles.hint">{{ t('tokenForm.repositories.help') }}</p>
       <label :class="styles.choice">
         <input v-model="form.mode" type="radio" :name="`${id}-mode`" value="public" />
         <span>Public repositories<small>Read-only access to public repositories.</small></span>
@@ -160,16 +194,25 @@ function submit() {
         :key="form.owner"
         v-model="selected"
         :repos="repos"
+        :has-more="hasMoreRepos"
+        :loading="loadingRepos"
+        @search="emit('search-repos', $event)"
+        @more="emit('more-repos')"
       />
     </fieldset>
 
-    <fieldset :class="styles.group">
-      <legend>Permissions</legend>
+    <section :class="styles.section" :aria-labelledby="`${id}-permissions`">
+      <h3 :id="`${id}-permissions`" :class="styles.title">
+        {{ t('tokenForm.permissions.title') }}
+      </h3>
+      <p :class="styles.hint">{{ t('tokenForm.permissions.help') }}</p>
       <p v-if="form.mode === 'public'" :class="styles.hint">
-        Public access takes no repository permissions.
+        {{ t('tokenForm.permissions.public') }}
       </p>
       <PynPermissionFields v-model="levels" :resources="resources" />
-    </fieldset>
+    </section>
+
+    <p :class="styles.summary" data-summary>{{ summary }}</p>
 
     <p v-if="submitted && problem" :class="styles.message" role="alert">{{ problem }}</p>
     <p v-else-if="error" :class="styles.error" role="alert">{{ error }}</p>

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import { copyText } from '../src/utils/copy'
 import { PYN_ICON_PACK } from '../src/state/icon-pack.state'
+import { addPermission, chooseRepo, openList, toggleOption } from './pick-helpers'
 import { currentSession, sessionList } from '../src/stories/session-data'
 import {
   PynAccountDelete,
@@ -3729,19 +3730,48 @@ describe('PynTokenForm', () => {
     expect(w.text()).toContain('Expires Dec 18 2026.')
   })
 
-  it('starts every permission at No access and metadata at Read', async () => {
+  it('lists no permission until one is added, then shows its level menu', async () => {
     const w = mount(PynTokenForm, { props: tokenProps })
     await radio(w, 'all').setValue(true)
-    const selects = w.findAll<HTMLSelectElement>('fieldset select')
-    expect(selects.length).toBeGreaterThan(1)
-    for (const s of selects) {
-      const shown = s.element.options[s.element.selectedIndex]?.text.trim()
-      expect(shown).toBe(s.attributes('id')?.endsWith('metadata') ? 'Read' : 'No access')
-    }
+    expect(w.findAll('[data-test=permission]')).toHaveLength(0)
+    expect(w.text()).not.toContain('No access')
+    await addPermission(w, 'Contents')
+    const rows = w.findAll('[data-test=permission]')
+    expect(rows).toHaveLength(1)
+    const level = rows[0].find<HTMLSelectElement>('select')
+    expect(level.element.value).toBe('read')
+    expect(level.findAll('option').map((o) => o.text())).toEqual(['Read-only', 'Read and write'])
+    await rows[0].find('button[aria-label="Remove Contents"]').trigger('click')
+    expect(w.findAll('[data-test=permission]')).toHaveLength(0)
     await w.findAll('select')[0].setValue('acme')
-    for (const s of w.findAll<HTMLSelectElement>('fieldset select')) {
-      expect(s.element.selectedIndex).toBe(0)
-    }
+    expect(w.findAll('[data-test=permission]')).toHaveLength(0)
+  })
+
+  it('counts permissions on each tab and keeps a tab per kind', async () => {
+    const w = mount(PynTokenForm, { props: tokenProps })
+    await radio(w, 'all').setValue(true)
+    const tab = (n: string) => w.findAll('[role=tab]').find((t) => t.text().startsWith(n))!
+    expect(tab('Repository').text()).toBe('Repository permissions (0)')
+    await addPermission(w, 'Contents')
+    expect(tab('Repository').text()).toBe('Repository permissions (1)')
+    await tab('Account').trigger('click')
+    await addPermission(w, 'SSH keys')
+    expect(tab('Account').text()).toBe('Account permissions (1)')
+    expect(w.find('[role=tabpanel]').text()).toContain('SSH keys')
+    expect(w.find('[role=tabpanel]').text()).not.toContain('Contents')
+    await tab('Account').trigger('keydown', { key: 'ArrowLeft' })
+    expect(tab('Repository').attributes('aria-selected')).toBe('true')
+  })
+
+  it('says in words what the token may do, where and until when', async () => {
+    const w = mount(PynTokenForm, { props: tokenProps })
+    expect(w.find('[data-summary]').text()).toContain('read public repositories until Dec 18 2026')
+    await radio(w, 'selected').setValue(true)
+    await chooseRepo(w, 'acme/game')
+    await addPermission(w, 'Contents', 'write')
+    expect(w.find('[data-summary]').text()).toBe(
+      'This token can use Contents (Read and write) in acme/game until Dec 18 2026.',
+    )
   })
 
   it('warns on a token that never expires', async () => {
@@ -3764,26 +3794,27 @@ describe('PynTokenForm', () => {
   it('offers no repository permissions for public access', async () => {
     const w = mount(PynTokenForm, { props: tokenProps })
     expect(w.text()).toContain('Public access takes no repository permissions')
-    expect(w.text()).not.toContain('Contents')
+    expect(w.text()).not.toContain('Repository permissions')
     await radio(w, 'all').setValue(true)
-    expect(w.text()).toContain('Contents')
-    expect(w.text()).not.toContain('Organization members')
+    expect(w.text()).toContain('Repository permissions')
+    expect(w.text()).not.toContain('Organization permissions')
   })
 
   it('swaps permissions with the owner and clears the selection', async () => {
     const w = mount(PynTokenForm, { props: tokenProps })
     await w.findAll('select')[0].setValue('acme')
-    expect(w.text()).toContain('Organization members')
-    expect(w.text()).not.toContain('Your locks')
+    await openList(w, 'Add permissions')
+    expect(w.find('[role=listbox]').text()).toContain('Organization members')
+    expect(w.find('[role=listbox]').text()).not.toContain('Your locks')
   })
 
   it('searches, selects and removes repositories', async () => {
     const w = mount(PynTokenForm, { props: tokenProps })
     await radio(w, 'selected').setValue(true)
-    await w.find('input[type=search]').setValue('tools')
-    const match = w.findAll('button').filter((b) => b.text() === 'acme/tools')
-    expect(match).toHaveLength(1)
-    await match[0].trigger('click')
+    await openList(w, 'Select repositories')
+    await w.find('[role=combobox]').setValue('tools')
+    expect(w.findAll('[role=option]')).toHaveLength(1)
+    await toggleOption(w, 'acme/tools')
     expect(w.find('[aria-label="Selected repositories"]').text()).toContain('acme/tools')
     await w.find('[aria-label="Remove acme/tools"]').trigger('click')
     expect(w.find('[aria-label="Selected repositories"]').exists()).toBe(false)
@@ -3793,13 +3824,9 @@ describe('PynTokenForm', () => {
     const w = mount(PynTokenForm, { props: tokenProps })
     await w.find('input').setValue(' ci ')
     await radio(w, 'selected').setValue(true)
-    await w.find('input[type=search]').setValue('game')
-    await w
-      .findAll('button')
-      .find((b) => b.text() === 'acme/game')!
-      .trigger('click')
-    await w.find('select[id$=contents]').setValue('write')
-    await w.find('select[id$=locks]').setValue('admin')
+    await chooseRepo(w, 'acme/game')
+    await addPermission(w, 'Contents', 'write')
+    await addPermission(w, 'Locks', 'admin')
     await w.find('form').trigger('submit')
     expect(w.emitted('submit')?.[0]).toEqual([
       {
@@ -3818,7 +3845,7 @@ describe('PynTokenForm', () => {
   it('emits a custom date or never', async () => {
     const w = mount(PynTokenForm, { props: tokenProps })
     await w.find('input').setValue('ci')
-    await w.find('select[id$=account_ssh_keys]').setValue('read')
+    await addPermission(w, 'SSH keys')
     await w.findAll('select')[1].setValue('custom')
     await w.find('input[type=date]').setValue('2027-01-01')
     await w.find('form').trigger('submit')
@@ -3832,7 +3859,7 @@ describe('PynTokenForm', () => {
   it('emits the chosen number of days as expires_at', async () => {
     const w = mount(PynTokenForm, { props: tokenProps })
     await w.find('input').setValue('ci')
-    await w.find('select[id$=account_ssh_keys]').setValue('read')
+    await addPermission(w, 'SSH keys')
     await w.findAll('select')[1].setValue('7')
     await w.find('form').trigger('submit')
     expect(w.emitted('submit')?.[0][0]).toMatchObject({ expires_at: '2026-11-25T12:00:00.000Z' })
@@ -3844,7 +3871,7 @@ describe('PynTokenForm', () => {
   it('rejects a past custom date and shows the server error', async () => {
     const w = mount(PynTokenForm, { props: { ...tokenProps, error: 'nope' } })
     await w.find('input').setValue('ci')
-    await w.find('select[id$=account_ssh_keys]').setValue('read')
+    await addPermission(w, 'SSH keys')
     await w.findAll('select')[1].setValue('custom')
     await w.find('input[type=date]').setValue('2020-01-01')
     await w.find('form').trigger('submit')
