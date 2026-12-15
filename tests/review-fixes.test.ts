@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
+import { chooseRepo } from './pick-helpers'
 import {
   PynAgentForm,
   PynAgents,
@@ -154,9 +155,9 @@ describe('focus in the add flow', () => {
   it('puts the repository picker under "Only the ones I choose"', () => {
     const w = make(PynAgentForm, { props: { repos: agentRepos } })
     const kids = w.findAll('[data-repositories] > *')
-    expect(kids[1]!.text()).toContain('Only the ones I choose')
-    expect(kids[2]!.find('input[type=search]').exists()).toBe(true)
-    expect(kids[3]!.text()).toContain('All my repositories')
+    expect(kids[2]!.text()).toContain('Only the ones I choose')
+    expect(kids[3]!.find('button[aria-haspopup=listbox]').exists()).toBe(true)
+    expect(kids[4]!.text()).toContain('All my repositories')
   })
 })
 
@@ -203,9 +204,9 @@ describe('smaller fixes', () => {
       props: { owners: tokenOwners, repos: tokenRepos, now: tokenNow },
     })
     await w.find('input[value=selected]').setValue()
-    await w.find('input[type=search]').setValue('game')
+    await chooseRepo(w, 'acme/game')
     await w.find('select').setValue('acme')
-    expect((w.find('input[type=search]').element as HTMLInputElement).value).toBe('')
+    expect(w.find('[aria-label="Selected repositories"]').exists()).toBe(false)
   })
 
   it('Enter in the repository search does not submit', async () => {
@@ -218,6 +219,7 @@ describe('smaller fixes', () => {
       },
       {},
     )
+    await w.find('button').trigger('click')
     await w.find('input').trigger('keydown', { key: 'Enter' })
     expect(submitted).toBe(false)
   })

@@ -1,21 +1,111 @@
 @use 'mixins' as m;
 
-.input {
-  @include m.input;
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+  min-width: 0;
 }
 
-.permission {
+.tabs {
+  @include m.tab-nav;
+}
+
+.tab {
+  @include m.tab;
+  background: none;
+  border-top: 0;
+  border-inline: 0;
+  font: inherit;
+  cursor: pointer;
+
+  &[aria-selected='true'] {
+    color: var(--pyn-text);
+    border-bottom-color: var(--pyn-accent);
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+}
+
+.hint {
+  @include m.help;
+}
+
+.rows {
+  @include m.list;
+  align-self: stretch;
+}
+
+.row {
   display: grid;
-  grid-template-columns: 1fr minmax(10rem, auto);
+  grid-template-columns: 1fr minmax(9rem, auto) auto;
   gap: var(--pyn-space-3);
   align-items: center;
+  padding: var(--pyn-space-2) var(--pyn-space-3);
 
-  small {
-    display: block;
-    color: var(--pyn-text-muted);
+  & + & {
+    border-top: 1px solid var(--pyn-border);
   }
 
   @include m.narrow {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr auto;
+
+    .level,
+    .fixed {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .remove {
+      grid-column: 2;
+      grid-row: 1;
+    }
   }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.description {
+  @include m.muted;
+  font-size: var(--pyn-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.level {
+  @include m.input;
+}
+
+.fixed {
+  color: var(--pyn-text-muted);
+}
+
+.remove {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  color: var(--pyn-text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--pyn-radius-pill);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--pyn-text);
+  }
+
+  @include m.focus-ring;
 }

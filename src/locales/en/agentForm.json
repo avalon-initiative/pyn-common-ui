@@ -1,0 +1,10 @@
+{
+  "repositories": {
+    "title": "Repository Access",
+    "help": "Choose the repositories the agent may work in."
+  },
+  "permissions": {
+    "title": "Permissions",
+    "help": "Start from a quick choice, then add or change permissions. Changing them makes the choice Custom."
+  }
+}
