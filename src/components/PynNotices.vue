@@ -11,8 +11,8 @@ const emit = defineEmits<{ dismiss: [id: string] }>()
 
 <template>
   <ul v-if="notices.length" :class="styles.list" aria-label="Notices">
-    <li v-for="n in notices" :key="n.id" :class="styles.item" role="status">
-      <div :class="styles.what">
+    <li v-for="n in notices" :key="n.id" :class="styles.item">
+      <div :class="styles.what" role="status">
         <strong v-if="noticeTitle(n.kind)">{{ noticeTitle(n.kind) }}</strong>
         <span>{{ n.detail }}</span>
         <span :class="styles.meta">{{ formatDate(n.created_at) }}</span>

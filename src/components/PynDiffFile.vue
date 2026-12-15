@@ -316,7 +316,8 @@ const expand = (
           @click="opened = true"
         />
       </div>
-      <div v-else :class="styles.scroll">
+      <!-- eslint-disable-next-line vuejs-accessibility/no-noninteractive-tabindex -- a keyboard user scrolls wide lines -->
+      <div v-else :class="styles.scroll" tabindex="0">
         <table :class="styles.diff" :data-layout="layout">
           <colgroup v-if="layout === 'split'">
             <col :class="styles.numCol" />

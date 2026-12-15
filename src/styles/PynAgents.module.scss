@@ -76,6 +76,6 @@
 }
 
 .link {
-  @include m.accent-link;
+  @include m.accent-link(true);
   margin-inline-start: var(--pyn-space-1);
 }

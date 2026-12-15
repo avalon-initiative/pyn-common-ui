@@ -23,7 +23,7 @@ const meta: Meta<typeof PynSettingsLayout> = {
     components: { PynSettingsLayout, PynButton },
     setup: () => ({ args }),
     template: `<PynSettingsLayout v-bind="args">
-      <template v-if="args.variant" #actions><PynButton>Leave administration</PynButton></template>
+      <template v-if="args.variant" #actions><PynButton label="Leave administration" /></template>
       <p>Page content</p>
     </PynSettingsLayout>`,
   }),

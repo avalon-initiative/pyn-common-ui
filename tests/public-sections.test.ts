@@ -97,7 +97,7 @@ describe('PynFeatureGrid', () => {
     const cards = w.findAll('ul > li')
     expect(cards[0].findAll('a')).toHaveLength(1)
     expect(cards[0].find('a').attributes('href')).toBe('/guide')
-    expect(cards[0].find('a').attributes('aria-label')).toBe('Ready')
+    expect(cards[0].find('a').attributes('aria-label')).toBeUndefined()
     expect(cards[0].find('a').text()).toContain('Read about it')
     expect(cards[1].find('a').exists()).toBe(false)
     expect(cards[2].find('a').exists()).toBe(false)

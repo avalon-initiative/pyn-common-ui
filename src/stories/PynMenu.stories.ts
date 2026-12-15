@@ -7,7 +7,8 @@ const meta: Meta<typeof PynMenu> = {
   render: (args) => ({
     components: { PynMenu },
     setup: () => ({ args }),
-    template: '<div style="min-height: 14rem"><PynMenu v-bind="args">Menu</PynMenu></div>',
+    template:
+      '<div style="min-height: 14rem"><PynMenu v-bind="args">{{ args.label }}</PynMenu></div>',
   }),
 }
 export default meta
@@ -71,7 +72,7 @@ export const WithHeaderAndFooter: Story = {
   render: (args) => ({
     components: { PynMenu },
     setup: () => ({ args }),
-    template: `<div style="min-height: 14rem"><PynMenu v-bind="args">Menu
+    template: `<div style="min-height: 14rem"><PynMenu v-bind="args">{{ args.label }}
       <template #header><p style="margin:0;padding:8px 16px">Signed in as <strong>alice</strong></p></template>
       <template #footer>Footer note</template></PynMenu></div>`,
   }),

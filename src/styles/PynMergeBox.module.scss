@@ -211,7 +211,7 @@
   font-size: var(--pyn-text-xs);
 
   a {
-    @include m.accent-link;
+    @include m.accent-link(true);
   }
 }
 

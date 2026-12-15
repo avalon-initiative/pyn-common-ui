@@ -23,7 +23,6 @@ withDefaults(
       <component
         :is="item.href && !item.later ? 'a' : 'div'"
         :href="item.href && !item.later ? item.href : undefined"
-        :aria-label="item.href && !item.later ? item.title : undefined"
         :class="[styles.card, item.later && styles.later, item.href && !item.later && styles.link]"
       >
         <span v-if="item.icon" :class="styles.icon"><PynIcon :name="item.icon" /></span>

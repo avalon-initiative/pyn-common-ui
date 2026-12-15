@@ -2,7 +2,7 @@ SHELL := /bin/bash
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install build typecheck lint format format-check test smoke storybook build-storybook check pack watch clean \
+.PHONY: help install build typecheck lint format format-check test smoke storybook build-storybook a11y check pack watch clean \
 	release-checks release release-skip-tests release-publish
 
 help: ## List available targets
@@ -38,7 +38,10 @@ storybook: ## Storybook dev server on :6006
 build-storybook: ## Static Storybook build
 	npm run build-storybook
 
-check: lint format-check typecheck test smoke ## Everything a pull request must pass except the Storybook build
+a11y: build-storybook ## axe (WCAG 2.2 A and AA) on every story in light and dark; needs `npx playwright install chromium` once
+	node scripts/a11y.mjs
+
+check: lint format-check typecheck test smoke a11y ## Everything a pull request must pass
 
 pack: build ## Produce the publishable tarball without publishing
 	npm pack

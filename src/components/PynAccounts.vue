@@ -200,7 +200,7 @@ const pick = (e: Event) =>
             type="button"
             :class="styles.quiet"
             :disabled="busy || !!resendingUser"
-            :aria-label="`Resend confirmation to ${a.user}`"
+            :aria-label="`${resendingUser === a.user ? 'Sending…' : 'Resend confirmation'} to ${a.user}`"
             @click="emit('resendConfirmation', a.user)"
           >
             {{ resendingUser === a.user ? 'Sending…' : 'Resend confirmation' }}

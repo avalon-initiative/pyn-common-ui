@@ -16,7 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -41,6 +41,24 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Browser cache
+        id: browser-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install the browser for the accessibility check
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+
+      - name: Install the browser's system libraries
+        run: npx playwright install-deps chromium
 
       - name: Checks
         run: bash scripts/release-checks.sh

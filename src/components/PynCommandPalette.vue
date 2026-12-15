@@ -152,8 +152,8 @@ function onKeydown(e: KeyboardEvent) {
         <div
           :id="listId"
           ref="list"
-          role="listbox"
-          :aria-label="label"
+          :role="flat.length || loading ? 'listbox' : undefined"
+          :aria-label="flat.length || loading ? label : undefined"
           :aria-busy="loading ? 'true' : undefined"
           :class="styles.list"
         >

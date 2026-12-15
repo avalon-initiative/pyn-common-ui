@@ -147,7 +147,7 @@ function onFilter(e: Event) {
                 type="button"
                 :class="styles.button"
                 :disabled="!!redeliveringId"
-                :aria-label="`Redeliver event ${d.event_id}`"
+                :aria-label="`${redeliveringId === d.id ? 'Redelivering…' : 'Redeliver'} event ${d.event_id}`"
                 @click="ask(d.id)"
               >
                 {{ redeliveringId === d.id ? 'Redelivering…' : 'Redeliver' }}

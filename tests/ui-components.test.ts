@@ -1253,7 +1253,7 @@ describe('markdown state', () => {
   it('highlights fenced code and renders tables', () => {
     const html = render('```js\nconst a = 1\n```\n\n| a |\n|---|\n| b |')
     expect(html).toContain('hljs-keyword')
-    expect(html).toContain('<table>')
+    expect(html).toContain('<table tabindex="0">')
   })
 
   it('resolves paths', () => {
@@ -6498,7 +6498,7 @@ describe('PynAccounts resend confirmation', () => {
 
   it('marks the row being resent and disables the buttons', () => {
     const w = mount(PynAccounts, { props: { ...base, resendingUser: 'carol' } })
-    const b = w.find('button[aria-label="Resend confirmation to carol"]')
+    const b = w.find('button[aria-label="Sending… to carol"]')
     expect(b.text()).toBe('Sending…')
     expect(b.attributes('disabled')).toBeDefined()
   })
