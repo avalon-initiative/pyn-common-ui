@@ -321,7 +321,7 @@ describe('PynPullSide', () => {
     for (const s of ['reviewers', 'assignees', 'labels', 'milestone'])
       expect(w.find(`[data-section=${s}]`).text()).toContain('Not supported yet')
     expect(w.find('[data-section=labels] > div').classes().length).toBeGreaterThan(1)
-    expect(w.find('[data-section=participants]').text()).toContain('2 participants')
+    expect(w.find('[data-section=participants]').text()).toContain('Participants (2)')
   })
 
   it('reopens only for a manager, leaving close to the comment box', async () => {

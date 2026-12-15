@@ -1,11 +1,12 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, nextTick, ref, watch, type Ref } from 'vue'
+import I18nT from './PynI18nT.vue'
 import PynCommentForm from './PynCommentForm.vue'
 import PynIcon from './PynIcon.vue'
 import PynMarkdown from './PynMarkdown.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynDiffThread.module.scss'
+import { useT } from '../state/i18n.state'
 import { useReveal } from '../state/reveal.state'
 import { formatAgo } from '../utils/ago'
 import { inCommentOrder } from '../utils/comment-order'
@@ -33,13 +34,19 @@ const props = defineProps<{
 const replying = defineModel<boolean>('replying', { default: false })
 const emit = defineEmits<{ reply: [body: string]; resolve: []; unresolve: [] }>()
 
+const { t } = useT()
+const place = computed(() => ({
+  path: props.thread.path,
+  side: props.thread.side === 'left' ? t('diffThread.base') : t('diffThread.head'),
+  line: props.thread.line ?? props.thread.original_line,
+}))
 const comments = computed(() => inCommentOrder(props.thread.comments, props.order))
 /** The reply typed so far; an app that binds it can tell unsent text from none. */
 const draft = defineModel<string>('draft', { default: '' })
 const open = ref(!props.thread.resolved || props.targeted)
 watch(
   () => props.targeted,
-  (t) => t && (open.value = true),
+  (on) => on && (open.value = true),
 )
 const form = ref<InstanceType<typeof PynCommentForm> | null>(null)
 const replyButton = ref<HTMLButtonElement | null>(null)
@@ -72,19 +79,25 @@ watch(
     :data-thread="thread.id"
     :data-resolved="thread.resolved || undefined"
     :data-outdated="thread.outdated || undefined"
-    :aria-label="`Comments on ${thread.path} line ${thread.line ?? thread.original_line}`"
+    :aria-label="
+      t('diffThread.label', { path: thread.path, line: thread.line ?? thread.original_line })
+    "
   >
     <header v-if="thread.resolved || thread.outdated || showLine || showPath" :class="styles.bar">
       <span v-if="showLine || showPath" :class="styles.where" data-where>
-        <template v-if="showPath">{{ thread.path }}, </template>
-        {{ thread.side === 'left' ? 'Base' : 'Head' }} line
-        {{ thread.line ?? thread.original_line }}
+        {{ showPath ? t('diffThread.wherePath', place) : t('diffThread.where', place) }}
       </span>
-      <span v-if="thread.outdated" :class="styles.label" data-outdated-label>Outdated</span>
+      <span v-if="thread.outdated" :class="styles.label" data-outdated-label>{{
+        t('diffThread.outdated')
+      }}</span>
       <span v-if="thread.resolved" :class="styles.resolvedBy">
-        <PynIcon name="check" />Resolved<template v-if="thread.resolved_by">
-          by <strong><PynPerson :name="thread.resolved_by.user" /></strong
-        ></template>
+        <PynIcon name="check" />
+        <I18nT v-if="thread.resolved_by" keypath="diffThread.resolvedBy">
+          <template #user
+            ><strong><PynPerson :name="thread.resolved_by.user" /></strong
+          ></template>
+        </I18nT>
+        <template v-else>{{ t('diffThread.resolved') }}</template>
       </span>
       <button
         v-if="thread.resolved"
@@ -95,7 +108,7 @@ watch(
         data-toggle
         @click="open = !open"
       >
-        {{ open ? 'Hide' : 'Show' }} conversation
+        {{ open ? t('diffThread.hide') : t('diffThread.show') }}
       </button>
     </header>
     <template v-if="open">
@@ -115,9 +128,9 @@ watch(
           v-if="replying"
           ref="form"
           v-model="draft"
-          label="Reply"
-          placeholder="Reply…"
-          submit-label="Reply"
+          :label="t('diffThread.reply.label')"
+          :placeholder="t('diffThread.reply.placeholder')"
+          :submit-label="t('diffThread.reply.submit')"
           :rows="3"
           cancelable
           :busy="busy"
@@ -134,7 +147,7 @@ watch(
             data-reply
             @click="replying = true"
           >
-            Reply…
+            {{ t('diffThread.reply.open') }}
           </button>
           <button
             v-if="canResolve && !thread.resolved"
@@ -145,7 +158,7 @@ watch(
             data-resolve
             @click="emit('resolve')"
           >
-            Resolve conversation
+            {{ t('diffThread.resolve') }}
           </button>
           <button
             v-else-if="canResolve"
@@ -155,7 +168,7 @@ watch(
             data-unresolve
             @click="emit('unresolve')"
           >
-            Unresolve conversation
+            {{ t('diffThread.unresolve') }}
           </button>
         </template>
       </div>

@@ -1,0 +1,75 @@
+{
+  "state": {
+    "open": "Open",
+    "merged": "Merged",
+    "closed": "Closed"
+  },
+  "method": {
+    "allow": {
+      "label": "Merge",
+      "hint": "Fast-forward when the branch allows it, else a merge commit"
+    },
+    "never": {
+      "label": "Create a merge commit",
+      "hint": "Always write a merge commit"
+    },
+    "only": {
+      "label": "Fast-forward only",
+      "hint": "Merge only when the branch can fast-forward"
+    }
+  },
+  "tab": {
+    "overview": "Overview",
+    "commits": "Commits",
+    "checks": "Checks",
+    "files": "Files changed"
+  },
+  "status": {
+    "merged": {
+      "title": "Pull request merged",
+      "text": "{head} was merged into {base}."
+    },
+    "closed": {
+      "title": "Pull request closed",
+      "text": "It was closed without merging."
+    },
+    "draft": {
+      "title": "This pull request is still a draft",
+      "text": "It cannot be merged until it is marked ready for review."
+    },
+    "conflicts": {
+      "title": "This branch has conflicts",
+      "text": "Resolve them before merging into {base}."
+    },
+    "locks": {
+      "title": "Locked paths block this merge",
+      "text": "{count} changed path is locked by someone else. | {count} changed paths are locked by someone else."
+    },
+    "upToDate": {
+      "title": "Nothing to merge",
+      "text": "{base} already has these changes."
+    },
+    "requested": {
+      "title": "Review requested",
+      "text": "A review has been requested."
+    },
+    "changes": {
+      "title": "Changes requested",
+      "text": "A reviewer asked for changes."
+    },
+    "ready": {
+      "title": "Ready to merge",
+      "text": "This branch has no conflicts with {base}."
+    }
+  },
+  "review": {
+    "requested": "Review required",
+    "approved": "Approved",
+    "changesRequested": "Changes requested"
+  },
+  "when": {
+    "opened": "opened",
+    "merged": "merged",
+    "closed": "closed"
+  }
+}

@@ -840,7 +840,7 @@ export { default as PynPullReviews } from './components/PynPullReviews.vue'
 export { default as PynReviewForm } from './components/PynReviewForm.vue'
 export { default as PynReviewRuleSettings } from './components/PynReviewRuleSettings.vue'
 export {
-  REVIEW_VERDICTS,
+  reviewVerdicts,
   approvalCounts,
   eventLine,
   mayResolve,
@@ -876,9 +876,9 @@ export { default as PynPullSide } from './components/PynPullSide.vue'
 export { default as PynPullStateChip } from './components/PynPullStateChip.vue'
 export { default as PynPullTimeline } from './components/PynPullTimeline.vue'
 export {
-  MERGE_METHODS,
-  PULL_STATE_LABEL,
-  REVIEW_LABEL,
+  mergeMethods,
+  pullStateLabel,
+  reviewLabel,
   commitDays,
   isDraft,
   mergeBlockers,

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, watch } from 'vue'
 import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynIcon from './PynIcon.vue'
 import PynPerson from './PynPerson.vue'
 import PynTextArea from './PynTextArea.vue'
 import styles from '../styles/PynPullReviews.module.scss'
+import { useT } from '../state/i18n.state'
 import { REVIEW_ICON, reviewSummary, reviewerRows } from '../state/review.state'
 import { formatAgo } from '../utils/ago'
 import type { PullReviewStatus, PullReviewer } from '../types/pull-request.types'
@@ -22,7 +22,8 @@ const props = defineProps<{
 const dismissing = defineModel<number | null>('dismissing', { default: null })
 const emit = defineEmits<{ dismiss: [{ review: number; message: string }] }>()
 
-const summary = computed(() => reviewSummary(props.status))
+const { t } = useT()
+const summary = computed(() => reviewSummary(props.status, t))
 const rows = computed(() => reviewerRows(props.status))
 const reviewOf = (id: number | null) =>
   props.status.reviewers.find((r) => r.review === id) as PullReviewer | undefined
@@ -31,12 +32,13 @@ const target = computed(() => reviewOf(dismissing.value))
 const message = defineModel<string>('message', { default: '' })
 watch(dismissing, () => (message.value = ''))
 
-const LABEL = {
-  requested: 'Awaiting review',
-  comment: 'Commented',
-  approve: 'Approved',
-  request_changes: 'Requested changes',
-}
+const label = (state: keyof typeof ICON) =>
+  ({
+    requested: t('pullReviews.state.requested'),
+    comment: t('pullReviews.state.comment'),
+    approve: t('pullReviews.state.approve'),
+    request_changes: t('pullReviews.state.requestChanges'),
+  })[state]
 const ICON = { ...REVIEW_ICON, requested: 'circle' }
 const TONE_ICON = {
   success: 'check-circle',
@@ -53,7 +55,7 @@ const confirm = () =>
 </script>
 
 <template>
-  <section :class="styles.box" :data-tone="summary.tone" aria-label="Reviews">
+  <section :class="styles.box" :data-tone="summary.tone" :aria-label="t('pullReviews.label')">
     <div :class="styles.head">
       <span :class="styles.icon" aria-hidden="true"
         ><PynIcon :name="TONE_ICON[summary.tone]"
@@ -64,7 +66,7 @@ const confirm = () =>
       </div>
     </div>
     <p v-if="error && dismissing == null" :class="styles.error" role="alert">{{ error }}</p>
-    <ul v-if="rows.length" :class="styles.list" aria-label="Reviewers">
+    <ul v-if="rows.length" :class="styles.list" :aria-label="t('pullReviews.reviewers')">
       <li
         v-for="r in rows"
         :key="r.reviewer.user"
@@ -76,33 +78,32 @@ const confirm = () =>
         <strong
           ><PynPerson :name="r.reviewer.user" :identity="r.reviewer" avatar size="sm"
         /></strong>
-        <span :class="styles.state">{{ LABEL[r.state] }}</span>
-        <span v-if="r.standing" :class="styles.state" data-standing
-          >(still {{ LABEL[r.standing].toLowerCase() }})</span
-        >
-        <span v-if="r.stale" :class="styles.stale" data-stale>on an earlier commit</span>
+        <span :class="styles.state">{{ label(r.state) }}</span>
+        <span v-if="r.standing" :class="styles.state" data-standing>{{
+          t('pullReviews.standing', { state: label(r.standing).toLowerCase() })
+        }}</span>
+        <span v-if="r.stale" :class="styles.stale" data-stale>{{ t('pullReviews.stale') }}</span>
         <button
           v-if="dismissible(r.standing ?? r.state) && r.review != null"
           type="button"
           :class="styles.dismiss"
           :disabled="busy"
-          :aria-label="`Dismiss the review of ${r.reviewer.user}`"
+          :aria-label="t('pullReviews.dismissLabel', { user: r.reviewer.user })"
           data-dismiss
           @click="dismissing = r.review!"
         >
-          Dismiss
+          {{ t('pullReviews.dismiss') }}
         </button>
       </li>
     </ul>
     <p v-if="status.unresolved_threads" :class="styles.threads" data-unresolved>
       <PynIcon name="comment" :class="styles.mark" />
-      {{ status.unresolved_threads }} unresolved
-      {{ status.unresolved_threads === 1 ? 'conversation' : 'conversations' }}
+      {{ t('pullReviews.unresolved', status.unresolved_threads) }}
     </p>
     <PynConfirmDialog
       :open="dismissing != null"
-      title="Dismiss review"
-      confirm-label="Dismiss review"
+      :title="t('pullReviews.dialog.title')"
+      :confirm-label="t('pullReviews.dialog.confirm')"
       danger
       :busy="busy"
       :error="error"
@@ -111,11 +112,16 @@ const confirm = () =>
       @confirm="confirm"
     >
       <p :class="styles.dialogText">
-        The review of {{ target?.reviewer.user ?? 'this reviewer' }}
-        {{ target ? `from ${formatAgo(target.submitted_at, now ?? new Date())}` : '' }} will no
-        longer count toward the merge.
+        {{
+          target
+            ? t('pullReviews.dialog.textFrom', {
+                user: target.reviewer.user,
+                ago: formatAgo(target.submitted_at, now ?? new Date()),
+              })
+            : t('pullReviews.dialog.text')
+        }}
       </p>
-      <PynTextArea v-model="message" label="Message" :rows="3" required />
+      <PynTextArea v-model="message" :label="t('pullReviews.dialog.message')" :rows="3" required />
     </PynConfirmDialog>
   </section>
 </template>

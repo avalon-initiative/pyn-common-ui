@@ -1,7 +1,7 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
-import { ref, useId, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import styles from '../styles/PynCommentOrder.module.scss'
+import { useT } from '../state/i18n.state'
 import type { CommentOrder } from '../types/pull-request.types'
 
 const props = defineProps<{
@@ -12,10 +12,19 @@ const props = defineProps<{
 const emit = defineEmits<{ change: [CommentOrder] }>()
 
 const id = useId()
-const choices: { value: CommentOrder; label: string; help: string }[] = [
-  { value: 'oldest_first', label: 'Oldest first', help: 'Read a conversation from the start.' },
-  { value: 'newest_first', label: 'Newest first', help: 'See the latest reply at the top.' },
-]
+const { t } = useT()
+const choices = computed<{ value: CommentOrder; label: string; help: string }[]>(() => [
+  {
+    value: 'oldest_first',
+    label: t('commentOrder.oldestFirst.label'),
+    help: t('commentOrder.oldestFirst.help'),
+  },
+  {
+    value: 'newest_first',
+    label: t('commentOrder.newestFirst.label'),
+    help: t('commentOrder.newestFirst.help'),
+  },
+])
 
 // Follows the server state and snaps back to it when a change is refused.
 const selected = ref<CommentOrder>(props.order ?? 'oldest_first')
@@ -32,13 +41,12 @@ function choose(value: CommentOrder) {
 
 <template>
   <section :class="styles.page" :aria-labelledby="`${id}-title`" :aria-busy="busy || undefined">
-    <h2 :id="`${id}-title`" :class="styles.heading">Comment Order</h2>
+    <h2 :id="`${id}-title`" :class="styles.heading">{{ t('commentOrder.heading') }}</h2>
     <p :id="`${id}-help`" :class="styles.note">
-      How pull request conversations and line comment threads list their comments. The description
-      stays on top.
+      {{ t('commentOrder.note') }}
     </p>
     <fieldset :class="styles.group" :disabled="busy" :aria-describedby="`${id}-help`">
-      <legend :class="styles.legend">Show comments</legend>
+      <legend :class="styles.legend">{{ t('commentOrder.legend') }}</legend>
       <label v-for="c in choices" :key="c.value" :class="styles.choice">
         <input
           type="radio"
@@ -53,7 +61,7 @@ function choose(value: CommentOrder) {
         >
       </label>
     </fieldset>
-    <p v-if="busy" :class="styles.note" role="status">Saving…</p>
+    <p v-if="busy" :class="styles.note" role="status">{{ t('commentOrder.saving') }}</p>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
   </section>
 </template>

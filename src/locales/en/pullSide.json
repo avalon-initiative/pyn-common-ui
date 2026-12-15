@@ -1,0 +1,29 @@
+{
+  "reviewers": "Reviewers",
+  "assignees": "Assignees",
+  "labels": "Labels",
+  "milestone": "Milestone",
+  "nobody": "Nobody else can review here",
+  "searching": "Searching…",
+  "listed": "{count} person listed | {count} people listed",
+  "noMatches": "No matches",
+  "state": {
+    "requested": "Awaiting review",
+    "comment": "Commented",
+    "approve": "Approved",
+    "requestChanges": "Requested changes"
+  },
+  "activity": "Activity",
+  "comments": "Comments",
+  "commits": "Commits",
+  "request": "Request reviewers",
+  "searchPlaceholder": "Search people…",
+  "searchLabel": "Search reviewers",
+  "loading": "Loading…",
+  "loadMore": "Load more",
+  "noReviews": "No reviews",
+  "updating": "Updating…",
+  "participants": "Participants ({count})",
+  "noParticipants": "No participants",
+  "reopen": "Reopen pull request"
+}

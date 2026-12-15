@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import PynAvatar from './PynAvatar.vue'
 import PynEmptyState from './PynEmptyState.vue'
@@ -7,6 +6,7 @@ import PynIcon from './PynIcon.vue'
 import PynMenu from './PynMenu.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynPullSide.module.scss'
+import { useT } from '../state/i18n.state'
 import { REVIEW_ICON, reviewerRows } from '../state/review.state'
 import type { PullRequest } from '../types/pull-request.types'
 
@@ -37,11 +37,12 @@ const emit = defineEmits<{
   moreReviewers: []
 }>()
 
+const { t } = useT()
 const UNSUPPORTED = computed(() => [
-  ...(props.pull.reviews ? [] : ['Reviewers']),
-  'Assignees',
-  'Labels',
-  'Milestone',
+  ...(props.pull.reviews ? [] : [{ id: 'reviewers', title: t('pullSide.reviewers') }]),
+  { id: 'assignees', title: t('pullSide.assignees') },
+  { id: 'labels', title: t('pullSide.labels') },
+  { id: 'milestone', title: t('pullSide.milestone') },
 ])
 const rows = computed(() => reviewerRows(props.pull.reviews))
 const requested = computed(
@@ -61,15 +62,15 @@ const people = computed(() =>
 )
 const menu = computed(() => {
   if (!people.value.length && !props.reviewerSearchable)
-    return [{ id: '', label: 'Nobody else can review here', note: true }]
+    return [{ id: '', label: t('pullSide.nobody'), note: true }]
   return people.value.map((u) => ({ id: u, label: u, checked: requested.value.has(u) }))
 })
 const searchStatus = computed(() => {
-  if (props.reviewerSearchBusy) return 'Searching…'
+  if (props.reviewerSearchBusy) return t('pullSide.searching')
   if (props.reviewerSearchError) return ''
   const n = people.value.length
-  if (n) return `${n} ${n === 1 ? 'person' : 'people'} listed`
-  return query.value.trim() ? 'No matches' : 'Nobody else can review here'
+  if (n) return t('pullSide.listed', n)
+  return query.value.trim() ? t('pullSide.noMatches') : t('pullSide.nobody')
 })
 
 const SEARCH_DEBOUNCE_MS = 250
@@ -111,36 +112,37 @@ function toggle(user: string) {
   else emit('requestReviewer', user)
 }
 const ROW_ICON = { ...REVIEW_ICON, requested: 'circle' }
-const ROW_LABEL = {
-  requested: 'Awaiting review',
-  comment: 'Commented',
-  approve: 'Approved',
-  request_changes: 'Requested changes',
-}
+const rowLabel = (state: keyof typeof ROW_ICON) =>
+  ({
+    requested: t('pullSide.state.requested'),
+    comment: t('pullSide.state.comment'),
+    approve: t('pullSide.state.approve'),
+    request_changes: t('pullSide.state.requestChanges'),
+  })[state]
 </script>
 
 <template>
   <div :class="styles.side">
     <section :class="styles.section" aria-labelledby="pull-activity">
-      <h3 id="pull-activity" :class="styles.heading">Activity</h3>
+      <h3 id="pull-activity" :class="styles.heading">{{ t('pullSide.activity') }}</h3>
       <dl :class="styles.counts">
         <div>
-          <dt><PynIcon name="comment" />Comments</dt>
+          <dt><PynIcon name="comment" />{{ t('pullSide.comments') }}</dt>
           <dd>{{ pull.comments }}</dd>
         </div>
         <div>
-          <dt><PynIcon name="commit" />Commits</dt>
+          <dt><PynIcon name="commit" />{{ t('pullSide.commits') }}</dt>
           <dd>{{ pull.commits }}</dd>
         </div>
       </dl>
     </section>
     <section v-if="pull.reviews" :class="styles.section" data-section="reviewers">
       <div :class="styles.headingRow">
-        <h3 :class="styles.heading">Reviewers</h3>
+        <h3 :class="styles.heading">{{ t('pullSide.reviewers') }}</h3>
         <PynMenu
           v-if="canRequestReviewers && pull.state === 'open'"
           :class="styles.gear"
-          label="Request reviewers"
+          :label="t('pullSide.request')"
           :items="menu"
           align="end"
           fixed
@@ -159,8 +161,8 @@ const ROW_LABEL = {
                 maxlength="64"
                 autocomplete="off"
                 :class="styles.input"
-                placeholder="Search people…"
-                aria-label="Search reviewers"
+                :placeholder="t('pullSide.searchPlaceholder')"
+                :aria-label="t('pullSide.searchLabel')"
                 @input="onQuery"
               />
               <p
@@ -183,7 +185,7 @@ const ROW_LABEL = {
               data-more-reviewers
               @click="loadMore"
             >
-              {{ reviewerLoadingMore ? 'Loading…' : 'Load more' }}
+              {{ reviewerLoadingMore ? t('pullSide.loading') : t('pullSide.loadMore') }}
             </button>
           </template>
         </PynMenu>
@@ -196,41 +198,37 @@ const ROW_LABEL = {
           :data-state="r.state"
         >
           <PynPerson :name="r.reviewer.user" :identity="r.reviewer" avatar size="sm" />
-          <span :class="styles.state" :title="ROW_LABEL[r.state]"
+          <span :class="styles.state" :title="rowLabel(r.state)"
             ><PynIcon :name="ROW_ICON[r.state]" /><span :class="styles.hidden">{{
-              ROW_LABEL[r.state]
+              rowLabel(r.state)
             }}</span></span
           >
         </li>
       </ul>
-      <p v-else :class="styles.none">No reviews</p>
-      <p v-if="reviewersBusy" :class="styles.none" aria-live="polite">Updating…</p>
+      <p v-else :class="styles.none">{{ t('pullSide.noReviews') }}</p>
+      <p v-if="reviewersBusy" :class="styles.none" aria-live="polite">
+        {{ t('pullSide.updating') }}
+      </p>
       <p v-if="reviewersError" :class="styles.error" role="alert">{{ reviewersError }}</p>
     </section>
-    <section
-      v-for="title in UNSUPPORTED"
-      :key="title"
-      :class="styles.section"
-      :data-section="title.toLowerCase()"
-    >
-      <h3 :class="styles.heading">{{ title }}</h3>
+    <section v-for="u in UNSUPPORTED" :key="u.id" :class="styles.section" :data-section="u.id">
+      <h3 :class="styles.heading">{{ u.title }}</h3>
       <PynEmptyState inline kind="unsupported" description="" :heading-level="4" />
     </section>
     <section :class="styles.section" data-section="participants">
       <h3 :class="styles.heading">
-        {{ pull.participants?.length ?? 0 }}
-        {{ pull.participants?.length === 1 ? 'participant' : 'participants' }}
+        {{ t('pullSide.participants', { count: pull.participants?.length ?? 0 }) }}
       </h3>
       <ul v-if="pull.participants?.length" :class="styles.people">
         <li v-for="p in pull.participants" :key="p.user">
           <PynAvatar :username="p.user" :name="p.display_name" :src="p.avatar_url" size="sm" />
         </li>
       </ul>
-      <p v-else :class="styles.none">No participants</p>
+      <p v-else :class="styles.none">{{ t('pullSide.noParticipants') }}</p>
     </section>
     <section v-if="canManage && pull.state === 'closed'" :class="styles.section">
       <button type="button" :class="styles.action" data-reopen @click="emit('reopen')">
-        <PynIcon name="pull-request" />Reopen pull request
+        <PynIcon name="pull-request" />{{ t('pullSide.reopen') }}
       </button>
     </section>
   </div>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import PynCommentForm from './PynCommentForm.vue'
 import PynDiffView from './PynDiffView.vue'
@@ -15,6 +14,7 @@ import PynPullTimeline from './PynPullTimeline.vue'
 import PynReviewForm from './PynReviewForm.vue'
 import PynTabs from './PynTabs.vue'
 import styles from '../styles/PynPullRequestPage.module.scss'
+import { useT } from '../state/i18n.state'
 import { pullTabs } from '../state/pull-request.state'
 import { threadContext } from '../state/review.state'
 import type { DiffExpand, DiffFile, DiffLayout, DiffLineRef } from '../types/diff.types'
@@ -166,9 +166,10 @@ watch(reviewing, (open) => {
 })
 watch(dismissing, () => (dismissMessage.value = ''))
 
+const { t } = useT()
 const reviewable = computed(() => props.canReview && props.pull.state === 'open')
 
-const tabs = computed(() => pullTabs(props.pull, props.basePath, props.tab))
+const tabs = computed(() => pullTabs(props.pull, props.basePath, props.tab, t))
 const timeline = computed<PullEvent[]>(() => [
   {
     id: 'description',
@@ -192,7 +193,7 @@ const threads = computed(() =>
 
 const context = computed(() =>
   Object.fromEntries(
-    (props.discussion?.threads ?? []).map((t) => [t.id, threadContext(props.files ?? [], t)]),
+    (props.discussion?.threads ?? []).map((th) => [th.id, threadContext(props.files ?? [], th)]),
   ),
 )
 
@@ -262,10 +263,10 @@ onBeforeUnmount(() => {
           @save-title="emit('saveTitle', $event)"
         />
       </div>
-      <PynTabs :items="tabs" label="Pull request" />
+      <PynTabs :items="tabs" :label="t('pullRequestPage.label')" />
     </div>
     <div :class="styles.content">
-      <PynPageColumns v-if="tab === 'overview'" side-label="Pull request details">
+      <PynPageColumns v-if="tab === 'overview'" :side-label="t('pullRequestPage.details')">
         <div :class="styles.main">
           <PynMergeBox
             v-model:method="method"
@@ -338,9 +339,9 @@ onBeforeUnmount(() => {
             <template #editor>
               <PynCommentForm
                 v-model="bodyDraft"
-                label="Description"
-                placeholder="Add a description"
-                submit-label="Save"
+                :label="t('pullRequestPage.description.label')"
+                :placeholder="t('pullRequestPage.description.placeholder')"
+                :submit-label="t('pullRequestPage.description.save')"
                 :rows="8"
                 allow-empty
                 cancelable
@@ -380,8 +381,8 @@ onBeforeUnmount(() => {
         v-else-if="tab === 'checks'"
         kind="unsupported"
         icon="check-circle"
-        title="Checks are not supported yet"
-        description="Commit statuses and checks are not available in PYN yet."
+        :title="t('pullRequestPage.checks.title')"
+        :description="t('pullRequestPage.checks.description')"
       />
       <template v-else>
         <PynReviewForm
