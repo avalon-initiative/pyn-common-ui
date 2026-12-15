@@ -5,6 +5,7 @@ import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynPermissionFields from './PynPermissionFields.vue'
 import PynRepoPicker from './PynRepoPicker.vue'
 import styles from '../styles/PynAgentForm.module.scss'
+import { useDirty } from '../state/dirty.state'
 import { useT } from '../state/i18n.state'
 import {
   AGENT_ACCESS,
@@ -44,6 +45,7 @@ const emit = defineEmits<{
   cancel: []
   'search-repos': [string]
   'more-repos': []
+  dirty: [boolean]
 }>()
 const { t } = useT()
 
@@ -70,6 +72,10 @@ function editLevels(next: Record<string, TokenLevel | ''>) {
   if (form.access === 'read' || form.access === 'write') form.access = 'custom'
 }
 const submitted = ref(false)
+useDirty(
+  () => [form, levels.value, selected.value],
+  (d) => emit('dirty', d),
+)
 const confirming = ref(false)
 
 const clock = computed(() => (props.now ? new Date(props.now) : new Date()))

@@ -361,3 +361,39 @@ it('offers an agent the settings, never people', () => {
   expect(offered).not.toContain('members')
   expect(AGENT_RESOURCES.find((r) => r.resource === 'administration')?.label).toBe('Settings')
 })
+
+describe('forms emit dirty', () => {
+  const flags = (w: ReturnType<typeof mount>) => (w.emitted('dirty') ?? []).map((e) => e[0])
+
+  it('the agent form follows typing, repositories and permissions', async () => {
+    const w = form()
+    const name = w.find('input[placeholder="agent-1"]')
+    await name.setValue('a')
+    await name.setValue('')
+    await chooseRepo(w, 'alice/game')
+    await addPermission(w, 'Settings', 'write')
+    expect(flags(w)).toEqual([true, false, true])
+  })
+
+  it('the agent form is clean again after a reset', async () => {
+    const w = form()
+    await chooseRepo(w, 'alice/game')
+    await w.find('[aria-label^="Remove"]').trigger('click')
+    expect(flags(w)).toEqual([true, false])
+  })
+
+  it('the token form follows typing, repositories and permissions', async () => {
+    const w = track(
+      mount(PynTokenForm, {
+        attachTo: document.body,
+        props: { owners: tokenOwners, repos: tokenRepos, now: tokenNow },
+      }),
+    )
+    await w.find('input[placeholder="ci"]').setValue('x')
+    await w.find('input[placeholder="ci"]').setValue('')
+    await w.find('input[value=selected]').setValue()
+    await chooseRepo(w, 'acme/game')
+    await addPermission(w, 'Contents', 'write')
+    expect(flags(w)).toEqual([true, false, true])
+  })
+})

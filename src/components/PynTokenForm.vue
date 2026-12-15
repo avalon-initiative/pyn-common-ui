@@ -4,6 +4,7 @@ import { computed, reactive, ref, useId, watch } from 'vue'
 import PynPermissionFields from './PynPermissionFields.vue'
 import PynRepoPicker from './PynRepoPicker.vue'
 import styles from '../styles/PynTokenForm.module.scss'
+import { useDirty } from '../state/dirty.state'
 import { useT } from '../state/i18n.state'
 import {
   availableResources,
@@ -38,6 +39,7 @@ const emit = defineEmits<{
   'owner-change': [string]
   'search-repos': [string]
   'more-repos': []
+  dirty: [boolean]
 }>()
 const { t, locale } = useT()
 
@@ -55,6 +57,10 @@ const levels = ref<Record<string, TokenLevel | ''>>(
 )
 const selected = ref<string[]>([])
 const submitted = ref(false)
+useDirty(
+  () => [form, levels.value, selected.value],
+  (d) => emit('dirty', d),
+)
 
 const clock = computed(() => (props.now ? new Date(props.now) : new Date()))
 const kind = computed(() => props.owners.find((o) => o.name === form.owner)?.kind ?? 'account')
