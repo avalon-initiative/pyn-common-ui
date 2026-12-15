@@ -1511,7 +1511,7 @@ describe('PynTree', () => {
     const row = w.findAll('tbody tr')[0]
     expect(row.text()).toContain('Level design changes')
     expect(row.text()).toContain('2 hours ago')
-    expect(row.find('[data-mode=mixed]').exists()).toBe(true)
+    expect(row.find('[data-mode]').exists()).toBe(false)
     const header = w.find('table').element.previousElementSibling as HTMLElement
     expect(header.textContent).toContain('r61')
     expect(header.textContent).toContain('Level design changes')

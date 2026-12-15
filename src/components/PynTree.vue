@@ -60,7 +60,7 @@ const historyHref = computed(() => {
       </colgroup>
       <tbody>
         <tr v-for="e in rows" :key="e.path" :class="styles.row" :data-kind="e.kind">
-          <td :class="styles.mode"><PynModeBadge :mode="e.mode" /></td>
+          <td :class="styles.mode"><PynModeBadge v-if="e.kind !== 'folder'" :mode="e.mode" /></td>
           <td :class="styles.name">
             <PynIcon :name="e.kind" :class="styles.icon" />
             <a
@@ -85,7 +85,13 @@ const historyHref = computed(() => {
             <PynRowTime :time="times.get(e.path)" />
           </td>
           <td :class="styles.lock">
-            <PynLockHolder :lock="e.lock" :me="me" :count="e.locked_count" :now="now" />
+            <PynLockHolder
+              v-if="e.kind !== 'folder'"
+              :lock="e.lock"
+              :me="me"
+              :count="e.locked_count"
+              :now="now"
+            />
           </td>
         </tr>
       </tbody>
