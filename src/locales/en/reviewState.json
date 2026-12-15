@@ -1,0 +1,50 @@
+{
+  "verdict": {
+    "comment": {
+      "label": "Comment",
+      "help": "Submit general feedback without explicit approval."
+    },
+    "approve": {
+      "label": "Approve",
+      "help": "Give your approval to merge these changes."
+    },
+    "requestChanges": {
+      "label": "Request changes",
+      "help": "Submit feedback that must be addressed before merging."
+    }
+  },
+  "verb": {
+    "comment": "reviewed",
+    "approve": "approved these changes",
+    "requestChanges": "requested changes"
+  },
+  "summary": {
+    "changesRequested": "Changes requested",
+    "blockedChanges": "{names} requested changes; the merge waits until that is dismissed or replaced.",
+    "reviewRequired": "Review required",
+    "approvalsRequired": "At least {count} approving review is required; {approvals} so far. | At least {count} approving reviews are required; {approvals} so far.",
+    "changesBy": "{names} requested changes.",
+    "approved": "Changes approved",
+    "approvalsOfRequired": "{count} approving review of {required} required. | {count} approving reviews of {required} required.",
+    "approvals": "{count} approving review. | {count} approving reviews.",
+    "reviewRequested": "Review requested",
+    "awaiting": "Awaiting review from {names}.",
+    "none": "No reviews",
+    "noneText": "Nobody has reviewed this yet."
+  },
+  "approvals": {
+    "ofRequired": "{approved} of {required} required",
+    "noneRequired": "{count} approval, none required | {count} approvals, none required"
+  },
+  "event": {
+    "merged": "merged this pull request",
+    "closed": "closed this pull request",
+    "reopened": "reopened this pull request",
+    "dismissedOf": "dismissed {user}'s review",
+    "dismissed": "dismissed a review",
+    "requested": "requested a review from {user}",
+    "removed": "removed the request for review from {user}",
+    "someone": "someone",
+    "commented": "commented"
+  }
+}

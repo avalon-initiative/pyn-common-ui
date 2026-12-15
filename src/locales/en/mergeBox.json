@@ -1,0 +1,56 @@
+{
+  "label": "Merge",
+  "ready": "Ready for review",
+  "restoreLabel": "Restore branch {branch}",
+  "deleteLabel": "Delete branch {branch}",
+  "restore": "Restore branch",
+  "delete": "Delete branch",
+  "merging": "Merging…",
+  "method": "Merge method",
+  "deleted": "The branch {branch} was deleted.",
+  "confirm": {
+    "label": "Confirm merge",
+    "title": "Confirm Merge",
+    "text": "{method}: {head} into {base}. {hint}.",
+    "message": "Merge commit message",
+    "messageTitle": "Merge Commit Message",
+    "merge": "Confirm merge",
+    "cancel": "Cancel"
+  },
+  "conflicts": {
+    "label": "Conflicted paths",
+    "binary": "This file can't be merged. Mark it exclusive in {file} so the next person has to take the lock first.",
+    "policy": "Open the policy"
+  },
+  "help": {
+    "title": "Resolve on the command line",
+    "switch": "Fetch, and switch to {head}.",
+    "switchCommands": "switch commands",
+    "merge": "Merge {base} into {head}. The merge stops on the conflicts.",
+    "mergeCommands": "merge commands",
+    "resolve": "Resolve each conflicted file: edit it and remove the conflict markers, or keep one side of it with {ours} or {theirs}. A staged file counts as resolved, so stage each one only once it is.",
+    "stageCommands": "stage commands",
+    "conclude": "Take the lock of each exclusive file, conclude the merge and publish it. {commit} refuses while a conflicted file is not staged.",
+    "unknownMode": "A file in an exclusive path needs {lock} before the commit.",
+    "concludeCommands": "conclude commands"
+  },
+  "locks": {
+    "label": "Locks",
+    "title": "Locked by Others",
+    "forceAll": "Force unlock all",
+    "reasonAll": "Reason for unlocking all {count} paths",
+    "yourAgent": "Your agent {agent}",
+    "forceLabel": "Force unlock {path}",
+    "force": "Force unlock",
+    "reason": "Reason for unlocking {path}"
+  },
+  "checks": "Checks",
+  "unsupported": "Not supported yet",
+  "comments": {
+    "title": "Comments",
+    "resolved": "{resolved} / {total} resolved",
+    "count": "{count} comment | {count} comments",
+    "unsupported": "Unresolved threads are not supported yet"
+  },
+  "approvals": "Approvals"
+}

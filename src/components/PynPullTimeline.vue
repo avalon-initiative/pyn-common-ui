@@ -1,11 +1,11 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed } from 'vue'
 import PynIcon from './PynIcon.vue'
 import PynLoadMore from './PynLoadMore.vue'
 import PynMarkdown from './PynMarkdown.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynPullTimeline.module.scss'
+import { useT } from '../state/i18n.state'
 import { eventLine, reviewComments, threadAnchor } from '../state/review.state'
 import { formatAgo } from '../utils/ago'
 import { gapInCommentOrder, inCommentOrder } from '../utils/comment-order'
@@ -53,8 +53,11 @@ const shown = computed<(PullEvent | null)[]>(() => {
   }
   return rows
 })
+const { t } = useT()
 const moreLabel = computed(() =>
-  props.hiddenCount ? `Load ${props.hiddenCount} more` : 'Load more',
+  props.hiddenCount
+    ? t('pullTimeline.loadCount', { count: props.hiddenCount })
+    : t('pullTimeline.load'),
 )
 
 // A review with a body reads as a comment card; a dismissal's message sits under its line.
@@ -68,13 +71,21 @@ const lineComments = computed(
         .map((e) => [e.id, reviewComments(props.threads, e.review)]),
     ),
 )
-const where = (t: PullThread) =>
-  `${t.path}, ${t.side === 'left' ? 'base' : 'head'} line ${t.line ?? t.original_line}`
+const where = (th: PullThread) =>
+  t('pullTimeline.where', {
+    path: th.path,
+    side: th.side === 'left' ? t('pullTimeline.base') : t('pullTimeline.head'),
+    line: th.line ?? th.original_line,
+  })
 const sign = (l: DiffLine) => (l.kind === 'add' ? '+' : l.kind === 'delete' ? 'âˆ’' : ' ')
 </script>
 
 <template>
-  <ol :class="styles.timeline" aria-label="Timeline" :data-order="order ?? 'oldest_first'">
+  <ol
+    :class="styles.timeline"
+    :aria-label="t('pullTimeline.label')"
+    :data-order="order ?? 'oldest_first'"
+  >
     <template v-for="e in shown" :key="e?.id ?? 'more'">
       <li v-if="!e" :class="styles.gap" data-kind="more">
         <PynLoadMore :busy="busy" :label="moreLabel" @more="emit('more')" />
@@ -85,17 +96,17 @@ const sign = (l: DiffLine) => (l.kind === 'add' ? '+' : l.kind === 'delete' ? 'â
             <span :class="styles.who"
               ><PynIcon
                 v-if="e.kind === 'reviewed'"
-                :name="eventLine(e).icon"
+                :name="eventLine(e, t).icon"
                 :class="styles.verdict"
               /><strong><PynPerson :name="e.actor.user" :identity="e.actor" /></strong>
-              {{ eventLine(e).verb }} {{ formatAgo(e.at, now ?? new Date()) }}</span
+              {{ eventLine(e, t).verb }} {{ formatAgo(e.at, now ?? new Date()) }}</span
             >
             <button
               v-if="editableIds?.includes(e.id) && editingId !== e.id"
               type="button"
               :class="styles.edit"
-              aria-label="Edit"
-              title="Edit"
+              :aria-label="t('pullTimeline.edit')"
+              :title="t('pullTimeline.edit')"
               data-edit
               @click="emit('edit', e.id)"
             >
@@ -107,15 +118,15 @@ const sign = (l: DiffLine) => (l.kind === 'add' ? '+' : l.kind === 'delete' ? 'â
           </div>
           <div v-else :class="styles.body">
             <PynMarkdown v-if="e.body?.trim()" :source="e.body" :owner="owner" :name="name" />
-            <p v-else :class="styles.none">No description provided.</p>
+            <p v-else :class="styles.none">{{ t('pullTimeline.none') }}</p>
           </div>
         </article>
         <template v-else>
           <p :class="styles.event" :data-review-state="e.review_state">
-            <PynIcon :name="eventLine(e).icon" :class="styles.mark" />
+            <PynIcon :name="eventLine(e, t).icon" :class="styles.mark" />
             <span
               ><strong><PynPerson :name="e.actor.user" :identity="e.actor" /></strong>
-              {{ eventLine(e).verb }} {{ formatAgo(e.at, now ?? new Date()) }}</span
+              {{ eventLine(e, t).verb }} {{ formatAgo(e.at, now ?? new Date()) }}</span
             >
           </p>
           <blockquote
@@ -129,7 +140,7 @@ const sign = (l: DiffLine) => (l.kind === 'add' ? '+' : l.kind === 'delete' ? 'â
         <ul
           v-if="lineComments.get(e.id)?.length"
           :class="styles.lineComments"
-          :aria-label="`Line comments from ${e.actor.user}'s review`"
+          :aria-label="t('pullTimeline.lineComments', { user: e.actor.user })"
         >
           <li
             v-for="{ thread, comment } in lineComments.get(e.id)"
@@ -145,9 +156,9 @@ const sign = (l: DiffLine) => (l.kind === 'add' ? '+' : l.kind === 'delete' ? 'â
                 >{{ where(thread) }}</a
               >
               <span v-else :class="styles.path">{{ where(thread) }}</span>
-              <span v-if="thread.outdated" :class="styles.outdated" data-outdated-label
-                >Outdated</span
-              >
+              <span v-if="thread.outdated" :class="styles.outdated" data-outdated-label>{{
+                t('pullTimeline.outdated')
+              }}</span>
             </p>
             <div v-if="context?.[thread.id]?.length" :class="styles.context" data-context>
               <div v-for="(l, i) in context[thread.id]" :key="i" :data-line-kind="l.kind">

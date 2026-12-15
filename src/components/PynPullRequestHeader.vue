@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import PynDiffStat from './PynDiffStat.vue'
 import PynIcon from './PynIcon.vue'
@@ -7,6 +6,7 @@ import PynPerson from './PynPerson.vue'
 import PynPullStateChip from './PynPullStateChip.vue'
 import PynTextField from './PynTextField.vue'
 import styles from '../styles/PynPullRequestHeader.module.scss'
+import { useT } from '../state/i18n.state'
 import { pullWhen } from '../state/pull-request.state'
 import { copyText } from '../utils/copy'
 import { formatAgo } from '../utils/ago'
@@ -53,7 +53,8 @@ async function copyBranch() {
   if (copied.value) timer = setTimeout(() => (copied.value = false), 2000)
 }
 onBeforeUnmount(() => clearTimeout(timer))
-const when = () => pullWhen(props.pull)
+const { t } = useT()
+const when = () => pullWhen(props.pull, t)
 </script>
 
 <template>
@@ -70,7 +71,7 @@ const when = () => pullWhen(props.pull)
         ref="field"
         v-model="typed"
         :class="styles.field"
-        label="Title"
+        :label="t('pullRequestHeader.title')"
         hide-label
         :maxlength="256"
         :counter="false"
@@ -84,7 +85,7 @@ const when = () => pullWhen(props.pull)
           :disabled="titleSaving || !typed.trim()"
           data-save-title
         >
-          {{ titleSaving ? 'Saving…' : 'Save' }}
+          {{ titleSaving ? t('pullRequestHeader.saving') : t('pullRequestHeader.save') }}
         </button>
         <button
           type="button"
@@ -92,7 +93,7 @@ const when = () => pullWhen(props.pull)
           :disabled="titleSaving"
           @click="editing = false"
         >
-          Cancel
+          {{ t('pullRequestHeader.cancel') }}
         </button>
       </div>
     </form>
@@ -102,8 +103,8 @@ const when = () => pullWhen(props.pull)
         v-if="editable"
         type="button"
         :class="styles.edit"
-        aria-label="Edit title"
-        title="Edit title"
+        :aria-label="t('pullRequestHeader.editTitle')"
+        :title="t('pullRequestHeader.editTitle')"
         @click="startEdit"
       >
         <PynIcon name="edit" />
@@ -123,8 +124,8 @@ const when = () => pullWhen(props.pull)
           <button
             type="button"
             :class="styles.copy"
-            :aria-label="copied ? 'Copied' : 'Copy branch name'"
-            :title="copied ? 'Copied' : 'Copy branch name'"
+            :aria-label="copied ? t('pullRequestHeader.copied') : t('pullRequestHeader.copyBranch')"
+            :title="copied ? t('pullRequestHeader.copied') : t('pullRequestHeader.copyBranch')"
             @click="copyBranch"
           >
             <PynIcon :name="copied ? 'check' : 'copy'" />

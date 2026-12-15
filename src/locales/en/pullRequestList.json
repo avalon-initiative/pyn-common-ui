@@ -1,0 +1,17 @@
+{
+  "views": "Pull request views",
+  "noun": "pull request",
+  "searchLabel": "Search pull requests",
+  "searchPlaceholder": "is:open author:name",
+  "label": "Pull requests",
+  "empty": {
+    "title": "No pull requests",
+    "description": "Pull requests you open or review show up here."
+  },
+  "status": "Status",
+  "new": "New pull request",
+  "draft": "Draft",
+  "meta": "{number} {verb} {ago} by {author} · {head} into {base}",
+  "comments": "{count} comment | {count} comments",
+  "locked": "{count} path locked | {count} paths locked"
+}

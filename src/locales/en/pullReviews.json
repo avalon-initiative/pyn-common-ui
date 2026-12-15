@@ -1,0 +1,22 @@
+{
+  "label": "Reviews",
+  "reviewers": "Reviewers",
+  "state": {
+    "requested": "Awaiting review",
+    "comment": "Commented",
+    "approve": "Approved",
+    "requestChanges": "Requested changes"
+  },
+  "standing": "(still {state})",
+  "stale": "on an earlier commit",
+  "dismissLabel": "Dismiss the review of {user}",
+  "dismiss": "Dismiss",
+  "unresolved": "{count} unresolved conversation | {count} unresolved conversations",
+  "dialog": {
+    "title": "Dismiss review",
+    "confirm": "Dismiss review",
+    "text": "The review of this reviewer will no longer count toward the merge.",
+    "textFrom": "The review of {user} from {ago} will no longer count toward the merge.",
+    "message": "Message"
+  }
+}

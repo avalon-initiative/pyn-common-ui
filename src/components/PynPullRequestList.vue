@@ -1,13 +1,13 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
+import I18nT from './PynI18nT.vue'
 import PynFilterList from './PynFilterList.vue'
 import PynIcon from './PynIcon.vue'
 import PynPerson from './PynPerson.vue'
 import PynSubNav from './PynSubNav.vue'
 import styles from '../styles/PynPullRequestList.module.scss'
-import { PULL_STATE_LABEL, REVIEW_LABEL, isDraft, pullWhen } from '../state/pull-request.state'
+import { useT } from '../state/i18n.state'
+import { isDraft, pullStateLabel, pullWhen, reviewLabel } from '../state/pull-request.state'
 import { formatAgo } from '../utils/ago'
-import { pluralize } from '../utils/plural'
 import type { FilterListControl } from '../types/filter-list.types'
 import type { PullRequestSummary } from '../types/pull-request.types'
 import type { NavGroup } from '../types/shell.types'
@@ -44,8 +44,9 @@ const emit = defineEmits<{
 }>()
 
 const ICON = { open: 'pull-request', merged: 'merge', closed: 'pull-closed' } as const
-const comments = (n: number) => pluralize(n, 'comment')
-const lockedText = (n: number) => `${pluralize(n, 'path')} locked`
+const { t } = useT()
+const comments = (n: number) => t('pullRequestList.comments', n)
+const lockedText = (n: number) => t('pullRequestList.locked', n)
 </script>
 
 <template>
@@ -54,15 +55,15 @@ const lockedText = (n: number) => `${pluralize(n, 'path')} locked`
       v-if="navGroups"
       :groups="navGroups"
       :current="navCurrent"
-      label="Pull request views"
+      :label="t('pullRequestList.views')"
     />
     <PynFilterList
       v-model:query="query"
       bar="inside"
-      noun="pull request"
-      search-label="Search pull requests"
-      placeholder="is:open author:name"
-      label="Pull requests"
+      :noun="t('pullRequestList.noun')"
+      :search-label="t('pullRequestList.searchLabel')"
+      :placeholder="t('pullRequestList.searchPlaceholder')"
+      :label="t('pullRequestList.label')"
       :count="count"
       :controls="controls"
       :page="page"
@@ -70,13 +71,13 @@ const lockedText = (n: number) => `${pluralize(n, 'path')} locked`
       :loading="loading"
       :error="error"
       :filtered="filtered"
-      empty-title="No pull requests"
-      empty-description="Pull requests you open or review show up here."
+      :empty-title="t('pullRequestList.empty.title')"
+      :empty-description="t('pullRequestList.empty.description')"
       @control="(id, v) => emit('control', id, v)"
       @update:page="emit('update:page', $event)"
     >
       <template #tabs>
-        <div :class="styles.tabs" role="group" aria-label="Status">
+        <div :class="styles.tabs" role="group" :aria-label="t('pullRequestList.status')">
           <button
             v-for="s in ['open', 'closed'] as const"
             :key="s"
@@ -86,13 +87,13 @@ const lockedText = (n: number) => `${pluralize(n, 'path')} locked`
             :data-status-tab="s"
             @click="emit('update:status', s)"
           >
-            <PynIcon :name="s === 'open' ? 'pull-request' : 'check'" />{{ PULL_STATE_LABEL[s] }}
+            <PynIcon :name="s === 'open' ? 'pull-request' : 'check'" />{{ pullStateLabel(s, t) }}
             <span :class="styles.pill">{{ counts[s] }}</span>
           </button>
         </div>
       </template>
       <template v-if="newHref" #actions>
-        <a :href="newHref" :class="styles.new">New pull request</a>
+        <a :href="newHref" :class="styles.new">{{ t('pullRequestList.new') }}</a>
       </template>
       <li
         v-for="p in pulls"
@@ -109,22 +110,34 @@ const lockedText = (n: number) => `${pluralize(n, 'path')} locked`
         <div :class="styles.main">
           <a v-if="p.href" :href="p.href" :class="styles.title">{{ p.title }}</a>
           <span v-else :class="styles.title">{{ p.title }}</span>
-          <span v-if="isDraft(p)" :class="styles.draftLabel" data-draft-label>Draft</span>
+          <span v-if="isDraft(p)" :class="styles.draftLabel" data-draft-label>{{
+            t('pullRequestList.draft')
+          }}</span>
           <span v-if="p.locked" :class="styles.locked" data-locked>
             <PynIcon name="lock" />{{ lockedText(p.locked) }}
           </span>
           <p :class="styles.meta">
-            #{{ p.number }} {{ pullWhen(p).verb }}
-            {{ formatAgo(pullWhen(p).at, now ?? new Date()) }} by
-            <PynPerson :name="p.author.user" :identity="p.author" :avatar="false" />
-            · <code>{{ p.head }}</code> into <code>{{ p.base }}</code>
+            <I18nT keypath="pullRequestList.meta">
+              <template #number>#{{ p.number }}</template>
+              <template #verb>{{ pullWhen(p, t).verb }}</template>
+              <template #ago>{{ formatAgo(pullWhen(p).at, now ?? new Date()) }}</template>
+              <template #author>
+                <PynPerson :name="p.author.user" :identity="p.author" :avatar="false" />
+              </template>
+              <template #head
+                ><code>{{ p.head }}</code></template
+              >
+              <template #base
+                ><code>{{ p.base }}</code></template
+              >
+            </I18nT>
           </p>
         </div>
         <span
-          v-if="REVIEW_LABEL[p.review]"
+          v-if="reviewLabel(p.review, t)"
           :class="[styles.review, styles[p.review]]"
           data-review
-          >{{ REVIEW_LABEL[p.review] }}</span
+          >{{ reviewLabel(p.review, t) }}</span
         >
         <span v-if="p.comments" :class="styles.comments" :title="comments(p.comments)">
           <PynIcon name="comment" />{{ p.comments }}

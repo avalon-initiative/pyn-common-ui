@@ -1,0 +1,16 @@
+{
+  "title": {
+    "pendingVerification": "Check your email",
+    "pendingApproval": "Waiting for approval",
+    "accountDisabled": "Account disabled"
+  },
+  "text": {
+    "pendingVerification": "Follow the link in the verification email to activate the account. The link works once and expires after 24 hours.",
+    "pendingApproval": "An administrator of this server must approve the account before it can sign in.",
+    "accountDisabled": "An administrator disabled this account. Contact them to have it enabled again."
+  },
+  "notActive": "This account is not active yet.",
+  "account": "Account {user}.",
+  "guidance": "The email can take a few minutes. Check your spam folder. If it still does not arrive, ask a server administrator.",
+  "back": "Back to sign in"
+}

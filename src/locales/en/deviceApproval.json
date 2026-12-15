@@ -1,0 +1,45 @@
+{
+  "title": {
+    "code": "Connect a Device",
+    "request": "Approve this sign-in?",
+    "approved": "Device connected",
+    "denied": "Sign-in denied",
+    "expired": "Request expired"
+  },
+  "code": {
+    "strays": "Codes have no vowels, Y or digits: remove {chars}.",
+    "incomplete": "Enter all 8 letters of the code.",
+    "label": "Device code",
+    "note": "Enter the code shown in the terminal of the device signing in.",
+    "checking": "Checking…",
+    "continue": "Continue"
+  },
+  "request": {
+    "check": "Check that this code matches the one in the terminal.",
+    "client": "Client",
+    "device": "Device name",
+    "notReported": "Not reported",
+    "unverified": "Reported by the device, not verified",
+    "ip": "IP address",
+    "expires": "Expires",
+    "expired": "Expired",
+    "warning": "Warning:",
+    "mismatch": "This request came from {ip}, not from the address you are using ({viewer}). Approve only if you started this sign-in yourself.",
+    "access": "Approving gives the command line on that device full access to your account.",
+    "approving": "Approving…",
+    "approve": "Approve",
+    "denying": "Denying…",
+    "deny": "Deny"
+  },
+  "result": {
+    "approved": "The command line is signed in to your account. You can close this page.",
+    "denied": "The device was not signed in. You can close this page.",
+    "expired": "The code is no longer valid. Start the sign-in again on the device for a new code.",
+    "restart": "Enter another code"
+  },
+  "expires": {
+    "lessThanMinute": "in less than a minute",
+    "minutes": "in {count} minute | in {count} minutes",
+    "hours": "in {count} hour | in {count} hours"
+  }
+}

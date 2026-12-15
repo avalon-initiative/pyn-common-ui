@@ -1,0 +1,14 @@
+{
+  "heading": "Comment Order",
+  "note": "How pull request conversations and line comment threads list their comments. The description stays on top.",
+  "legend": "Show comments",
+  "oldestFirst": {
+    "label": "Oldest first",
+    "help": "Read a conversation from the start."
+  },
+  "newestFirst": {
+    "label": "Newest first",
+    "help": "See the latest reply at the top."
+  },
+  "saving": "Saving…"
+}

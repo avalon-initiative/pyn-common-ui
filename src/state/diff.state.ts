@@ -1,4 +1,6 @@
+import { translate } from './i18n.state'
 import { ancestorFolders } from './tree.state'
+import type { Translate } from '../types/i18n.types'
 import type { DiffFile, DiffHunk, DiffLine, SplitRow, TextSegment } from '../types/diff.types'
 import type { TreeEntry } from '../types/tree.types'
 
@@ -146,7 +148,8 @@ export function diffTreeEntries(files: DiffFile[]): TreeEntry[] {
   return out
 }
 
-export const viewedText = (viewed: number, total: number) => `${viewed} / ${total} viewed`
+export const viewedText = (viewed: number, total: number, t: Translate = translate) =>
+  t('diffState.viewed', { viewed, total })
 
 /** Locks on the diff's files that someone other than `me` holds. */
 export function locksHeldByOthers(files: DiffFile[], me?: string) {

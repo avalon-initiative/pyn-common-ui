@@ -1,0 +1,12 @@
+{
+  "label": "Timeline",
+  "edit": "Edit",
+  "none": "No description provided.",
+  "lineComments": "Line comments from {user}'s review",
+  "outdated": "Outdated",
+  "load": "Load more",
+  "loadCount": "Load {count} more",
+  "where": "{path}, {side} line {line}",
+  "base": "base",
+  "head": "head"
+}

@@ -1,15 +1,10 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed } from 'vue'
 import styles from '../styles/PynAccountNotice.module.scss'
-import {
-  NOTICE_TEXT,
-  NOTICE_TITLES,
-  VERIFICATION_GUIDANCE,
-  VERIFICATION_NOT_REQUIRED_TEXT,
-} from '../state/account.state'
+import { accountNoticeText, accountNoticeTitle } from '../state/account.state'
 import { useT } from '../state/i18n.state'
 import type { BlockedStatus } from '../types/auth.types'
+import I18nT from './PynI18nT.vue'
 import PynIcon from './PynIcon.vue'
 import PynResendForm from './PynResendForm.vue'
 
@@ -30,23 +25,25 @@ const showNote = computed(
 )
 const text = computed(() =>
   props.status === 'pending_verification' && props.emailVerification === false
-    ? VERIFICATION_NOT_REQUIRED_TEXT
-    : NOTICE_TEXT[props.status],
+    ? t('accountNotice.notActive')
+    : accountNoticeText(props.status, t),
 )
 </script>
 
 <template>
   <section :class="[styles.card, status === 'account_disabled' && styles.disabled]">
     <PynIcon :name="status === 'account_disabled' ? 'stop' : 'alert'" :class="styles.icon" />
-    <h2 :class="styles.title">{{ NOTICE_TITLES[status] }}</h2>
+    <h2 :class="styles.title">{{ accountNoticeTitle(status, t) }}</h2>
     <p :class="styles.text">
-      <template v-if="user"
-        >Account <strong>{{ user }}</strong>.
-      </template>
+      <I18nT v-if="user" keypath="accountNotice.account">
+        <template #user
+          ><strong>{{ user }}</strong></template
+        >
+      </I18nT>
       {{ text }}
     </p>
     <p v-if="status === 'pending_verification' && emailVerification" :class="styles.text">
-      {{ VERIFICATION_GUIDANCE }}
+      {{ t('accountNotice.guidance') }}
     </p>
     <p v-if="showNote" :class="styles.text" data-no-email>
       {{ noEmailNote ?? t('signIn.email.noMailNote') }}
@@ -58,6 +55,8 @@ const text = computed(() =>
       :error="error"
       @resend="(email) => emit('resend', email)"
     />
-    <button type="button" :class="styles.link" @click="emit('back')">Back to sign in</button>
+    <button type="button" :class="styles.link" @click="emit('back')">
+      {{ t('accountNotice.back') }}
+    </button>
   </section>
 </template>

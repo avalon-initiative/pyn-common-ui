@@ -1,0 +1,20 @@
+{
+  "label": "Comments on {path} line {line}",
+  "where": "{side} line {line}",
+  "wherePath": "{path}, {side} line {line}",
+  "base": "Base",
+  "head": "Head",
+  "outdated": "Outdated",
+  "resolved": "Resolved",
+  "resolvedBy": "Resolved by {user}",
+  "hide": "Hide conversation",
+  "show": "Show conversation",
+  "reply": {
+    "label": "Reply",
+    "placeholder": "Reply…",
+    "submit": "Reply",
+    "open": "Reply…"
+  },
+  "resolve": "Resolve conversation",
+  "unresolve": "Unresolve conversation"
+}
