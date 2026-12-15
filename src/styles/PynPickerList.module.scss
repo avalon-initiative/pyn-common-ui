@@ -6,6 +6,12 @@
   flex-direction: column;
   align-items: flex-start;
   max-width: 100%;
+
+  @include m.narrow {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+  }
 }
 
 .trigger {
@@ -67,6 +73,11 @@
 
 .active {
   background: var(--pyn-hover);
+
+  .description,
+  .note {
+    color: var(--pyn-text);
+  }
 }
 
 .mark {

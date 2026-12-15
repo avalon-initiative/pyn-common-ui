@@ -100,9 +100,6 @@ function fieldKey(e: KeyboardEvent) {
   } else if (e.key === 'Escape') {
     e.stopPropagation()
     close(true)
-  } else if (e.key === 'Tab') {
-    close(false)
-    return
   } else return
   e.preventDefault()
 }
@@ -117,6 +114,12 @@ function triggerKey(e: KeyboardEvent) {
     e.stopPropagation()
     close(false)
   }
+}
+
+// Tab moves through the panel (such as Show more) and closes it only on leaving.
+function leave(e: FocusEvent) {
+  const to = e.relatedTarget as Node | null
+  if (open.value && to && root.value && !root.value.contains(to)) close(false)
 }
 
 const away = (e: Event) => {
@@ -135,7 +138,7 @@ defineExpose({ focus: () => trigger.value?.focus() })
 </script>
 
 <template>
-  <div ref="root" :class="styles.root">
+  <div ref="root" :class="styles.root" @focusout="leave">
     <button
       ref="trigger"
       type="button"

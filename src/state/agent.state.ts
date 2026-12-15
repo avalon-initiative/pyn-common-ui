@@ -1,12 +1,6 @@
 import { formatDate } from '../utils/datetime'
 import { pluralize } from '../utils/plural'
-import {
-  buildPermissions,
-  describeGrant,
-  expiryAfter,
-  expiryFromDate,
-  TOKEN_RESOURCES,
-} from './token.state'
+import { buildPermissions, describeGrant, expiryFromDate, TOKEN_RESOURCES } from './token.state'
 import type {
   AgentAccess,
   AgentCreated,
@@ -119,6 +113,19 @@ export function describeAgentRepos(r: AgentRepositories): string {
   return n ? r.repos!.join(', ') : 'No repositories'
 }
 
+/** The quick choices fill these permissions. */
+export const AGENT_PRESET_RESOURCES = ['contents', 'locks']
+
+/** The levels a read or write quick choice sets. */
+export function presetLevels(level: TokenLevel): Record<string, TokenLevel | ''> {
+  return Object.fromEntries(
+    AGENT_RESOURCES.map((r) => [
+      r.resource,
+      AGENT_PRESET_RESOURCES.includes(r.resource) ? level : '',
+    ]),
+  )
+}
+
 /** The preset a custom grant list amounts to: contents and locks at read, or at write; metadata may add read. */
 function presetOf(perms: TokenPermission[]): AgentAccess | undefined {
   if (perms.some((p) => p.resource === 'metadata' && p.level !== 'read')) return undefined
@@ -126,7 +133,7 @@ function presetOf(perms: TokenPermission[]): AgentAccess | undefined {
   const levels = new Map(rest.map((p) => [p.resource, p.level]))
   if (rest.length !== 2 || levels.size !== 2) return undefined
   for (const level of ['read', 'write'] as const)
-    if (levels.get('contents') === level && levels.get('locks') === level) return level
+    if (AGENT_PRESET_RESOURCES.every((r) => levels.get(r) === level)) return level
   return undefined
 }
 
@@ -213,18 +220,6 @@ export function agentFormProblems(f: {
 /** Chosen custom levels as permissions, with metadata read added. */
 export const customPermissions = (levels: Record<string, TokenLevel | ''>) =>
   buildPermissions(levels, 'account', 'selected')
-
-/** The expiry instant of a form choice, or null for no expiry. */
-export function agentExpiry(
-  expiry: string,
-  customDate: string,
-  days: number | undefined,
-  now: Date,
-): string | null {
-  if (expiry === 'never') return null
-  if (expiry === 'custom') return expiryFromDate(customDate)
-  return days ? expiryAfter(now, days) : null
-}
 
 /** Commands that set an agent up in its own clone, with the server and repository filled in. */
 export function agentSetupLines(c: AgentCreated): string[] {

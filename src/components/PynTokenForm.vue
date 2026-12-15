@@ -8,9 +8,8 @@ import { useT } from '../state/i18n.state'
 import {
   availableResources,
   buildPermissions,
+  choiceExpiry,
   DEFAULT_EXPIRY,
-  expiryAfter,
-  expiryFromDate,
   expiryPreview,
   TOKEN_EXPIRY_CHOICES,
   TOKEN_RESOURCES,
@@ -65,13 +64,7 @@ const choice = computed(
 )
 const permissions = computed(() => buildPermissions(levels.value, kind.value, form.mode))
 const expiresAt = computed(() =>
-  form.expiry === 'never'
-    ? null
-    : form.expiry === 'custom'
-      ? expiryFromDate(form.customDate)
-      : choice.value?.days
-        ? expiryAfter(clock.value, choice.value.days)
-        : null,
+  choiceExpiry(form.expiry, form.customDate, choice.value?.days, clock.value),
 )
 const summary = computed(() =>
   tokenSummary({
@@ -117,9 +110,7 @@ function submit() {
   }
   if (form.description.trim()) out.description = form.description.trim()
   if (form.expiry === 'never') out.never = true
-  else if (form.expiry === 'custom') out.expires_at = expiryFromDate(form.customDate) ?? undefined
-  else if (form.expiry !== DEFAULT_EXPIRY && choice.value.days)
-    out.expires_at = expiryAfter(clock.value, choice.value.days)
+  else if (form.expiry !== DEFAULT_EXPIRY && expiresAt.value) out.expires_at = expiresAt.value
   emit('submit', out)
 }
 </script>

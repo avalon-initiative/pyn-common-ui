@@ -9,14 +9,19 @@ import { useT } from '../state/i18n.state'
 import {
   AGENT_ACCESS,
   AGENT_RESOURCES,
-  agentExpiry,
   agentFormProblems,
   agentSummary,
   ceilingNotes,
   customPermissions,
+  presetLevels,
   requestedLevel,
 } from '../state/agent.state'
-import { DEFAULT_EXPIRY, expiryPreview, TOKEN_EXPIRY_CHOICES } from '../state/token.state'
+import {
+  choiceExpiry,
+  DEFAULT_EXPIRY,
+  expiryPreview,
+  TOKEN_EXPIRY_CHOICES,
+} from '../state/token.state'
 import type { AgentAccess, AgentForm, AgentFormErrors, AgentRepo } from '../types/agent.types'
 import type { RepoOption } from '../types/picker-list.types'
 import type { TokenLevel } from '../types/token.types'
@@ -55,13 +60,7 @@ const levels = ref<Record<string, TokenLevel | ''>>(
 )
 const selected = ref<string[]>([])
 
-// The quick choices fill these permissions; changing them makes the choice Custom.
-const PRESET_RESOURCES = ['contents', 'locks']
-function presetLevels(level: TokenLevel): Record<string, TokenLevel | ''> {
-  return Object.fromEntries(
-    AGENT_RESOURCES.map((r) => [r.resource, PRESET_RESOURCES.includes(r.resource) ? level : '']),
-  )
-}
+// Changing the permissions makes the quick choice Custom.
 levels.value = presetLevels('read')
 function chooseAccess(access: AgentAccess) {
   if (access === 'read' || access === 'write') levels.value = presetLevels(access)
@@ -81,7 +80,7 @@ const permissions = computed(() =>
   form.access === 'custom' ? customPermissions(levels.value) : [],
 )
 const expiresAt = computed(() =>
-  agentExpiry(form.expiry, form.customDate, choice.value.days, clock.value),
+  choiceExpiry(form.expiry, form.customDate, choice.value.days, clock.value),
 )
 const repoOptions = computed<RepoOption[]>(() => {
   const level = requestedLevel(form.access, permissions.value)

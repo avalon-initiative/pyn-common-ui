@@ -314,18 +314,17 @@ export type {
 } from './types/token.types'
 export {
   DEFAULT_EXPIRY,
-  LEVEL_LABELS,
   TOKEN_EXPIRY_CHOICES,
   TOKEN_RESOURCES,
   availableResources,
   buildPermissions,
+  choiceExpiry,
   describeAccess,
   describeExpiry,
   describeGrant,
   expiryAfter,
   expiryFromDate,
   expiryPreview,
-  filterRepos,
   tokenFormProblem,
   tokenSummary,
 } from './state/token.state'

@@ -71,6 +71,30 @@ describe('PynRepoPicker', () => {
   })
 })
 
+describe('PynPickerList focus', () => {
+  it('stays open on Tab so Show more is reachable, and closes when focus leaves', async () => {
+    const w = make(PynRepoPicker, { repos, modelValue: [], hasMore: true })
+    await openList(w, 'Select repositories')
+    await w.find('[role=combobox]').trigger('keydown', { key: 'Tab' })
+    expect(w.find('[role=listbox]').exists()).toBe(true)
+    const more = w.findAll('button').find((b) => b.text() === 'Show more repositories')!
+    await more.trigger('focusout', { relatedTarget: w.find('[role=combobox]').element })
+    expect(w.find('[role=listbox]').exists()).toBe(true)
+    await more.trigger('focusout', { relatedTarget: document.body })
+    expect(w.find('[role=listbox]').exists()).toBe(false)
+  })
+})
+
+describe('PynRepoPicker chosen marks', () => {
+  it('keeps the visibility and note of a chosen repository the list no longer shows', async () => {
+    const w = make(PynRepoPicker, { repos, modelValue: ['acme/site'] })
+    await w.setProps({ repos: [{ name: 'acme/game' }], filter: false } as never)
+    const chip = w.find('[data-test=chip]')
+    expect(chip.text()).toContain('Public')
+    expect(chip.text()).toContain('read only for you in acme/site')
+  })
+})
+
 describe('PynPermissionFields', () => {
   it('adds and removes rows from the list and starts at the lowest level', async () => {
     const w = make(PynPermissionFields, { resources: AGENT_RESOURCES, modelValue: {} })

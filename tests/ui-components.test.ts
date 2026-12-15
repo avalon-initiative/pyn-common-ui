@@ -145,7 +145,6 @@ import {
   expiryFromDate,
   expiryAfter,
   expiryPreview,
-  filterRepos,
   availableResources,
   buildPermissions,
   TOKEN_EXPIRY_CHOICES,
@@ -3660,11 +3659,6 @@ describe('token state', () => {
       { resource: 'account_locks', level: 'read' },
     ])
     expect(buildPermissions({ contents: 'read' }, 'account', 'public')).toEqual([])
-  })
-
-  it('filters repositories', () => {
-    expect(filterRepos(['a/Game', 'a/tools'], ' game ')).toEqual(['a/Game'])
-    expect(filterRepos(['a/b'], '')).toEqual(['a/b'])
   })
 })
 

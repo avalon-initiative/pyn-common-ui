@@ -137,12 +137,6 @@ export function scopeLabel(scope: TokenScope): string {
   return t('permissionFields.groups.repository')
 }
 
-export const LEVEL_LABELS: Record<TokenLevel, string> = {
-  read: 'Read',
-  write: 'Read and write',
-  admin: 'Admin',
-}
-
 /** The resources a token can hold for this owner kind and repository access. */
 export function availableResources(
   kind: TokenOwnerKind,
@@ -156,6 +150,18 @@ export function availableResources(
 /** Date `days` after `now`, as an ISO instant. */
 export function expiryAfter(now: Date, days: number): string {
   return new Date(now.getTime() + days * 86_400_000).toISOString()
+}
+
+/** The expiry instant of a form choice, or null for no expiry. */
+export function choiceExpiry(
+  expiry: string,
+  customDate: string,
+  days: number | undefined,
+  now: Date,
+): string | null {
+  if (expiry === 'never') return null
+  if (expiry === 'custom') return expiryFromDate(customDate)
+  return days ? expiryAfter(now, days) : null
 }
 
 /** A date input value (`YYYY-MM-DD`) as the end of that day in UTC, or null. */
@@ -206,12 +212,6 @@ export function tokenFormProblem(f: {
   if (f.mode === 'selected' && !f.repos.length) return 'Select at least one repository.'
   if (!f.permissions.length) return 'Add at least one permission.'
   return null
-}
-
-/** Case-insensitive substring filter for the repository picker. */
-export function filterRepos(repos: string[], query: string): string[] {
-  const q = query.trim().toLowerCase()
-  return q ? repos.filter((r) => r.toLowerCase().includes(q)) : repos
 }
 
 export function describeAccess(a: RepositoryAccess): string {

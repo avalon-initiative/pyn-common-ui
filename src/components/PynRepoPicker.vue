@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import PynPickerList from './PynPickerList.vue'
 import styles from '../styles/PynRepoPicker.module.scss'
 import { useT } from '../state/i18n.state'
@@ -38,7 +38,9 @@ const options = computed<PickerOption[]>(() =>
     note: r.note,
   })),
 )
-const byName = computed(() => new Map(items.value.map((r) => [r.name, r])))
+// Chosen repositories keep their marks when a search or page no longer lists them.
+const known = reactive(new Map<string, RepoOption>())
+watch(items, (list) => list.forEach((r) => known.set(r.name, r)), { immediate: true })
 const picker = ref<InstanceType<typeof PynPickerList> | null>(null)
 
 function remove(name: string) {
@@ -69,10 +71,10 @@ function remove(name: string) {
     <ul v-if="model.length" :class="styles.chips" :aria-label="t('repoPicker.chosen')">
       <li v-for="r in model" :key="r" :class="styles.chip" data-test="chip">
         <span :class="styles.name">{{ r }}</span>
-        <span v-if="byName.get(r)?.visibility" :class="styles.tag">{{
-          visibilityLabel(byName.get(r)?.visibility)
+        <span v-if="known.get(r)?.visibility" :class="styles.tag">{{
+          visibilityLabel(known.get(r)?.visibility)
         }}</span>
-        <small v-if="byName.get(r)?.note" :class="styles.note">{{ byName.get(r)!.note }}</small>
+        <small v-if="known.get(r)?.note" :class="styles.note">{{ known.get(r)!.note }}</small>
         <button
           type="button"
           :class="styles.remove"
