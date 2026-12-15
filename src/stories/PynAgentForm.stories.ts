@@ -33,3 +33,14 @@ export const NameInUse: Story = {
   args: { errors: { name: 'You already have an agent named agent-1.' } },
 }
 export const Refused: Story = { args: { error: 'Could not reach the server. Try again.' } }
+
+const pinned = (scheme: 'light' | 'dark'): Story => ({
+  render: (args) => ({
+    components: { PynAgentForm },
+    setup: () => ({ args }),
+    template: `<div style="color-scheme: ${scheme}; background: var(--pyn-bg); color: var(--pyn-text); padding: 1rem"><PynAgentForm v-bind="args" /></div>`,
+  }),
+})
+export const Light: Story = pinned('light')
+export const Dark: Story = pinned('dark')
+export const Phone: Story = { ...pinned('light'), globals: { viewport: { value: 'mobile1' } } }

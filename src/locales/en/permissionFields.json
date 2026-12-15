@@ -1,0 +1,22 @@
+{
+  "add": "Add permissions",
+  "search": "Search permissions",
+  "list": "Permissions",
+  "none": "No permissions match.",
+  "empty": "No permissions added yet.",
+  "remove": "Remove {name}",
+  "level": "Access level for {name}",
+  "levels": {
+    "read": "Read-only",
+    "write": "Read and write",
+    "admin": "Admin"
+  },
+  "groups": {
+    "repository": "Repository permissions",
+    "org": "Organization permissions",
+    "account": "Account permissions"
+  },
+  "tabs": "Kinds of permissions",
+  "tab": "{label} ({count})",
+  "metadata": "Metadata read access is added automatically with any repository permission."
+}

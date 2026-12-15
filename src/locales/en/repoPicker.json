@@ -1,0 +1,13 @@
+{
+  "button": "Select repositories",
+  "search": "Search repositories",
+  "list": "Repositories",
+  "none": "No repositories match.",
+  "more": "Show more repositories",
+  "loading": "Loading repositories",
+  "chosen": "Selected repositories",
+  "empty": "No repositories selected.",
+  "remove": "Remove {name}",
+  "public": "Public",
+  "private": "Private"
+}

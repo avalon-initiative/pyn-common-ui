@@ -29,6 +29,7 @@ export interface AgentInfo {
 export interface AgentRepo {
   name: string
   you: TokenLevel
+  visibility?: 'public' | 'private'
 }
 
 /** What the form emits; `permissions` is filled for `custom` access only. */
