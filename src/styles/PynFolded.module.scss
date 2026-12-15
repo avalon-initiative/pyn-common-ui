@@ -1,0 +1,12 @@
+@use 'mixins' as m;
+
+.folded {
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius);
+}
+
+.summary {
+  @include m.muted;
+  cursor: pointer;
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+}

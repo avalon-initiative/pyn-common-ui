@@ -191,6 +191,7 @@ export { default as PynAccounts } from './components/PynAccounts.vue'
 export { default as PynIdentities } from './components/PynIdentities.vue'
 export { default as PynTokenForm } from './components/PynTokenForm.vue'
 export { default as PynTokens } from './components/PynTokens.vue'
+export { default as PynFolded } from './components/PynFolded.vue'
 export { default as PynAgentForm } from './components/PynAgentForm.vue'
 export { default as PynAgentItem } from './components/PynAgentItem.vue'
 export { default as PynAgents } from './components/PynAgents.vue'
@@ -325,6 +326,7 @@ export {
   expiryAfter,
   expiryFromDate,
   expiryPreview,
+  tokenEnded,
   tokenFormProblem,
   tokenSummary,
 } from './state/token.state'

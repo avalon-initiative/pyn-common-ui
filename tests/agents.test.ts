@@ -202,7 +202,7 @@ describe('PynAgents', () => {
     track(
       mount(PynAgents, {
         attachTo: document.body,
-        props: { agents: agentList, repos: agentRepos, now: agentNow, ...props },
+        props: { agents: agentList, now: agentNow, ...props },
       }),
     )
 
@@ -257,12 +257,27 @@ describe('PynAgents', () => {
     expect(w.emitted('revoke')![0]).toEqual(['agent-aaaa'])
   })
 
-  it('shows an empty state with Add agent that opens the form', async () => {
+  it('shows an empty state and asks the app to add an agent', async () => {
     const w = make({ agents: [] })
     expect(w.text()).toContain('No coding agents yet')
+    expect(w.find('[data-folded]').exists()).toBe(false)
     await w.find('button').trigger('click')
-    expect(w.findComponent(PynAgentForm).exists()).toBe(true)
-    expect(w.emitted('update:adding')![0]).toEqual([true])
+    expect(w.emitted('add')).toHaveLength(1)
+  })
+
+  it('links Add agent when given a page', () => {
+    const w = make({ addHref: '/settings/agents/new' })
+    expect(w.find('a[href="/settings/agents/new"]').text()).toBe('Add agent')
+  })
+
+  it('folds revoked and expired agents under a count', () => {
+    const w = make()
+    const live = w.findAll('ul')[0]!.findAll('li[data-status]')
+    expect(live.map((i) => i.attributes('data-status'))).toEqual(['active', 'expiring'])
+    const folded = w.find('[data-folded]')
+    expect(folded.find('summary').text()).toBe('Revoked and expired (2)')
+    expect(folded.findAll('li[data-status]')).toHaveLength(2)
+    expect(folded.element.hasAttribute('open')).toBe(false)
   })
 
   it('shows the token once with the setup commands, then Done dismisses', async () => {
