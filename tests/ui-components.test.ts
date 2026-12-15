@@ -467,7 +467,7 @@ describe('PynBreadcrumb', () => {
 
 describe('not-found pages', () => {
   it('page not found is an alert', () => {
-    expect(mount(PynPageNotFound).find('[role=alert]').text()).toContain('Page not found')
+    expect(mount(PynPageNotFound).find('[role=alert]').text()).toContain('Page Not Found')
   })
 
   it('repository not found does not reveal whether it exists', () => {
@@ -2546,7 +2546,7 @@ describe('PynOrgMembers', () => {
     const w = mount(PynOrgMembers, { props: { ...props, self: 'bob', owner: false } })
     expect(w.findAll('select')).toHaveLength(0)
     expect(w.findAll('button').map((b) => b.text())).toEqual(['Leave'])
-    expect(w.text()).not.toContain('Invite an existing account')
+    expect(w.text()).not.toContain('Invite an Existing Account')
   })
 
   it('shows the server error', () => {
@@ -3114,7 +3114,7 @@ describe('PynVerifyEmail', () => {
       outcome: 'invalid',
       resendError: 'Too many attempts. Try again in 5 minutes.',
     })
-    expect(bad.text()).toContain('Link not valid')
+    expect(bad.text()).toContain('Link Not Valid')
     expect(bad.find('input[type=email]').exists()).toBe(true)
     expect(bad.text()).toContain('5 minutes')
   })
@@ -4203,7 +4203,7 @@ describe('PynPolicyPreview', () => {
       },
     })
     const sec = both.find('[data-section="disagreements"]')
-    expect(sec.text()).toContain('2 paths where lockable and mode disagree')
+    expect(sec.text()).toContain('2 paths Where Lockable and Mode Disagree')
     expect(sec.find('[data-kind="lockable_shared"]').text()).toContain('lockable, shared')
     expect(sec.find('[data-kind="exclusive_not_lockable"]').text()).toContain(
       'exclusive, not lockable',
@@ -5581,7 +5581,7 @@ describe('PynSignIn passkey button', () => {
 describe('PynPasswordPrompt', () => {
   it('emits the password and cancel, and blocks an empty password', async () => {
     const w = mount(PynPasswordPrompt, { props: { error: 'Nope' } })
-    expect(w.text()).toContain('Confirm your password')
+    expect(w.text()).toContain('Confirm Your Password')
     expect(w.text()).toContain('Nope')
     await w.find('form').trigger('submit')
     expect(w.emitted('submit')).toBeUndefined()
@@ -6008,7 +6008,7 @@ describe('PynBreadcrumbs', () => {
 describe('PynSecondFactor alternatives and hints', () => {
   it('lists the other ways to verify with the default recovery hint', () => {
     const w = mount(PynSecondFactor)
-    expect(w.find('h3').text()).toBe('Other ways to verify')
+    expect(w.find('h3').text()).toBe('Other Ways to Verify')
     expect(w.find('[data-recovery-hint]').text()).toContain('shown once')
     expect(w.find('[data-help-hint]').exists()).toBe(false)
   })
@@ -6506,7 +6506,7 @@ describe('PynSideRail', () => {
     const w = mountRail({ hideAccount: true })
     expect(w.text()).not.toContain('Personal account')
     expect(w.find('button[aria-label="Switch account"]').exists()).toBe(false)
-    expect(w.text()).toContain('Top repositories')
+    expect(w.text()).toContain('Top Repositories')
     expect(repoLinks(w)).toHaveLength(10)
     expect(mountRail().find('button[aria-label="Switch account"]').exists()).toBe(true)
   })

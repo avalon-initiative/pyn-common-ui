@@ -8,7 +8,7 @@ const make = (props: Record<string, unknown> = {}, slots: Record<string, unknown
 describe('PynRepoForm steps layout', () => {
   it('shows the title, intro and two numbered steps', () => {
     const w = make({ intro: 'About repositories.' })
-    expect(w.find('h1').text()).toBe('Create a new repository')
+    expect(w.find('h1').text()).toBe('Create a New Repository')
     expect(w.text()).toContain('About repositories.')
     const items = w.findAll('ol > li')
     expect(items.map((i) => i.find('h2').text())).toEqual(['General', 'Configuration'])

@@ -156,7 +156,7 @@ describe('PynBranchPicker panel', () => {
     await w.find('button').trigger('click')
     const group = w.find('[role=group]')
     const title = w.find(`#${group.attributes('aria-labelledby')}`)
-    expect(title.text()).toBe('Switch branches/tags')
+    expect(title.text()).toBe('Switch Branches/Tags')
     const opts = w.findAll('[role=option]')
     expect(opts[0]!.find('svg').exists()).toBe(true)
     expect(opts[1]!.find('svg').exists()).toBe(false)

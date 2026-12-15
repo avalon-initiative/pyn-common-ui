@@ -116,7 +116,7 @@ describe('PynRepoIconUpload', () => {
     const w = mount(PynRepoIconUpload, {
       props: { owner: 'studio', ownerAvatarUrl: '/o.png' },
     })
-    expect(w.find('h3').text()).toBe('Repository icon')
+    expect(w.find('h3').text()).toBe('Repository Icon')
     expect(w.find('img').attributes('src')).toBe('/o.png')
     expect(w.text()).toContain('200 × 200')
     const file = png()

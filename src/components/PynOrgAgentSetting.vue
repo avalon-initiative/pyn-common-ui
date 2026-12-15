@@ -37,7 +37,7 @@ function turnOff() {
 </script>
 
 <template>
-  <PynSettingsSection title="Coding agents">
+  <PynSettingsSection title="Coding Agents">
     <PynSettingsToggle
       :key="resetKey"
       :model-value="props.allowed"

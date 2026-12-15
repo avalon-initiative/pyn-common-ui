@@ -30,7 +30,7 @@ function confirm() {
 <template>
   <div :class="styles.row" :data-bare="bare || undefined" data-visibility-change>
     <div :class="styles.text">
-      <h3 :class="styles.heading">Change visibility</h3>
+      <h3 :class="styles.heading">Change Visibility</h3>
       <p :class="styles.note">
         This repository is currently <strong data-current>{{ visibility }}</strong>.
       </p>

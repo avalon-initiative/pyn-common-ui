@@ -16,6 +16,7 @@ export const SPANISH_SAMPLE: PartialMessages = {
   },
   signIn: {
     title: { signIn: 'Iniciar sesión', register: 'Crear una cuenta' },
+    heading: { signIn: 'Iniciar sesión', register: 'Crear una cuenta' },
     homeLabel: 'Inicio',
     username: { label: 'Nombre de usuario', canonical: 'Se creará como: {name}' },
     remember: 'Recordar mi nombre de usuario en este dispositivo',

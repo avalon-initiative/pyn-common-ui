@@ -27,7 +27,7 @@ function cancel() {
 
 <template>
   <form v-if="adding" :class="styles.form" @submit.prevent="add">
-    <h3 :class="styles.subheading">Add an account</h3>
+    <h3 :class="styles.subheading">Add an Account</h3>
     <label :class="styles.field"
       >User name
       <input

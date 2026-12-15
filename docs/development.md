@@ -163,6 +163,16 @@ export function signInErrorMessage(code: string, t: Translate = translate): stri
 Do not read the language inside the function, keep a text in a constant, or build a key from a variable. The
 `translate` import is `import { translate } from './i18n.state'`.
 
+### Heading case
+
+Page and section headings are in title case: "Coding Agents", "Personal Access Tokens", "Delete This Repository". Everything else stays in sentence case: field labels, buttons, menu entries, notices and messages.
+
+- Capitalize the first and last word and every word of four letters or more, verbs such as "Is" and "Be" included.
+- Keep these lowercase unless first or last: the articles a, an, the; the conjunctions and, but, or, nor, for, so, yet; and prepositions of three letters or fewer (at, by, in, of, on, to, up, via, per, as).
+- Capitalize both parts of a hyphenated word ("Two-Step Verification") and both sides of a slash ("Branches/Tags"). Words that are already capitalized, such as PYN and SSH, stay as they are.
+- A heading that holds a variable keeps the rule for the text around it ("Storage in {name}").
+- A heading a page passes in as a prop follows the same rule in the app that passes it. A text used both as a heading and as a button or link (such as "Sign in") has its own key for the heading.
+
 ### What is not translated
 
 Names people typed (users, repositories, branches), paths, commands, code, file contents, the server's

@@ -15,7 +15,7 @@ const active = computed(() => props.sessions.filter((s) => s.state === 'active')
 <template>
   <div v-if="active.length" :class="styles.banner" role="status" data-banner>
     <section v-for="s in active" :key="s.id" :class="styles.session">
-      <h3 :class="styles.title">An administrator is acting as your account</h3>
+      <h3 :class="styles.title">An Administrator Is Acting as Your Account</h3>
       <p :class="styles.text">
         <strong><PynPerson :name="s.admin" account /></strong> started this session. Reason:
         <strong>{{ reasonLabel(s.reason) }}</strong>. It ends {{ formatDateTime(s.expires_at) }} at

@@ -76,7 +76,7 @@ function state(i: InviteInfo): string {
 
     <p v-if="error && !adding" :class="styles.error" role="alert">{{ error }}</p>
     <form v-if="adding && !readonly" :class="styles.form" @submit.prevent="create">
-      <h3 :class="styles.subheading">New invitation</h3>
+      <h3 :class="styles.subheading">New Invitation</h3>
       <div :class="styles.row">
         <label :class="styles.field"
           >Role

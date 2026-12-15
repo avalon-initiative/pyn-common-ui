@@ -238,7 +238,7 @@ function toggleFolder(path: string) {
         data-elsewhere
       >
         <h3 id="diff-elsewhere" :class="styles.elsewhereTitle">
-          Comments on files not listed here
+          Comments on Files Not Listed Here
         </h3>
         <PynDiffThread
           v-for="t in elsewhere.threads"

@@ -79,7 +79,7 @@ const LABELS: Record<SecondFactorMethod, string> = {
 <template>
   <div :class="[styles.page, compact && styles.compact]" :data-compact="compact || undefined">
     <span v-if="!compact" :class="styles.mark" aria-hidden="true">PYN</span>
-    <h2 v-if="!compact" :class="styles.title">Two-step verification</h2>
+    <h2 v-if="!compact" :class="styles.title">Two-Step Verification</h2>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <div v-if="unusable" :class="styles.card">
       <p :class="styles.note" role="status" data-no-method>
@@ -127,7 +127,7 @@ const LABELS: Record<SecondFactorMethod, string> = {
         :class="styles.alternatives"
         aria-labelledby="pyn-second-factor-other"
       >
-        <h3 id="pyn-second-factor-other" :class="styles.heading">Other ways to verify</h3>
+        <h3 id="pyn-second-factor-other" :class="styles.heading">Other Ways to Verify</h3>
         <ul :class="styles.options">
           <li v-for="m in others" :key="m" :class="styles.option">
             <button type="button" :class="styles.choice" :disabled="busy" @click="choose(m)">

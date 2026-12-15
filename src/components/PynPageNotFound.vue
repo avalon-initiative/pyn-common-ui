@@ -18,7 +18,7 @@ withDefaults(
 <template>
   <section :class="styles.box" role="alert">
     <PynIcon name="search" :class="styles.icon" />
-    <h2 :class="styles.heading">Page not found</h2>
+    <h2 :class="styles.heading">Page Not Found</h2>
     <p :class="styles.note">There is nothing here, or your account may not see it.</p>
     <div :class="styles.actions">
       <a href="/" :class="styles.link">{{ homeLabel }}</a>

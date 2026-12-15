@@ -42,11 +42,11 @@ const confirm = ref('')
 const step = computed(() => SETUP_STEPS[index.value])
 const last = computed(() => index.value === SETUP_STEPS.length - 1)
 const titles: Record<(typeof SETUP_STEPS)[number], string> = {
-  welcome: 'Set up your server',
-  token: 'Setup token',
-  admin: 'First administrator',
-  server: 'Server name and address',
-  registration: 'Who can sign up',
+  welcome: 'Set Up Your Server',
+  token: 'Setup Token',
+  admin: 'First Administrator',
+  server: 'Server Name and Address',
+  registration: 'Who Can Sign Up',
   review: 'Review',
 }
 
@@ -63,7 +63,7 @@ function next() {
 <template>
   <div v-if="done" :class="styles.page">
     <span :class="styles.mark" aria-hidden="true">PYN</span>
-    <h2 :class="styles.title">Your server is ready</h2>
+    <h2 :class="styles.title">Your Server Is Ready</h2>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <section :class="styles.card">
       <p :class="styles.note">

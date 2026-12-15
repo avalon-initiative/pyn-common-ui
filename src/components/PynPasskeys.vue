@@ -40,7 +40,7 @@ function backup(key: Passkey): string {
 
 <template>
   <section :class="styles.page">
-    <h2 :class="styles.heading">Passkeys and security keys</h2>
+    <h2 :class="styles.heading">Passkeys and Security Keys</h2>
     <p :class="styles.note">
       A passkey signs you in with your device or a security key, and counts as a second step.
     </p>

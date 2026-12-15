@@ -120,7 +120,7 @@ describe('PynOrgMembers add', () => {
     expect(w.find('input').exists()).toBe(false)
     await byText(w, 'Invite member')!.trigger('click')
     expect(w.find('input').exists()).toBe(true)
-    expect(w.find('h3').text()).toBe('Invite an existing account')
+    expect(w.find('h3').text()).toBe('Invite an Existing Account')
     expect(w.find('[data-invite-note]').text()).toContain('once they accept')
     expect(byText(w, 'Invite')!.attributes('type')).toBe('submit')
     await byText(w, 'Cancel')!.trigger('click')

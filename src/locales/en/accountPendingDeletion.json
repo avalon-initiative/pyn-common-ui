@@ -1,5 +1,5 @@
 {
-  "title": "This account is scheduled for deletion",
+  "title": "This Account Is Scheduled for Deletion",
   "account": "Account {user}.",
   "deadline": "It is deleted on {date}. Restore it before then to keep it.",
   "restore": "Restore account"

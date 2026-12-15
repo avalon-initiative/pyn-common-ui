@@ -42,7 +42,7 @@ function submit() {
 <template>
   <section :class="styles.panel">
     <h2 :class="styles.title">
-      Server access: <span :class="styles.mode">{{ ACCESS_LABELS[mode] }}</span>
+      Server Access: <span :class="styles.mode">{{ ACCESS_LABELS[mode] }}</span>
     </h2>
 
     <div :class="styles.warning" role="note">
@@ -53,7 +53,7 @@ function submit() {
     </div>
 
     <template v-if="target === 'public' && checklist?.length">
-      <h3 :class="styles.heading">Before going public</h3>
+      <h3 :class="styles.heading">Before Going Public</h3>
       <ul :class="styles.checklist">
         <li v-for="item in checklist" :key="item.id" :class="styles.item">
           <span :class="[styles.status, styles[item.status]]">{{ statusText[item.status] }}</span>

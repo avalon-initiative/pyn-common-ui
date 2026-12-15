@@ -51,7 +51,7 @@ function choose(address: string) {
 
 <template>
   <section :class="styles.page" :aria-labelledby="`${id}-title`" :aria-busy="busy || undefined">
-    <h2 :id="`${id}-title`" :class="styles.heading">Commit email</h2>
+    <h2 :id="`${id}-title`" :class="styles.heading">Commit Email</h2>
     <p :class="styles.note">The address the server records on the commits you make.</p>
     <PynSwitch
       :model-value="keepPrivate"

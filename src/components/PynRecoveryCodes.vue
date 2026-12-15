@@ -22,7 +22,7 @@ async function copy() {
 
 <template>
   <section :class="styles.card" role="status">
-    <h2 :class="styles.heading">Save your recovery codes</h2>
+    <h2 :class="styles.heading">Save Your Recovery Codes</h2>
     <p :class="styles.note">
       Each code signs you in once if you cannot use your other second step. They are shown only now,
       so keep them somewhere safe.

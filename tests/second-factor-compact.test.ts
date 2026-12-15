@@ -7,7 +7,7 @@ import { notices } from '../src/stories/two-factor-data'
 describe('PynSecondFactor compact', () => {
   it('keeps the page mark, heading and Back to sign in by default', () => {
     const w = mount(PynSecondFactor)
-    expect(w.find('h2').text()).toBe('Two-step verification')
+    expect(w.find('h2').text()).toBe('Two-Step Verification')
     expect(w.text()).toContain('PYN')
     expect(w.find('[data-cancel]').text()).toBe('Back to sign in')
     expect(w.attributes('data-compact')).toBeUndefined()

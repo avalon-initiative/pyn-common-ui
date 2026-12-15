@@ -18,7 +18,7 @@ const emit = defineEmits<{ upload: [File]; clear: [] }>()
 
 <template>
   <PynSettingsSection
-    title="Repository icon"
+    title="Repository Icon"
     description="Shown beside the name in the header, repository lists, Explore and the forks menu. Without one, the owner's avatar stands in."
     plain
     form-width

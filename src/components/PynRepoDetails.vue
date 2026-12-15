@@ -31,7 +31,7 @@ defineProps<{
 
 <template>
   <section :class="styles.card" aria-labelledby="details-title">
-    <h2 id="details-title" :class="heading ? styles.title : styles.hidden">Repository details</h2>
+    <h2 id="details-title" :class="heading ? styles.title : styles.hidden">Repository Details</h2>
     <ul :class="styles.list">
       <li><PynIcon name="user" /><strong>Owner</strong> {{ owner }}</li>
       <li :class="styles.cap">

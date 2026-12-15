@@ -15,7 +15,7 @@ onMounted(() => heading.value?.focus())
 <template>
   <section :class="styles.ended" :aria-labelledby="titleId">
     <h2 :id="titleId" ref="heading" :class="styles.title" tabindex="-1">
-      The access session has ended
+      The Access Session Has Ended
     </h2>
     <p :class="styles.text">
       Nothing more can be done as {{ user || 'that account' }}. Return to your own account to

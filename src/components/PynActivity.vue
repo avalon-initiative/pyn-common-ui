@@ -29,7 +29,7 @@ const shown = computed(() =>
 <template>
   <section :class="styles.card" aria-labelledby="activity-title">
     <div :class="styles.head">
-      <h2 id="activity-title" :class="styles.title">Recent activity</h2>
+      <h2 id="activity-title" :class="styles.title">Recent Activity</h2>
       <a v-if="href" :href="href" :class="styles.more">View all</a>
     </div>
     <ul v-if="entries.length" :class="styles.list">

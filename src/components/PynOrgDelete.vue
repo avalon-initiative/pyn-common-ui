@@ -24,7 +24,7 @@ const matches = computed(() => typed.value === props.name)
     :data-bare="bare || undefined"
     @submit.prevent="matches && !props.readonly && emit('remove')"
   >
-    <h3 :class="styles.heading">Delete this organization</h3>
+    <h3 :class="styles.heading">Delete This Organization</h3>
     <p :class="styles.note">
       It must own no repositories; delete them first. Its members lose their membership and the
       audit log is kept. Type <code>{{ name }}</code> to confirm.

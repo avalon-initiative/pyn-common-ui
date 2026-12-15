@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<AccessPageProps>(), {
   role: 'all',
   page: 1,
   pageSize: 30,
-  title: 'Manage access',
+  title: 'Manage Access',
 })
 const emit = defineEmits<{
   manageVisibility: []
@@ -105,7 +105,7 @@ const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElem
         aria-labelledby="pyn-access-base"
       >
         <header :class="styles.cardHead">
-          <h3 id="pyn-access-base" :class="styles.cardTitle">Base role</h3>
+          <h3 id="pyn-access-base" :class="styles.cardTitle">Base Role</h3>
           <select
             v-if="canSetBaseRole && organization"
             :class="styles.select"
@@ -134,7 +134,7 @@ const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElem
       </section>
       <section :class="styles.card" data-card="direct" aria-labelledby="pyn-access-direct">
         <header :class="styles.cardHead">
-          <h3 id="pyn-access-direct" :class="styles.cardTitle">Direct access</h3>
+          <h3 id="pyn-access-direct" :class="styles.cardTitle">Direct Access</h3>
           <PynIcon name="users" :class="styles.cardIcon" />
         </header>
         <p :class="styles.cardText">
@@ -159,7 +159,7 @@ const changeBase = (e: Event) => emit('setBaseRole', (e.target as HTMLSelectElem
         aria-labelledby="pyn-access-org"
       >
         <header :class="styles.cardHead">
-          <h3 id="pyn-access-org" :class="styles.cardTitle">Organization access</h3>
+          <h3 id="pyn-access-org" :class="styles.cardTitle">Organization Access</h3>
           <PynIcon name="database" :class="styles.cardIcon" />
         </header>
         <p :class="styles.cardText">

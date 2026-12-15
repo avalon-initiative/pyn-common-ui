@@ -41,7 +41,7 @@ const save = () => valid.value && changed.value && !props.busy && emit('save', {
 <template>
   <form :class="styles.form" data-review-rule @submit.prevent="save">
     <PynSettingsSection
-      title="Pull request reviews"
+      title="Pull Request Reviews"
       description="Applies to every pull request in this repository and is checked when one is merged. Approvals count from people other than the author."
     >
       <PynSettingsRow

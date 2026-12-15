@@ -27,7 +27,7 @@ const props = withDefaults(
     cancelLabel?: string
   }>(),
   {
-    heading: 'Open a pull request',
+    heading: 'Open a Pull Request',
     description: 'Compare two branches and describe the change for review.',
     titleMax: 256,
   },

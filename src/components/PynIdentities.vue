@@ -20,7 +20,7 @@ const emit = defineEmits<{
 
 <template>
   <section :class="styles.page">
-    <h2 :class="styles.heading">Linked sign-in</h2>
+    <h2 :class="styles.heading">Linked Sign-In</h2>
     <p v-if="provider" :class="styles.note">
       Link {{ provider.name }} to sign in with it. Passwords, tokens and SSH keys keep working.
     </p>

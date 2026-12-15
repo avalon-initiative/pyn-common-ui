@@ -39,7 +39,7 @@ watch(
 
 <template>
   <section :class="styles.page">
-    <h2 :class="styles.heading">Personal access tokens</h2>
+    <h2 :class="styles.heading">Personal Access Tokens</h2>
     <p :class="styles.note">
       Tokens let scripts and automation act as you, for one owner, with only the permissions you
       choose. A token never grants more than your role allows and cannot be edited once created.

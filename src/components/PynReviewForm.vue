@@ -73,7 +73,7 @@ function cancel() {
       data-review-form
       @submit.prevent="submit"
     >
-      <h2 :id="`${id}-title`" :class="styles.title">Finish your review</h2>
+      <h2 :id="`${id}-title`" :class="styles.title">Finish Your Review</h2>
       <PynTextArea
         ref="area"
         v-model="body"

@@ -32,7 +32,7 @@ function choose(value: CommentOrder) {
 
 <template>
   <section :class="styles.page" :aria-labelledby="`${id}-title`" :aria-busy="busy || undefined">
-    <h2 :id="`${id}-title`" :class="styles.heading">Comment order</h2>
+    <h2 :id="`${id}-title`" :class="styles.heading">Comment Order</h2>
     <p :id="`${id}-help`" :class="styles.note">
       How pull request conversations and line comment threads list their comments. The description
       stays on top.

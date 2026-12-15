@@ -191,7 +191,7 @@ describe('PynAuthLayout', () => {
       template: '<PynAuthLayout picture="none"><PynSignIn registration="open" /></PynAuthLayout>',
     })
     expect(inner.find('form').exists()).toBe(true)
-    expect(inner.get('h1').text()).toBe('Sign in')
+    expect(inner.get('h1').text()).toBe('Sign In')
   })
 })
 

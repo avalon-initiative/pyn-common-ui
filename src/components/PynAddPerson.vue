@@ -49,7 +49,7 @@ function add() {
 
 <template>
   <form :class="styles.form" @submit.prevent="add">
-    <h3 :class="styles.subheading">Add a person</h3>
+    <h3 :class="styles.subheading">Add a Person</h3>
     <label :class="styles.field"
       >User name
       <input

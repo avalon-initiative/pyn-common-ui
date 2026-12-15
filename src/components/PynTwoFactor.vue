@@ -41,7 +41,7 @@ function confirm(password: string) {
 
 <template>
   <section :class="styles.page">
-    <h2 :class="styles.heading">Authenticator app</h2>
+    <h2 :class="styles.heading">Authenticator App</h2>
     <p :class="styles.note">
       An authenticator app shows a code that changes every thirty seconds, asked for after your
       password.
@@ -86,7 +86,7 @@ function confirm(password: string) {
     </form>
 
     <div v-if="status.enabled" :class="styles.codes">
-      <h3 :class="styles.subheading">Recovery codes</h3>
+      <h3 :class="styles.subheading">Recovery Codes</h3>
       <p :class="styles.note">
         {{ status.recovery_codes_left }}
         {{ status.recovery_codes_left === 1 ? 'recovery code' : 'recovery codes' }} left. Generating

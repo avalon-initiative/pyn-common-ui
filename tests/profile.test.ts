@@ -109,13 +109,13 @@ describe('PynProfileLayout', () => {
     expect(w.find('aside [data-head]').exists()).toBe(true)
     expect(w.find('a[href="/alice/maps"]').exists()).toBe(true)
     expect(w.find('a[href="/studio"]').text()).toBe('studio')
-    expect(w.text()).toContain('Recent activity')
+    expect(w.text()).toContain('Recent Activity')
   })
 
   it('hides empty organizations and omitted activity, and says when there are no repositories', () => {
     const w = mount(PynProfileLayout, { props: { repos: [], orgs: [] } })
     expect(w.text()).not.toContain('Organizations')
-    expect(w.text()).not.toContain('Recent activity')
+    expect(w.text()).not.toContain('Recent Activity')
     expect(w.text()).toContain('No repositories to show.')
   })
 

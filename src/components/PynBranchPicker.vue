@@ -206,7 +206,7 @@ onBeforeUnmount(() => document.removeEventListener('click', away))
         @mousedown="hold"
       >
         <div :class="styles.head">
-          <h3 :id="`${id}-title`" :class="styles.title">Switch branches/tags</h3>
+          <h3 :id="`${id}-title`" :class="styles.title">Switch Branches/Tags</h3>
           <button
             type="button"
             :class="styles.close"

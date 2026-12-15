@@ -24,7 +24,7 @@ const matches = computed(() => typed.value === props.slug)
     :data-bare="bare || undefined"
     @submit.prevent="matches && !props.readonly && emit('remove')"
   >
-    <h3 :class="styles.heading">Delete this repository</h3>
+    <h3 :class="styles.heading">Delete This Repository</h3>
     <p :class="styles.note">
       This removes its files, history, locks, members and invitations. The audit log is kept. Type
       <code>{{ slug }}</code> to confirm.

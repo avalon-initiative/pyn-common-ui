@@ -28,7 +28,7 @@ const grant = () => !props.readonly && emit('grant', { name: form.team, role: fo
 
 <template>
   <form :class="styles.form" @submit.prevent="grant">
-    <h3 :class="styles.subheading">Grant a team a role</h3>
+    <h3 :class="styles.subheading">Grant a Team a Role</h3>
     <p v-if="!teams.length" :class="styles.note">Every team already has a role here.</p>
     <template v-else>
       <label :class="styles.field"

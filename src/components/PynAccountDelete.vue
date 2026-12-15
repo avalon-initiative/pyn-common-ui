@@ -29,7 +29,7 @@ function submit() {
 
 <template>
   <form :class="styles.form" :data-bare="bare || undefined" @submit.prevent="submit">
-    <h3 :class="styles.heading">Delete this account</h3>
+    <h3 :class="styles.heading">Delete This Account</h3>
     <p :class="styles.note">
       The account is disabled and deleted after
       {{ recoveryDays ? pluralize(recoveryDays, 'day') : 'the recovery window' }}; sign in before

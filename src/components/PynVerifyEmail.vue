@@ -20,12 +20,12 @@ const emit = defineEmits<{ resend: [string] }>()
 <template>
   <section :class="styles.card">
     <template v-if="outcome === 'verifying'">
-      <h2 :class="styles.title">Verifying your email</h2>
+      <h2 :class="styles.title">Verifying Your Email</h2>
       <p :class="styles.text" role="status">One moment.</p>
     </template>
 
     <template v-else-if="outcome === 'verified'">
-      <h2 :class="styles.title">Email verified</h2>
+      <h2 :class="styles.title">Email Verified</h2>
       <p :class="styles.text" role="status">
         <template v-if="status === 'pending_approval'"
           >Thanks{{ user ? `, ${user}` : '' }}. An administrator of this server must approve the
@@ -36,7 +36,7 @@ const emit = defineEmits<{ resend: [string] }>()
     </template>
 
     <template v-else>
-      <h2 :class="styles.title">Link not valid</h2>
+      <h2 :class="styles.title">Link Not Valid</h2>
       <p :class="styles.text" role="alert">
         {{ error || 'This link is not valid. It may be used already or expired.' }}
       </p>

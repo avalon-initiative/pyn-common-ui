@@ -231,7 +231,7 @@ describe('PynAdminAnnouncements', () => {
     await w.findAll('[data-announcement]')[0]!.find('[data-edit]').trigger('click')
     expect(w.emitted('edit')![0]).toEqual([announcements[0]])
     await w.setProps({ editing: announcement })
-    expect(w.text()).toContain('Edit announcement')
+    expect(w.text()).toContain('Edit Announcement')
     const [title, link] = w.findAll('input')
     expect((title!.element as HTMLInputElement).value).toBe(announcement.title)
     expect((link!.element as HTMLInputElement).value).toBe(announcement.link)

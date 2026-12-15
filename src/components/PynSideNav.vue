@@ -61,7 +61,7 @@ const hasBadge = (item: NavItem) =>
       </li>
     </ul>
     <template v-if="orgs?.length">
-      <h2 :class="styles.heading">Your organizations</h2>
+      <h2 :class="styles.heading">Your Organizations</h2>
       <ul :class="styles.list">
         <li v-for="org in orgs" :key="org.name">
           <a
@@ -76,7 +76,7 @@ const hasBadge = (item: NavItem) =>
         </li>
       </ul>
     </template>
-    <h2 :class="styles.heading">Your repositories</h2>
+    <h2 :class="styles.heading">Your Repositories</h2>
     <ul v-if="repos.length" :class="styles.list">
       <li v-for="repo in repos" :key="repoSlug(repo)">
         <a
