@@ -6535,12 +6535,12 @@ describe('PynSideRail', () => {
     expect(w.text()).toContain('No matches.')
   })
 
-  it('lists the personal account, organizations and create organization in the switcher', async () => {
+  it('lists the personal account, organizations in the switcher, with nothing to create', async () => {
     const w = mountRail({ currentOrg: 'studio' })
     expect(w.text()).toContain('Organization')
     await w.find('button[aria-haspopup="menu"]').trigger('click')
     const items = w.findAll('[role^="menuitem"]')
-    expect(items.map((i) => i.attributes('href'))).toEqual(['/', '/studio', '/_/orgs/new'])
+    expect(items.map((i) => i.attributes('href'))).toEqual(['/', '/studio'])
     expect(w.find('[aria-current="true"]').text()).toContain('studio')
   })
 
