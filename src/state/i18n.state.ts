@@ -1,13 +1,13 @@
 import { createI18n } from 'vue-i18n'
 import { effectScope, watch } from 'vue'
-import type { Composer, PluralizationRule } from 'vue-i18n'
+import type { Composer } from 'vue-i18n'
 import type { Ref } from 'vue'
 import en from '../locales/en.json'
 import { formatNumber, pynLocale } from './locale.state'
-import type { PartialMessages, Translate } from '../types/i18n.types'
+import type { PartialMessages, PluralRule, Translate } from '../types/i18n.types'
 
 const locale = pynLocale()
-const pluralRules: Record<string, PluralizationRule> = {}
+const pluralRules: Record<string, PluralRule> = {}
 let composer: Composer | undefined
 
 // Created on first use: an app that shows no moved component never loads vue-i18n.
@@ -43,6 +43,6 @@ export function addPynMessages(language: string, messages: PartialMessages): voi
 }
 
 /** Sets how a language picks a plural form, for languages with more than two forms. */
-export function setPynPluralRule(language: string, rule: PluralizationRule): void {
+export function setPynPluralRule(language: string, rule: PluralRule): void {
   pluralRules[language] = rule
 }

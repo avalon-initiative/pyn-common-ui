@@ -1,7 +1,16 @@
 // Smoke test for the built package: imports dist/ the way a consumer would,
 // checks every name exported from src/index.ts resolves, renders a component
 // to HTML, and confirms every path in package.json's exports exists.
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import ts from 'typescript'
@@ -222,6 +231,57 @@ if (
 )
   throw new Error('a wrong message key compiles for a consumer: the keys are not shipped')
 rmSync(consumerDir, { recursive: true, force: true })
+
+// The oldest vue the package allows must compile its types with skipLibCheck off: they may not name vue-i18n.
+const oldest = String(pkg.peerDependencies.vue).replace(/^[^\d]*/, '')
+const old = mkdtempSync(join(tmpdir(), 'pyn-oldest-'))
+const run = (cmd, args) => execFileSync(cmd, args, { cwd: old, stdio: 'pipe' })
+const deps = Object.fromEntries(
+  Object.entries(pkg.dependencies).filter(([name]) => name !== 'vue-i18n'),
+)
+writeFileSync(
+  join(old, 'package.json'),
+  JSON.stringify({ private: true, dependencies: { ...deps, vue: oldest } }),
+)
+run('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts'])
+const installed = join(old, 'node_modules', pkg.name)
+mkdirSync(installed, { recursive: true })
+cpSync('dist', join(installed, 'dist'), { recursive: true })
+writeFileSync(
+  join(installed, 'package.json'),
+  JSON.stringify({ name: pkg.name, ...pkg, scripts: {} }),
+)
+const oldFile = join(old, 'consumer.ts')
+writeFileSync(
+  oldFile,
+  `import { addPynMessages, setPynPluralRule, formatNumber } from '${pkg.name}'\nexport { addPynMessages, setPynPluralRule, formatNumber }\n`,
+)
+const oldProgram = ts.createProgram([oldFile], {
+  strict: true,
+  skipLibCheck: false,
+  noEmit: true,
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  target: ts.ScriptTarget.ES2022,
+  types: [],
+})
+const oldErrors = ts.getPreEmitDiagnostics(oldProgram)
+if (oldErrors.length > 0)
+  throw new Error(
+    `types do not compile with vue ${oldest} and skipLibCheck off: ` +
+      oldErrors
+        .map((d) => ts.flattenDiagnosticMessageText(d.messageText, ' '))
+        .slice(0, 5)
+        .join('; '),
+  )
+rmSync(old, { recursive: true, force: true })
+
+// The build tools ride in the package under their own path.
+const packed = JSON.parse(
+  execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts']),
+)[0]
+for (const file of ['scripts/locales.mjs', 'scripts/texts-rule.mjs'])
+  if (!packed.files.some((f) => f.path === file)) throw new Error(`${file} is not in the package`)
 
 const targets = Object.values(pkg.exports).flatMap((v) =>
   typeof v === 'string' ? [v] : Object.values(v),

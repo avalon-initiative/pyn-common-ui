@@ -10,6 +10,9 @@ import {
   formatLease,
   fontSets,
   formatWait,
+  addPynMessages,
+  formatNumber,
+  setPynLocale,
   loadTheme,
   lockState,
   saveTheme,
@@ -333,5 +336,32 @@ describe('signed-out page styles', () => {
     expect(css('PynForm')).toContain('max-width: var(--pyn-form-max')
     expect(css('PynSegmentedControl')).toContain('align-items: flex-start')
     expect(css('PynCardGrid')).toMatch(/:is\(ul, ol\) \+ :is\(a, button\)/)
+  })
+})
+
+describe('formatWait in another language', () => {
+  it('follows the language in use', () => {
+    addPynMessages('xx', {
+      wait: { moment: 'un momento', seconds: '{count} segundo | {count} segundos' },
+    })
+    setPynLocale('xx')
+    try {
+      expect(formatWait(undefined)).toBe('un momento')
+      expect(formatWait(30.2)).toBe('31 segundos')
+    } finally {
+      setPynLocale('en')
+    }
+  })
+})
+
+describe('formatNumber', () => {
+  it('is exported and follows the language in use', () => {
+    setPynLocale('de')
+    try {
+      expect(formatNumber(1234.5)).toBe('1.234,5')
+    } finally {
+      setPynLocale('en')
+    }
+    expect(formatNumber(1234.5)).toBe('1,234.5')
   })
 })
