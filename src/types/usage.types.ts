@@ -4,6 +4,8 @@ export interface Limits {
   members: number | null
   /** Bytes of distinct content plus LFS objects across the owner's repositories. */
   storage_bytes: number | null
+  /** Organizations a user may own; absent for an organization. */
+  owned_orgs?: number | null
 }
 
 export interface OwnerLimits {

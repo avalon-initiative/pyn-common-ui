@@ -980,3 +980,12 @@ export { addPynMessages, setPynPluralRule, useT } from './state/i18n.state'
 export { followPynLocale, formatNumber, setPynLocale } from './state/locale.state'
 export { default as PynI18nT } from './components/PynI18nT.vue'
 export type { MessageKey, PartialMessages, PluralRule, Translate } from './types/i18n.types'
+export { default as PynAdminOwners } from './components/PynAdminOwners.vue'
+export {
+  FREEZE_REASON_MAX,
+  freezeReasonProblem,
+  limitKeys,
+  limitSource,
+  parseCount,
+} from './state/owner-admin.state'
+export type { AdminOwner, LimitKey, SetOwnerLimitsRequest } from './types/owner-admin.types'
