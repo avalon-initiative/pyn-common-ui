@@ -37,7 +37,7 @@ export const notificationsText = (n: number | undefined) =>
 
 /** The bell's accessible name, such as "Notifications, 1 unread". */
 export const bellLabel = (n: number | undefined) =>
-  n && n > 0 ? `Notifications, ${n} unread` : 'Notifications'
+  n && n > 0 ? `Notifications, ${countText(n)} unread` : 'Notifications'
 
 /** The page of the owner named in the bar: its entry's href, else the profile or `/<owner>`. */
 export const ownerHref = (name: string, owners: OwnerOption[], user?: string, profile?: string) =>

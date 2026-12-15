@@ -102,45 +102,43 @@ function choose(r: SearchResult) {
     <datalist v-if="options?.length && !results" id="pyn-global-search-options">
       <option v-for="o in options" :key="o" :value="o" />
     </datalist>
-    <div
-      v-if="results"
-      v-show="open"
-      :id="`${uid}-list`"
-      ref="panel"
-      role="listbox"
-      aria-label="Search results"
-      :class="styles.panel"
-      @mousedown.prevent
-    >
-      <div v-for="(g, gi) in groups" :key="g.kind" role="group" :aria-labelledby="`${uid}-g${gi}`">
-        <div :id="`${uid}-g${gi}`" :class="styles.heading" data-group>{{ g.title }}</div>
-        <a
-          v-for="r in g.items"
-          :id="optionId(indexOf(r))"
-          :key="r.id"
-          role="option"
-          :href="r.href"
-          tabindex="-1"
-          :aria-selected="indexOf(r) === active ? 'true' : 'false'"
-          :class="[styles.option, indexOf(r) === active && styles.current]"
-          @click="choose(r)"
-          @mousemove="active = indexOf(r)"
+    <div v-if="results" v-show="open" ref="panel" :class="styles.panel" @mousedown.prevent>
+      <div :id="`${uid}-list`" role="listbox" aria-label="Search results">
+        <div
+          v-for="(g, gi) in groups"
+          :key="g.kind"
+          role="group"
+          :aria-labelledby="`${uid}-g${gi}`"
         >
-          <PynAvatar
-            v-if="r.kind === 'owner'"
-            :username="r.label"
-            :src="r.avatarUrl"
-            size="sm"
-            :class="styles.lead"
-          />
-          <PynIcon
-            v-else
-            :name="r.kind === 'repository' ? 'repo' : 'search'"
-            :class="styles.lead"
-          />
-          <span :class="styles.label">{{ r.label }}</span>
-          <span v-if="searchHint(r)" :class="styles.optionHint">{{ searchHint(r) }}</span>
-        </a>
+          <div :id="`${uid}-g${gi}`" :class="styles.heading" data-group>{{ g.title }}</div>
+          <a
+            v-for="r in g.items"
+            :id="optionId(indexOf(r))"
+            :key="r.id"
+            role="option"
+            :href="r.href"
+            tabindex="-1"
+            :aria-selected="indexOf(r) === active ? 'true' : 'false'"
+            :class="[styles.option, indexOf(r) === active && styles.current]"
+            @click="choose(r)"
+            @mousemove="active = indexOf(r)"
+          >
+            <PynAvatar
+              v-if="r.kind === 'owner'"
+              :username="r.label"
+              :src="r.avatarUrl"
+              size="sm"
+              :class="styles.lead"
+            />
+            <PynIcon
+              v-else
+              :name="r.kind === 'repository' ? 'repo' : 'search'"
+              :class="styles.lead"
+            />
+            <span :class="styles.label">{{ r.label }}</span>
+            <span v-if="searchHint(r)" :class="styles.optionHint">{{ searchHint(r) }}</span>
+          </a>
+        </div>
       </div>
       <div role="status" aria-live="polite" :class="styles.live">
         {{ searchResultsText(flat.length) }}

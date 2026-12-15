@@ -92,7 +92,7 @@
 }
 
 .link {
-  @include m.accent-link;
+  @include m.accent-link(true);
 }
 
 .pill {

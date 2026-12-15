@@ -49,7 +49,7 @@ export const InDrawer: Story = {
       <PynDrawer :open="!!selectedId" title="Webhook" @close="selectedId = undefined">
         <PynWebhookDetail
           v-if="selectedId"
-          :webhook="webhooks.find((w) => w.id === selectedId)!"
+          :webhook="webhooks.find((w) => w.id === selectedId)"
           :deliveries="deliveries"
           can-redeliver
         />

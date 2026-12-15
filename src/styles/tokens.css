@@ -18,11 +18,11 @@
 
   /* text */
   --pyn-text: light-dark(#1f2328, #f0f6fc);
-  --pyn-text-muted: light-dark(#59636e, #9198a1);
+  --pyn-text-muted: light-dark(#59636e, #9ea7b3);
   --pyn-on-accent: #fff;
 
   /* roles: text color, soft tint, solid fill (white text on a fill) */
-  --pyn-accent: light-dark(#0969da, #4493f8);
+  --pyn-accent: light-dark(#0969da, #58a6ff);
   --pyn-accent-bg: light-dark(#ddf4ff, #388bfd1a);
   --pyn-accent-fill: light-dark(#0969da, #1f6feb);
   --pyn-success: light-dark(#1a7f37, #3fb950);
@@ -33,7 +33,7 @@
   --pyn-danger: light-dark(#d1242f, #ff6a69);
   --pyn-danger-bg: light-dark(#ffebe9, #f851491a);
   --pyn-danger-fill: light-dark(#cf222e, #da3633);
-  --pyn-done: light-dark(#8250df, #ab7df8);
+  --pyn-done: light-dark(#8250df, #bc8cff);
   --pyn-done-fill: light-dark(#8250df, #8957e5);
   --pyn-neutral-fill: light-dark(#59636e, #656c76);
   --pyn-selected: var(--pyn-accent-bg);
