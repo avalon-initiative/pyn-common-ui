@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   MODE_HINTS,
   PynFileList,
+  PynFileTree,
   PynLockHolder,
   PynModeBadge,
   PynTabs,
@@ -119,14 +120,37 @@ describe('file table columns', () => {
     const w = mount(PynTree, { props: { entries, ...r, me: 'jamie', now } })
     const [folder, mine, plain] = w.findAll('tbody tr')
     const cells = folder.findAll('td')
-    expect(cells[0].find('[data-mode=mixed]').exists()).toBe(true)
+    expect(cells[0].find('[data-mode]').exists()).toBe(false)
     expect(cells[1].text()).toBe('Content')
     expect(cells[3].text()).toBe('2 hours ago')
-    expect(cells[4].find('[data-holder=locked]').text()).toBe('2')
+    expect(cells[4].find('[data-holder]').exists()).toBe(false)
     expect(mine.findAll('td')[3].text()).toBe('2h 0m left')
     expect(mine.find('time').attributes('data-lease')).toBeDefined()
     expect(mine.findAll('td')[4].find('[data-holder=mine]').text()).toBe('you')
     expect(plain.findAll('td')[4].text()).toBe('')
+  })
+
+  it('shows no mode or lock on folder rows, whatever they carry', () => {
+    const folder = { ...rootEntries[0], kind: 'folder' as const, mode: 'exclusive' as const }
+    const w = mount(PynTree, {
+      props: { entries: [{ ...folder, lock: lock('Content', 'bob', 45) }], ...r, now },
+    })
+    const cells = w.findAll('tbody tr')[0].findAll('td')
+    expect(cells[0].find('[data-mode]').exists()).toBe(false)
+    expect(cells[4].find('[data-holder]').exists()).toBe(false)
+  })
+
+  it('draws no lock icon or mode on tree folders', () => {
+    const entries = [
+      { path: 'Content', name: 'Content', kind: 'folder' as const, mode: 'exclusive' as const },
+      { path: 'a.umap', name: 'a.umap', kind: 'file' as const, mode: 'exclusive' as const },
+    ]
+    const w = mount(PynFileTree, { props: { entries, ...r } })
+    const [folder, file] = w.findAll('li[role=treeitem]')
+    expect(folder.attributes('data-mode')).toBeUndefined()
+    expect(folder.text()).not.toContain('Exclusive')
+    expect(file.attributes('data-mode')).toBe('exclusive')
+    expect(file.text()).toContain('Exclusive')
   })
 
   it('lists direct children by name only', () => {
