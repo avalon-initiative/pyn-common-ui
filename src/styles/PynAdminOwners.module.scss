@@ -1,0 +1,152 @@
+@use 'mixins' as m;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+}
+
+.intro,
+.note {
+  @include m.muted;
+  margin: 0;
+}
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-2);
+  max-width: var(--pyn-form-max, 40rem);
+
+  > :first-child {
+    flex: 1 1 14rem;
+  }
+}
+
+.primary {
+  @include m.button-primary;
+}
+
+.cancel {
+  @include m.button;
+}
+
+.danger {
+  @include m.button-danger;
+}
+
+.error {
+  @include m.error;
+}
+
+.message {
+  @include m.field-message;
+  flex-basis: 100%;
+}
+
+.owner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+}
+
+.name {
+  margin: 0;
+  font-size: var(--pyn-text-lg);
+  overflow-wrap: anywhere;
+}
+
+.kind {
+  @include m.label;
+}
+
+.frozenLabel {
+  @include m.status-label(var(--pyn-danger), var(--pyn-danger-bg));
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+}
+
+.heading {
+  @include m.section-title;
+  margin: 0;
+}
+
+.list {
+  @include m.list;
+}
+
+.item {
+  @include m.item;
+}
+
+.what {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2) var(--pyn-space-3);
+  min-width: 0;
+}
+
+.label {
+  min-width: 7rem;
+  font-weight: 600;
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+}
+
+.source {
+  @include m.label;
+}
+
+.own {
+  color: var(--pyn-accent);
+  background: var(--pyn-accent-bg);
+}
+
+.rowActions,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-2);
+}
+
+.edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+}
+
+.input {
+  @include m.input;
+  @include m.invalid;
+  width: 9rem;
+}
+
+.card {
+  @include m.card;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+  padding: var(--pyn-space-4);
+}
+
+.state,
+.reason {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.reasonHeading {
+  display: block;
+  @include m.muted;
+  font-size: var(--pyn-text-xs);
+}
