@@ -172,7 +172,7 @@ function startEdit(a: Announcement) {
       @submit.prevent="submit"
     >
       <h3 :id="`${id}-heading`" :class="styles.subheading">
-        {{ editing ? 'Edit Announcement' : 'New Announcement' }}
+        {{ editing ? 'Edit Announcement' : 'New announcement' }}
       </h3>
       <label :class="styles.field"
         >Title

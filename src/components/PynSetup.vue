@@ -63,7 +63,7 @@ function next() {
 <template>
   <div v-if="done" :class="styles.page">
     <span :class="styles.mark" aria-hidden="true">PYN</span>
-    <h2 :class="styles.title">Your Server Is Ready</h2>
+    <h2 :class="styles.title">Your server is ready</h2>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <section :class="styles.card">
       <p :class="styles.note">

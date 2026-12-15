@@ -467,7 +467,7 @@ describe('PynBreadcrumb', () => {
 
 describe('not-found pages', () => {
   it('page not found is an alert', () => {
-    expect(mount(PynPageNotFound).find('[role=alert]').text()).toContain('Page Not Found')
+    expect(mount(PynPageNotFound).find('[role=alert]').text()).toContain('Page not found')
   })
 
   it('repository not found does not reveal whether it exists', () => {
@@ -3114,7 +3114,7 @@ describe('PynVerifyEmail', () => {
       outcome: 'invalid',
       resendError: 'Too many attempts. Try again in 5 minutes.',
     })
-    expect(bad.text()).toContain('Link Not Valid')
+    expect(bad.text()).toContain('Link not valid')
     expect(bad.find('input[type=email]').exists()).toBe(true)
     expect(bad.text()).toContain('5 minutes')
   })
@@ -4185,7 +4185,7 @@ describe('PynPolicyPreview', () => {
     ])
     expect(w.text()).toContain('2 paths become exclusive')
     expect(w.text()).toContain('1 path becomes shared')
-    expect(w.text()).toContain('1 lock would be released')
+    expect(w.text()).toContain('Locks That Would Be Released (1)')
     expect(w.text()).toContain('held by wendy')
     expect(w.find('[data-section="stranded"]').exists()).toBe(false)
   })
@@ -4203,7 +4203,7 @@ describe('PynPolicyPreview', () => {
       },
     })
     const sec = both.find('[data-section="disagreements"]')
-    expect(sec.text()).toContain('2 paths Where Lockable and Mode Disagree')
+    expect(sec.text()).toContain('Paths Where Lockable and Mode Disagree (2)')
     expect(sec.find('[data-kind="lockable_shared"]').text()).toContain('lockable, shared')
     expect(sec.find('[data-kind="exclusive_not_lockable"]').text()).toContain(
       'exclusive, not lockable',

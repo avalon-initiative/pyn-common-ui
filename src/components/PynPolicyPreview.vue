@@ -150,7 +150,7 @@ const empty = computed(() => !rows.value.length)
         </template>
 
         <div v-if="locks.length" :class="styles.group" data-section="locks">
-          <h4 :class="styles.subtitle">{{ pluralize(locks.length, 'lock') }} would be released</h4>
+          <h4 :class="styles.subtitle">Locks That Would Be Released ({{ locks.length }})</h4>
           <ul :class="styles.list">
             <li v-for="l in locks" :key="l.path">
               <button type="button" :class="styles.path" @click="emit('selectPath', l.path)">
@@ -167,7 +167,7 @@ const empty = computed(() => !rows.value.length)
         </div>
         <div v-if="stranded.length" :class="styles.group" data-section="stranded">
           <h4 :class="styles.subtitle">
-            {{ pluralize(stranded.length, 'branch version') }} Would Be Stranded
+            Branch Versions That Would Be Stranded ({{ stranded.length }})
           </h4>
           <ul :class="styles.list">
             <li v-for="s in stranded" :key="`${s.path}@${s.branch}`">
@@ -180,7 +180,7 @@ const empty = computed(() => !rows.value.length)
         </div>
         <div v-if="disagreements.length" :class="styles.group" data-section="disagreements">
           <h4 :class="styles.subtitle">
-            {{ pluralize(disagreements.length, 'path') }} Where Lockable and Mode Disagree
+            Paths Where Lockable and Mode Disagree ({{ disagreements.length }})
           </h4>
           <div
             v-for="g in disagreementGroups"
