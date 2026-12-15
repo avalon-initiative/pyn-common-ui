@@ -14,9 +14,6 @@ export function accountNoticeText(status: BlockedStatus, t: Translate = translat
   return t('accountNotice.text.pendingVerification')
 }
 
-export const VERIFICATION_GUIDANCE =
-  'The email can take a few minutes. Check your spam folder. If it still does not arrive, ask a server administrator.'
-
 /** Text for the `error` code the server puts on the sign-in page after a provider round trip. */
 export function signInErrorMessage(code: string, t: Translate = translate): string {
   switch (code) {

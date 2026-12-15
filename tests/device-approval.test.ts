@@ -155,16 +155,16 @@ describe('PynDeviceApproval request', () => {
     const w = mount(PynDeviceApproval, { props: { now: deviceNow }, attachTo: document.body })
     await w.setProps({ request: deviceRequest })
     await nextTick()
-    expect(document.activeElement?.textContent).toBe('Approve This Sign-In?')
+    expect(document.activeElement?.textContent).toBe('Approve this sign-in?')
     w.unmount()
   })
 })
 
 describe('PynDeviceApproval result', () => {
   it.each([
-    ['approved', 'Device Connected', false],
-    ['denied', 'Sign-In Denied', true],
-    ['expired', 'Request Expired', true],
+    ['approved', 'Device connected', false],
+    ['denied', 'Sign-in denied', true],
+    ['expired', 'Request expired', true],
   ] as const)('shows %s with its own text', async (result, title, restart) => {
     const w = mount(PynDeviceApproval, { props: { result, request: deviceRequest } })
     expect(w.get('h1').text()).toBe(title)

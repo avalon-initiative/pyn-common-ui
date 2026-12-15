@@ -155,7 +155,7 @@ describe('PynSignInPrompt', () => {
     // A named <section> is a region without an explicit role.
     expect(w.element.tagName).toBe('SECTION')
     expect(w.attributes('aria-modal')).toBeUndefined()
-    expect(w.find('h2').text()).toBe('Sign In to Continue')
+    expect(w.find('h2').text()).toBe('Sign in to continue')
     expect(w.attributes('aria-labelledby')).toBe(w.find('h2').attributes('id'))
     expect(w.text()).toContain('Sign in to watch.')
     expect(w.find('[data-sign-in]').attributes('href')).toBe('/_/sign-in')

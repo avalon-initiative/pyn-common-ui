@@ -1,10 +1,10 @@
 {
   "title": {
     "code": "Connect a Device",
-    "request": "Approve This Sign-In?",
-    "approved": "Device Connected",
-    "denied": "Sign-In Denied",
-    "expired": "Request Expired"
+    "request": "Approve this sign-in?",
+    "approved": "Device connected",
+    "denied": "Sign-in denied",
+    "expired": "Request expired"
   },
   "code": {
     "strays": "Codes have no vowels, Y or digits: remove {chars}.",

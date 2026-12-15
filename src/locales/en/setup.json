@@ -8,7 +8,7 @@
     "review": "Review"
   },
   "done": {
-    "title": "Your Server Is Ready",
+    "title": "Your server is ready",
     "note": "{user} is the administrator. Sign in to start creating repositories.",
     "secondAdmin": "With one administrator, losing this account locks you out of managing the server. After signing in, make a second administrator on the {page}.",
     "adminPage": "accounts administration page",
