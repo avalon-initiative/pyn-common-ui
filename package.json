@@ -13,6 +13,10 @@
   },
   "files": [
     "dist",
+    "scripts/locales.mjs",
+    "scripts/locales.d.mts",
+    "scripts/texts-rule.mjs",
+    "scripts/texts-rule.d.mts",
     "NOTICE"
   ],
   "sideEffects": [
@@ -31,6 +35,14 @@
     "./global.css": "./dist/global.css",
     "./fonts.css": "./dist/fonts.css",
     "./locales/en.json": "./dist/locales/en.json",
+    "./tools/locales.mjs": {
+      "types": "./scripts/locales.d.mts",
+      "default": "./scripts/locales.mjs"
+    },
+    "./tools/texts-rule.mjs": {
+      "types": "./scripts/texts-rule.d.mts",
+      "default": "./scripts/texts-rule.mjs"
+    },
     "./logo/pyn-mark.svg": "./dist/logo/pyn-mark.svg",
     "./logo/pyn-mark-small.svg": "./dist/logo/pyn-mark-small.svg",
     "./logo/pyn-icon.svg": "./dist/logo/pyn-icon.svg",
@@ -55,7 +67,7 @@
     "build-storybook": "storybook build"
   },
   "peerDependencies": {
-    "vue": "^3.5.0"
+    "vue": "^3.5.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

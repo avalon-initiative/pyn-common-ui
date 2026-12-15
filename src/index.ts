@@ -975,6 +975,6 @@ export type {
 } from './types/auth-layout.types'
 export { AUTH_PICTURES, pickPicture } from './state/auth-layout.state'
 export { addPynMessages, setPynPluralRule, useT } from './state/i18n.state'
-export { followPynLocale, setPynLocale } from './state/locale.state'
+export { followPynLocale, formatNumber, setPynLocale } from './state/locale.state'
 export { default as PynI18nT } from './components/PynI18nT.vue'
-export type { MessageKey, PartialMessages, Translate } from './types/i18n.types'
+export type { MessageKey, PartialMessages, PluralRule, Translate } from './types/i18n.types'

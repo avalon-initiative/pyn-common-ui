@@ -28,12 +28,13 @@ const props = withDefaults(
     currentRepo?: string
     /** Repositories listed before "Show more". */
     maxRepos?: number
+    /** @deprecated Does nothing: creating an organization is behind the + of the top bar. */
     createOrgHref?: string
     personalHref?: string
     /** Drops the account block, for a drawer whose top bar already has the owner switcher. */
     hideAccount?: boolean
   }>(),
-  { maxRepos: 10, createOrgHref: '/_/orgs/new', personalHref: '/' },
+  { maxRepos: 10, personalHref: '/' },
 )
 
 const title = computed(() => props.currentOrg || props.displayName || props.account)
@@ -52,8 +53,6 @@ const switchItems = computed<MenuItem[]>(() => [
     href: orgPath(o.name),
     checked: o.name === props.currentOrg,
   })),
-  { id: 'sep', label: '', separator: true },
-  { id: 'create', label: 'Create organization', href: props.createOrgHref },
 ])
 
 const filtering = ref(false)
