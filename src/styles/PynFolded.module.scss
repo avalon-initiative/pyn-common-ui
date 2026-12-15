@@ -8,5 +8,7 @@
 .summary {
   @include m.muted;
   cursor: pointer;
+  min-height: var(--pyn-control-touch);
+  @include m.focus-ring;
   padding: var(--pyn-space-3) var(--pyn-space-4);
 }

@@ -20,6 +20,19 @@ export const Refused: Story = { args: { error: 'Could not reach the server. Try 
 /** Each lock an agent holds offers Take over beside Release. */
 export const TakeOver: Story = { args: { takeable: true, tokensHref: '/settings/tokens' } }
 
+function openDisclosure(scheme: 'light' | 'dark' = 'light'): Story {
+  return {
+    render: (args) => ({
+      components: { PynAgents },
+      setup: () => ({ args }),
+      mounted() {
+        this.$el.querySelectorAll('details').forEach((d: HTMLDetailsElement) => (d.open = true))
+      },
+      template: `<div style="color-scheme: ${scheme}; background: var(--pyn-bg); color: var(--pyn-text); padding: 1rem"><PynAgents v-bind="args" /></div>`,
+    }),
+  }
+}
+
 const pinned = (scheme: 'light' | 'dark'): Story => ({
   render: (args) => ({
     components: { PynAgents },
@@ -27,6 +40,13 @@ const pinned = (scheme: 'light' | 'dark'): Story => ({
     template: `<div style="color-scheme: ${scheme}; background: var(--pyn-bg); color: var(--pyn-text); padding: 1rem"><PynAgents v-bind="args" /></div>`,
   }),
 })
+/** The disclosure of revoked and expired agents, open. */
+export const OpenDisclosure: Story = openDisclosure()
+export const OpenDisclosureDark: Story = openDisclosure('dark')
+export const OpenDisclosurePhone: Story = {
+  ...openDisclosure(),
+  globals: { viewport: { value: 'mobile1' } },
+}
 export const Light: Story = pinned('light')
 export const Dark: Story = pinned('dark')
 export const Phone: Story = { ...pinned('light'), globals: { viewport: { value: 'mobile1' } } }

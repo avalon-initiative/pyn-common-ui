@@ -1,3 +1,4 @@
 {
-  "summary": "Revoked and expired ({count})"
+  "summary": "{label} ({count})",
+  "label": "Revoked and expired"
 }

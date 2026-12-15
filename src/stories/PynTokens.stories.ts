@@ -22,6 +22,20 @@ export const WithLinks: Story = {
   args: { tokens: tokenList, newHref: '/settings/tokens/new', agentsHref: '/settings/agents' },
 }
 
+function openDisclosure(scheme: 'light' | 'dark' = 'light'): Story {
+  return {
+    args: { tokens: all },
+    render: (args) => ({
+      components: { PynTokens },
+      setup: () => ({ args }),
+      mounted() {
+        this.$el.querySelectorAll('details').forEach((d: HTMLDetailsElement) => (d.open = true))
+      },
+      template: `<div style="color-scheme: ${scheme}; background: var(--pyn-bg); color: var(--pyn-text); padding: 1rem"><PynTokens v-bind="args" /></div>`,
+    }),
+  }
+}
+
 const pinned = (scheme: 'light' | 'dark'): Story => ({
   args: { tokens: all },
   render: (args) => ({
@@ -30,6 +44,13 @@ const pinned = (scheme: 'light' | 'dark'): Story => ({
     template: `<div style="color-scheme: ${scheme}; background: var(--pyn-bg); color: var(--pyn-text); padding: 1rem"><PynTokens v-bind="args" /></div>`,
   }),
 })
+/** The disclosure of revoked and expired tokens, open. */
+export const OpenDisclosure: Story = openDisclosure()
+export const OpenDisclosureDark: Story = openDisclosure('dark')
+export const OpenDisclosurePhone: Story = {
+  ...openDisclosure(),
+  globals: { viewport: { value: 'mobile1' } },
+}
 export const Light: Story = pinned('light')
 export const Dark: Story = pinned('dark')
 export const Phone: Story = { ...pinned('light'), globals: { viewport: { value: 'mobile1' } } }

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed } from 'vue'
 import PynButton from './PynButton.vue'
 import PynFolded from './PynFolded.vue'
@@ -52,15 +51,17 @@ const lists = computed(() => {
     </div>
     <p :class="styles.note">
       {{ t('tokens.intro') }}
-      <a v-if="agentsHref" :href="agentsHref" :class="styles.link" data-agents-link
-        >Coding agents</a
-      >
+      <a v-if="agentsHref" :href="agentsHref" :class="styles.link" data-agents-link>{{
+        t('tokens.agentsLink')
+      }}</a>
     </p>
 
     <div v-if="secret" :class="styles.secret" role="status">
-      <strong>Copy your new token now. It is shown once.</strong>
+      <strong>{{ t('tokens.secret.message') }}</strong>
       <code :class="styles.code">{{ secret }}</code>
-      <button type="button" :class="styles.remove" @click="emit('dismiss')">Done</button>
+      <button type="button" :class="styles.remove" @click="emit('dismiss')">
+        {{ t('tokens.secret.done') }}
+      </button>
     </div>
 
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>

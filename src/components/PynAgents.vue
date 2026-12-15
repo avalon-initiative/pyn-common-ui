@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, nextTick, ref, watch } from 'vue'
 import PynAgentItem from './PynAgentItem.vue'
 import PynButton from './PynButton.vue'
@@ -10,7 +9,6 @@ import PynSecretReveal from './PynSecretReveal.vue'
 import styles from '../styles/PynAgents.module.scss'
 import { agentSetupLines, agentStatus } from '../state/agent.state'
 import { useT } from '../state/i18n.state'
-import { pluralize } from '../utils/plural'
 import type { AgentCreated, AgentInfo } from '../types/agent.types'
 import type { MyLock } from '../types/lock.types'
 
@@ -66,34 +64,33 @@ function revoke() {
 <template>
   <section :class="styles.page">
     <div :class="styles.head">
-      <h2 :class="styles.heading">Coding Agents</h2>
+      <h2 :class="styles.heading">{{ t('agents.title') }}</h2>
       <PynButton v-if="!created" :label="t('agents.add')" :href="addHref" @click="emit('add')" />
     </div>
     <p :class="styles.note">
-      A coding agent works with a token and locks of its own, so one agent cannot overwrite what
-      another holds. Each agent has only the access you give it, never more than you have.
-      <a v-if="tokensHref" :href="tokensHref" :class="styles.link" data-tokens-link
-        >Personal access tokens</a
-      >
+      {{ t('agents.intro') }}
+      <a v-if="tokensHref" :href="tokensHref" :class="styles.link" data-tokens-link>{{
+        t('agents.tokensLink')
+      }}</a>
     </p>
 
     <template v-if="created">
       <div ref="token" tabindex="-1" :class="styles.token">
         <PynSecretReveal
           :secret="created.secret"
-          message="Copy this agent's token now. It is shown once."
+          :message="t('agents.secretMessage')"
           @dismiss="emit('dismiss')"
         />
       </div>
       <section :class="styles.setup" aria-labelledby="pyn-agent-setup">
-        <h3 id="pyn-agent-setup" :class="styles.subheading">Set the Agent Up</h3>
-        <PynCommandBlock :lines="agentSetupLines(created)" label="agent setup commands" />
+        <h3 id="pyn-agent-setup" :class="styles.subheading">{{ t('agents.setupTitle') }}</h3>
+        <PynCommandBlock :lines="agentSetupLines(created)" :label="t('agents.setupLabel')" />
       </section>
     </template>
 
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
 
-    <ul v-if="live.length" :class="styles.list" aria-label="Coding agents">
+    <ul v-if="live.length" :class="styles.list" :aria-label="t('agents.listLabel')">
       <PynAgentItem
         v-for="a in live"
         :key="a.id"
@@ -109,7 +106,7 @@ function revoke() {
     </ul>
     <p v-else-if="!created" :class="styles.empty">{{ t('agents.empty') }}</p>
     <PynFolded :count="ended.length">
-      <ul :class="styles.list" aria-label="Revoked and expired coding agents">
+      <ul :class="styles.list" :aria-label="t('agents.endedLabel')">
         <PynAgentItem
           v-for="a in ended"
           :key="a.id"
@@ -127,18 +124,21 @@ function revoke() {
 
     <PynConfirmDialog
       :open="!!revoking"
-      :title="`Revoke ${revoking?.name ?? 'agent'}?`"
-      confirm-label="Revoke agent"
+      :title="t('agents.revokeTitle', { name: revoking?.name ?? t('agents.revokeFallback') })"
+      :confirm-label="t('agents.revokeConfirm')"
       danger
       :busy="busy"
       @confirm="revoke"
       @close="revoking = undefined"
     >
       <p>
-        The agent stops working at once<template v-if="revoking?.locks.length">
-          and its {{ pluralize(revoking.locks.length, 'lock') }}
-          {{ revoking.locks.length === 1 ? 'is' : 'are' }} released</template
-        ><template v-else>. It holds no locks</template>.
+        {{ t('agents.revokeBody')
+        }}<template v-if="revoking?.locks.length">
+          {{
+            t('agents.revokeLocks', { count: revoking.locks.length }, revoking.locks.length)
+          }}</template
+        ><template v-else>{{ t('agents.revokeNoLocks') }}</template
+        >.
       </p>
     </PynConfirmDialog>
   </section>
