@@ -1,0 +1,6 @@
+{
+  "moment": "a moment",
+  "seconds": "{count} second | {count} seconds",
+  "minutes": "{count} minute | {count} minutes",
+  "hours": "{count} hour | {count} hours"
+}

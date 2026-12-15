@@ -101,8 +101,8 @@ placeholder and pass the value:
 t('signIn.username.canonical', { name })
 ```
 
-The characters `{ } @ | $` mean something in a message. To show one, write it as a literal inside braces: `{'@'}`,
-`{'{'}`, `{'}'}`, `{'|'}`, `{'$'}`; `make lint` refuses a malformed message.
+The characters `{ } @ | $ <` mean something in a message. To show one, write it as a literal inside braces: `{'@'}`,
+`{'{'}`, `{'}'}`, `{'|'}`, `{'$'}`, `{'<'}`; `make lint` refuses a malformed message.
 
 A count uses the plural form: the forms are separated by `|` (`none | one | many`, or `one | many`), and a
 number as the second argument picks the form and fills `{count}`; with other values too, give them first and the
@@ -220,6 +220,17 @@ unused disable comments are an error. `tests/texts-check.test.ts` tests the chec
 It does not see: texts in `<script>` or `src/state/` (constants, maps, error strings), props whose name does not
 end in a text word, texts in a render function or `.ts` file, texts a function returns, and the app's own props. Put
 those in the message files as well.
+
+### Build tools for apps
+
+The package ships the two scripts its own build uses, so an app keeps no copy. They are build tools, not part of the
+runtime, and live under `tools/`:
+
+- `@avalon-initiative/pyn-common-ui/tools/texts-rule.mjs`: the ESLint plugin `pynTexts` and `RAW_TEXT_RULE`
+  (`pyn-texts/no-raw-text`); register it as a plugin named `pyn-texts` and turn the rule on.
+- `@avalon-initiative/pyn-common-ui/tools/locales.mjs`: `mergeLocales(root)` and `writeLocales(root)` put an app's
+  `src/locales/en/<name>.json` files together into `src/locales/en.json`; run the file with `node` to do it for the
+  current folder.
 
 ## Working on the library from an app (dev link)
 

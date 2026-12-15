@@ -123,7 +123,7 @@ export const NarrowRepositoryPage: Story = {
 }
 /** Another person's repository: the name links to their page. */
 export const OtherOwnerRepositoryPage: Story = { args: { currentOwner: 'bob', repo: 'game' } }
-/** Phone width: the pill and Create live in the drawer, and a dot marks a lock that expires soon. */
+/** Phone width: the pill lives in the drawer, Create stays behind the +, and a dot marks a lock that expires soon. */
 export const NarrowLocksExpiring: Story = {
   parameters: narrow,
   args: { currentOwner: 'studio', repo: 'castle-quest', locksExpiring: true },
@@ -203,8 +203,8 @@ const createItems = [
   { id: 'new-team', label: 'New team' },
 ]
 export const CustomCreateItems: Story = { args: { createItems }, play: openMenu('Create') }
-export const NarrowDrawerWithCreateItems: Story = {
+export const NarrowCreateMenu: Story = {
   args: { createItems },
   parameters: narrow,
-  play: openMenu('Open navigation'),
+  play: openMenu('Create'),
 }
