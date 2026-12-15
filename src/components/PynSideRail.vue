@@ -34,7 +34,7 @@ const props = withDefaults(
     /** Drops the account block, for a drawer whose top bar already has the owner switcher. */
     hideAccount?: boolean
   }>(),
-  { maxRepos: 10, createOrgHref: undefined, personalHref: '/' },
+  { maxRepos: 10, personalHref: '/' },
 )
 
 const title = computed(() => props.currentOrg || props.displayName || props.account)
