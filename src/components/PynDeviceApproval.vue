@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import styles from '../styles/PynDeviceApproval.module.scss'
 import PynIcon from './PynIcon.vue'
@@ -10,6 +9,7 @@ import {
   isDeviceCode,
   normalizeDeviceCode,
 } from '../state/device-code.state'
+import { useT } from '../state/i18n.state'
 import type { DeviceApprovalResult, DeviceRequest } from '../types/device.types'
 
 const props = withDefaults(
@@ -28,6 +28,8 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ submit: [code: string]; approve: []; deny: []; restart: [] }>()
 
+const { t } = useT()
+const CODE_PLACEHOLDER = 'XXXX-XXXX'
 const errorId = useId()
 const strayId = useId()
 const view = computed(() => (props.result ? 'result' : props.request ? 'request' : 'code'))
@@ -37,8 +39,8 @@ const incomplete = ref(false)
 const strays = computed(() => deviceCodeStrays(code.value))
 const codeMessage = computed(() => {
   if (strays.value.length)
-    return `Codes have no vowels, Y or digits: remove ${strays.value.join(', ')}.`
-  return incomplete.value ? 'Enter all 8 letters of the code.' : ''
+    return t('deviceApproval.code.strays', { chars: strays.value.join(', ') })
+  return incomplete.value ? t('deviceApproval.code.incomplete') : ''
 })
 const describedBy = computed(
   () =>
@@ -75,7 +77,7 @@ function decide(choice: 'approve' | 'deny') {
 }
 
 const expiresIn = computed(() =>
-  props.request ? formatExpiresIn(props.request.expires_at, props.now ?? new Date()) : null,
+  props.request ? formatExpiresIn(props.request.expires_at, props.now ?? new Date(), t) : null,
 )
 const ipMismatch = computed(
   () =>
@@ -83,14 +85,15 @@ const ipMismatch = computed(
     props.request.ip.trim().toLowerCase() !== props.request.viewer_ip.trim().toLowerCase(),
 )
 
-const TITLES: Record<DeviceApprovalResult | 'code' | 'request', string> = {
-  code: 'Connect a device',
-  request: 'Approve this sign-in?',
-  approved: 'Device connected',
-  denied: 'Sign-in denied',
-  expired: 'Request expired',
-}
-const title = computed(() => TITLES[props.result ?? (props.request ? 'request' : 'code')])
+const title = computed(() => {
+  const key: DeviceApprovalResult | 'code' | 'request' =
+    props.result ?? (props.request ? 'request' : 'code')
+  if (key === 'request') return t('deviceApproval.title.request')
+  if (key === 'approved') return t('deviceApproval.title.approved')
+  if (key === 'denied') return t('deviceApproval.title.denied')
+  if (key === 'expired') return t('deviceApproval.title.expired')
+  return t('deviceApproval.title.code')
+})
 
 const heading = ref<HTMLElement>()
 watch(view, async (v) => {
@@ -116,7 +119,7 @@ watch(view, async (v) => {
 
     <form v-if="view === 'code'" :class="styles.card" novalidate @submit.prevent="submit">
       <label :class="styles.field"
-        >Device code
+        >{{ t('deviceApproval.code.label') }}
         <input
           :value="code"
           :class="[styles.input, styles.code]"
@@ -124,7 +127,7 @@ watch(view, async (v) => {
           autocomplete="one-time-code"
           autocapitalize="characters"
           spellcheck="false"
-          placeholder="XXXX-XXXX"
+          :placeholder="CODE_PLACEHOLDER"
           required
           :disabled="busy"
           :aria-invalid="error || codeMessage ? 'true' : undefined"
@@ -135,50 +138,56 @@ watch(view, async (v) => {
           codeMessage
         }}</span>
       </label>
-      <p :class="styles.note">Enter the code shown in the terminal of the device signing in.</p>
+      <p :class="styles.note">{{ t('deviceApproval.code.note') }}</p>
       <button type="submit" :class="styles.primary" :disabled="busy">
-        {{ busy ? 'Checking…' : 'Continue' }}
+        {{ busy ? t('deviceApproval.code.checking') : t('deviceApproval.code.continue') }}
       </button>
     </form>
 
     <div v-else-if="view === 'request' && request" :class="styles.card">
-      <p :class="styles.note">Check that this code matches the one in the terminal.</p>
+      <p :class="styles.note">{{ t('deviceApproval.request.check') }}</p>
       <p :class="styles.userCode" data-user-code>{{ request.user_code }}</p>
       <dl :class="styles.details">
         <div :class="styles.row">
-          <dt>Client</dt>
+          <dt>{{ t('deviceApproval.request.client') }}</dt>
           <dd data-client>{{ request.client }}</dd>
         </div>
         <div :class="styles.row">
-          <dt>Device name</dt>
+          <dt>{{ t('deviceApproval.request.device') }}</dt>
           <dd data-hostname>
-            <span :class="styles.value">{{ request.hostname || 'Not reported' }}</span>
-            <span :class="styles.hint" data-unverified>Reported by the device, not verified</span>
+            <span :class="styles.value">{{
+              request.hostname || t('deviceApproval.request.notReported')
+            }}</span>
+            <span :class="styles.hint" data-unverified>{{
+              t('deviceApproval.request.unverified')
+            }}</span>
           </dd>
         </div>
         <div :class="styles.row">
-          <dt>IP address</dt>
+          <dt>{{ t('deviceApproval.request.ip') }}</dt>
           <dd :class="styles.value" data-ip>{{ request.ip }}</dd>
         </div>
         <div :class="styles.row">
-          <dt>Expires</dt>
+          <dt>{{ t('deviceApproval.request.expires') }}</dt>
           <dd data-expires>
-            <time :datetime="request.expires_at">{{ expiresIn ?? 'Expired' }}</time>
+            <time :datetime="request.expires_at">{{
+              expiresIn ?? t('deviceApproval.request.expired')
+            }}</time>
           </dd>
         </div>
       </dl>
       <div v-if="ipMismatch" :class="[styles.notice, styles.warning]" data-ip-warning>
         <PynIcon name="alert" :class="styles.icon" />
         <p :class="styles.noticeText">
-          <span :class="styles.hidden">Warning: </span>This request came from {{ request.ip }}, not
-          from the address you are using ({{ request.viewer_ip }}). Approve only if you started this
-          sign-in yourself.
+          <span :class="styles.hidden">{{ t('deviceApproval.request.warning') }} </span>{{
+            t('deviceApproval.request.mismatch', { ip: request.ip, viewer: request.viewer_ip })
+          }}
         </p>
       </div>
       <div :class="[styles.notice, styles.access]" data-access-notice>
         <PynIcon name="shield" :class="styles.icon" />
         <p :class="styles.noticeText">
-          Approving gives the command line on that device full access to your account.
+          {{ t('deviceApproval.request.access') }}
         </p>
       </div>
       <div :class="styles.actions">
@@ -189,7 +198,11 @@ watch(view, async (v) => {
           data-approve
           @click="decide('approve')"
         >
-          {{ busy && pressed === 'approve' ? 'Approving…' : 'Approve' }}
+          {{
+            busy && pressed === 'approve'
+              ? t('deviceApproval.request.approving')
+              : t('deviceApproval.request.approve')
+          }}
         </button>
         <button
           type="button"
@@ -198,23 +211,20 @@ watch(view, async (v) => {
           data-deny
           @click="decide('deny')"
         >
-          {{ busy && pressed === 'deny' ? 'Denying…' : 'Deny' }}
+          {{
+            busy && pressed === 'deny'
+              ? t('deviceApproval.request.denying')
+              : t('deviceApproval.request.deny')
+          }}
         </button>
       </div>
     </div>
 
     <div v-else :class="styles.card" role="status" :data-result="result">
       <p :class="styles.resultText">
-        <template v-if="result === 'approved'"
-          >The command line is signed in to your account. You can close this page.</template
-        >
-        <template v-else-if="result === 'denied'"
-          >The device was not signed in. You can close this page.</template
-        >
-        <template v-else
-          >The code is no longer valid. Start the sign-in again on the device for a new
-          code.</template
-        >
+        <template v-if="result === 'approved'">{{ t('deviceApproval.result.approved') }}</template>
+        <template v-else-if="result === 'denied'">{{ t('deviceApproval.result.denied') }}</template>
+        <template v-else>{{ t('deviceApproval.result.expired') }}</template>
       </p>
       <button
         v-if="result !== 'approved'"
@@ -223,7 +233,7 @@ watch(view, async (v) => {
         data-restart
         @click="emit('restart')"
       >
-        Enter another code
+        {{ t('deviceApproval.result.restart') }}
       </button>
     </div>
   </div>

@@ -1,4 +1,6 @@
+import { translate } from './i18n.state'
 import type { SetupForm } from '../types/auth.types'
+import type { Translate } from '../types/i18n.types'
 
 export const SETUP_STEPS = [
   'welcome',
@@ -17,8 +19,11 @@ export function stepComplete(step: SetupStep, form: SetupForm): boolean {
   return true
 }
 
-export const REGISTRATION_LABELS: Record<SetupForm['registration'], string> = {
-  open: 'Open: anyone can create an account',
-  invite: 'Invitation only',
-  closed: 'Closed: administrators add accounts',
+export function registrationLabel(
+  mode: SetupForm['registration'],
+  t: Translate = translate,
+): string {
+  if (mode === 'invite') return t('setup.registration.invite')
+  if (mode === 'closed') return t('setup.registration.closed')
+  return t('setup.registration.open')
 }

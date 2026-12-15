@@ -2,25 +2,17 @@ import type { BlockedStatus } from '../types/auth.types'
 import { translate } from './i18n.state'
 import type { Translate } from '../types/i18n.types'
 
-export const NOTICE_TITLES: Record<BlockedStatus, string> = {
-  pending_verification: 'Check your email',
-  pending_approval: 'Waiting for approval',
-  account_disabled: 'Account disabled',
+export function accountNoticeTitle(status: BlockedStatus, t: Translate = translate): string {
+  if (status === 'pending_approval') return t('accountNotice.title.pendingApproval')
+  if (status === 'account_disabled') return t('accountNotice.title.accountDisabled')
+  return t('accountNotice.title.pendingVerification')
 }
 
-export const NOTICE_TEXT: Record<BlockedStatus, string> = {
-  pending_verification:
-    'Follow the link in the verification email to activate the account. The link works once and expires after 24 hours.',
-  pending_approval:
-    'An administrator of this server must approve the account before it can sign in.',
-  account_disabled:
-    'An administrator disabled this account. Contact them to have it enabled again.',
+export function accountNoticeText(status: BlockedStatus, t: Translate = translate): string {
+  if (status === 'pending_approval') return t('accountNotice.text.pendingApproval')
+  if (status === 'account_disabled') return t('accountNotice.text.accountDisabled')
+  return t('accountNotice.text.pendingVerification')
 }
-
-export const VERIFICATION_GUIDANCE =
-  'The email can take a few minutes. Check your spam folder. If it still does not arrive, ask a server administrator.'
-
-export const VERIFICATION_NOT_REQUIRED_TEXT = 'This account is not active yet.'
 
 /** Text for the `error` code the server puts on the sign-in page after a provider round trip. */
 export function signInErrorMessage(code: string, t: Translate = translate): string {

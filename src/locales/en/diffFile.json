@@ -1,0 +1,35 @@
+{
+  "composer": {
+    "label": "Line comment",
+    "placeholder": "Leave a comment",
+    "single": "Add single comment",
+    "addReview": "Add review comment",
+    "startReview": "Start a review"
+  },
+  "status": {
+    "added": "Added",
+    "modified": "Modified",
+    "deleted": "Deleted",
+    "renamed": "Renamed"
+  },
+  "message": {
+    "binary": "Binary file not shown",
+    "tooLarge": "Large diff not shown",
+    "noChanges": "No content changes"
+  },
+  "expand": "Expand {path}",
+  "collapse": "Collapse {path}",
+  "copied": "Copied",
+  "copyPath": "Copy path",
+  "viewed": "Viewed",
+  "tooLong": "Diff too large to show ({count} line). | Diff too large to show ({count} lines).",
+  "held": "Large diff not rendered ({count} line). | Large diff not rendered ({count} lines).",
+  "load": "Load diff",
+  "loadOf": "Load diff of {path}",
+  "expandDown": "Expand {count} hidden line down | Expand {count} hidden lines down",
+  "expandUp": "Expand {count} hidden line up | Expand {count} hidden lines up",
+  "comment": "Comment on {side} line {line}",
+  "base": "base",
+  "head": "head",
+  "rest": "Comments on lines not shown"
+}

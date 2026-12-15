@@ -127,3 +127,23 @@ Cancel and Reload latest confirm before dropping edits, and closing the browser 
 
 Pure helpers are exported beside the components: `formatDate`, `formatDateTime`, `formatAgo`, `formatWait`, `formatLease`,
 `lockState`, `byExpiry` and `EXPIRING_SOON_MS`.
+
+## Breaking changes: texts in message files
+
+Text now comes from the message files, so exported constants that held English text became functions that read the
+active language. Each helper below also takes an optional trailing `t` (a translate function) and defaults to the
+shared one.
+
+| Before                                                          | Now                                                        |
+| --------------------------------------------------------------- | ---------------------------------------------------------- |
+| `REGISTRATION_MODE_NAMES[mode]`, `REGISTRATION_MODE_HELP[mode]` | `registrationModeName(mode)`, `registrationModeHelp(mode)` |
+| `REGISTRATION_LABELS[mode]`                                     | `registrationLabel(mode)`                                  |
+| `NOTICE_TITLES[status]`, `NOTICE_TEXT[status]`                  | `accountNoticeTitle(status)`, `accountNoticeText(status)`  |
+| `REVIEW_VERDICTS`                                               | `reviewVerdicts()`                                         |
+| `MERGE_METHODS`                                                 | `mergeMethods()`                                           |
+| `PULL_STATE_LABEL[state]`                                       | `pullStateLabel(state)`                                    |
+| `REVIEW_LABEL[state]`                                           | `reviewLabel(state)`                                       |
+| `REVIEW_VERB[verdict]`                                          | `reviewVerb(verdict)`                                      |
+| `VERIFICATION_GUIDANCE`                                         | removed (`PynResendForm` renders `accountNotice.guidance`) |
+
+The participants heading of `PynPullSide` now carries the count: "Participants (2)".

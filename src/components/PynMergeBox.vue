@@ -1,6 +1,6 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, nextTick, ref, watch } from 'vue'
+import I18nT from './PynI18nT.vue'
 import PynCommandBlock from './PynCommandBlock.vue'
 import PynIcon from './PynIcon.vue'
 import PynLockBadge from './PynLockBadge.vue'
@@ -10,16 +10,17 @@ import PynReasonForm from './PynReasonForm.vue'
 import PynTextArea from './PynTextArea.vue'
 import styles from '../styles/PynMergeBox.module.scss'
 import {
-  MERGE_METHODS,
   conflictCommands,
   hasUnknownMode,
   isBinarySharedConflict,
   isDraft,
   mergeBlockers,
+  mergeMethods,
   mergeStatus,
   pullLocksByOthers,
   segmentFill,
 } from '../state/pull-request.state'
+import { useT } from '../state/i18n.state'
 import { approvalCounts, approvalsText } from '../state/review.state'
 import type { PullMergeMethod, PullRequest } from '../types/pull-request.types'
 
@@ -64,7 +65,15 @@ const emit = defineEmits<{
   forceUnlockAll: [{ paths: string[]; reason: string }]
 }>()
 
-const status = computed(() => mergeStatus(props.pull, props.me))
+const { t } = useT()
+const CODE = {
+  policy: '.pyn/pyn.toml',
+  ours: 'pyn checkout --ours -- <path>',
+  theirs: 'pyn checkout --theirs -- <path>',
+  commit: 'pyn commit',
+  lock: 'pyn lock <path>',
+}
+const status = computed(() => mergeStatus(props.pull, props.me, t))
 const blocked = computed(() => mergeBlockers(props.pull, props.me).length > 0)
 const others = computed(() => pullLocksByOthers(props.pull.locks, props.me))
 const draft = computed(() => isDraft(props.pull))
@@ -167,9 +176,10 @@ function onBranch() {
 const conflictHelp = computed(() => conflictCommands(props.pull))
 const conflicts = computed(() => props.pull.conflicts ?? [])
 const unknownMode = computed(() => conflicts.value.some(hasUnknownMode))
-const current = computed(() => MERGE_METHODS.find((m) => m.id === method.value)!)
+const methods = computed(() => mergeMethods(t))
+const current = computed(() => methods.value.find((m) => m.id === method.value)!)
 const menu = computed(() =>
-  MERGE_METHODS.map((m) => ({ id: m.id, label: m.label, checked: m.id === method.value })),
+  methods.value.map((m) => ({ id: m.id, label: m.label, checked: m.id === method.value })),
 )
 const ICON = {
   success: 'check-circle',
@@ -185,7 +195,7 @@ const threads = computed(() => props.pull.threads)
 </script>
 
 <template>
-  <section :class="styles.box" :data-tone="status.tone" aria-label="Merge">
+  <section :class="styles.box" :data-tone="status.tone" :aria-label="t('mergeBox.label')">
     <div :class="styles.head">
       <span :class="styles.icon" aria-hidden="true"><PynIcon :name="ICON[status.tone]" /></span>
       <div :class="styles.status">
@@ -202,7 +212,7 @@ const threads = computed(() => props.pull.threads)
           data-ready
           @click="emit('ready')"
         >
-          Ready for review
+          {{ t('mergeBox.ready') }}
         </button>
       </div>
       <div v-else-if="merged && canDeleteBranch" :class="styles.actions">
@@ -210,12 +220,16 @@ const threads = computed(() => props.pull.threads)
           type="button"
           :class="branchDeleted ? styles.ready : styles.danger"
           :aria-disabled="branchBusy || undefined"
-          :aria-label="`${branchDeleted ? 'Restore' : 'Delete'} branch ${pull.head}`"
+          :aria-label="
+            branchDeleted
+              ? t('mergeBox.restoreLabel', { branch: pull.head })
+              : t('mergeBox.deleteLabel', { branch: pull.head })
+          "
           :data-delete-branch="branchDeleted ? undefined : ''"
           :data-restore-branch="branchDeleted ? '' : undefined"
           @click="onBranch"
         >
-          {{ branchDeleted ? 'Restore branch' : 'Delete branch' }}
+          {{ branchDeleted ? t('mergeBox.restore') : t('mergeBox.delete') }}
         </button>
       </div>
       <div v-else-if="open && !draft && canMerge" :class="styles.actions">
@@ -230,11 +244,11 @@ const threads = computed(() => props.pull.threads)
             :aria-expanded="confirming"
             @click="toggleConfirm"
           >
-            {{ busy ? 'Merging…' : current.label }}
+            {{ busy ? t('mergeBox.merging') : current.label }}
           </button>
           <PynMenu
             :class="styles.methods"
-            label="Merge method"
+            :label="t('mergeBox.method')"
             :items="menu"
             align="end"
             fixed
@@ -249,35 +263,42 @@ const threads = computed(() => props.pull.threads)
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <p v-if="branchError" :class="styles.error" role="alert">{{ branchError }}</p>
     <p v-if="merged" :class="styles.deleted" role="status" data-branch-deleted>
-      {{ branchDeleted ? `The branch ${pull.head} was deleted.` : '' }}
+      {{ branchDeleted ? t('mergeBox.deleted', { branch: pull.head }) : '' }}
     </p>
     <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- Escape cancels from any field of the step -->
     <form
       v-if="confirming"
       ref="confirmForm"
       :class="styles.confirm"
-      aria-label="Confirm merge"
+      :aria-label="t('mergeBox.confirm.label')"
       data-confirm
       @submit.prevent.stop="confirmMerge"
       @keydown.esc.stop="cancelConfirm"
       @keydown.enter="onEnter"
     >
-      <h3 :class="styles.heading">Confirm Merge</h3>
+      <h3 :class="styles.heading">{{ t('mergeBox.confirm.title') }}</h3>
       <p :class="styles.text">
-        {{ current.label }}: {{ pull.head }} into {{ pull.base }}. {{ current.hint }}.
+        {{
+          t('mergeBox.confirm.text', {
+            method: current.label,
+            head: pull.head,
+            base: pull.base,
+            hint: current.hint,
+          })
+        }}
       </p>
       <PynTextArea
         v-if="messageEditable && hasMessage"
         ref="messageField"
         v-model="message"
-        label="Merge commit message"
+        :label="t('mergeBox.confirm.message')"
         :rows="3"
         mono
         optional
         @update:model-value="edited = true"
       />
       <div v-else-if="mergeMessage && hasMessage" data-message>
-        <h4 :class="styles.subheading">Merge Commit Message</h4>
+        <h4 :class="styles.subheading">{{ t('mergeBox.confirm.messageTitle') }}</h4>
         <p :class="styles.message">{{ mergeMessage }}</p>
       </div>
       <div :class="styles.confirmActions">
@@ -288,14 +309,18 @@ const threads = computed(() => props.pull.threads)
           :disabled="busy"
           data-confirm-merge
         >
-          Confirm merge
+          {{ t('mergeBox.confirm.merge') }}
         </button>
         <button type="button" :class="styles.ready" data-cancel-merge @click="cancelConfirm">
-          Cancel
+          {{ t('mergeBox.confirm.cancel') }}
         </button>
       </div>
     </form>
-    <ul v-if="open && pull.conflicts?.length" :class="styles.list" aria-label="Conflicted paths">
+    <ul
+      v-if="open && pull.conflicts?.length"
+      :class="styles.list"
+      :aria-label="t('mergeBox.conflicts.label')"
+    >
       <li v-for="c in pull.conflicts" :key="c.path" :class="styles.row" data-conflict>
         <PynIcon name="alert" :class="styles.mark" />
         <span :class="styles.path">{{ c.path }}</span>
@@ -304,54 +329,76 @@ const threads = computed(() => props.pull.threads)
         <p v-if="isBinarySharedConflict(c)" :class="styles.binary" data-binary-note>
           <PynIcon name="lock" :class="styles.mark" />
           <span>
-            This file can't be merged. Mark it exclusive in <code>.pyn/pyn.toml</code> so the next
-            person has to take the lock first.
-            <a v-if="policyHref" :href="policyHref">Open the policy</a>
+            <I18nT keypath="mergeBox.conflicts.binary">
+              <template #file
+                ><code>{{ CODE.policy }}</code></template
+              >
+            </I18nT>
+            <a v-if="policyHref" :href="policyHref">{{ t('mergeBox.conflicts.policy') }}</a>
           </span>
         </p>
       </li>
     </ul>
     <details v-if="open && pull.conflicts?.length" :class="styles.help" data-conflict-help>
       <summary :class="styles.helpSummary">
-        <span>Resolve on the command line</span>
+        <span>{{ t('mergeBox.help.title') }}</span>
         <PynIcon name="chevron" :class="styles.chevron" />
       </summary>
       <ol :class="styles.steps">
         <li>
-          <p :class="styles.text">Fetch, and switch to {{ pull.head }}.</p>
-          <PynCommandBlock :lines="conflictHelp.switch" label="switch commands" />
+          <p :class="styles.text">{{ t('mergeBox.help.switch', { head: pull.head }) }}</p>
+          <PynCommandBlock
+            :lines="conflictHelp.switch"
+            :label="t('mergeBox.help.switchCommands')"
+          />
         </li>
         <li>
           <p :class="styles.text">
-            Merge {{ pull.base }} into {{ pull.head }}. The merge stops on the conflicts.
+            {{ t('mergeBox.help.merge', { base: pull.base, head: pull.head }) }}
           </p>
-          <PynCommandBlock :lines="conflictHelp.merge" label="merge commands" />
+          <PynCommandBlock :lines="conflictHelp.merge" :label="t('mergeBox.help.mergeCommands')" />
         </li>
         <li>
           <p :class="styles.text" data-resolve-step>
-            Resolve each conflicted file: edit it and remove the conflict markers, or keep one side
-            of it with <code>pyn checkout --ours -- &lt;path&gt;</code> or
-            <code>pyn checkout --theirs -- &lt;path&gt;</code>. A staged file counts as resolved, so
-            stage each one only once it is.
+            <I18nT keypath="mergeBox.help.resolve">
+              <template #ours
+                ><code>{{ CODE.ours }}</code></template
+              >
+              <template #theirs
+                ><code>{{ CODE.theirs }}</code></template
+              >
+            </I18nT>
           </p>
-          <PynCommandBlock :lines="conflictHelp.stage" label="stage commands" />
+          <PynCommandBlock :lines="conflictHelp.stage" :label="t('mergeBox.help.stageCommands')" />
         </li>
         <li>
           <p :class="styles.text" data-conclude-step>
-            Take the lock of each exclusive file, conclude the merge and publish it.
-            <code>pyn commit</code> refuses while a conflicted file is not staged.
-            <template v-if="unknownMode">
-              A file in an exclusive path needs <code>pyn lock &lt;path&gt;</code> before the
-              commit.
-            </template>
+            <I18nT keypath="mergeBox.help.conclude">
+              <template #commit
+                ><code>{{ CODE.commit }}</code></template
+              >
+            </I18nT>
+            <I18nT v-if="unknownMode" keypath="mergeBox.help.unknownMode">
+              <template #lock
+                ><code>{{ CODE.lock }}</code></template
+              >
+            </I18nT>
           </p>
-          <PynCommandBlock :lines="conflictHelp.conclude" label="conclude commands" />
+          <PynCommandBlock
+            :lines="conflictHelp.conclude"
+            :label="t('mergeBox.help.concludeCommands')"
+          />
         </li>
       </ol>
     </details>
-    <section v-if="open && others.length" :class="styles.locks" data-locks aria-label="Locks">
+    <section
+      v-if="open && others.length"
+      :class="styles.locks"
+      data-locks
+      :aria-label="t('mergeBox.locks.label')"
+    >
       <div :class="styles.locksHead">
-        <h3 :class="styles.heading">Locked by Others</h3>
+        <h3 :class="styles.heading">{{ t('mergeBox.locks.title') }}</h3>
         <button
           v-if="canForceUnlock && others.length > 1 && !forcingAll"
           type="button"
@@ -360,14 +407,14 @@ const threads = computed(() => props.pull.threads)
           data-force-all
           @click="startForceAll"
         >
-          Force unlock all
+          {{ t('mergeBox.locks.forceAll') }}
         </button>
       </div>
       <PynReasonForm
         v-if="canForceUnlock && forcingAll"
         :class="styles.reason"
-        :label="`Reason for unlocking all ${others.length} paths`"
-        confirm-label="Force unlock all"
+        :label="t('mergeBox.locks.reasonAll', others.length)"
+        :confirm-label="t('mergeBox.locks.forceAll')"
         :busy="unlockBusy"
         @confirm="confirmForceAll"
         @cancel="forcingAll = false"
@@ -377,25 +424,25 @@ const threads = computed(() => props.pull.threads)
         <li v-for="l in others" :key="l.path" :class="styles.row" data-lock>
           <PynIcon name="file" :class="styles.mark" />
           <span :class="styles.path">{{ l.path }}</span>
-          <span v-if="l.agent && l.owner === me" :class="styles.agentLock" data-agent-lock
-            >Your agent {{ l.agent }}</span
-          >
+          <span v-if="l.agent && l.owner === me" :class="styles.agentLock" data-agent-lock>{{
+            t('mergeBox.locks.yourAgent', { agent: l.agent })
+          }}</span>
           <PynLockBadge v-else :lock="l" :me="me" :now="now" />
           <button
             v-if="canForceUnlock && forcing !== l.path"
             type="button"
             :class="styles.danger"
             :disabled="unlockBusy"
-            :aria-label="`Force unlock ${l.path}`"
+            :aria-label="t('mergeBox.locks.forceLabel', { path: l.path })"
             data-force
             @click="startForce(l.path)"
           >
-            Force unlock
+            {{ t('mergeBox.locks.force') }}
           </button>
           <PynReasonForm
             v-else-if="canForceUnlock"
             :class="styles.reason"
-            :label="`Reason for unlocking ${l.path}`"
+            :label="t('mergeBox.locks.reason', { path: l.path })"
             :busy="unlockBusy"
             @confirm="confirmForce(l.path, $event)"
             @cancel="forcing = ''"
@@ -405,28 +452,32 @@ const threads = computed(() => props.pull.threads)
     </section>
     <div v-if="open" :class="styles.segments">
       <div :class="styles.segment" data-segment="checks">
-        <h3 :class="styles.heading">Checks</h3>
-        <p :class="styles.note">Not supported yet</p>
+        <h3 :class="styles.heading">{{ t('mergeBox.checks') }}</h3>
+        <p :class="styles.note">{{ t('mergeBox.unsupported') }}</p>
       </div>
       <div :class="styles.segment" data-segment="comments">
         <h3 :class="styles.heading">
-          Comments<span v-if="threads" :class="styles.note">
-            {{ threads.resolved }} / {{ threads.total }} resolved</span
+          {{ t('mergeBox.comments.title')
+          }}<span v-if="threads" :class="styles.note">
+            {{
+              t('mergeBox.comments.resolved', { resolved: threads.resolved, total: threads.total })
+            }}</span
           ><span v-else-if="pull.comments" :class="styles.note" data-comment-count>
-            {{ pull.comments }} {{ pull.comments === 1 ? 'comment' : 'comments' }}</span
+            {{ t('mergeBox.comments.count', pull.comments) }}</span
           >
         </h3>
         <span v-if="threads?.total" :class="styles.bar" data-bar
           ><span :style="{ width: `${segmentFill(threads?.resolved ?? 0, threads?.total ?? 0)}%` }"
         /></span>
         <p v-if="!threads" :class="styles.note">
-          {{ pull.comments ? 'Unresolved threads are not supported yet' : 'Not supported yet' }}
+          {{ pull.comments ? t('mergeBox.comments.unsupported') : t('mergeBox.unsupported') }}
         </p>
       </div>
       <div :class="styles.segment" data-segment="approvals">
         <h3 :class="styles.heading">
-          Approvals<span v-if="approvals" :class="styles.note" data-approvals>
-            {{ approvalsText(approvals) }}</span
+          {{ t('mergeBox.approvals')
+          }}<span v-if="approvals" :class="styles.note" data-approvals>
+            {{ approvalsText(approvals, t) }}</span
           >
         </h3>
         <span v-if="approvals?.required" :class="styles.bar" data-bar
@@ -435,7 +486,7 @@ const threads = computed(() => props.pull.threads)
               width: `${segmentFill(approvals?.approved ?? 0, approvals?.required ?? 0)}%`,
             }"
         /></span>
-        <p v-if="!approvals" :class="styles.note">Not supported yet</p>
+        <p v-if="!approvals" :class="styles.note">{{ t('mergeBox.unsupported') }}</p>
       </div>
     </div>
   </section>

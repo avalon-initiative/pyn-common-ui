@@ -1,11 +1,11 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref, useId, type Ref } from 'vue'
 import PynIcon from './PynIcon.vue'
 import PynTextArea from './PynTextArea.vue'
 import styles from '../styles/PynReviewForm.module.scss'
 import { useReveal } from '../state/reveal.state'
-import { REVIEW_VERDICTS } from '../state/review.state'
+import { useT } from '../state/i18n.state'
+import { reviewVerdicts } from '../state/review.state'
 import type { PullReviewSubmit, PullReviewVerdict } from '../types/pull-request.types'
 
 const props = defineProps<{
@@ -22,6 +22,7 @@ const emit = defineEmits<{ submit: [PullReviewSubmit]; cancel: [] }>()
 /** Form open; "Review changes" shows while closed. The app closes it after a success. */
 const adding = defineModel<boolean>('adding', { default: false })
 
+const { t } = useT()
 const id = useId()
 /** The summary typed so far and the chosen outcome; an app that binds them can tell unsent text from none. */
 const body = defineModel<string>('body', { default: '' })
@@ -40,7 +41,7 @@ const needsBody = computed(
 )
 const canSubmit = computed(() => !props.busy && (!needsBody.value || !!body.value.trim()))
 const options = computed(() =>
-  REVIEW_VERDICTS.map((v) => ({ ...v, disabled: v.id !== 'comment' && !props.canApprove })),
+  reviewVerdicts(t).map((v) => ({ ...v, disabled: v.id !== 'comment' && !props.canApprove })),
 )
 
 function submit() {
@@ -62,9 +63,8 @@ function cancel() {
       data-review-open
       @click="adding = true"
     >
-      <PynIcon name="eye" />Review changes<span v-if="pending" :class="styles.count" data-pending>{{
-        pending
-      }}</span>
+      <PynIcon name="eye" />{{ t('reviewForm.open')
+      }}<span v-if="pending" :class="styles.count" data-pending>{{ pending }}</span>
     </button>
     <form
       v-else
@@ -73,24 +73,23 @@ function cancel() {
       data-review-form
       @submit.prevent="submit"
     >
-      <h2 :id="`${id}-title`" :class="styles.title">Finish Your Review</h2>
+      <h2 :id="`${id}-title`" :class="styles.title">{{ t('reviewForm.title') }}</h2>
       <PynTextArea
         ref="area"
         v-model="body"
-        label="Review summary"
+        :label="t('reviewForm.summary')"
         hide-label
-        placeholder="Leave a comment"
-        help="Markdown is supported."
+        :placeholder="t('reviewForm.placeholder')"
+        :help="t('reviewForm.help')"
         :rows="4"
         :disabled="busy"
         @submit="submit"
       />
       <p v-if="pending" :class="styles.note" data-pending-note>
-        {{ pending }} pending line {{ pending === 1 ? 'comment' : 'comments' }} will be submitted
-        with this review.
+        {{ t('reviewForm.pending', pending) }}
       </p>
       <fieldset :class="styles.verdicts">
-        <legend :class="styles.legend">Review outcome</legend>
+        <legend :class="styles.legend">{{ t('reviewForm.outcome') }}</legend>
         <label
           v-for="o in options"
           :key="o.id"
@@ -117,10 +116,10 @@ function cancel() {
       <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
       <div :class="styles.actions">
         <button type="button" :class="styles.button" :disabled="busy" data-cancel @click="cancel">
-          Cancel
+          {{ t('reviewForm.cancel') }}
         </button>
         <button type="submit" :class="styles.submit" :disabled="!canSubmit" data-submit>
-          {{ busy ? 'Submitting…' : 'Submit review' }}
+          {{ busy ? t('reviewForm.submitting') : t('reviewForm.submit') }}
         </button>
       </div>
     </form>

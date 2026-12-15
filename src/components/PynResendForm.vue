@@ -3,16 +3,17 @@
 import { ref } from 'vue'
 import styles from '../styles/PynResendForm.module.scss'
 
-import { VERIFICATION_GUIDANCE } from '../state/account.state'
+import { useT } from '../state/i18n.state'
 
 defineProps<{ busy?: boolean; sent?: boolean; error?: string; emailVerification?: boolean }>()
 const emit = defineEmits<{ resend: [string] }>()
+const { t } = useT()
 const email = ref('')
 </script>
 
 <template>
   <form :class="styles.form" @submit.prevent="emit('resend', email)">
-    <p v-if="emailVerification" :class="styles.hint">{{ VERIFICATION_GUIDANCE }}</p>
+    <p v-if="emailVerification" :class="styles.hint">{{ t('accountNotice.guidance') }}</p>
     <label :class="styles.field"
       >Email address
       <input

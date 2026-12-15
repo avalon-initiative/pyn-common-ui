@@ -1,7 +1,7 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { useId } from 'vue'
 import styles from '../styles/PynSignInPrompt.module.scss'
+import { useT } from '../state/i18n.state'
 
 withDefaults(
   defineProps<{
@@ -14,23 +14,24 @@ withDefaults(
 )
 const emit = defineEmits<{ signIn: [event: MouseEvent] }>()
 const id = useId()
+const { t } = useT()
 </script>
 
 <template>
   <section :class="styles.prompt" :aria-labelledby="id">
     <div :class="styles.text">
-      <component :is="`h${headingLevel}`" :id="id" :class="styles.title"
-        >Sign in to continue</component
-      >
+      <component :is="`h${headingLevel}`" :id="id" :class="styles.title">{{
+        t('signInPrompt.title')
+      }}</component>
       <p :class="styles.message">{{ message }}</p>
     </div>
     <div :class="styles.actions">
-      <a :href="signInHref" :class="styles.primary" data-sign-in @click="emit('signIn', $event)"
-        >Sign in</a
-      >
-      <a v-if="registerHref" :href="registerHref" :class="styles.secondary" data-register
-        >Create an account</a
-      >
+      <a :href="signInHref" :class="styles.primary" data-sign-in @click="emit('signIn', $event)">{{
+        t('signInPrompt.signIn')
+      }}</a>
+      <a v-if="registerHref" :href="registerHref" :class="styles.secondary" data-register>{{
+        t('signInPrompt.register')
+      }}</a>
     </div>
   </section>
 </template>

@@ -1,0 +1,12 @@
+{
+  "open": "Review changes",
+  "title": "Finish Your Review",
+  "summary": "Review summary",
+  "placeholder": "Leave a comment",
+  "help": "Markdown is supported.",
+  "pending": "{count} pending line comment will be submitted with this review. | {count} pending line comments will be submitted with this review.",
+  "outcome": "Review outcome",
+  "cancel": "Cancel",
+  "submitting": "Submitting…",
+  "submit": "Submit review"
+}

@@ -1,0 +1,22 @@
+{
+  "heading": "Open a Pull Request",
+  "description": "Compare two branches and describe the change for review.",
+  "branches": "Branches",
+  "basePrefix": "base:",
+  "comparePrefix": "compare:",
+  "chooseBranch": "choose a branch",
+  "problem": {
+    "same": "Choose two different branches.",
+    "noHead": "Choose the branch to merge.",
+    "title": "Enter a title."
+  },
+  "title": "Title",
+  "descriptionLabel": "Description",
+  "descriptionPlaceholder": "Add a description",
+  "descriptionHelp": "Markdown is supported.",
+  "draft": "Create as draft",
+  "cancel": "Cancel",
+  "creating": "Creating…",
+  "createDraft": "Create draft pull request",
+  "create": "Create pull request"
+}

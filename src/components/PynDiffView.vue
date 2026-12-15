@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, nextTick, ref, watch } from 'vue'
 import PynDiffFile from './PynDiffFile.vue'
 import PynDiffPending from './PynDiffPending.vue'
@@ -18,6 +17,7 @@ import {
   viewedText,
 } from '../state/diff.state'
 import { mayResolve, threadAnchor, unlisted } from '../state/review.state'
+import { useT } from '../state/i18n.state'
 import { useThreadTarget } from '../state/thread-target.state'
 import type { DiffExpand, DiffFile, DiffLayout, DiffLineRef } from '../types/diff.types'
 import type { DiffDiscussion, PullLineComment } from '../types/pull-request.types'
@@ -50,6 +50,7 @@ const emit = defineEmits<{
   replyDraft: [body: string]
 }>()
 
+const { t } = useT()
 const localReply = ref('')
 function setReply(v: string) {
   localReply.value = v
@@ -100,7 +101,7 @@ function setViewed(path: string, value: boolean) {
 // A linked thread is brought into view once, as soon as the diff and the threads are both there.
 const target = useThreadTarget()
 const linked = computed(() =>
-  props.loading ? undefined : props.discussion?.threads?.find((t) => t.id === target.value),
+  props.loading ? undefined : props.discussion?.threads?.find((th) => th.id === target.value),
 )
 let revealed: number | null = null
 watch(target, () => (revealed = null))
@@ -127,15 +128,15 @@ function toggleFolder(path: string) {
 
 <template>
   <div :class="styles.view" :data-tree-shut="treeShut || undefined">
-    <nav v-if="!treeShut" :class="styles.tree" aria-label="Changed files">
+    <nav v-if="!treeShut" :class="styles.tree" :aria-label="t('diffView.files')">
       <label :class="styles.filter">
         <PynIcon name="search" :class="styles.icon" />
         <input
           v-model="filter"
           type="search"
           :class="styles.input"
-          placeholder="Filter files…"
-          aria-label="Filter files"
+          :placeholder="t('diffView.filter.placeholder')"
+          :aria-label="t('diffView.filter.label')"
           autocomplete="off"
           spellcheck="false"
         />
@@ -149,7 +150,7 @@ function toggleFolder(path: string) {
         :hrefOf="(path) => `#${diffAnchor(path)}`"
         @toggle="toggleFolder"
       />
-      <p v-else :class="styles.none">No matching files</p>
+      <p v-else :class="styles.none">{{ t('diffView.noFiles') }}</p>
     </nav>
     <div :class="styles.main">
       <div :class="styles.bar">
@@ -157,21 +158,21 @@ function toggleFolder(path: string) {
           type="button"
           :class="styles.toggle"
           :aria-expanded="!treeShut"
-          :aria-label="treeShut ? 'Show file tree' : 'Hide file tree'"
-          :title="treeShut ? 'Show file tree' : 'Hide file tree'"
+          :aria-label="treeShut ? t('diffView.showTree') : t('diffView.hideTree')"
+          :title="treeShut ? t('diffView.showTree') : t('diffView.hideTree')"
           @click="treeShut = !treeShut"
         >
           <PynIcon name="sidebar" />
         </button>
         <slot name="toolbar" />
-        <span :class="styles.layout" role="group" aria-label="Diff layout">
+        <span :class="styles.layout" role="group" :aria-label="t('diffView.layout')">
           <button
             type="button"
             :aria-pressed="layout === 'unified'"
             data-layout="unified"
             @click="layout = 'unified'"
           >
-            <PynIcon name="rows" />Unified
+            <PynIcon name="rows" />{{ t('diffView.unified') }}
           </button>
           <button
             type="button"
@@ -179,11 +180,11 @@ function toggleFolder(path: string) {
             data-layout="split"
             @click="layout = 'split'"
           >
-            <PynIcon name="columns" />Split
+            <PynIcon name="columns" />{{ t('diffView.split') }}
           </button>
         </span>
         <span v-if="viewed" :class="styles.progress" data-viewed-count>{{
-          viewedText(viewedCount, totals.files)
+          viewedText(viewedCount, totals.files, t)
         }}</span>
       </div>
       <PynLoading v-if="loading" variant="block" />
@@ -192,16 +193,16 @@ function toggleFolder(path: string) {
         v-else-if="!files.length"
         kind="empty"
         icon="file-diff"
-        title="No changes"
-        description="There are no file changes to show."
+        :title="t('diffView.empty.title')"
+        :description="t('diffView.empty.description')"
       />
       <PynEmptyState
         v-else-if="!shown.length"
         compact
         kind="empty"
         icon="search"
-        title="No matches"
-        description="No changed file matches the filter."
+        :title="t('diffView.noMatches.title')"
+        :description="t('diffView.noMatches.description')"
       />
       <div v-else :class="styles.files">
         <PynDiffFile
@@ -238,33 +239,33 @@ function toggleFolder(path: string) {
         data-elsewhere
       >
         <h3 id="diff-elsewhere" :class="styles.elsewhereTitle">
-          Comments on Files Not Listed Here
+          {{ t('diffView.elsewhere') }}
         </h3>
         <PynDiffThread
-          v-for="t in elsewhere.threads"
-          :key="t.id"
-          :thread="t"
-          :targeted="t.id === target"
+          v-for="th in elsewhere.threads"
+          :key="th.id"
+          :thread="th"
+          :targeted="th.id === target"
           :owner="discussion.owner"
           :name="discussion.name"
           :now="now"
           show-path
           :order="discussion.order"
           :can-reply="discussion.canReply"
-          :can-resolve="mayResolve(t, discussion.me, discussion.canResolve, discussion.frozen)"
-          :replying="discussion.replying === t.id"
-          :draft="discussion.replying === t.id ? (discussion.replyDraft ?? localReply) : ''"
+          :can-resolve="mayResolve(th, discussion.me, discussion.canResolve, discussion.frozen)"
+          :replying="discussion.replying === th.id"
+          :draft="discussion.replying === th.id ? (discussion.replyDraft ?? localReply) : ''"
           :busy="discussion.busy"
           :error="
-            discussion.replying === t.id || discussion.acting === t.id
+            discussion.replying === th.id || discussion.acting === th.id
               ? discussion.error
               : undefined
           "
-          @update:replying="emit('replyTo', $event ? t.id : null)"
+          @update:replying="emit('replyTo', $event ? th.id : null)"
           @update:draft="setReply($event)"
-          @reply="emit('reply', { thread: t.id, body: $event })"
-          @resolve="emit('resolve', t.id)"
-          @unresolve="emit('unresolve', t.id)"
+          @reply="emit('reply', { thread: th.id, body: $event })"
+          @resolve="emit('resolve', th.id)"
+          @unresolve="emit('unresolve', th.id)"
         />
         <PynDiffPending
           v-for="(p, i) in elsewhere.pending"

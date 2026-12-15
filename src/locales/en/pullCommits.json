@@ -1,0 +1,9 @@
+{
+  "empty": {
+    "title": "No commits",
+    "description": "This pull request has no commits."
+  },
+  "day": "Commits on {day}",
+  "committed": "{author} committed {ago}",
+  "copy": "Copy commit id"
+}

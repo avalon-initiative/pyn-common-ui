@@ -1,5 +1,6 @@
-import { pluralize } from '../utils/plural'
+import { translate } from './i18n.state'
 import type { DiffFile, DiffLine, DiffSide } from '../types/diff.types'
+import type { Translate } from '../types/i18n.types'
 import type { PublicIdentity } from '../types/profile.types'
 import type {
   DiffDiscussion,
@@ -10,21 +11,31 @@ import type {
   PullThread,
 } from '../types/pull-request.types'
 
-export const REVIEW_VERDICTS: { id: PullReviewVerdict; label: string; help: string }[] = [
-  { id: 'comment', label: 'Comment', help: 'Submit general feedback without explicit approval.' },
-  { id: 'approve', label: 'Approve', help: 'Give your approval to merge these changes.' },
+export const reviewVerdicts = (
+  t: Translate = translate,
+): { id: PullReviewVerdict; label: string; help: string }[] => [
+  {
+    id: 'comment',
+    label: t('reviewState.verdict.comment.label'),
+    help: t('reviewState.verdict.comment.help'),
+  },
+  {
+    id: 'approve',
+    label: t('reviewState.verdict.approve.label'),
+    help: t('reviewState.verdict.approve.help'),
+  },
   {
     id: 'request_changes',
-    label: 'Request changes',
-    help: 'Submit feedback that must be addressed before merging.',
+    label: t('reviewState.verdict.requestChanges.label'),
+    help: t('reviewState.verdict.requestChanges.help'),
   },
 ]
 
 /** The timeline verb of a review. */
-export const REVIEW_VERB: Record<PullReviewVerdict, string> = {
-  comment: 'reviewed',
-  approve: 'approved these changes',
-  request_changes: 'requested changes',
+export function reviewVerb(v: PullReviewVerdict, t: Translate = translate): string {
+  if (v === 'approve') return t('reviewState.verb.approve')
+  if (v === 'request_changes') return t('reviewState.verb.requestChanges')
+  return t('reviewState.verb.comment')
 }
 
 export const REVIEW_ICON: Record<PullReviewVerdict, string> = {
@@ -156,44 +167,54 @@ export function reviewerRows(s: PullReviewStatus | undefined): ReviewerRow[] {
 const names = (people: PublicIdentity[]) => people.map((p) => p.user).join(', ')
 
 /** The review heading of the merge box. */
-export function reviewSummary(s: PullReviewStatus): {
+export function reviewSummary(
+  s: PullReviewStatus,
+  t: Translate = translate,
+): {
   tone: 'success' | 'attention' | 'danger' | 'neutral'
   title: string
   text: string
 } {
   const required = s.rule.required_approvals
-  const plural = (n: number) => `${n} approving ${n === 1 ? 'review' : 'reviews'}`
   if (s.blocked_by === 'pull_changes_requested')
     return {
       tone: 'danger',
-      title: 'Changes requested',
-      text: `${names(s.changes_requested_by)} requested changes; the merge waits until that is dismissed or replaced.`,
+      title: t('reviewState.summary.changesRequested'),
+      text: t('reviewState.summary.blockedChanges', { names: names(s.changes_requested_by) }),
     }
   if (s.blocked_by === 'pull_approvals_required')
     return {
       tone: 'attention',
-      title: 'Review required',
-      text: `At least ${plural(required)} ${required === 1 ? 'is' : 'are'} required; ${s.approvals} so far.`,
+      title: t('reviewState.summary.reviewRequired'),
+      text: t('reviewState.summary.approvalsRequired', { approvals: s.approvals }, required),
     }
   if (s.changes_requested_by.length)
     return {
       tone: 'attention',
-      title: 'Changes requested',
-      text: `${names(s.changes_requested_by)} requested changes.`,
+      title: t('reviewState.summary.changesRequested'),
+      text: t('reviewState.summary.changesBy', { names: names(s.changes_requested_by) }),
     }
   if (s.approvals > 0)
     return {
       tone: 'success',
-      title: 'Changes approved',
-      text: `${plural(s.approvals)}${required ? ` of ${required} required` : ''}.`,
+      title: t('reviewState.summary.approved'),
+      text: required
+        ? t('reviewState.summary.approvalsOfRequired', { required }, s.approvals)
+        : t('reviewState.summary.approvals', s.approvals),
     }
   if (s.requested_reviewers.length)
     return {
       tone: 'neutral',
-      title: 'Review requested',
-      text: `Awaiting review from ${names(s.requested_reviewers.map((r) => r.reviewer))}.`,
+      title: t('reviewState.summary.reviewRequested'),
+      text: t('reviewState.summary.awaiting', {
+        names: names(s.requested_reviewers.map((r) => r.reviewer)),
+      }),
     }
-  return { tone: 'neutral', title: 'No reviews', text: 'Nobody has reviewed this yet.' }
+  return {
+    tone: 'neutral',
+    title: t('reviewState.summary.none'),
+    text: t('reviewState.summary.noneText'),
+  }
 }
 
 /** Approvals as the merge box's segment counts them. */
@@ -203,10 +224,13 @@ export const approvalCounts = (s: PullReviewStatus) => ({
 })
 
 /** "1 of 2 required", or "1 approval, none required" without a rule. */
-export function approvalsText(a: { approved: number; required: number }): string {
+export function approvalsText(
+  a: { approved: number; required: number },
+  t: Translate = translate,
+): string {
   return a.required > 0
-    ? `${a.approved} of ${a.required} required`
-    : `${pluralize(a.approved, 'approval')}, none required`
+    ? t('reviewState.approvals.ofRequired', { approved: a.approved, required: a.required })
+    : t('reviewState.approvals.noneRequired', a.approved)
 }
 
 /** Resolved and total threads, for the merge box. */
@@ -216,26 +240,40 @@ export const threadCounts = (threads: PullThread[]) => ({
 })
 
 /** The verb, icon and named person of a timeline event other than a comment. */
-export function eventLine(e: PullEvent): { verb: string; icon: string; subject?: string } {
+export function eventLine(
+  e: PullEvent,
+  t: Translate = translate,
+): { verb: string; icon: string; subject?: string } {
   const subject = e.subject?.user
   switch (e.kind) {
     case 'merged':
-      return { verb: 'merged this pull request', icon: 'merge' }
+      return { verb: t('reviewState.event.merged'), icon: 'merge' }
     case 'closed':
-      return { verb: 'closed this pull request', icon: 'pull-closed' }
+      return { verb: t('reviewState.event.closed'), icon: 'pull-closed' }
     case 'reopened':
-      return { verb: 'reopened this pull request', icon: 'pull-request' }
+      return { verb: t('reviewState.event.reopened'), icon: 'pull-request' }
     case 'reviewed': {
       const v = e.review_state ?? 'comment'
-      return { verb: REVIEW_VERB[v], icon: REVIEW_ICON[v] }
+      return { verb: reviewVerb(v, t), icon: REVIEW_ICON[v] }
     }
     case 'review_dismissed':
-      return { verb: `dismissed ${subject ? `${subject}'s` : 'a'} review`, icon: 'close' }
+      return {
+        verb: subject
+          ? t('reviewState.event.dismissedOf', { user: subject })
+          : t('reviewState.event.dismissed'),
+        icon: 'close',
+      }
     case 'review_requested':
-      return { verb: `requested a review from ${subject ?? 'someone'}`, icon: 'eye' }
+      return {
+        verb: t('reviewState.event.requested', { user: subject ?? t('reviewState.event.someone') }),
+        icon: 'eye',
+      }
     case 'review_request_removed':
-      return { verb: `removed the request for review from ${subject ?? 'someone'}`, icon: 'eye' }
+      return {
+        verb: t('reviewState.event.removed', { user: subject ?? t('reviewState.event.someone') }),
+        icon: 'eye',
+      }
     default:
-      return { verb: 'commented', icon: 'comment' }
+      return { verb: t('reviewState.event.commented'), icon: 'comment' }
   }
 }

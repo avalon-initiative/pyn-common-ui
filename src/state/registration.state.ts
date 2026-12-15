@@ -1,13 +1,17 @@
+import { translate } from './i18n.state'
 import type { RegistrationMode } from '../types/auth.types'
+import type { Translate } from '../types/i18n.types'
 
-export const REGISTRATION_MODE_NAMES: Record<RegistrationMode, string> = {
-  open: 'Open',
-  invite: 'Invitation only',
-  closed: 'Closed',
+export const REGISTRATION_MODES: RegistrationMode[] = ['open', 'invite', 'closed']
+
+export function registrationModeName(mode: RegistrationMode, t: Translate = translate): string {
+  if (mode === 'invite') return t('registrationMode.name.invite')
+  if (mode === 'closed') return t('registrationMode.name.closed')
+  return t('registrationMode.name.open')
 }
 
-export const REGISTRATION_MODE_HELP: Record<RegistrationMode, string> = {
-  open: 'Anyone can create an account.',
-  invite: 'Only people with an invitation can create an account.',
-  closed: 'Nobody can sign up; administrators add accounts.',
+export function registrationModeHelp(mode: RegistrationMode, t: Translate = translate): string {
+  if (mode === 'invite') return t('registrationMode.help.invite')
+  if (mode === 'closed') return t('registrationMode.help.closed')
+  return t('registrationMode.help.open')
 }

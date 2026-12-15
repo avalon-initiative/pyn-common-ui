@@ -1,44 +1,36 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref, useId } from 'vue'
 import PynIcon from './PynIcon.vue'
 import PynTextArea from './PynTextArea.vue'
 import styles from '../styles/PynCommentForm.module.scss'
+import { useT } from '../state/i18n.state'
 
-const props = withDefaults(
-  defineProps<{
-    label?: string
-    placeholder?: string
-    help?: string
-    submitLabel?: string
-    rows?: number
-    maxlength?: number
-    busy?: boolean
-    error?: string
-    disabled?: boolean
-    /** Allows submitting an empty text, for editing a description. */
-    allowEmpty?: boolean
-    /** Adds a Close button that emits `close` with the text, which may be empty. */
-    canClose?: boolean
-    /** Adds a Cancel button that emits `cancel`. */
-    cancelable?: boolean
-    /** Adds a second submit button with this label; it emits `altSubmit` with the text. */
-    altSubmitLabel?: string
-    /** Ctrl+Enter sends `altSubmit` instead of `submit`. */
-    altOnEnter?: boolean
-    /** A heading above the form, such as "Add a comment". */
-    heading?: string
-    /** Frames the text area and its help in a bordered card. */
-    card?: boolean
-  }>(),
-  {
-    label: 'Comment',
-    placeholder: 'Leave a comment',
-    help: 'Markdown is supported.',
-    submitLabel: 'Comment',
-    rows: 5,
-  },
-)
+const props = defineProps<{
+  label?: string
+  placeholder?: string
+  help?: string
+  submitLabel?: string
+  rows?: number
+  maxlength?: number
+  busy?: boolean
+  error?: string
+  disabled?: boolean
+  /** Allows submitting an empty text, for editing a description. */
+  allowEmpty?: boolean
+  /** Adds a Close button that emits `close` with the text, which may be empty. */
+  canClose?: boolean
+  /** Adds a Cancel button that emits `cancel`. */
+  cancelable?: boolean
+  /** Adds a second submit button with this label; it emits `altSubmit` with the text. */
+  altSubmitLabel?: string
+  /** Ctrl+Enter sends `altSubmit` instead of `submit`. */
+  altOnEnter?: boolean
+  /** A heading above the form, such as "Add a comment". */
+  heading?: string
+  /** Frames the text area and its help in a bordered card. */
+  card?: boolean
+}>()
+const { t } = useT()
 const body = defineModel<string>({ default: '' })
 const emit = defineEmits<{
   submit: [body: string]
@@ -77,11 +69,11 @@ function onEnter() {
       <PynTextArea
         ref="area"
         v-model="body"
-        :label="label"
+        :label="label ?? t('commentForm.label')"
         hide-label
-        :placeholder="placeholder"
-        :help="help"
-        :rows="rows"
+        :placeholder="placeholder ?? t('commentForm.placeholder')"
+        :help="help ?? t('commentForm.help')"
+        :rows="rows ?? 5"
         :maxlength="maxlength"
         :disabled="disabled || busy"
         @submit="onEnter"
@@ -97,7 +89,7 @@ function onEnter() {
         data-cancel
         @click="emit('cancel')"
       >
-        Cancel
+        {{ t('commentForm.cancel') }}
       </button>
       <button
         v-if="canClose"
@@ -108,7 +100,7 @@ function onEnter() {
         @click="emit('close', body)"
       >
         <PynIcon name="pull-closed" :class="styles.closeIcon" />
-        {{ empty ? 'Close pull request' : 'Close with comment' }}
+        {{ empty ? t('commentForm.closePull') : t('commentForm.closeWithComment') }}
       </button>
       <button
         v-if="altSubmitLabel"
@@ -121,7 +113,7 @@ function onEnter() {
         {{ altSubmitLabel }}
       </button>
       <button type="submit" :class="styles.submit" :disabled="!canSubmit" data-submit>
-        {{ submitLabel }}
+        {{ submitLabel ?? t('commentForm.submit') }}
       </button>
     </div>
   </form>

@@ -1,0 +1,13 @@
+{
+  "label": "Pull request",
+  "details": "Pull request details",
+  "description": {
+    "label": "Description",
+    "placeholder": "Add a description",
+    "save": "Save"
+  },
+  "checks": {
+    "title": "Checks are not supported yet",
+    "description": "Commit statuses and checks are not available in PYN yet."
+  }
+}

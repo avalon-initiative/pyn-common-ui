@@ -156,7 +156,7 @@ export { default as PynVerifyEmail } from './components/PynVerifyEmail.vue'
 export { default as PynAccountSettings } from './components/PynAccountSettings.vue'
 export { default as PynAccessMode } from './components/PynAccessMode.vue'
 export { default as PynRegistrationMode } from './components/PynRegistrationMode.vue'
-export { REGISTRATION_MODE_HELP, REGISTRATION_MODE_NAMES } from './state/registration.state'
+export { registrationModeHelp, registrationModeName } from './state/registration.state'
 export { default as PynAdminLayout } from './components/PynAdminLayout.vue'
 export { default as PynPasswordForm } from './components/PynPasswordForm.vue'
 export { AUTO_DISMISS_MS, FADE_MS, useAutoDismiss } from './state/auto-dismiss.state'
@@ -380,7 +380,7 @@ export {
 } from './state/webhook.state'
 export { ACCESS_EFFECTS, ACCESS_LABELS, otherMode } from './state/access.state'
 export type { AccessCheckItem, AccessCheckStatus, AccessMode } from './types/access.types'
-export { REGISTRATION_LABELS, SETUP_STEPS, stepComplete } from './state/setup.state'
+export { registrationLabel, SETUP_STEPS, stepComplete } from './state/setup.state'
 export type { SetupStep } from './state/setup.state'
 export type {
   AccountInfo,
@@ -501,8 +501,8 @@ export {
 } from './state/org.state'
 export type { OrgTab } from './state/org.state'
 export {
-  NOTICE_TEXT,
-  NOTICE_TITLES,
+  accountNoticeText,
+  accountNoticeTitle,
   externalSignInUrl,
   signInErrorMessage,
 } from './state/account.state'
@@ -840,7 +840,7 @@ export { default as PynPullReviews } from './components/PynPullReviews.vue'
 export { default as PynReviewForm } from './components/PynReviewForm.vue'
 export { default as PynReviewRuleSettings } from './components/PynReviewRuleSettings.vue'
 export {
-  REVIEW_VERDICTS,
+  reviewVerdicts,
   approvalCounts,
   eventLine,
   mayResolve,
@@ -876,9 +876,9 @@ export { default as PynPullSide } from './components/PynPullSide.vue'
 export { default as PynPullStateChip } from './components/PynPullStateChip.vue'
 export { default as PynPullTimeline } from './components/PynPullTimeline.vue'
 export {
-  MERGE_METHODS,
-  PULL_STATE_LABEL,
-  REVIEW_LABEL,
+  mergeMethods,
+  pullStateLabel,
+  reviewLabel,
   commitDays,
   isDraft,
   mergeBlockers,

@@ -1,0 +1,9 @@
+{
+  "label": "Comment",
+  "placeholder": "Leave a comment",
+  "help": "Markdown is supported.",
+  "submit": "Comment",
+  "cancel": "Cancel",
+  "closePull": "Close pull request",
+  "closeWithComment": "Close with comment"
+}

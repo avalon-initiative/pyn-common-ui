@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import PynButton from './PynButton.vue'
 import PynCommentForm from './PynCommentForm.vue'
@@ -27,8 +26,8 @@ import {
   rowKeys,
   rowTarget,
 } from '../state/review.state'
+import { useT } from '../state/i18n.state'
 import { copyText } from '../utils/copy'
-import { pluralize } from '../utils/plural'
 import type {
   DiffExpand,
   DiffFile,
@@ -73,6 +72,7 @@ const emit = defineEmits<{
   replyDraft: [body: string]
 }>()
 
+const { t } = useT()
 const d = computed(() => props.discussion)
 const lineCount = computed(() => diffLineCount(props.file))
 const tooLong = computed(() => lineCount.value > DIFF_MAX_LINES)
@@ -128,31 +128,33 @@ watch(composingKey, async (now, before) => {
   else if (before && (!document.activeElement || document.activeElement === document.body))
     root.value?.querySelector<HTMLElement>(`[data-add-comment][data-key="${before}"]`)?.focus()
 })
-const threadError = (t: PullThread) =>
-  d.value && (d.value.replying === t.id || d.value.acting === t.id) ? d.value.error : undefined
+const threadError = (th: PullThread) =>
+  d.value && (d.value.replying === th.id || d.value.acting === th.id) ? d.value.error : undefined
 const composerError = computed(() =>
   d.value?.replying == null && d.value?.acting == null ? d.value?.error : undefined,
 )
-const threadProps = (t: PullThread, showLine = false) => ({
-  thread: t,
-  targeted: t.id === props.target,
+const threadProps = (th: PullThread, showLine = false) => ({
+  thread: th,
+  targeted: th.id === props.target,
   owner: d.value!.owner,
   name: d.value!.name,
   now: props.now,
   showLine,
   canReply: d.value!.canReply,
-  canResolve: mayResolve(t, d.value!.me, d.value!.canResolve, d.value!.frozen),
-  replying: d.value!.replying === t.id,
-  draft: d.value!.replying === t.id ? replyDraft.value : '',
+  canResolve: mayResolve(th, d.value!.me, d.value!.canResolve, d.value!.frozen),
+  replying: d.value!.replying === th.id,
+  draft: d.value!.replying === th.id ? replyDraft.value : '',
   busy: d.value!.busy,
-  error: threadError(t),
+  error: threadError(th),
   order: d.value!.order,
 })
 const composerProps = computed(() => ({
-  label: 'Line comment',
-  placeholder: 'Leave a comment',
-  submitLabel: 'Add single comment',
-  altSubmitLabel: d.value?.pending?.length ? 'Add review comment' : 'Start a review',
+  label: t('diffFile.composer.label'),
+  placeholder: t('diffFile.composer.placeholder'),
+  submitLabel: t('diffFile.composer.single'),
+  altSubmitLabel: d.value?.pending?.length
+    ? t('diffFile.composer.addReview')
+    : t('diffFile.composer.startReview'),
   altOnEnter: !!d.value?.pending?.length,
   rows: 3,
   cancelable: true,
@@ -178,8 +180,8 @@ const sideTarget = (side: DiffSide, l: DiffLine | null) => {
   const n = side === 'left' ? l?.oldNo : l?.newNo
   return n ? { side, line: n } : null
 }
-const compose = (t: { side: DiffSide; line: number } | null) =>
-  t && emit('compose', { path: props.file.path, ...t })
+const compose = (target: { side: DiffSide; line: number } | null) =>
+  target && emit('compose', { path: props.file.path, ...target })
 const lineComment = (body: string): PullLineComment | null => {
   const c = d.value?.composing
   return c ? { path: c.path, side: c.side, line: c.line, body } : null
@@ -213,11 +215,17 @@ const restPending = computed(() => [
   ...(held.value ? [...pending.value.at.values()].flat() : []),
   ...pending.value.rest,
 ])
-const STATUS = { added: 'Added', modified: 'Modified', deleted: 'Deleted', renamed: 'Renamed' }
+const status = computed(() => {
+  const s = props.file.status
+  if (s === 'added') return t('diffFile.status.added')
+  if (s === 'deleted') return t('diffFile.status.deleted')
+  if (s === 'renamed') return t('diffFile.status.renamed')
+  return t('diffFile.status.modified')
+})
 const message = computed(() => {
-  if (props.file.binary) return 'Binary file not shown'
-  if (props.file.tooLarge) return 'Large diff not shown'
-  if (!props.file.hunks.length) return 'No content changes'
+  if (props.file.binary) return t('diffFile.message.binary')
+  if (props.file.tooLarge) return t('diffFile.message.tooLarge')
+  if (!props.file.hunks.length) return t('diffFile.message.noChanges')
   return ''
 })
 const lastHidden = computed(() => props.file.hunks.at(-1)?.hiddenAfter ?? 0)
@@ -253,7 +261,11 @@ const expand = (
         type="button"
         :class="styles.toggle"
         :aria-expanded="!collapsed"
-        :aria-label="collapsed ? `Expand ${file.path}` : `Collapse ${file.path}`"
+        :aria-label="
+          collapsed
+            ? t('diffFile.expand', { path: file.path })
+            : t('diffFile.collapse', { path: file.path })
+        "
         @click="collapsed = !collapsed"
       >
         <PynIcon name="chevron" :class="[styles.chevron, collapsed && styles.shut]" />
@@ -267,13 +279,13 @@ const expand = (
       <button
         type="button"
         :class="styles.icon"
-        :aria-label="copied ? 'Copied' : 'Copy path'"
-        :title="copied ? 'Copied' : 'Copy path'"
+        :aria-label="copied ? t('diffFile.copied') : t('diffFile.copyPath')"
+        :title="copied ? t('diffFile.copied') : t('diffFile.copyPath')"
         @click="copy"
       >
         <PynIcon :name="copied ? 'check' : 'copy'" />
       </button>
-      <span :class="styles.status" :data-status="file.status">{{ STATUS[file.status] }}</span>
+      <span :class="styles.status" :data-status="file.status">{{ status }}</span>
       <span v-if="file.mode === 'exclusive'" :class="styles.lock" data-lock>
         <PynModeChip mode="exclusive" />
         <PynLockBadge :lock="file.lock" :me="me" :now="now" />
@@ -286,7 +298,7 @@ const expand = (
             :checked="viewed"
             @change="emit('update:viewed', ($event.target as HTMLInputElement).checked)"
           />
-          Viewed
+          {{ t('diffFile.viewed') }}
         </label>
       </span>
     </header>
@@ -294,14 +306,13 @@ const expand = (
       <p v-if="message" :class="styles.message" data-message>{{ message }}</p>
       <div v-else-if="held" :class="styles.message" data-held>
         <p :class="styles.heldText">
-          {{ tooLong ? 'Diff too large to show' : 'Large diff not rendered' }}
-          ({{ pluralize(lineCount, 'line') }}).
+          {{ tooLong ? t('diffFile.tooLong', lineCount) : t('diffFile.held', lineCount) }}
         </p>
         <PynButton
           v-if="!tooLong"
           variant="secondary"
-          label="Load diff"
-          :aria-label="`Load diff of ${file.path}`"
+          :label="t('diffFile.load')"
+          :aria-label="t('diffFile.loadOf', { path: file.path })"
           @click="opened = true"
         />
       </div>
@@ -325,7 +336,7 @@ const expand = (
                   <button
                     v-if="i > 0"
                     type="button"
-                    :aria-label="`Expand ${pluralize(hunk.hiddenBefore, 'hidden line')} down`"
+                    :aria-label="t('diffFile.expandDown', hunk.hiddenBefore)"
                     data-expand="down"
                     @click="expand(i, 'down')"
                   >
@@ -333,7 +344,7 @@ const expand = (
                   </button>
                   <button
                     type="button"
-                    :aria-label="`Expand ${pluralize(hunk.hiddenBefore, 'hidden line')} up`"
+                    :aria-label="t('diffFile.expandUp', hunk.hiddenBefore)"
                     data-expand="up"
                     @click="expand(i, 'up')"
                   >
@@ -358,7 +369,12 @@ const expand = (
                         v-if="discussion?.canComment && sideTarget(side, row[side])"
                         type="button"
                         :class="styles.addComment"
-                        :aria-label="`Comment on ${side === 'left' ? 'base' : 'head'} line ${sideTarget(side, row[side])!.line}`"
+                        :aria-label="
+                          t('diffFile.comment', {
+                            side: side === 'left' ? t('diffFile.base') : t('diffFile.head'),
+                            line: sideTarget(side, row[side])!.line,
+                          })
+                        "
                         data-add-comment
                         :data-key="lineKey(side, sideTarget(side, row[side])!.line)"
                         @click="compose(sideTarget(side, row[side]))"
@@ -385,7 +401,15 @@ const expand = (
                     v-if="discussion?.canComment && rowTarget(line!)"
                     type="button"
                     :class="styles.addComment"
-                    :aria-label="`Comment on ${rowTarget(line!)!.side === 'left' ? 'base' : 'head'} line ${rowTarget(line!)!.line}`"
+                    :aria-label="
+                      t('diffFile.comment', {
+                        side:
+                          rowTarget(line!)!.side === 'left'
+                            ? t('diffFile.base')
+                            : t('diffFile.head'),
+                        line: rowTarget(line!)!.line,
+                      })
+                    "
                     data-add-comment
                     :data-key="lineKey(rowTarget(line!)!.side, rowTarget(line!)!.line)"
                     @click="compose(rowTarget(line!))"
@@ -405,14 +429,14 @@ const expand = (
                   <td :colspan="layout === 'split' ? 4 : 3">
                     <div :class="styles.threads">
                       <PynDiffThread
-                        v-for="t in extras(keys).threads"
-                        :key="t.id"
-                        v-bind="threadProps(t)"
-                        @update:replying="emit('replyTo', $event ? t.id : null)"
+                        v-for="th in extras(keys).threads"
+                        :key="th.id"
+                        v-bind="threadProps(th)"
+                        @update:replying="emit('replyTo', $event ? th.id : null)"
                         @update:draft="replyDraft = $event"
-                        @reply="emit('reply', { thread: t.id, body: $event })"
-                        @resolve="emit('resolve', t.id)"
-                        @unresolve="emit('unresolve', t.id)"
+                        @reply="emit('reply', { thread: th.id, body: $event })"
+                        @resolve="emit('resolve', th.id)"
+                        @unresolve="emit('unresolve', th.id)"
                       />
                       <PynDiffPending
                         v-for="(p, i) in extras(keys).pending"
@@ -441,7 +465,7 @@ const expand = (
               <td :class="styles.expand" :colspan="layout === 'split' ? 1 : 2">
                 <button
                   type="button"
-                  :aria-label="`Expand ${pluralize(lastHidden, 'hidden line')} down`"
+                  :aria-label="t('diffFile.expandDown', lastHidden)"
                   data-expand="after"
                   @click="expand(hunks.length - 1, 'down', 'after')"
                 >
@@ -456,18 +480,18 @@ const expand = (
       <section
         v-if="discussion && (restThreads.length || restPending.length || composingRest)"
         :class="styles.rest"
-        aria-label="Comments on lines not shown"
+        :aria-label="t('diffFile.rest')"
         data-rest
       >
         <PynDiffThread
-          v-for="t in restThreads"
-          :key="t.id"
-          v-bind="threadProps(t, true)"
-          @update:replying="emit('replyTo', $event ? t.id : null)"
+          v-for="th in restThreads"
+          :key="th.id"
+          v-bind="threadProps(th, true)"
+          @update:replying="emit('replyTo', $event ? th.id : null)"
           @update:draft="replyDraft = $event"
-          @reply="emit('reply', { thread: t.id, body: $event })"
-          @resolve="emit('resolve', t.id)"
-          @unresolve="emit('unresolve', t.id)"
+          @reply="emit('reply', { thread: th.id, body: $event })"
+          @resolve="emit('resolve', th.id)"
+          @unresolve="emit('unresolve', th.id)"
         />
         <PynDiffPending
           v-for="(p, i) in restPending"

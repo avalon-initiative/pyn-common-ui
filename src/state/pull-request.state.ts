@@ -1,5 +1,7 @@
+import { translate } from './i18n.state'
 import { reviewSummary } from './review.state'
 import { formatDate } from '../utils/datetime'
+import type { Translate } from '../types/i18n.types'
 import type { LockInfo } from '../types/lock.types'
 import type { TabItem } from '../types/tabs.types'
 import type {
@@ -13,24 +15,30 @@ import type {
   PullTab,
 } from '../types/pull-request.types'
 
-export const PULL_STATE_LABEL: Record<PullRequestState, string> = {
-  open: 'Open',
-  merged: 'Merged',
-  closed: 'Closed',
+export function pullStateLabel(state: PullRequestState, t: Translate = translate): string {
+  if (state === 'merged') return t('pullState.state.merged')
+  if (state === 'closed') return t('pullState.state.closed')
+  return t('pullState.state.open')
 }
 
 /** An open draft; merged and closed pull requests show their state instead. */
 export const isDraft = (pr: Pick<PullRequestSummary, 'state' | 'draft'>) =>
   pr.state === 'open' && !!pr.draft
 
-export const MERGE_METHODS: { id: PullMergeMethod; label: string; hint: string }[] = [
+export const mergeMethods = (
+  t: Translate = translate,
+): { id: PullMergeMethod; label: string; hint: string }[] => [
   {
     id: 'allow',
-    label: 'Merge',
-    hint: 'Fast-forward when the branch allows it, else a merge commit',
+    label: t('pullState.method.allow.label'),
+    hint: t('pullState.method.allow.hint'),
   },
-  { id: 'never', label: 'Create a merge commit', hint: 'Always write a merge commit' },
-  { id: 'only', label: 'Fast-forward only', hint: 'Merge only when the branch can fast-forward' },
+  {
+    id: 'never',
+    label: t('pullState.method.never.label'),
+    hint: t('pullState.method.never.hint'),
+  },
+  { id: 'only', label: t('pullState.method.only.label'), hint: t('pullState.method.only.hint') },
 ]
 
 const TAB_PATH: Record<PullTab, string> = {
@@ -45,6 +53,7 @@ export function pullTabs(
   pr: Pick<PullRequest, 'commits' | 'changed_files'>,
   base: string,
   current: PullTab,
+  t: Translate = translate,
 ): TabItem[] {
   const item = (tab: PullTab, label: string, icon: string, count?: number): TabItem => ({
     label,
@@ -54,10 +63,10 @@ export function pullTabs(
     current: tab === current,
   })
   return [
-    item('overview', 'Overview', 'list'),
-    item('commits', 'Commits', 'commit', pr.commits),
-    item('checks', 'Checks', 'check-circle'),
-    item('files', 'Files changed', 'file-diff', pr.changed_files),
+    item('overview', t('pullState.tab.overview'), 'list'),
+    item('commits', t('pullState.tab.commits'), 'commit', pr.commits),
+    item('checks', t('pullState.tab.checks'), 'check-circle'),
+    item('files', t('pullState.tab.files'), 'file-diff', pr.changed_files),
   ]
 }
 
@@ -83,70 +92,87 @@ export interface MergeStatus {
 }
 
 /** The merge box heading. */
-export function mergeStatus(pr: PullRequest, me?: string): MergeStatus {
+export function mergeStatus(pr: PullRequest, me?: string, t: Translate = translate): MergeStatus {
   if (pr.state === 'merged')
     return {
       tone: 'merged',
-      title: 'Pull request merged',
-      text: `${pr.head} was merged into ${pr.base}.`,
+      title: t('pullState.status.merged.title'),
+      text: t('pullState.status.merged.text', { head: pr.head, base: pr.base }),
     }
   if (pr.state === 'closed')
-    return { tone: 'neutral', title: 'Pull request closed', text: 'It was closed without merging.' }
+    return {
+      tone: 'neutral',
+      title: t('pullState.status.closed.title'),
+      text: t('pullState.status.closed.text'),
+    }
   const blockers = mergeBlockers(pr, me)
   if (blockers.includes('draft'))
     return {
       tone: 'neutral',
-      title: 'This pull request is still a draft',
-      text: 'It cannot be merged until it is marked ready for review.',
+      title: t('pullState.status.draft.title'),
+      text: t('pullState.status.draft.text'),
     }
   if (blockers.includes('conflicts'))
     return {
       tone: 'danger',
-      title: 'This branch has conflicts',
-      text: `Resolve them before merging into ${pr.base}.`,
+      title: t('pullState.status.conflicts.title'),
+      text: t('pullState.status.conflicts.text', { base: pr.base }),
     }
   if (blockers.includes('reviews')) {
-    const { tone, title, text } = reviewSummary(pr.reviews!)
+    const { tone, title, text } = reviewSummary(pr.reviews!, t)
     return { tone: tone === 'danger' ? 'danger' : 'attention', title, text }
   }
   if (blockers.includes('locks')) {
     const n = pullLocksByOthers(pr.locks, me).length
     return {
       tone: 'attention',
-      title: 'Locked paths block this merge',
-      text: `${n} changed ${n === 1 ? 'path is' : 'paths are'} locked by someone else.`,
+      title: t('pullState.status.locks.title'),
+      text: t('pullState.status.locks.text', n),
     }
   }
   if (pr.outcome === 'up_to_date')
     return {
       tone: 'neutral',
-      title: 'Nothing to merge',
-      text: `${pr.base} already has these changes.`,
+      title: t('pullState.status.upToDate.title'),
+      text: t('pullState.status.upToDate.text', { base: pr.base }),
     }
   // Without review data the summary's own review state stands in.
   if (!pr.reviews && pr.review === 'requested')
-    return { tone: 'attention', title: 'Review requested', text: 'A review has been requested.' }
+    return {
+      tone: 'attention',
+      title: t('pullState.status.requested.title'),
+      text: t('pullState.status.requested.text'),
+    }
   if (!pr.reviews && pr.review === 'changes_requested')
-    return { tone: 'danger', title: 'Changes requested', text: 'A reviewer asked for changes.' }
+    return {
+      tone: 'danger',
+      title: t('pullState.status.changes.title'),
+      text: t('pullState.status.changes.text'),
+    }
   return {
     tone: 'success',
-    title: 'Ready to merge',
-    text: `This branch has no conflicts with ${pr.base}.`,
+    title: t('pullState.status.ready.title'),
+    text: t('pullState.status.ready.text', { base: pr.base }),
   }
 }
 
-export const REVIEW_LABEL: Record<PullReviewState, string> = {
-  none: '',
-  requested: 'Review required',
-  approved: 'Approved',
-  changes_requested: 'Changes requested',
+export function reviewLabel(state: PullReviewState, t: Translate = translate): string {
+  if (state === 'requested') return t('pullState.review.requested')
+  if (state === 'approved') return t('pullState.review.approved')
+  if (state === 'changes_requested') return t('pullState.review.changesRequested')
+  return ''
 }
 
 /** "opened 2 hours ago", "merged ..." or "closed ...": the verb and time for the state. */
-export function pullWhen(pr: PullRequestSummary): { verb: string; at: string } {
-  if (pr.state === 'merged' && pr.merged_at) return { verb: 'merged', at: pr.merged_at }
-  if (pr.state === 'closed' && pr.closed_at) return { verb: 'closed', at: pr.closed_at }
-  return { verb: 'opened', at: pr.opened_at }
+export function pullWhen(
+  pr: PullRequestSummary,
+  t: Translate = translate,
+): { verb: string; at: string } {
+  if (pr.state === 'merged' && pr.merged_at)
+    return { verb: t('pullState.when.merged'), at: pr.merged_at }
+  if (pr.state === 'closed' && pr.closed_at)
+    return { verb: t('pullState.when.closed'), at: pr.closed_at }
+  return { verb: t('pullState.when.opened'), at: pr.opened_at }
 }
 
 /** Open and closed (merged or closed) counts for the list tabs. */

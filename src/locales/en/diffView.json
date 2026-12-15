@@ -1,0 +1,22 @@
+{
+  "files": "Changed files",
+  "filter": {
+    "placeholder": "Filter files…",
+    "label": "Filter files"
+  },
+  "noFiles": "No matching files",
+  "showTree": "Show file tree",
+  "hideTree": "Hide file tree",
+  "layout": "Diff layout",
+  "unified": "Unified",
+  "split": "Split",
+  "empty": {
+    "title": "No changes",
+    "description": "There are no file changes to show."
+  },
+  "noMatches": {
+    "title": "No matches",
+    "description": "No changed file matches the filter."
+  },
+  "elsewhere": "Comments on Files Not Listed Here"
+}
