@@ -1,48 +1,89 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref } from 'vue'
+import PynPickerList from './PynPickerList.vue'
 import styles from '../styles/PynRepoPicker.module.scss'
-import { filterRepos } from '../state/token.state'
+import { useT } from '../state/i18n.state'
+import type { PickerOption, RepoOption } from '../types/picker-list.types'
 
-const props = defineProps<{
-  /** Repositories offered, as `owner/name`. */
-  repos: string[]
-  /** A short note shown beside a chosen repository, by `owner/name`. */
-  notes?: Record<string, string>
-}>()
-const model = defineModel<string[]>({ default: () => [] })
-
-const query = ref('')
-const matches = computed(() =>
-  filterRepos(props.repos, query.value).filter((r) => !model.value.includes(r)),
+const props = withDefaults(
+  defineProps<{
+    /** Repositories offered, as `owner/name` or with their marks. */
+    repos: (string | RepoOption)[]
+    /** Filter here; turn off when the page searches and passes the matches. */
+    filter?: boolean
+    /** More repositories exist than are loaded. */
+    hasMore?: boolean
+    loading?: boolean
+    disabled?: boolean
+  }>(),
+  { filter: true },
 )
+const emit = defineEmits<{ search: [query: string]; more: [] }>()
+const model = defineModel<string[]>({ default: () => [] })
+const { t } = useT()
 
-const select = (repo: string) => (model.value = [...model.value, repo])
-const deselect = (repo: string) => (model.value = model.value.filter((r) => r !== repo))
+function visibilityLabel(v?: 'public' | 'private'): string | undefined {
+  if (v === 'public') return t('repoPicker.public')
+  return v === 'private' ? t('repoPicker.private') : undefined
+}
+
+const items = computed<RepoOption[]>(() =>
+  props.repos.map((r) => (typeof r === 'string' ? { name: r } : r)),
+)
+const options = computed<PickerOption[]>(() =>
+  items.value.map((r) => ({
+    value: r.name,
+    label: r.name,
+    tag: visibilityLabel(r.visibility),
+    note: r.note,
+  })),
+)
+const byName = computed(() => new Map(items.value.map((r) => [r.name, r])))
+const picker = ref<InstanceType<typeof PynPickerList> | null>(null)
+
+function remove(name: string) {
+  model.value = model.value.filter((r) => r !== name)
+  picker.value?.focus()
+}
 </script>
 
 <template>
   <div :class="styles.picker">
-    <input
-      v-model="query"
-      @keydown.enter.prevent
-      type="search"
-      :class="styles.input"
-      placeholder="Search repositories"
-      aria-label="Search repositories"
+    <PynPickerList
+      ref="picker"
+      v-model="model"
+      :options="options"
+      :label="t('repoPicker.button')"
+      :search-label="t('repoPicker.search')"
+      :list-label="t('repoPicker.list')"
+      :no-results-label="t('repoPicker.none')"
+      :more-label="t('repoPicker.more')"
+      :loading-label="t('repoPicker.loading')"
+      :filter="filter"
+      :has-more="hasMore"
+      :loading="loading"
+      :disabled="disabled"
+      @search="emit('search', $event)"
+      @more="emit('more')"
     />
-    <ul v-if="matches.length" :class="styles.matches">
-      <li v-for="r in matches" :key="r">
-        <button type="button" :class="styles.match" @click="select(r)">{{ r }}</button>
+    <ul v-if="model.length" :class="styles.chips" :aria-label="t('repoPicker.chosen')">
+      <li v-for="r in model" :key="r" :class="styles.chip" data-test="chip">
+        <span :class="styles.name">{{ r }}</span>
+        <span v-if="byName.get(r)?.visibility" :class="styles.tag">{{
+          visibilityLabel(byName.get(r)?.visibility)
+        }}</span>
+        <small v-if="byName.get(r)?.note" :class="styles.note">{{ byName.get(r)!.note }}</small>
+        <button
+          type="button"
+          :class="styles.remove"
+          :aria-label="t('repoPicker.remove', { name: r })"
+          :disabled="disabled"
+          @click="remove(r)"
+        >
+          &times;
+        </button>
       </li>
     </ul>
-    <p v-else :class="styles.hint">No repositories match.</p>
-    <ul v-if="model.length" :class="styles.chips" aria-label="Selected repositories">
-      <li v-for="r in model" :key="r" :class="styles.chip">
-        {{ r }}
-        <small v-if="notes?.[r]" :class="styles.note">{{ notes[r] }}</small>
-        <button type="button" :aria-label="`Remove ${r}`" @click="deselect(r)">&times;</button>
-      </li>
-    </ul>
+    <p v-else :class="styles.hint">{{ t('repoPicker.empty') }}</p>
   </div>
 </template>

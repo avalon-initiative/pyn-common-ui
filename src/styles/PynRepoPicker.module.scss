@@ -3,18 +3,14 @@
 .picker {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--pyn-space-2);
-}
-
-.input {
-  @include m.input;
 }
 
 .hint {
   @include m.help;
 }
 
-.matches,
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -24,21 +20,44 @@
   list-style: none;
 }
 
-.matches {
-  max-height: 10rem;
-  overflow-y: auto;
-}
-
-.match {
-  @include m.button;
-}
-
 .chip {
   @include m.pill;
+  gap: var(--pyn-space-2);
   max-width: 100%;
+  padding-inline-end: var(--pyn-space-1);
+  color: var(--pyn-text);
+  background: var(--pyn-selected);
   flex-wrap: wrap;
 }
 
+.name {
+  overflow-wrap: anywhere;
+}
+
+.tag {
+  @include m.pill;
+  line-height: 1rem;
+}
+
 .note {
+  color: var(--pyn-attention);
+}
+
+.remove {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0 var(--pyn-space-2);
   color: var(--pyn-text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--pyn-radius-pill);
+  font: inherit;
+  line-height: 1.4;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--pyn-text);
+  }
+
+  @include m.focus-ring;
 }
