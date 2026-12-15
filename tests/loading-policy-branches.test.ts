@@ -87,7 +87,7 @@ describe('PynPolicyView', () => {
 
   it('labels the section by its heading level', () => {
     const w = make({ headingLevel: 3 })
-    expect(w.find('h3').text()).toBe('Path policy')
+    expect(w.find('h3').text()).toBe('Path Policy')
     expect(w.find('section').attributes('aria-labelledby')).toBe(w.find('h3').attributes('id'))
   })
 })

@@ -52,7 +52,7 @@ function cancel() {
 
 <template>
   <section :class="styles.page">
-    <h2 :class="styles.heading">Email addresses</h2>
+    <h2 :class="styles.heading">Email Addresses</h2>
     <p :class="styles.note">
       Only you see these. The primary address is the one the server uses for the account; a new
       address stays pending until you open the link mailed to it.

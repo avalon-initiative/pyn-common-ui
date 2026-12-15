@@ -90,7 +90,7 @@ const shownPeople = computed(() => (props.people ?? []).slice(0, props.maxPeople
         </a>
       </section>
       <section v-if="languages?.length" aria-labelledby="org-languages-title" data-languages>
-        <h2 id="org-languages-title" :class="styles.title">Top languages</h2>
+        <h2 id="org-languages-title" :class="styles.title">Top Languages</h2>
         <ul :class="styles.languages">
           <li v-for="l in languages" :key="l" :class="styles.language">
             <span
@@ -102,7 +102,7 @@ const shownPeople = computed(() => (props.people ?? []).slice(0, props.maxPeople
         </ul>
       </section>
       <section v-if="topics?.length" aria-labelledby="org-topics-title" data-topics>
-        <h2 id="org-topics-title" :class="styles.title">Most used topics</h2>
+        <h2 id="org-topics-title" :class="styles.title">Most Used Topics</h2>
         <ul :class="styles.topics">
           <li v-for="t in topics" :key="t" :class="styles.topic">{{ t }}</li>
         </ul>

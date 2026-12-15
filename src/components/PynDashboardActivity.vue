@@ -39,7 +39,7 @@ const shown = computed(() => groupCheckins(matches.value).slice(0, props.max))
 <template>
   <PynDashboardPanel
     v-model:query="query"
-    heading="Recent repository activity"
+    heading="Recent Repository Activity"
     :view-all-href="viewAllHref"
     filterable
     filter-label="Filter activity"

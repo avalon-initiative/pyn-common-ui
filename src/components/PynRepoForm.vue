@@ -113,7 +113,7 @@ const submit = () => {
 <template>
   <form v-if="steps" :class="styles.page" @submit.prevent="submit">
     <header :class="styles.head">
-      <h1 :class="styles.title">{{ title ?? 'Create a new repository' }}</h1>
+      <h1 :class="styles.title">{{ title ?? 'Create a New Repository' }}</h1>
       <div :class="styles.intro">
         <slot name="intro">{{ intro }}</slot>
         <p :class="styles.required"><em>Required fields are marked with an asterisk (*).</em></p>

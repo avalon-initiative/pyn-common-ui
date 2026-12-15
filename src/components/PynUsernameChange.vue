@@ -42,7 +42,7 @@ function submit() {
 
 <template>
   <form :class="styles.form" novalidate @submit.prevent="submit">
-    <h2 :class="styles.heading">Change user name</h2>
+    <h2 :class="styles.heading">Change User Name</h2>
     <p :class="styles.note">
       Current name: <strong :class="styles.name">{{ current }}</strong>
     </p>

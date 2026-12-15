@@ -212,7 +212,7 @@ async function confirm() {
 
     <section :class="styles.group" :aria-labelledby="`${idPrefix}-secrets`">
       <div :class="styles.head">
-        <h3 :id="`${idPrefix}-secrets`" :class="styles.subheading">Signing secrets</h3>
+        <h3 :id="`${idPrefix}-secrets`" :class="styles.subheading">Signing Secrets</h3>
         <button
           type="button"
           :class="styles.button"

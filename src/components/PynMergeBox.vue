@@ -262,7 +262,7 @@ const threads = computed(() => props.pull.threads)
       @keydown.esc.stop="cancelConfirm"
       @keydown.enter="onEnter"
     >
-      <h3 :class="styles.heading">Confirm merge</h3>
+      <h3 :class="styles.heading">Confirm Merge</h3>
       <p :class="styles.text">
         {{ current.label }}: {{ pull.head }} into {{ pull.base }}. {{ current.hint }}.
       </p>
@@ -277,7 +277,7 @@ const threads = computed(() => props.pull.threads)
         @update:model-value="edited = true"
       />
       <div v-else-if="mergeMessage && hasMessage" data-message>
-        <h4 :class="styles.subheading">Merge commit message</h4>
+        <h4 :class="styles.subheading">Merge Commit Message</h4>
         <p :class="styles.message">{{ mergeMessage }}</p>
       </div>
       <div :class="styles.confirmActions">
@@ -351,7 +351,7 @@ const threads = computed(() => props.pull.threads)
     </details>
     <section v-if="open && others.length" :class="styles.locks" data-locks aria-label="Locks">
       <div :class="styles.locksHead">
-        <h3 :class="styles.heading">Locked by others</h3>
+        <h3 :class="styles.heading">Locked by Others</h3>
         <button
           v-if="canForceUnlock && others.length > 1 && !forcingAll"
           type="button"

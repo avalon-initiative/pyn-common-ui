@@ -34,7 +34,7 @@ function send() {
 
 <template>
   <form :class="styles.form" @submit.prevent="send">
-    <h2 :class="styles.heading">Set up an authenticator app</h2>
+    <h2 :class="styles.heading">Set Up an Authenticator App</h2>
     <p :class="styles.note">
       Scan the code with an authenticator app, or enter the setup key below. Then enter the
       six-digit code the app shows.

@@ -40,7 +40,7 @@ defineProps<{ breakdown: RepoUsageBreakdown }>()
       </tbody>
     </table>
     <p v-else :class="styles.empty">No folders hold any content yet.</p>
-    <h3 :class="styles.subtitle">Largest paths</h3>
+    <h3 :class="styles.subtitle">Largest Paths</h3>
     <table v-if="breakdown.largest_paths.length" :class="styles.table">
       <thead>
         <tr>

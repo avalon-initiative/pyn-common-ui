@@ -4,7 +4,7 @@ import { ref } from 'vue'
 import styles from '../styles/PynPasswordPrompt.module.scss'
 
 const props = withDefaults(defineProps<{ title?: string; busy?: boolean; error?: string }>(), {
-  title: 'Confirm your password',
+  title: 'Confirm Your Password',
 })
 const emit = defineEmits<{ submit: [password: string]; cancel: [] }>()
 

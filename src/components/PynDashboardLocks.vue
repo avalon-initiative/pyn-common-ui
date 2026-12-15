@@ -39,7 +39,7 @@ const matches = computed(() => filterLocks(base.value, query.value))
 const shown = computed(() => matches.value.slice(0, props.max))
 const soon = (l: MyLock) =>
   new Date(l.expires_at).getTime() - clock.value.getTime() < EXPIRING_SOON_MS
-const heading = computed(() => (props.kind === 'expiring' ? 'Locks about to expire' : 'Locks held'))
+const heading = computed(() => (props.kind === 'expiring' ? 'Locks About to Expire' : 'Locks Held'))
 </script>
 
 <template>

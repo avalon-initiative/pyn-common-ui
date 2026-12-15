@@ -10,7 +10,7 @@ const props = withDefaults(
     current: string
     title?: string
   }>(),
-  { title: 'Server administration' },
+  { title: 'Server Administration' },
 )
 
 const sections = computed(() => props.items.map((i) => ({ ...i })))

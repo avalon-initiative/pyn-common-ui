@@ -95,7 +95,7 @@ describe('settings section patterns', () => {
 describe('organization settings sections', () => {
   it('wraps repository defaults and repository creation in titled sections', () => {
     const files = mount(PynOrgSettings, { props: { settings: { exclusive_read_only: null } } })
-    expect(files.find('section h3').text()).toBe('Repository defaults')
+    expect(files.find('section h3').text()).toBe('Repository Defaults')
     const policy = mount(PynOrgRepoPolicy, {
       props: {
         policy: repoPolicy,
@@ -103,7 +103,7 @@ describe('organization settings sections', () => {
         members: orgMembers.map((m) => m.user),
       },
     })
-    expect(policy.find('section h3').text()).toBe('Repository creation')
+    expect(policy.find('section h3').text()).toBe('Repository Creation')
   })
 
   it('wraps the two-factor requirement only when given a title', () => {
@@ -154,7 +154,7 @@ describe('PynRepoCollaborators', () => {
 
   it('shows the access page with the add forms, team grant and invitations in place', async () => {
     const w = make()
-    expect(w.text()).toContain('Manage access')
+    expect(w.text()).toContain('Manage Access')
     expect(w.text()).toContain('Invitations')
     await w
       .findAll('button')
@@ -188,9 +188,9 @@ describe('settings polish', () => {
       props: { policy: repoPolicy, teams: ['artists'], members: ['bob'] },
     })
     expect(w.findAll('h3').map((h) => h.text())).toEqual([
-      'Repository creation',
+      'Repository Creation',
       'Rules',
-      'Add a rule',
+      'Add a Rule',
     ])
     expect(w.findAll('section[aria-labelledby]')).toHaveLength(3)
   })
@@ -199,7 +199,7 @@ describe('settings polish', () => {
     const w = mount(PynOrgRepoPolicy, {
       props: { policy: repoPolicy, teams: [], members: [], readonly: true },
     })
-    expect(w.findAll('h3').map((h) => h.text())).toEqual(['Repository creation', 'Rules'])
+    expect(w.findAll('h3').map((h) => h.text())).toEqual(['Repository Creation', 'Rules'])
     expect(w.findAll('li')).toHaveLength(3)
   })
 
@@ -212,10 +212,10 @@ describe('settings polish', () => {
 
   it('renders Edit team as a settings section and Create a team without one', () => {
     const edit = mount(PynTeamForm, { props: { team: teams[0] } })
-    expect(edit.find('section h3').text()).toBe('Edit team')
+    expect(edit.find('section h3').text()).toBe('Edit Team')
     const create = mount(PynTeamForm, { props: { adding: true } })
     expect(create.find('section').exists()).toBe(false)
-    expect(create.find('h3').text()).toBe('Create a team')
+    expect(create.find('h3').text()).toBe('Create a Team')
   })
 
   it('shows an avatar on every access row, people and teams', () => {
@@ -252,6 +252,6 @@ describe('settings polish', () => {
       props: { invites: [], roles: ['reader', 'writer'], adding: true },
     })
     expect(w.find('[data-empty]').text()).toBe('No invitations.')
-    expect(w.find('form h3').text()).toBe('New invitation')
+    expect(w.find('form h3').text()).toBe('New Invitation')
   })
 })

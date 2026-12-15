@@ -13,7 +13,7 @@ const ordered = computed(() => newestFirst(props.sessions))
 
 <template>
   <section :class="styles.page">
-    <h2 :class="styles.heading">Administrator access</h2>
+    <h2 :class="styles.heading">Administrator Access</h2>
     <ul v-if="ordered.length" :class="styles.list">
       <PynAccessSessionItem v-for="s in ordered" :key="s.id" :session="s" />
     </ul>

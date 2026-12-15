@@ -41,7 +41,7 @@ function submit() {
 </script>
 
 <template>
-  <PynSettingsSection title="Repository defaults" plain>
+  <PynSettingsSection title="Repository Defaults" plain>
     <form :class="styles.form" @submit.prevent="submit">
       <label :class="styles.field"
         >Make exclusive files read-only until locked

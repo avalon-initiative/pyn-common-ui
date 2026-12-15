@@ -32,7 +32,7 @@ const peakAt = computed(() => bars.value.map((w) => w.count).lastIndexOf(peak.va
 <template>
   <section :class="styles.card" :aria-labelledby="id">
     <h2 :id="id" :class="styles.title">
-      Commits per week<template v-if="branch"> on {{ branch }}</template>
+      Commits per Week<template v-if="branch"> on {{ branch }}</template>
     </h2>
     <p :class="styles.summary" data-total>
       {{ pluralize(total, 'commit') }} in the last {{ pluralize(weeks, 'week') }}

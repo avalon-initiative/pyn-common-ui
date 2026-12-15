@@ -69,7 +69,7 @@ describe('PynCommitActivity', () => {
     const w = make(PynCommitActivity, {
       props: { commits: [commit(1), commit(2), commit(10)], now, weeks: 3, branch: 'main' },
     })
-    expect(w.find('h2').text()).toBe('Commits per week on main')
+    expect(w.find('h2').text()).toBe('Commits per Week on main')
     expect(w.find('[data-total]').text()).toBe('3 commits in the last 3 weeks')
     expect(w.findAll('[data-week]')).toHaveLength(3)
     expect(w.findAll('[data-peak]').map((p) => p.text())).toEqual(['2'])
@@ -176,7 +176,7 @@ describe('repository home side column', () => {
       side(w)
         .findAll('h2')
         .map((h) => h.text()),
-    ).toEqual(['About', 'Locked files', 'Contributors', 'Languages'])
+    ).toEqual(['About', 'Locked Files', 'Contributors', 'Languages'])
     expect(side(w).findAll('[aria-label="Topics"] li')).toHaveLength(20)
     expect(w.findComponent(PynRepoDetails).exists()).toBe(false)
     expect(w.findComponent(PynActivity).exists()).toBe(false)

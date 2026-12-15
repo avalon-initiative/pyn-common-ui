@@ -122,7 +122,7 @@ describe('PynSettingsLayout', () => {
       props: { items: [{ id: 'x', label: 'X', href: '/x' }], current: 'x' },
       slots: { actions: '<a href="/">Leave administration</a>' },
     })
-    expect(w.find('[data-head] h2').text()).toBe('Server administration')
+    expect(w.find('[data-head] h2').text()).toBe('Server Administration')
     expect(w.find('[data-head]').text()).toContain('Leave administration')
     expect(w.find('[class*=admin]').exists()).toBe(true)
   })

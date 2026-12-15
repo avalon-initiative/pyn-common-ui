@@ -40,7 +40,7 @@ function cancel() {
 
 <template>
   <section :class="styles.page">
-    <h2 :class="styles.heading">SSH keys</h2>
+    <h2 :class="styles.heading">SSH Keys</h2>
     <p :class="styles.note">
       A commit signed with one of these keys shows as Verified when its committer email is one of
       your verified addresses. SSH sign-in is not supported yet: the command line uses
@@ -69,7 +69,7 @@ function cancel() {
 
     <p v-if="error && !adding" :class="styles.error" role="alert">{{ error }}</p>
     <form v-if="adding" :class="styles.form" @submit.prevent="submit">
-      <h3 :class="styles.subheading">Add a key</h3>
+      <h3 :class="styles.subheading">Add a Key</h3>
       <label :class="styles.field"
         >Title (optional)
         <input ref="field" v-model="title" :class="styles.input" placeholder="work laptop" />

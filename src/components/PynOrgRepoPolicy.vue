@@ -52,7 +52,7 @@ const rescope = (rule: RuleRef, e: Event) =>
 <template>
   <div :class="styles.page">
     <PynSettingsSection
-      title="Repository creation"
+      title="Repository Creation"
       description="Owners can always create repositories. Rules refine what other members may create; a deny beats an allow."
       plain
     >
@@ -111,7 +111,7 @@ const rescope = (rule: RuleRef, e: Event) =>
       <p v-else :class="styles.note" data-no-rules>No rules.</p>
     </PynSettingsSection>
 
-    <PynSettingsSection v-if="!readonly" title="Add a rule" plain>
+    <PynSettingsSection v-if="!readonly" title="Add a Rule" plain>
       <form :class="styles.form" @submit.prevent="add">
         <div :class="styles.row">
           <label :class="styles.field"

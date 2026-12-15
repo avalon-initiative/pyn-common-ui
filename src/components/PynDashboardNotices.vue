@@ -24,7 +24,7 @@ withDefaults(
     /** The announcement page each title links to (clicks emit `open`); without it, titles link to `link`. */
     announcementHref?: (announcement: Announcement) => string
   }>(),
-  { heading: 'Latest from this instance', viewAllLabel: 'View all', max: 4 },
+  { heading: 'Latest From This Instance', viewAllLabel: 'View all', max: 4 },
 )
 const emit = defineEmits<{
   retry: []

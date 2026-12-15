@@ -125,7 +125,7 @@ function state(i: ServerInvitation): string {
 
     <p v-if="error && !adding" :class="styles.error" role="alert">{{ error }}</p>
     <form v-if="adding" :class="styles.form" novalidate @submit.prevent="create">
-      <h3 :class="styles.subheading">New invitation</h3>
+      <h3 :class="styles.subheading">New Invitation</h3>
       <label :class="styles.field"
         >Email (optional)
         <input

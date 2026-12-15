@@ -34,7 +34,7 @@ const hit = computed(() => (props.path ? matchedIndex(props.rules, props.matched
 <template>
   <section :class="styles.view" :aria-labelledby="id">
     <div :class="styles.head">
-      <component :is="`h${headingLevel}`" :id="id" :class="styles.title">Path policy</component>
+      <component :is="`h${headingLevel}`" :id="id" :class="styles.title">Path Policy</component>
       <code :class="styles.file" :title="file" data-file>{{ file }}</code>
       <a v-if="editHref" :href="editHref" :class="styles.edit" data-edit>Edit policy</a>
     </div>

@@ -134,6 +134,9 @@ const showMismatch = computed(() => mismatch.value && confirm.value !== '')
 const title = computed(() =>
   view.value === 'register' ? t('signIn.title.register') : t('signIn.title.signIn'),
 )
+const heading = computed(() =>
+  view.value === 'register' ? t('signIn.heading.register') : t('signIn.heading.signIn'),
+)
 
 function submit() {
   if (mismatch.value) return
@@ -173,7 +176,7 @@ function submit() {
       </a>
       <slot v-else name="logo"><PynLogo variant="full" decorative :size="40" /></slot>
     </div>
-    <component :is="`h${headingLevel}`" :class="styles.title">{{ title }}</component>
+    <component :is="`h${headingLevel}`" :class="styles.title">{{ heading }}</component>
 
     <div
       v-if="shownError && errorFade.phase.value !== 'gone'"

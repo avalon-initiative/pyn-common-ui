@@ -264,7 +264,7 @@ describe('dashboard panels', () => {
     const w = mount(PynDashboardLocks, {
       props: { locks: heldLocks, now, kind: 'expiring', withinMs: 4 * 3600_000 },
     })
-    expect(w.text()).toContain('Locks about to expire')
+    expect(w.text()).toContain('Locks About to Expire')
     expect(w.findAll('[data-lock]')).toHaveLength(2)
     const none = mount(PynDashboardLocks, { props: { locks: [], now, kind: 'expiring' } })
     expect(none.text()).toContain('No locks about to expire')

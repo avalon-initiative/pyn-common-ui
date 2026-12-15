@@ -121,7 +121,7 @@ const hasBadge = (item: NavItem) =>
     </ul>
     <section :class="styles.top" aria-labelledby="pyn-rail-repos">
       <div :class="styles.topHead">
-        <h2 id="pyn-rail-repos" :class="styles.heading">Top repositories</h2>
+        <h2 id="pyn-rail-repos" :class="styles.heading">Top Repositories</h2>
         <button
           type="button"
           :class="styles.iconButton"

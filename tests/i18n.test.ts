@@ -30,7 +30,7 @@ describe('defaults', () => {
   it('shows today’s English without any setup and without a warning', () => {
     const spies = noise()
     const w = mount(PynSignIn, { props: { registration: 'open', passkeys: true } })
-    expect(w.get('h1').text()).toBe('Sign in')
+    expect(w.get('h1').text()).toBe('Sign In')
     expect(w.text()).toContain('User name')
     expect(w.text()).toContain('Sign in with a passkey')
     expect(w.text()).toContain('Create an account')
@@ -66,7 +66,7 @@ describe('defaults', () => {
 
 describe('overriding and adding', () => {
   it('replaces a single text and leaves the others', () => {
-    addPynMessages('en', { signIn: { title: { signIn: 'Log in' } } })
+    addPynMessages('en', { signIn: { heading: { signIn: 'Log in' } } })
     const w = mount(PynSignIn, { props: { registration: 'open' } })
     expect(w.get('h1').text()).toBe('Log in')
     expect(w.text()).toContain('Password')
@@ -88,7 +88,7 @@ describe('overriding and adding', () => {
   it('switches while the page is open, also by following an app locale', async () => {
     addPynMessages('es', SPANISH_SAMPLE)
     const w = mount(PynSignIn, { props: { registration: 'open' } })
-    expect(w.get('h1').text()).toBe('Sign in')
+    expect(w.get('h1').text()).toBe('Sign In')
     const app = { value: 'en' }
     const stop = followPynLocale(() => app.value)
     setPynLocale('es')
@@ -96,7 +96,7 @@ describe('overriding and adding', () => {
     expect(w.get('h1').text()).toBe('Iniciar sesión')
     setPynLocale('en')
     await nextTick()
-    expect(w.get('h1').text()).toBe('Sign in')
+    expect(w.get('h1').text()).toBe('Sign In')
     stop()
   })
 })

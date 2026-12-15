@@ -68,7 +68,7 @@ const empty = computed(
       </ul>
     </section>
     <section v-if="locks?.length" :class="styles.group" :aria-labelledby="`${uid}-locks`">
-      <h3 :id="`${uid}-locks`" :class="styles.title">Locks you hold</h3>
+      <h3 :id="`${uid}-locks`" :class="styles.title">Locks You Hold</h3>
       <ul :class="styles.list">
         <li v-for="l in shown" :key="`${repoSlug(l)}:${l.path}`" :class="styles.item" data-lock>
           <span :class="styles.what">

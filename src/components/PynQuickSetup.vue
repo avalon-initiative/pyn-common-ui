@@ -66,7 +66,7 @@ async function copyAddress() {
 <template>
   <section :class="styles.box" aria-labelledby="quick-setup-title">
     <div :class="styles.setup">
-      <h2 id="quick-setup-title" :class="styles.title">Quick setup</h2>
+      <h2 id="quick-setup-title" :class="styles.title">Quick Setup</h2>
       <div v-if="httpsUrl" :class="styles.address">
         <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -- arrow keys move a roving tab stop among the tabs, which hold focus -->
         <div :class="styles.toggle" role="tablist" aria-label="Clone with" @keydown="onKey">
@@ -109,13 +109,13 @@ async function copyAddress() {
       </p>
     </div>
     <div :class="styles.steps">
-      <h3 :class="styles.heading">…or start from the command line</h3>
+      <h3 :class="styles.heading">…Or Start From the Command Line</h3>
       <PynCommandBlock
         :lines="first"
         label="first commit commands"
         @copy="emit('copy', 'commands', $event)"
       />
-      <h3 :class="styles.heading">…then lock a file before editing it</h3>
+      <h3 :class="styles.heading">…Then Lock a File Before Editing It</h3>
       <PynCommandBlock
         :lines="locking"
         label="lock commands"

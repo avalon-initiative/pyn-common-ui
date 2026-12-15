@@ -79,7 +79,7 @@ const empty = computed(() => !rows.value.length)
 
 <template>
   <section :class="styles.preview" aria-label="Policy conversion preview">
-    <h3 :class="styles.title">Review conversions</h3>
+    <h3 :class="styles.title">Review Conversions</h3>
     <div aria-live="polite" :class="styles.body">
       <p v-if="loading" :class="styles.muted" role="status">Checking which paths change…</p>
       <div v-else-if="error" :class="styles.error" role="alert">
@@ -150,7 +150,7 @@ const empty = computed(() => !rows.value.length)
         </template>
 
         <div v-if="locks.length" :class="styles.group" data-section="locks">
-          <h4 :class="styles.subtitle">{{ pluralize(locks.length, 'lock') }} would be released</h4>
+          <h4 :class="styles.subtitle">Locks That Would Be Released ({{ locks.length }})</h4>
           <ul :class="styles.list">
             <li v-for="l in locks" :key="l.path">
               <button type="button" :class="styles.path" @click="emit('selectPath', l.path)">
@@ -167,7 +167,7 @@ const empty = computed(() => !rows.value.length)
         </div>
         <div v-if="stranded.length" :class="styles.group" data-section="stranded">
           <h4 :class="styles.subtitle">
-            {{ pluralize(stranded.length, 'branch version') }} would be stranded
+            Branch Versions That Would Be Stranded ({{ stranded.length }})
           </h4>
           <ul :class="styles.list">
             <li v-for="s in stranded" :key="`${s.path}@${s.branch}`">
@@ -180,7 +180,7 @@ const empty = computed(() => !rows.value.length)
         </div>
         <div v-if="disagreements.length" :class="styles.group" data-section="disagreements">
           <h4 :class="styles.subtitle">
-            {{ pluralize(disagreements.length, 'path') }} where lockable and mode disagree
+            Paths Where Lockable and Mode Disagree ({{ disagreements.length }})
           </h4>
           <div
             v-for="g in disagreementGroups"

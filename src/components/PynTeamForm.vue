@@ -34,7 +34,7 @@ const wrap = computed(() => (props.team ? PynSettingsSection : 'div'))
 const wrapProps = computed(() =>
   props.team
     ? {
-        title: 'Edit team',
+        title: 'Edit Team',
         description: 'Rename the team or change what it is about.',
         plain: true,
       }
@@ -62,7 +62,7 @@ function cancel() {
   </button>
   <component :is="wrap" v-else v-bind="wrapProps">
     <form :class="[styles.form, team && styles.boxed]" @submit.prevent="submit">
-      <h3 v-if="!team" :class="styles.subheading">Create a team</h3>
+      <h3 v-if="!team" :class="styles.subheading">Create a Team</h3>
       <label :class="styles.field"
         >Team name
         <input

@@ -24,7 +24,7 @@ function end(id: string) {
 
 <template>
   <section :class="styles.page">
-    <h2 :class="styles.heading">Access sessions</h2>
+    <h2 :class="styles.heading">Access Sessions</h2>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <ul v-if="ordered.length" :class="styles.list">
       <PynAccessSessionItem v-for="s in ordered" :key="s.id" :session="s" show-user>

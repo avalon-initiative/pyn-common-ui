@@ -70,7 +70,7 @@ const submit = () => {
 <template>
   <form :class="styles.page" :aria-busy="busy || undefined" @submit.prevent="submit">
     <header :class="styles.head">
-      <h1 :class="styles.title">Create a new fork</h1>
+      <h1 :class="styles.title">Create a New Fork</h1>
       <p :class="styles.intro">
         A fork is a copy of a repository. Forking one lets you experiment freely without changing
         the source,

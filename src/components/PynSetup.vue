@@ -42,11 +42,11 @@ const confirm = ref('')
 const step = computed(() => SETUP_STEPS[index.value])
 const last = computed(() => index.value === SETUP_STEPS.length - 1)
 const titles: Record<(typeof SETUP_STEPS)[number], string> = {
-  welcome: 'Set up your server',
-  token: 'Setup token',
-  admin: 'First administrator',
-  server: 'Server name and address',
-  registration: 'Who can sign up',
+  welcome: 'Set Up Your Server',
+  token: 'Setup Token',
+  admin: 'First Administrator',
+  server: 'Server Name and Address',
+  registration: 'Who Can Sign Up',
   review: 'Review',
 }
 

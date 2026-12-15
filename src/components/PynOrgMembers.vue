@@ -114,7 +114,7 @@ const change = (user: string, e: Event) =>
     <p v-if="error && !(owner && adding)" :class="styles.error" role="alert">{{ error }}</p>
 
     <form v-if="owner && adding" :class="styles.form" @submit.prevent="add">
-      <h3 :class="styles.subheading">Invite an existing account</h3>
+      <h3 :class="styles.subheading">Invite an Existing Account</h3>
       <p :class="styles.note" data-invite-note>They become a member once they accept.</p>
       <label :class="styles.field"
         >User name

@@ -106,7 +106,7 @@ describe('locks without times', () => {
   it('PynPolicyPreview leaves out the expiry of an untimed lock', () => {
     const preview = { to_exclusive: [], to_shared: [], released_locks: [hidden], stranded: [] }
     const w = mount(PynPolicyPreview, { props: { preview } })
-    expect(w.text()).toContain('1 lock would be released')
+    expect(w.text()).toContain('Locks That Would Be Released (1)')
     expect(w.text()).not.toContain('expires')
   })
 

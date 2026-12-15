@@ -3,6 +3,10 @@
     "signIn": "Sign in",
     "register": "Create an account"
   },
+  "heading": {
+    "signIn": "Sign In",
+    "register": "Create an Account"
+  },
   "homeLabel": "Home",
   "username": {
     "label": "User name",

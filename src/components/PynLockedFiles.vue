@@ -30,7 +30,7 @@ const shown = computed(() =>
 <template>
   <section :class="styles.card" aria-labelledby="locked-title">
     <div :class="styles.head">
-      <h2 id="locked-title" :class="styles.title">Locked files</h2>
+      <h2 id="locked-title" :class="styles.title">Locked Files</h2>
       <a :href="repoPath({ owner, name }, 'locks')" :class="styles.more"
         >View all<template v-if="locks.length > shown.length"> ({{ locks.length }})</template></a
       >

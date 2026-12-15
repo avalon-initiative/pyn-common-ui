@@ -74,7 +74,7 @@ function revoke() {
 
 <template>
   <section :class="styles.page">
-    <h2 :class="styles.heading">Coding agents</h2>
+    <h2 :class="styles.heading">Coding Agents</h2>
     <p :class="styles.note">
       A coding agent works with a token and locks of its own, so one agent cannot overwrite what
       another holds. Each agent has only the access you give it, never more than you have.
@@ -92,7 +92,7 @@ function revoke() {
         />
       </div>
       <section :class="styles.setup" aria-labelledby="pyn-agent-setup">
-        <h3 id="pyn-agent-setup" :class="styles.subheading">Set the agent up</h3>
+        <h3 id="pyn-agent-setup" :class="styles.subheading">Set the Agent Up</h3>
         <PynCommandBlock :lines="agentSetupLines(created)" label="agent setup commands" />
       </section>
     </template>
