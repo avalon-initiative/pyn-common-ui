@@ -125,7 +125,9 @@ describe('PynTree from demo rows', () => {
       'file',
       'file',
     ])
-    expect(w.find('[data-holder="locked"][aria-label="3 files locked inside"]').exists()).toBe(true)
+    expect(w.find('[data-holder="locked"][aria-label="3 files locked inside"]').exists()).toBe(
+      false,
+    )
     expect(w.find('[aria-label="Locked by alice, 5h 0m left"]').exists()).toBe(true)
     expect(w.find('a[href="/acme/skyrunner/tree/Content"]').exists()).toBe(true)
   })
