@@ -65,11 +65,11 @@ describe('logo in the layout', () => {
     expect(link.get('[data-wordmark]').text()).toBe('PYN')
   })
 
-  it('keeps the home link name when the brand slot replaces the logo', () => {
+  it('names the home link by the brand slot when it replaces the logo', () => {
     const link = bar({ brand: '<span data-custom>Acme</span>' }).get('[data-brand]')
     expect(link.find('img').exists()).toBe(false)
     expect(link.find('[data-custom]').text()).toBe('Acme')
-    expect(link.attributes('aria-label')).toBe('PYN home')
+    expect(link.attributes('aria-label')).toBeUndefined()
   })
 
   it('puts the full decorative logo above the sign-in heading', () => {

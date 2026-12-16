@@ -25,7 +25,15 @@
 }
 
 .disabled {
-  opacity: 0.6;
+  .trigger {
+    opacity: 0.6;
+  }
+
+  .chip {
+    color: var(--pyn-text-muted);
+    background: transparent;
+    border-style: dashed;
+  }
 }
 
 .chips {
