@@ -13,10 +13,12 @@ const props = defineProps<{
   range?: LineRange | null
   /** Drops the box border so a parent can frame it. */
   embedded?: boolean
+  /** Lines shown before the rest is cut off. */
+  maxLines?: number
 }>()
 const emit = defineEmits<{ select: [range: LineRange] }>()
 
-const shown = computed(() => capLines(props.text))
+const shown = computed(() => capLines(props.text, props.maxLines))
 const lines = computed(() => highlightLines(shown.value.text, props.language ?? null))
 
 function pick(e: MouseEvent, line: number) {

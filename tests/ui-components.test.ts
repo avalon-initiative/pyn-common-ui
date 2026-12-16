@@ -530,7 +530,7 @@ describe('PynAccountNotice', () => {
 describe('PynTopBar', () => {
   it('offers the theme choices, marks the current one and emits changes', async () => {
     const w = mount(PynTopBar, { props: { user: 'alice', repos: [], theme: 'light' } })
-    await w.find('[aria-label="Account menu"]').trigger('click')
+    await w.find('[aria-label^="Account menu"]').trigger('click')
     const radios = w.findAll('[role=menuitemradio]')
     expect(radios.map((r) => r.text().replace('✓', ''))).toEqual([
       'System theme',
@@ -544,7 +544,7 @@ describe('PynTopBar', () => {
 
   it('links to account settings and emits sign out', async () => {
     const w = mount(PynTopBar, { props: { user: 'alice', repos: [], theme: 'system' } })
-    await w.find('[aria-label="Account menu"]').trigger('click')
+    await w.find('[aria-label^="Account menu"]').trigger('click')
     expect(w.find('a[href="/_/settings"]').exists()).toBe(true)
     await w
       .findAll('button')
@@ -556,7 +556,7 @@ describe('PynTopBar', () => {
   it('links Server administration in the account menu for administrators only', async () => {
     const open = async (admin?: boolean) => {
       const w = mount(PynTopBar, { props: { user: 'root', repos: [], theme: 'system', admin } })
-      await w.find('[aria-label="Account menu"]').trigger('click')
+      await w.find('[aria-label^="Account menu"]').trigger('click')
       return w
     }
     const admin = await open(true)
@@ -577,7 +577,7 @@ describe('PynTopBar', () => {
         ],
       },
     })
-    await w.find('[aria-label="Account menu"]').trigger('click')
+    await w.find('[aria-label^="Account menu"]').trigger('click')
     expect(w.find('a[href="/_/billing"]').exists()).toBe(true)
     await w
       .findAll('button')

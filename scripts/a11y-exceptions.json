@@ -1,10 +1,5 @@
 [
   {
-    "story": "file-pyncodeview--capped",
-    "rule": "*",
-    "reason": "20,001 lines: axe takes over a minute on it"
-  },
-  {
     "story": "browse-pynrepolanding--toolbar-picker-open",
     "rule": "target-size",
     "reason": "A popup covers the tree row in this story, so its target is partly obscured"
@@ -13,85 +8,5 @@
     "story": "browse-pynrepolanding--toolbar-tags-tab",
     "rule": "target-size",
     "reason": "A popup covers the tree row in this story, so its target is partly obscured"
-  },
-  {
-    "story": "file-pyncodeview--plain-text",
-    "rule": "target-size",
-    "reason": "Line-number links are 20px tall (the code line height); enlarging them changes the code density"
-  },
-  {
-    "story": "file-pyncodeview--selected-lines",
-    "rule": "target-size",
-    "reason": "Line-number links are 20px tall (the code line height); enlarging them changes the code density"
-  },
-  {
-    "story": "file-pyncodeview--type-script",
-    "rule": "target-size",
-    "reason": "Line-number links are 20px tall (the code line height); enlarging them changes the code density"
-  },
-  {
-    "story": "file-pynfileview--code",
-    "rule": "target-size",
-    "reason": "Line-number links are 20px tall (the code line height); enlarging them changes the code density"
-  },
-  {
-    "story": "file-pynfileview--editable",
-    "rule": "target-size",
-    "reason": "Line-number links are 20px tall (the code line height); enlarging them changes the code density"
-  },
-  {
-    "story": "file-pynfileview--linked-lines",
-    "rule": "target-size",
-    "reason": "Line-number links are 20px tall (the code line height); enlarging them changes the code density"
-  },
-  {
-    "story": "file-pynfileview--older-version",
-    "rule": "target-size",
-    "reason": "Line-number links are 20px tall (the code line height); enlarging them changes the code density"
-  },
-  {
-    "story": "file-pynfileview--panel-at-a-commit",
-    "rule": "target-size",
-    "reason": "Line-number links are 20px tall (the code line height); enlarging them changes the code density"
-  },
-  {
-    "story": "file-pynfileview--panel-collapsed",
-    "rule": "target-size",
-    "reason": "Line-number links are 20px tall (the code line height); enlarging them changes the code density"
-  },
-  {
-    "story": "file-pynfileview--panel-on-a-tag",
-    "rule": "target-size",
-    "reason": "Line-number links are 20px tall (the code line height); enlarging them changes the code density"
-  },
-  {
-    "story": "file-pynfileview--restore-failed",
-    "rule": "target-size",
-    "reason": "Line-number links are 20px tall (the code line height); enlarging them changes the code density"
-  },
-  {
-    "story": "file-pynfileview--restoring",
-    "rule": "target-size",
-    "reason": "Line-number links are 20px tall (the code line height); enlarging them changes the code density"
-  },
-  {
-    "story": "file-pynfileview--with-files-panel",
-    "rule": "target-size",
-    "reason": "Line-number links are 20px tall (the code line height); enlarging them changes the code density"
-  },
-  {
-    "story": "primitives-pynmultiselect--disabled",
-    "rule": "color-contrast",
-    "reason": "Disabled control: WCAG exempts inactive components, axe cannot tell on a wrapper element"
-  },
-  {
-    "story": "shell-pyntopbar--custom-brand",
-    "rule": "label-content-name-mismatch",
-    "reason": "The brand slot replaces the logo while the link keeps the name \"PYN home\""
-  },
-  {
-    "story": "shell-pyntopbar--long-names",
-    "rule": "label-content-name-mismatch",
-    "reason": "The trigger shows the account initials and is named \"Account menu\""
   }
 ]

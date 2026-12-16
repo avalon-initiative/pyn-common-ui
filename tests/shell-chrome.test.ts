@@ -67,7 +67,7 @@ describe('PynTopBar account header', () => {
       props: { user: 'alice', displayName: 'Alice Anders', theme: 'system' },
       attachTo: document.body,
     })
-    await w.find('button[aria-label="Account menu"]').trigger('click')
+    await w.find('button[aria-label^="Account menu"]').trigger('click')
     expect(w.find('[role=menu] strong').text()).toBe('Alice Anders (alice)')
     expect(w.find('[role=menu]').text()).toContain('Signed in as')
     w.unmount()
@@ -148,7 +148,7 @@ describe('PynTopBar navigation drawer and bell', () => {
 
   it('groups the account menu and keeps sign out last', async () => {
     const w = bar({ admin: true })
-    await w.find('button[aria-label="Account menu"]').trigger('click')
+    await w.find('button[aria-label^="Account menu"]').trigger('click')
     const labels = w.findAll('[role=menu] [role^=menuitem]').map((e) => e.text())
     expect(labels.slice(0, 6)).toEqual([
       'Profile',

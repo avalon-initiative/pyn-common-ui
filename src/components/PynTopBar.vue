@@ -260,7 +260,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
     <a
       :href="links.home"
       :class="[styles.brand, repo && styles.compactBrand]"
-      aria-label="PYN home"
+      :aria-label="$slots.brand ? undefined : 'PYN home'"
       data-brand
     >
       <slot name="brand">
@@ -376,7 +376,11 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
         @accept="emit('acceptNotification', $event)"
         @decline="emit('declineNotification', $event)"
       />
-      <PynMenu label="Account menu" :items="account" @select="pick">
+      <PynMenu
+        :label="`Account menu for ${initials(displayName || user || '')}`"
+        :items="account"
+        @select="pick"
+      >
         <template #header>
           <p :class="styles.who">
             Signed in as
