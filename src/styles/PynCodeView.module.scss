@@ -23,6 +23,12 @@
   min-width: 100%;
 }
 
+.virtual {
+  display: block;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
 .capped {
   @include m.muted;
   margin: 0;
@@ -35,6 +41,7 @@
   display: block;
   padding: 0 var(--pyn-space-4) 0 0;
   white-space: pre;
+  height: 1.5rem;
   scroll-margin-top: calc(var(--pyn-topbar-height) + var(--pyn-space-4));
 
   &:hover {

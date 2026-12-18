@@ -130,7 +130,7 @@ export function languageFromTag(tag: string): string | null {
   return name in LANGUAGES ? name : null
 }
 
-const escapeHtml = (s: string) =>
+export const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /** Highlighted (or escaped) HTML for the text; falls back to plain for big input. */
@@ -158,7 +158,7 @@ export function highlightLines(text: string, language: string | null): string[] 
   return lines
 }
 
-/** Most lines the code view renders. */
+/** Lines after which a caller may choose to cut a view off; the code view itself shows every line. */
 export const LINE_LIMIT = 20_000
 
 /** The first `max` lines of the text, and how many lines the whole of it has. */
@@ -169,4 +169,12 @@ export function capLines(text: string, max: number = LINE_LIMIT) {
     if (++total === max) cut = i + 1
   if (text && !text.endsWith('\n')) total++
   return { text: total > max ? text.slice(0, cut) : text, total, capped: total > max }
+}
+
+/** The lines of the text, without the empty one after a final newline. */
+export function splitLines(text: string): string[] {
+  if (!text) return []
+  const lines = text.split('\n')
+  if (text.endsWith('\n')) lines.pop()
+  return lines
 }

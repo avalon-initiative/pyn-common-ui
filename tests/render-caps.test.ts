@@ -38,11 +38,51 @@ describe('code view cap', () => {
     expect(capLines('', 2)).toEqual({ text: '', total: 0, capped: false })
   })
 
-  it('renders no more than the limit and says so', () => {
-    const w = mount(PynCodeView, { props: { text: '\n'.repeat(LINE_LIMIT + 5) } })
-    expect(w.findAll('[data-line]')).toHaveLength(LINE_LIMIT)
-    expect(w.find('[data-capped]').text()).toContain('first 20,000 of 20,005 lines')
-  }, 30_000)
+  it('renders no more than maxLines and says so', () => {
+    const w = mount(PynCodeView, { props: { text: '\n'.repeat(LINE_LIMIT + 5), maxLines: 30 } })
+    expect(w.findAll('[data-line]')).toHaveLength(30)
+    expect(w.find('[data-capped]').text()).toContain('first 30 of 20,005 lines')
+  })
+
+  it('shows every line of a long file through a window', () => {
+    const w = mount(PynCodeView, { props: { text: 'x\n'.repeat(200_000) } })
+    const rows = w.findAll('[data-line]')
+    expect(rows.length).toBeGreaterThan(0)
+    expect(rows.length).toBeLessThan(500)
+    expect(w.find('[data-capped]').exists()).toBe(false)
+    expect(w.attributes('aria-label')).toBe('Code, 200,000 lines')
+    expect(w.find('#L1').attributes('aria-setsize')).toBe('200000')
+    expect(w.find('#L1').attributes('aria-posinset')).toBe('1')
+  })
+
+  it('keeps every line in the page up to the threshold', () => {
+    const w = mount(PynCodeView, { props: { text: 'x\n'.repeat(60), virtualAbove: 60 } })
+    expect(w.findAll('[data-line]')).toHaveLength(60)
+    expect(w.attributes('data-virtual')).toBeUndefined()
+  })
+
+  it('copies the marked range from the source when nothing is selected', async () => {
+    const text = Array.from({ length: 300 }, (_, i) => `row ${i + 1}`).join('\n')
+    const w = mount(PynCodeView, {
+      props: { text, virtualAbove: 10, range: { start: 250, end: 252 } },
+      attachTo: document.body,
+    })
+    const data: Record<string, string> = {}
+    const event = new Event('copy', { bubbles: true, cancelable: true }) as ClipboardEvent
+    Object.defineProperty(event, 'clipboardData', {
+      value: { setData: (k: string, v: string) => (data[k] = v) },
+    })
+    w.element.dispatchEvent(event)
+    expect(data['text/plain']).toBe('row 250\nrow 251\nrow 252')
+    w.unmount()
+  })
+
+  it('leaves a very large file plain and says so', () => {
+    const w = mount(PynCodeView, {
+      props: { text: 'x = 1;\n'.repeat(60_000), language: 'javascript' },
+    })
+    expect(w.find('[data-plain]').exists()).toBe(true)
+  })
 
   it('shows no notice for a small file', () => {
     const w = mount(PynCodeView, { props: { text: 'a\n' } })
