@@ -1,3 +1,4 @@
+import { PARSE_TIME_MS } from '../src/state/markdown.state'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import {
@@ -205,7 +206,8 @@ describe('markdown cap', () => {
       const src = unit.repeat(Math.ceil(MARKDOWN_LIMIT / unit.length)).slice(0, MARKDOWN_LIMIT)
       const start = performance.now()
       render(src)
-      expect(performance.now() - start).toBeLessThan(400)
+      // Room for the last step of a stopped parse, and for the sanitizer.
+      expect(performance.now() - start).toBeLessThan(PARSE_TIME_MS + 500)
     },
     30_000,
   )

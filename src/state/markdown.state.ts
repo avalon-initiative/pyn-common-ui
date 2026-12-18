@@ -19,7 +19,7 @@ let emphasisWork = 0
 let deadline = Infinity
 
 /** Time the parser may take per document; some inputs make its regular expressions rescan the rest of the text per token. */
-export const PARSE_TIME_MS = 150
+export const PARSE_TIME_MS = 500
 
 // Called for every block and every inline token, so a runaway parse is stopped between two of them.
 function tick(): false {
@@ -239,7 +239,7 @@ const VOID_TAGS = new Set(
   'area base br col embed hr img input link meta source track wbr'.split(' '),
 )
 /** Most tags and comments in the rendered HTML; the sanitizer's work grows faster than their number. */
-export const HTML_NODE_LIMIT = 15_000
+export const HTML_NODE_LIMIT = 30_000
 const HTML_COMMENT_LIMIT = 1000
 const HTML_IMAGE_LIMIT = 3000
 
