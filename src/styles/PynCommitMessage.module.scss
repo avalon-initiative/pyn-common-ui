@@ -27,6 +27,10 @@ a.subject:hover {
   text-decoration: underline;
 }
 
+.stretch {
+  @include m.stretched-link;
+}
+
 .toggle {
   @include m.control(var(--pyn-control-sm));
   flex: none;

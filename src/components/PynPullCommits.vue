@@ -41,7 +41,7 @@ async function copy(id: string) {
       <ul :class="styles.list">
         <li v-for="c in d.commits" :key="c.id" :class="styles.row" data-commit>
           <div :class="styles.main">
-            <PynCommitMessage :message="c.message" :href="c.href" />
+            <PynCommitMessage :message="c.message" :href="c.href" stretch />
             <span :class="styles.by">
               <I18nT keypath="pullCommits.committed">
                 <template #author>

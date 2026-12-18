@@ -10,6 +10,8 @@ const props = defineProps<{
   message: string
   /** Makes the subject a link. */
   href?: string
+  /** The subject link covers the whole item around it (a positioned ancestor). */
+  stretch?: boolean
   /** Keeps the subject on one line, cut with an ellipsis. */
   truncate?: boolean
 }>()
@@ -24,7 +26,13 @@ const open = ref(false)
 <template>
   <div :class="[styles.message, truncate && styles.truncate]">
     <div :class="styles.row">
-      <a v-if="href" :href="href" :class="styles.subject">{{ subject }}</a>
+      <a
+        v-if="href"
+        :href="href"
+        :class="[styles.subject, stretch && styles.stretch]"
+        :data-stretched="stretch || undefined"
+        >{{ subject }}</a
+      >
       <span v-else :class="styles.subject">{{ subject }}</span>
       <button
         v-if="body"

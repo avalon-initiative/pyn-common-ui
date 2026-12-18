@@ -25,6 +25,7 @@
   align-items: center;
   gap: var(--pyn-space-3);
   padding: var(--pyn-space-3) var(--pyn-space-4);
+  @include m.stretched-item('[data-stretched]');
 
   & + & {
     border-top: 1px solid var(--pyn-border);

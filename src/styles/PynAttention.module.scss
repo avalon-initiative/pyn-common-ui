@@ -29,6 +29,10 @@
   padding-inline: 0;
 }
 
+.notice {
+  @include m.stretched-item;
+}
+
 .what {
   display: flex;
   flex: 1;
@@ -67,6 +71,10 @@
   @include m.touch-target($display: inline-flex);
 
   @include m.focus-ring;
+}
+
+.notice .link {
+  @include m.stretched-link;
 }
 
 .more {
