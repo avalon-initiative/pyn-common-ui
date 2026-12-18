@@ -23,6 +23,16 @@
   min-width: 100%;
 }
 
+.virtual {
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  // Widest line plus the number gutter and the line's right padding, so the width never follows the window.
+  min-width: calc(var(--pyn-code-cols, 0) * 1ch + 3.5rem + var(--pyn-space-4) * 3);
+}
+
 .capped {
   @include m.muted;
   margin: 0;
@@ -35,7 +45,14 @@
   display: block;
   padding: 0 var(--pyn-space-4) 0 0;
   white-space: pre;
+  height: 1.5rem;
   scroll-margin-top: calc(var(--pyn-topbar-height) + var(--pyn-space-4));
+
+  &[data-apart] {
+    position: absolute;
+    left: 0;
+    right: 0;
+  }
 
   &:hover {
     background: var(--pyn-hover);

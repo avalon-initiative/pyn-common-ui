@@ -539,6 +539,7 @@ export {
 export type { FileKind } from './state/blob.state'
 export {
   HIGHLIGHT_LIMIT,
+  CODE_VIEW_MAX_LINES,
   LINE_LIMIT,
   capLines,
   fileExtension,
@@ -546,9 +547,18 @@ export {
   highlightLines,
   languageFor,
   languageFromTag,
+  widestLine,
 } from './state/code.state'
 export { clickLine, inRange, lineHash, parseLineHash } from './state/lines.state'
-export { MARKDOWN_LIMIT, renderMarkdown, resolveRelative, slugify } from './state/markdown.state'
+export {
+  EMPHASIS_BUDGET,
+  HTML_DEPTH_LIMIT,
+  MARKDOWN_LIMIT,
+  NESTING_LIMIT,
+  renderMarkdown,
+  resolveRelative,
+  slugify,
+} from './state/markdown.state'
 export { FILTER_DEBOUNCE_MS, historyQuery, shortHash } from './state/history.state'
 export { authoredAt, distinctCommitter } from './state/commit.state'
 export type { Commit, CommitPerson } from './types/commit.types'
