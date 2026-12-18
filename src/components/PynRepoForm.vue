@@ -216,8 +216,8 @@ const submit = () => {
               :class="styles.input"
               :disabled="readonly"
             >
-              <option value="private">private</option>
-              <option value="public">public</option>
+              <option value="private">Private</option>
+              <option value="public">Public</option>
             </select>
           </PynSettingsRow>
           <PynSettingsRow
@@ -339,8 +339,8 @@ const submit = () => {
     <label v-if="!repo" :class="styles.field"
       >Visibility
       <select v-model="visibility" :class="styles.input" :disabled="readonly">
-        <option value="private">private</option>
-        <option value="public">public</option>
+        <option value="private">Private</option>
+        <option value="public">Public</option>
       </select>
     </label>
     <label v-if="defaultBranchField && !repo" :class="styles.field"

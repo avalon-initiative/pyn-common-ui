@@ -26,13 +26,17 @@ export function cleanProfile(f: {
 }
 
 export const VISIBILITY_FIELDS: { key: keyof ProfileVisibility; title: string; help: string }[] = [
-  { key: 'avatar', title: 'Avatar', help: 'Show your profile picture.' },
-  { key: 'display_name', title: 'Display name', help: 'Show your display name.' },
-  { key: 'bio', title: 'Bio', help: 'Show your bio.' },
-  { key: 'location', title: 'Location', help: 'Show your location.' },
-  { key: 'company', title: 'Company', help: 'Show your company.' },
-  { key: 'links', title: 'Links', help: 'Show your links.' },
-  { key: 'starred', title: 'Starred repositories', help: 'Show the repositories you starred.' },
+  { key: 'avatar', title: 'Show avatar', help: 'Others can see your profile picture.' },
+  { key: 'display_name', title: 'Show display name', help: 'Others can see your display name.' },
+  { key: 'bio', title: 'Show bio', help: 'Others can see your bio.' },
+  { key: 'location', title: 'Show location', help: 'Others can see your location.' },
+  { key: 'company', title: 'Show company', help: 'Others can see your company.' },
+  { key: 'links', title: 'Show links', help: 'Others can see your links.' },
+  {
+    key: 'starred',
+    title: 'Show starred repositories',
+    help: 'Others can see the repositories you starred.',
+  },
 ]
 
 /** Every flag set; a flag the server left out counts as visible. */

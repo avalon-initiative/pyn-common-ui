@@ -1,3 +1,4 @@
+import { auditActionLabel } from './repo.state'
 import type {
   CreationRule,
   MemberCreation,
@@ -126,7 +127,7 @@ export const ORG_INVITATION_AUDIT_LABELS: Record<string, string> = {
 }
 
 export const orgAuditLabel = (action: string): string =>
-  ORG_INVITATION_AUDIT_LABELS[action] ?? action
+  ORG_INVITATION_AUDIT_LABELS[action] ?? auditActionLabel(action)
 
 export const READ_ONLY_CHOICES: { value: ReadOnlyChoice; label: string }[] = [
   { value: 'default', label: 'Not set (on)' },

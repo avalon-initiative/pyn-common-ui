@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* eslint-disable pyn-texts/no-raw-text */
-import { onBeforeUnmount, ref } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import PynBreadcrumb from './PynBreadcrumb.vue'
 import PynCodeView from './PynCodeView.vue'
 import PynFileBar from './PynFileBar.vue'
@@ -8,6 +8,7 @@ import PynFilesPanel from './PynFilesPanel.vue'
 import PynIcon from './PynIcon.vue'
 import PynMarkdown from './PynMarkdown.vue'
 import styles from '../styles/PynFileView.module.scss'
+import { useT } from '../state/i18n.state'
 import { baseName, fileCrumbs, parentOf, textStats } from '../state/blob.state'
 import { treePath } from '../state/tree.state'
 import { copyText } from '../utils/copy'
@@ -108,6 +109,12 @@ const emit = defineEmits<{
   'update:collapsed': [value: boolean]
 }>()
 
+const { t } = useT()
+const imageFailed = ref(false)
+watch(
+  () => props.body,
+  () => (imageFailed.value = false),
+)
 const copied = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -230,7 +237,8 @@ onBeforeUnmount(() => clearTimeout(timer))
             @select="$emit('selectLines', $event)"
           />
           <div v-else-if="body.kind === 'image'" :class="[styles.panel, styles.image]">
-            <img :src="body.src" :alt="baseName(path)" />
+            <p v-if="imageFailed" :class="styles.inner">{{ t('fileView.imageFailed') }}</p>
+            <img v-else :src="body.src" :alt="baseName(path)" @error="imageFailed = true" />
           </div>
           <p v-else-if="body.kind === 'empty'" :class="styles.inner">This file is empty.</p>
           <p v-else-if="body.kind === 'none'" :class="styles.inner">
