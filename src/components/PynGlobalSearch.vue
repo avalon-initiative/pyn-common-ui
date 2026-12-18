@@ -6,6 +6,7 @@ import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynGlobalSearch.module.scss'
 import { groupSearchResults, searchHint, searchResultsText } from '../state/global-search.state'
 import { moveActive } from '../state/command-palette.state'
+import { useT } from '../state/i18n.state'
 import type { SearchResult } from '../types/search.types'
 
 const props = defineProps<{
@@ -31,6 +32,7 @@ const dismissed = ref(false)
 const active = ref(-1)
 defineExpose({ focus: () => field.value?.focus() })
 
+const { t } = useT()
 const groups = computed(() => groupSearchResults(props.results ?? []))
 const flat = computed(() => groups.value.flatMap((g) => g.items))
 const open = computed(
@@ -96,7 +98,7 @@ function choose(r: SearchResult) {
       aria-keyshortcuts="/"
       autocomplete="off"
       :role="results ? 'combobox' : undefined"
-      :aria-expanded="results ? open : undefined"
+      :aria-expanded="results ? open && flat.length > 0 : undefined"
       :aria-controls="results ? `${uid}-list` : undefined"
       :aria-activedescendant="activeId"
       :aria-autocomplete="results ? 'list' : undefined"
@@ -109,7 +111,10 @@ function choose(r: SearchResult) {
       <option v-for="o in options" :key="o" :value="o" />
     </datalist>
     <div v-if="results" v-show="open" ref="panel" :class="styles.panel" @mousedown.prevent>
-      <div :id="`${uid}-list`" role="listbox" aria-label="Search results">
+      <p v-if="!flat.length" :class="styles.none" aria-hidden="true">
+        {{ t('globalSearch.none') }}
+      </p>
+      <div v-show="flat.length" :id="`${uid}-list`" role="listbox" aria-label="Search results">
         <div
           v-for="(g, gi) in groups"
           :key="g.kind"
