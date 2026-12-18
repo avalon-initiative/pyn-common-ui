@@ -76,6 +76,12 @@
   font-weight: 600;
 }
 
+.none {
+  margin: 0;
+  padding: var(--pyn-space-2) var(--pyn-space-3);
+  color: var(--pyn-text-muted);
+}
+
 .option {
   display: flex;
   align-items: center;

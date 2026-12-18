@@ -8,8 +8,7 @@
 }
 
 .heading {
-  margin: 0;
-  font-size: 1.25rem;
+  @include m.settings-title;
 }
 
 .note,

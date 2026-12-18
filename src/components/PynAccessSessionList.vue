@@ -6,11 +6,16 @@ import { newestFirst } from '../state/access-session.state'
 import type { AccessSessionInfo } from '../types/access-session.types'
 import PynAccessSessionItem from './PynAccessSessionItem.vue'
 
-const props = defineProps<{
-  sessions: AccessSessionInfo[]
-  busy?: boolean
-  error?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    sessions: AccessSessionInfo[]
+    busy?: boolean
+    error?: string
+    /** Section heading; empty when the page header already names it. */
+    title?: string
+  }>(),
+  { title: 'Access Sessions' },
+)
 const emit = defineEmits<{ end: [string] }>()
 
 const ordered = computed(() => newestFirst(props.sessions))
@@ -24,7 +29,7 @@ function end(id: string) {
 
 <template>
   <section :class="styles.page">
-    <h2 :class="styles.heading">Access Sessions</h2>
+    <h2 v-if="title" :class="styles.heading">{{ title }}</h2>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <ul v-if="ordered.length" :class="styles.list">
       <PynAccessSessionItem v-for="s in ordered" :key="s.id" :session="s" show-user>

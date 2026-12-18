@@ -6,13 +6,12 @@
   gap: var(--pyn-space-3);
 }
 
-.heading,
 .subheading {
   margin: 0;
 }
 
 .heading {
-  font-size: 1.25rem;
+  @include m.settings-title;
 }
 
 .subheading {

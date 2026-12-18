@@ -2655,8 +2655,9 @@ describe('orgAuditLabel', () => {
     expect(orgAuditLabel('org_member_added')).toBe('Member added directly')
   })
 
-  it('falls back to the raw action', () => {
-    expect(orgAuditLabel('org_created')).toBe('org_created')
+  it('words any other action like the repository log', () => {
+    expect(orgAuditLabel('org_created')).toBe('Org created')
+    expect(orgAuditLabel('team_access_set')).toBe('Team access set')
   })
 })
 
@@ -5139,7 +5140,7 @@ describe('PynProfileForm', () => {
     })
     const switches = w.findAll('input[role="switch"]')
     expect(switches).toHaveLength(7)
-    expect(w.text()).toContain('Starred repositories')
+    expect(w.text()).toContain('Show starred repositories')
     const starred = switches[6]
     expect((starred.element as HTMLInputElement).checked).toBe(false)
     await starred.setValue(true)

@@ -31,3 +31,8 @@ export const OwnersOnly: Story = {
   args: { results: searchResults.filter((r) => r.kind === 'owner') },
   play: GroupedResults.play,
 }
+export const NoResults: Story = {
+  args: { results: [] },
+  render: GroupedResults.render,
+  play: GroupedResults.play,
+}

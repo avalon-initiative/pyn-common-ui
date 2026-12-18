@@ -36,6 +36,8 @@ const props = withDefaults(
     repos?: string[]
     /** Grouped dropdown under the search field; the app loads them on `input`. */
     searchResults?: SearchResult[]
+    /** The results are being fetched; "No results" waits until it is off. */
+    searchBusy?: boolean
     theme: ThemeChoice
     /** Public variant: brand, search, theme and a sign-in link. */
     signedOut?: boolean
@@ -303,6 +305,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
         ref="box"
         :options="repos"
         :results="searchResults"
+        :busy="searchBusy"
         @input="emit('input', $event)"
         @search="submit"
         @select="emit('selectResult', $event)"
