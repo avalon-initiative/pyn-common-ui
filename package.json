@@ -78,7 +78,7 @@
     "@fontsource-variable/pixelify-sans": "^5.3.1",
     "@intlify/eslint-plugin-vue-i18n": "^4.5.1",
     "@lucide/icons": "^1.89.0",
-    "@storybook/vue3": "^10.6.8",
+    "@storybook/vue3": "^11.0.6",
     "@storybook/vue3-vite": "^10.6.8",
     "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.1.1",
