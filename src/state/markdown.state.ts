@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify'
-import { Marked } from 'marked'
+import { Marked, Tokenizer } from 'marked'
 import { blobPath, contentUrl } from './blob.state'
 import { highlight, languageFromTag } from './code.state'
 import { treePath } from './tree.state'
@@ -8,31 +8,54 @@ type Repo = { owner: string; name: string }
 
 const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 
-/** Work the emphasis parser may do per document; it rescans the rest of a span for each delimiter. */
-export const EMPHASIS_BUDGET = 8_000_000
+/** Work the emphasis parser may do per document: a delimiter that finds no partner scans the rest of its span. */
+export const EMPHASIS_BUDGET = 300_000
 /** Deepest nesting of quotes or list indentation formatted; deeper input is shown as plain text. */
 export const NESTING_LIMIT = 50
+/** Most elements open at once in the rendered HTML; sanitizing nested elements grows with the square of the depth. */
+export const HTML_DEPTH_LIMIT = 1000
 
 let emphasisWork = 0
+let deadline = Infinity
 
-const marked = new Marked({
+/** Time the parser may take per document; some inputs make its regular expressions rescan the rest of the text per token. */
+export const PARSE_TIME_MS = 150
+
+// Called for every block and every inline token, so a runaway parse is stopped between two of them.
+function tick(): false {
+  if (performance.now() > deadline) throw new Error('parsing took too long')
+  return false
+}
+const watchdog = { space: tick, escape: tick, tag: tick }
+
+const renderer = {
+  code({ text, lang }: { text: string; lang?: string }) {
+    const language = languageFromTag((lang ?? '').split(/\s/)[0])
+    const cls = language ? ` class="language-${escapeAttr(language)}"` : ''
+    return `<pre><code${cls}>${highlight(text, language)}</code></pre>\n`
+  },
+}
+
+const plain = new Marked({ gfm: true, tokenizer: watchdog, renderer })
+
+// Metering makes the parser mask every inline run, which it skips without delimiters, so only documents with some use it.
+const metered = new Marked({
   gfm: true,
   tokenizer: {
-    emStrong(src) {
-      if (src[0] === '*' || src[0] === '_') {
-        emphasisWork += src.length
-        if (emphasisWork > EMPHASIS_BUDGET) throw new Error('too many unmatched delimiters')
-      }
-      return false
+    ...watchdog,
+    emStrong(src, masked, prev) {
+      if (src[0] !== '*' && src[0] !== '_') return false
+      const token = Tokenizer.prototype.emStrong.call(this, src, masked, prev)
+      const open = this.rules.inline.emStrongLDelim.exec(src)
+      const opens = open && (open[1] || open[2] || open[3] || open[4])
+      const inWord = open?.[4] && this.rules.other.unicodeAlphaNumeric.test(prev ?? '')
+      const scanned = !opens || inWord ? 1 : src.length
+      emphasisWork += token ? token.raw.length : scanned
+      if (emphasisWork > EMPHASIS_BUDGET) throw new Error('too many unmatched delimiters')
+      return token
     },
   },
-  renderer: {
-    code({ text, lang }) {
-      const language = languageFromTag((lang ?? '').split(/\s/)[0])
-      const cls = language ? ` class="language-${escapeAttr(language)}"` : ''
-      return `<pre><code${cls}>${highlight(text, language)}</code></pre>\n`
-    },
-  },
+  renderer,
 })
 
 const SCHEME = /^([a-z][a-z0-9+.-]*:|\/\/)/i
@@ -170,23 +193,105 @@ export function renderMarkdown(
   }
 }
 
-const QUOTES = /^(?: {0,3}>[ \t]?)+/
-const ITEM = /^( *)(?:[-*+]|\d{1,9}[.)])[ \t]/
+/** Nesting of a line's prefix: quote and list markers plus indentation (two columns, a tab four, per level). */
+function lineDepth(line: string): number {
+  let depth = 0
+  let col = 0
+  let i = 0
+  while (i < line.length && depth <= NESTING_LIMIT) {
+    const c = line[i]
+    if (c === ' ') col++
+    else if (c === '\t') col += 4 - (col % 4)
+    else if (c === '>') {
+      depth++
+      if (line[i + 1] === ' ' || line[i + 1] === '\t') i++
+    } else {
+      let j = i
+      if (c === '-' || c === '*' || c === '+') j++
+      else {
+        while (j < line.length && j - i < 10 && line[j] >= '0' && line[j] <= '9') j++
+        if (j === i || j - i > 9 || (line[j] !== '.' && line[j] !== ')')) break
+        j++
+      }
+      if (line[j] !== ' ' && line[j] !== '\t') break
+      depth++
+      i = j
+    }
+    i++
+    if (col > NESTING_LIMIT * 2) return NESTING_LIMIT + 1
+  }
+  return depth + Math.floor(col / 2)
+}
 
 function tooDeep(source: string): boolean {
-  for (const line of source.split('\n')) {
-    const quote = QUOTES.exec(line)
-    if (quote && quote[0].split('>').length - 1 > NESTING_LIMIT) return true
-    const item = ITEM.exec(line)
-    if (item && item[1].length > NESTING_LIMIT * 2) return true
+  let from = 0
+  while (from <= source.length) {
+    let to = source.indexOf('\n', from)
+    if (to === -1) to = source.length
+    if (lineDepth(source.slice(from, to)) > NESTING_LIMIT) return true
+    from = to + 1
   }
   return false
 }
 
+const HTML_TAG = /<(\/?)([a-zA-Z][\w:-]*)(?:\s[^<>]*)?>|<!/g
+const VOID_TAGS = new Set(
+  'area base br col embed hr img input link meta source track wbr'.split(' '),
+)
+/** Most tags and comments in the rendered HTML; the sanitizer's work grows faster than their number. */
+export const HTML_NODE_LIMIT = 15_000
+const HTML_COMMENT_LIMIT = 1000
+const HTML_IMAGE_LIMIT = 3000
+
+// Elements left open nest even when another closes around them, so a closing tag only counts for an open element of its name.
+function tooHeavy(html: string): boolean {
+  const open = new Map<string, number>()
+  let depth = 0
+  let nodes = 0
+  let comments = 0
+  let images = 0
+  for (const [tag, close, name] of html.matchAll(HTML_TAG)) {
+    if (++nodes > HTML_NODE_LIMIT) return true
+    if (tag === '<!') {
+      if (++comments > HTML_COMMENT_LIMIT) return true
+      continue
+    }
+    const key = name.toLowerCase()
+    if (close) {
+      const n = open.get(key)
+      if (n) {
+        open.set(key, n - 1)
+        depth--
+      }
+    } else if (!VOID_TAGS.has(key) && !tag.endsWith('/>')) {
+      open.set(key, (open.get(key) ?? 0) + 1)
+      if (++depth > HTML_DEPTH_LIMIT) return true
+    } else if (key === 'img' && ++images > HTML_IMAGE_LIMIT) return true
+  }
+  return false
+}
+
+// Marked's text rule looks ahead through a whole run of address characters at every delimiter inside it.
+const RUN = /[\w.!#$%&'*+/=?`{|}~-]{64,}/g
+const BREAKS = /[\\<![`*~_]/g
+export const RUN_WORK_LIMIT = 100_000_000
+
+function runWork(source: string): number {
+  let work = 0
+  for (const [run] of source.matchAll(RUN)) {
+    work += run.length * (run.match(BREAKS)?.length ?? 0)
+    if (work > RUN_WORK_LIMIT) break
+  }
+  return work
+}
+
 function render(source: string, repo: Repo | null, dir: string, branch?: string): string {
   if (tooDeep(source)) throw new Error('nested too deep')
+  if (runWork(source) > RUN_WORK_LIMIT) throw new Error('too many delimiters in one word')
   emphasisWork = 0
-  const raw = marked.parse(source, { async: false })
+  deadline = performance.now() + PARSE_TIME_MS
+  const raw = (/[*_~]/.test(source) ? metered : plain).parse(source, { async: false })
+  if (tooHeavy(raw)) throw new Error('too many elements or nested too deep')
   const doc = sanitize(raw)
   for (const a of doc.querySelectorAll('a[href]')) {
     const href = a.getAttribute('href') ?? ''

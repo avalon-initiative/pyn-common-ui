@@ -174,13 +174,58 @@ describe('markdown cap', () => {
     expect(render(`${' '.repeat(NESTING_LIMIT * 2 + 1)}- x`)).toContain('data-capped')
   })
 
-  it('formats ordinary emphasis, quotes and lists as before', () => {
-    const src = `**a** _b_ *c* snake_case_name\n\n> > quoted\n\n- a\n  - b\n    - c\n`
-    const html = render(`${src}${'text with *em* and __strong__ \n'.repeat(500)}`)
+  it('falls back fast on every mix of list markers, quotes and tabs', () => {
+    const tabs = Array.from({ length: 400 }, (_, i) => `${'\t'.repeat(i)}- x`).join('\n')
+    for (const src of ['- '.repeat(60000), '> - '.repeat(30000), '1. '.repeat(40000), tabs]) {
+      const start = performance.now()
+      expect(render(src)).toContain('data-capped')
+      expect(performance.now() - start).toBeLessThan(300)
+    }
+  })
+
+  // The slowest repeated patterns of a search over short units, each filled to the size cap.
+  it.each([
+    '*|',
+    '_!',
+    '*<b>',
+    '- <b>',
+    '</p><b>',
+    '<!--> ',
+    '=<!--',
+    '\\```\n',
+    '- \n',
+    '![a](b)',
+    '[a](b)',
+    '&#x;(> - <details>*',
+    'http://a.b <details>      ',
+    '| a | b |\n# a\n',
+  ])(
+    'stays fast on %j repeated',
+    (unit) => {
+      const src = unit.repeat(Math.ceil(MARKDOWN_LIMIT / unit.length)).slice(0, MARKDOWN_LIMIT)
+      const start = performance.now()
+      render(src)
+      expect(performance.now() - start).toBeLessThan(400)
+    },
+    30_000,
+  )
+
+  it('formats nesting up to the limit', () => {
+    const list = Array.from({ length: 20 }, (_, i) => `${'  '.repeat(i)}- item ${i}`).join('\n')
+    const html = render(`${list}\n\n${'> '.repeat(20)}quoted`)
     expect(html).not.toContain('data-capped')
-    expect(html).toContain('<strong>a</strong>')
+    expect(html.match(/<ul>/g)).toHaveLength(20)
+    expect(html.match(/<blockquote>/g)).toHaveLength(20)
+  })
+
+  it('formats an ordinary paragraph that has many delimiters', () => {
+    const para = `${'word *em* and __strong__ and snake_case_name, plain text here. '.repeat(500)}`
+    expect(para.length).toBeGreaterThan(30_000)
+    const html = render(para)
+    expect(html).not.toContain('data-capped')
+    expect(html.match(/<em>em<\/em>/g)).toHaveLength(500)
+    expect(html.match(/<strong>strong<\/strong>/g)).toHaveLength(500)
     expect(html).toContain('snake_case_name')
-    expect(html).toContain('<blockquote>')
   })
 
   it('numbers many identical headings without rescanning them', () => {
