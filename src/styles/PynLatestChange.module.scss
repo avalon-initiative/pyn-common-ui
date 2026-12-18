@@ -26,11 +26,11 @@
 }
 
 .message {
+  --pyn-commit-subject-color: var(--pyn-text-muted);
+  --pyn-commit-subject-weight: 400;
+
   flex: 1 1 0;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .rev {

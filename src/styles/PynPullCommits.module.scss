@@ -39,18 +39,6 @@
   min-width: 0;
 }
 
-.message {
-  color: var(--pyn-text);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-  text-decoration: none;
-}
-
-a.message:hover {
-  color: var(--pyn-accent);
-  text-decoration: underline;
-}
-
 .by {
   color: var(--pyn-text-muted);
   font-size: var(--pyn-text-xs);

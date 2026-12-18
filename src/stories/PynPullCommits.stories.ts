@@ -22,3 +22,10 @@ export const WithSignatures: Story = {
     })),
   },
 }
+export const WithDescription: Story = {
+  args: {
+    commits: pullCommits.map((c, i) =>
+      i === 0 ? { ...c, message: `${c.message}\n\nThe second floor now has a secret door.\n` } : c,
+    ),
+  },
+}
