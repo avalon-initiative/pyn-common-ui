@@ -9,6 +9,7 @@ import {
   fullVisibility,
   profileProblem,
 } from '../state/account-settings.state'
+import { useT } from '../state/i18n.state'
 import PynAvatarUpload from './PynAvatarUpload.vue'
 import PynSettingsSection from './PynSettingsSection.vue'
 import PynSettingsToggle from './PynSettingsToggle.vue'
@@ -28,6 +29,7 @@ const props = defineProps<{
   success?: string
 }>()
 const emit = defineEmits<{ save: [ProfileValues]; avatar: [File]; removeAvatar: [] }>()
+const { t } = useT()
 
 const L = PROFILE_LIMITS
 const fields = (p: ProfileValues) => ({
@@ -68,6 +70,7 @@ function save() {
 
 <template>
   <section :class="styles.page">
+    <h2 :class="styles.heading">{{ t('profileForm.heading') }}</h2>
     <PynAvatarUpload
       :name="user || profile.display_name || ''"
       :src="avatarUrl"
