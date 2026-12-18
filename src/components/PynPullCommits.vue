@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import I18nT from './PynI18nT.vue'
+import PynCommitMessage from './PynCommitMessage.vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynIcon from './PynIcon.vue'
 import PynPerson from './PynPerson.vue'
@@ -40,8 +41,7 @@ async function copy(id: string) {
       <ul :class="styles.list">
         <li v-for="c in d.commits" :key="c.id" :class="styles.row" data-commit>
           <div :class="styles.main">
-            <a v-if="c.href" :href="c.href" :class="styles.message">{{ c.message }}</a>
-            <span v-else :class="styles.message">{{ c.message }}</span>
+            <PynCommitMessage :message="c.message" :href="c.href" stretch />
             <span :class="styles.by">
               <I18nT keypath="pullCommits.committed">
                 <template #author>

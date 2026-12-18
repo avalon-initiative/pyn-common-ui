@@ -7,6 +7,15 @@
   padding: var(--pyn-space-3) var(--pyn-space-4);
 }
 
+// A row whose title link opens it; links in its meta line stay clickable.
+.linked {
+  @include m.stretched-item('.title');
+
+  .title {
+    @include m.stretched-link;
+  }
+}
+
 .icon {
   flex: none;
   margin-top: var(--pyn-space-half);

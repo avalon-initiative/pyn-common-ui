@@ -1753,7 +1753,7 @@ describe('PynHistory', () => {
     restored_from,
   })
 
-  it('shows the subject as the title and the body behind a collapsed arrow button', () => {
+  it('shows the subject as the title and the body behind a collapsed ellipsis button', () => {
     const r = { ...rev(2), message: 'Fix seam\nin wall\n\n\nTiling was off.\nMips regenerated.\n' }
     const w = mount(PynHistory, { props: { revisions: [r, rev(1)] } })
     expect(w.text()).toContain('Fix seam in wall')

@@ -23,13 +23,10 @@
   min-height: var(--pyn-row-height);
   padding: var(--pyn-space-2) var(--pyn-space-4);
   font-size: var(--pyn-text-base);
+  @include m.stretched-item('a.name');
 
   & + & {
     border-top: 1px solid var(--pyn-border);
-  }
-
-  &:hover {
-    background: var(--pyn-hover);
   }
 }
 
@@ -62,6 +59,7 @@ a.name {
   @include m.touch-target($display: inline-flex);
 
   @include m.focus-ring;
+  @include m.stretched-link;
 }
 
 .badge {

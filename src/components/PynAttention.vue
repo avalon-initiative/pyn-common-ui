@@ -88,7 +88,7 @@ const empty = computed(
     <section v-if="notices?.length" :class="styles.group" :aria-labelledby="`${uid}-notices`">
       <h3 :id="`${uid}-notices`" :class="styles.title">Notices</h3>
       <ul :class="styles.list">
-        <li v-for="n in notices" :key="n.id" :class="styles.item" data-notice>
+        <li v-for="n in notices" :key="n.id" :class="[styles.item, styles.notice]" data-notice>
           <a v-if="n.href" :href="n.href" :class="styles.link">{{ n.text }}</a>
           <span v-else>{{ n.text }}</span>
         </li>
