@@ -5,6 +5,7 @@
   flex-direction: column;
   gap: var(--pyn-space-1);
   padding: var(--pyn-space-3) var(--pyn-space-4);
+  @include m.stretched-item;
 
   & + & {
     border-top: 1px solid var(--pyn-border);
@@ -23,6 +24,7 @@
   font-size: var(--pyn-text-md);
   font-weight: 600;
   overflow-wrap: anywhere;
+  @include m.stretched-link;
 }
 
 .actions {

@@ -99,7 +99,9 @@ function search(q: string) {
         <div :class="styles.main">
           <a v-if="t.href" :href="t.href" :class="styles.name">{{ t.name }}</a>
           <span v-else :class="styles.name">{{ t.name }}</span>
-          <p v-if="t.message" :class="styles.message" data-message>{{ t.message }}</p>
+          <p v-if="t.message" :class="styles.message" data-message data-selectable>
+            {{ t.message }}
+          </p>
           <p :class="styles.meta">
             <span :class="styles.item" :title="formatDateTime(t.createdAt)">
               <PynIcon name="calendar" />{{ ago(t.createdAt) }}

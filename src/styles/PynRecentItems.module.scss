@@ -34,6 +34,7 @@
 .item {
   @include m.item;
   padding-inline: 0;
+  @include m.stretched-item;
 }
 
 .link {
@@ -50,6 +51,7 @@
   @include m.touch-target($display: inline-flex);
 
   @include m.focus-ring;
+  @include m.stretched-link;
 }
 
 .kind {

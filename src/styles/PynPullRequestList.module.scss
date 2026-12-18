@@ -67,7 +67,7 @@
     border-top: 1px solid var(--pyn-border);
   }
 
-  @include m.row-hover;
+  @include m.stretched-item('a.title');
 }
 
 .icon {
@@ -107,8 +107,12 @@
   text-decoration: none;
 }
 
-a.title:hover {
-  color: var(--pyn-accent);
+a.title {
+  @include m.stretched-link;
+
+  &:hover {
+    color: var(--pyn-accent);
+  }
 }
 
 .draftLabel {

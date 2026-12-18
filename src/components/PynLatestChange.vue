@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /* eslint-disable pyn-texts/no-raw-text */
 import PynAvatar from './PynAvatar.vue'
+import PynCommitMessage from './PynCommitMessage.vue'
 import PynIcon from './PynIcon.vue'
 import PynPerson from './PynPerson.vue'
 import PynSignatureBadge from './PynSignatureBadge.vue'
@@ -33,7 +34,13 @@ defineProps<{
         :identity="change.author_public"
         :avatar="false"
     /></span>
-    <span :class="styles.message">{{ change.message || '(no message)' }}</span>
+    <PynCommitMessage
+      v-if="change.message"
+      :message="change.message"
+      truncate
+      :class="styles.message"
+    />
+    <span v-else :class="styles.message">(no message)</span>
     <PynSignatureBadge :verification="change.verification" />
     <code v-if="change.commit" :class="styles.rev" :title="change.commit">{{
       shortHash(change.commit)

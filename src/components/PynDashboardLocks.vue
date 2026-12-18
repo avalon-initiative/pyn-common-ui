@@ -56,7 +56,12 @@ const heading = computed(() => (props.kind === 'expiring' ? 'Locks About to Expi
     @view-all="emit('viewAll', $event)"
   >
     <ul v-if="shown.length">
-      <li v-for="l in shown" :key="`${repoSlug(l)}:${l.path}`" :class="rows.row" data-lock>
+      <li
+        v-for="l in shown"
+        :key="`${repoSlug(l)}:${l.path}`"
+        :class="[rows.row, rows.linked]"
+        data-lock
+      >
         <span :class="rows.icon"><PynLockIcon /></span>
         <span :class="rows.body">
           <a :href="blobPath(l, l.path)" :class="rows.title">{{ l.path }}</a>

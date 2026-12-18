@@ -220,10 +220,10 @@ describe('commit body toggle', () => {
     expect(w.text()).not.toContain('Description')
   })
 
-  it('expands and collapses the body from an arrow button', async () => {
+  it('expands and collapses the body from an ellipsis button', async () => {
     const w = mount(PynHistory, { props: { revisions: [withBody] }, attachTo: document.body })
     const btn = w.find('button[aria-expanded]')
-    expect(btn.attributes('aria-label')).toBe('Commit message body: Subject')
+    expect(btn.attributes('aria-label')).toBe('Description of Subject')
     expect(btn.text()).toBe('')
     const body = w.find(`#${CSS.escape(btn.attributes('aria-controls')!)}`)
     expect(body.text()).toContain('More detail here.')
@@ -232,7 +232,7 @@ describe('commit body toggle', () => {
 
     await btn.trigger('click')
     expect(btn.attributes('aria-expanded')).toBe('true')
-    expect(btn.attributes('aria-label')).toBe('Commit message body: Subject')
+    expect(btn.attributes('aria-label')).toBe('Description of Subject')
     expect((body.element as HTMLElement).style.display).not.toBe('none')
 
     await btn.trigger('click')
@@ -272,7 +272,7 @@ describe('commit body toggle', () => {
     expect(shown(w, 'body three')).toBe(false)
     const open = w.findAll('button[aria-expanded="true"]')
     expect(open).toHaveLength(1)
-    expect(open[0]!.attributes('aria-label')).toBe('Commit message body: Second')
+    expect(open[0]!.attributes('aria-label')).toBe('Description of Second')
     w.unmount()
   })
 

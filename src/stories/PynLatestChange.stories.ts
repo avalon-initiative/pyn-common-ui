@@ -24,3 +24,11 @@ export const WithHistory: Story = { args: { historyHref: '#history' } }
 export const RevisionOnly: Story = {
   args: { change: { ...change, commit: null, mode: 'exclusive' } },
 }
+export const WithDescription: Story = {
+  args: {
+    change: {
+      ...change,
+      message: 'Update castle layout\n\nMoved the gate two tiles left.\nThe old path stays.\n',
+    },
+  },
+}

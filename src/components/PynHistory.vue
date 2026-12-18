@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /* eslint-disable pyn-texts/no-raw-text */
-import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import PynLoadMore from './PynLoadMore.vue'
 import PynBranchPicker from './PynBranchPicker.vue'
+import PynCommitMessage from './PynCommitMessage.vue'
 import PynIcon from './PynIcon.vue'
 import PynPerson from './PynPerson.vue'
 import PynRestoreAction from './PynRestoreAction.vue'
@@ -11,7 +12,6 @@ import styles from '../styles/PynHistory.module.scss'
 import { formatAgo } from '../utils/ago'
 import { copyText } from '../utils/copy'
 import { formatDateTime } from '../utils/datetime'
-import { commitBody, commitSubject } from '../utils/commit-message'
 import { pickerBranch } from '../state/branch-picker.state'
 import {
   FILTER_DEBOUNCE_MS,
@@ -26,14 +26,6 @@ import type { BranchOption } from '../types/branch.types'
 import type { RefKind, TagOption } from '../types/tag.types'
 import type { LockInfo } from '../types/lock.types'
 import type { Revision } from '../types/repo.types'
-
-const uid = useId()
-const openBodies = ref(new Set<string>())
-function toggleBody(key: string) {
-  const next = new Set(openBodies.value)
-  if (!next.delete(key)) next.add(key)
-  openBodies.value = next
-}
 
 const props = defineProps<{
   revisions: Revision[]
@@ -102,12 +94,6 @@ const typed = ref(props.filter ?? '')
 const pickerName = computed(() => pickerBranch(props.branch, props.branches ?? []))
 const copied = ref<string | null>(null)
 const days = computed(() => groupByDay(groupByCommit(props.revisions)))
-const bodyIndex = computed(() => {
-  const ids = new Map<string, number>()
-  for (const d of days.value) for (const c of d.items) ids.set(c.key, ids.size)
-  return ids
-})
-const bodyId = (key: string) => `${uid}-body-${bodyIndex.value.get(key)}`
 const exclusive = computed(() => exclusivePaths(props.revisions))
 // Without a commit hash the revision number is the only id left.
 const showRev = (rev: Revision) => !rev.commit || exclusive.value.has(rev.path)
@@ -230,26 +216,7 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
         <ul :class="styles.list">
           <li v-for="c in group.items" :key="c.key" :class="styles.item">
             <div :class="styles.main">
-              <div :class="styles.titleRow">
-                <div :class="styles.message">{{ commitSubject(head(c).message) }}</div>
-                <button
-                  v-if="commitBody(head(c).message)"
-                  type="button"
-                  :class="styles.bodyToggle"
-                  :aria-expanded="openBodies.has(c.key)"
-                  :aria-controls="bodyId(c.key)"
-                  :aria-label="`Commit message body: ${commitSubject(head(c).message)}`"
-                  @click="toggleBody(c.key)"
-                >
-                  <PynIcon name="chevron" :class="styles.bodyChevron" />
-                </button>
-              </div>
-              <pre
-                v-if="commitBody(head(c).message)"
-                v-show="openBodies.has(c.key)"
-                :id="bodyId(c.key)"
-                :class="styles.bodyText"
-                >{{ commitBody(head(c).message) }}</pre>
+              <PynCommitMessage :message="head(c).message" />
               <div :class="styles.meta">
                 <PynPerson
                   :name="head(c).author"

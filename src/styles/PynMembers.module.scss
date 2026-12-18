@@ -12,6 +12,7 @@
 
 .item {
   @include m.item;
+  @include m.stretched-item('a.link');
 }
 
 .who {
@@ -23,6 +24,7 @@
 .link {
   color: var(--pyn-text);
   font-weight: 600;
+  @include m.stretched-link;
 }
 
 .actions {

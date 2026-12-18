@@ -146,11 +146,6 @@
   overflow-wrap: anywhere;
 }
 
-.message {
-  color: var(--pyn-text);
-  font-weight: 600;
-}
-
 .meta {
   @include m.muted;
   display: flex;
@@ -242,42 +237,6 @@
 
 .icon {
   @extend %icon-button;
-}
-
-.titleRow {
-  display: flex;
-  gap: var(--pyn-space-1);
-  align-items: flex-start;
-  line-height: var(--pyn-leading-body);
-}
-
-.bodyToggle {
-  @extend %icon-button;
-  flex: none;
-  min-height: var(--pyn-control-sm);
-
-  // Centre on the first title line without growing the row.
-  margin-block: calc((var(--pyn-leading-body) * 1em - var(--pyn-control-sm)) / 2);
-  font-size: inherit;
-
-  &[aria-expanded='true'] .bodyChevron {
-    transform: rotate(180deg);
-  }
-}
-
-.bodyChevron {
-  transition: transform 120ms ease;
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
-.bodyText {
-  margin: var(--pyn-space-1) 0 0;
-  font-family: inherit;
-  white-space: pre-wrap;
-  color: var(--pyn-text-muted);
 }
 
 .empty {

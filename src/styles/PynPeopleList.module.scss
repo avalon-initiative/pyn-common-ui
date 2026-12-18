@@ -9,6 +9,7 @@
   align-items: flex-start;
   gap: var(--pyn-space-4);
   padding: var(--pyn-space-3) var(--pyn-space-4);
+  @include m.stretched-item;
 
   & + & {
     border-top: 1px solid var(--pyn-border);
@@ -28,6 +29,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--pyn-space-2);
+  @include m.stretched-link;
 }
 
 .display {
