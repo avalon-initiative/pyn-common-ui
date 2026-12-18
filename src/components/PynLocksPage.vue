@@ -89,7 +89,7 @@ const searching = computed(() => query.value.trim() !== '')
 const state = (l: LockListItem) => lockRowState(l, props.me, at.value)
 const mine = (l: LockListItem) => !!props.me && l.owner === props.me
 const columns = computed<DataColumn[]>(() => [
-  ...(props.bulk
+  ...(props.bulk && ownRows.value.length
     ? [{ key: 'select', label: 'Select all', shrink: true, keepHead: true, hideLabel: true }]
     : []),
   { key: 'path', label: showRepo.value ? 'File' : 'Path', primary: true },

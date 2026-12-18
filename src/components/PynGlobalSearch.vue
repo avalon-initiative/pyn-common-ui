@@ -13,6 +13,8 @@ const props = defineProps<{
   placeholder?: string
   /** Owners, repositories and suggestions shown in a grouped dropdown under the field while it has text. */
   results?: SearchResult[]
+  /** The results are being fetched; "No results" waits until it is off. */
+  busy?: boolean
 }>()
 const emit = defineEmits<{
   input: [text: string]
@@ -32,7 +34,11 @@ defineExpose({ focus: () => field.value?.focus() })
 const groups = computed(() => groupSearchResults(props.results ?? []))
 const flat = computed(() => groups.value.flatMap((g) => g.items))
 const open = computed(
-  () => focused.value && !dismissed.value && text.value.trim() !== '' && flat.value.length > 0,
+  () =>
+    focused.value &&
+    !dismissed.value &&
+    text.value.trim() !== '' &&
+    (flat.value.length > 0 || (!!props.results && !props.busy)),
 )
 const optionId = (i: number) => `${uid}-opt-${i}`
 const activeId = computed(() =>
