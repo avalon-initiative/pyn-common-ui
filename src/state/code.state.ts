@@ -178,3 +178,39 @@ export function splitLines(text: string): string[] {
   if (text.endsWith('\n')) lines.pop()
   return lines
 }
+
+/** Most lines the code view shows; a taller page cannot be scrolled to its end in every browser. */
+export const CODE_VIEW_MAX_LINES = 500_000
+
+const wide = (cp: number) =>
+  (cp >= 0x1100 && cp <= 0x115f) ||
+  (cp >= 0x2e80 && cp <= 0xa4cf) ||
+  (cp >= 0xac00 && cp <= 0xd7a3) ||
+  (cp >= 0xf900 && cp <= 0xfaff) ||
+  (cp >= 0xfe30 && cp <= 0xfe6f) ||
+  (cp >= 0xff00 && cp <= 0xff60) ||
+  (cp >= 0xffe0 && cp <= 0xffe6) ||
+  (cp >= 0x1f300 && cp <= 0x1f64f) ||
+  (cp >= 0x1f900 && cp <= 0x1f9ff) ||
+  (cp >= 0x20000 && cp <= 0x3fffd)
+
+/** Width of the widest line in monospace columns: tab stops of 8, wide characters count twice. */
+export function widestLine(lines: string[]): number {
+  let best = 0
+  for (const line of lines) {
+    if (line.length * 8 <= best) continue
+    let col = 0
+    for (let i = 0; i < line.length; i++) {
+      const c = line.charCodeAt(i)
+      if (c === 9) col += 8 - (col % 8)
+      else if (c < 0x1100) col++
+      else {
+        const cp = line.codePointAt(i)!
+        if (cp > 0xffff) i++
+        if (c < 0xdc00 || c > 0xdfff) col += wide(cp) ? 2 : 1
+      }
+    }
+    if (col > best) best = col
+  }
+  return best
+}

@@ -538,6 +538,7 @@ export {
 export type { FileKind } from './state/blob.state'
 export {
   HIGHLIGHT_LIMIT,
+  CODE_VIEW_MAX_LINES,
   LINE_LIMIT,
   capLines,
   fileExtension,
@@ -545,10 +546,12 @@ export {
   highlightLines,
   languageFor,
   languageFromTag,
+  widestLine,
 } from './state/code.state'
 export { clickLine, inRange, lineHash, parseLineHash } from './state/lines.state'
 export {
   EMPHASIS_BUDGET,
+  HTML_DEPTH_LIMIT,
   MARKDOWN_LIMIT,
   NESTING_LIMIT,
   renderMarkdown,
