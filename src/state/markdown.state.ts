@@ -8,8 +8,24 @@ type Repo = { owner: string; name: string }
 
 const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 
+/** Work the emphasis parser may do per document; it rescans the rest of a span for each delimiter. */
+export const EMPHASIS_BUDGET = 8_000_000
+/** Deepest nesting of quotes or list indentation formatted; deeper input is shown as plain text. */
+export const NESTING_LIMIT = 50
+
+let emphasisWork = 0
+
 const marked = new Marked({
   gfm: true,
+  tokenizer: {
+    emStrong(src) {
+      if (src[0] === '*' || src[0] === '_') {
+        emphasisWork += src.length
+        if (emphasisWork > EMPHASIS_BUDGET) throw new Error('too many unmatched delimiters')
+      }
+      return false
+    },
+  },
   renderer: {
     code({ text, lang }) {
       const language = languageFromTag((lang ?? '').split(/\s/)[0])
@@ -149,12 +165,27 @@ export function renderMarkdown(
   try {
     return render(source, repo, dir, branch)
   } catch {
-    // Deep nesting overflows the parser's stack.
+    // Deep nesting overflows the parser's stack; the guards above throw for input that would stall it.
     return plainText(source)
   }
 }
 
+const QUOTES = /^(?: {0,3}>[ \t]?)+/
+const ITEM = /^( *)(?:[-*+]|\d{1,9}[.)])[ \t]/
+
+function tooDeep(source: string): boolean {
+  for (const line of source.split('\n')) {
+    const quote = QUOTES.exec(line)
+    if (quote && quote[0].split('>').length - 1 > NESTING_LIMIT) return true
+    const item = ITEM.exec(line)
+    if (item && item[1].length > NESTING_LIMIT * 2) return true
+  }
+  return false
+}
+
 function render(source: string, repo: Repo | null, dir: string, branch?: string): string {
+  if (tooDeep(source)) throw new Error('nested too deep')
+  emphasisWork = 0
   const raw = marked.parse(source, { async: false })
   const doc = sanitize(raw)
   for (const a of doc.querySelectorAll('a[href]')) {

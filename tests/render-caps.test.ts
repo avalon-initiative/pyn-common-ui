@@ -5,6 +5,7 @@ import {
   DIFF_MAX_LINES,
   LINE_LIMIT,
   MARKDOWN_LIMIT,
+  NESTING_LIMIT,
   PynCodeView,
   PynDiffFile,
   PynDiffView,
@@ -159,6 +160,28 @@ describe('markdown cap', () => {
   it('falls back when nesting overflows the parser', () => {
     expect(render('>'.repeat(40_000))).toContain('data-capped')
   }, 30_000)
+
+  it('falls back fast on unmatched emphasis delimiters', () => {
+    for (const unit of ['**a', '_a', '*a_']) {
+      const start = performance.now()
+      expect(render(unit.repeat(40_000))).toContain('data-capped')
+      expect(performance.now() - start).toBeLessThan(1000)
+    }
+  })
+
+  it('falls back on quotes and lists nested past the limit', () => {
+    expect(render(`${'> '.repeat(NESTING_LIMIT + 1)}x`)).toContain('data-capped')
+    expect(render(`${' '.repeat(NESTING_LIMIT * 2 + 1)}- x`)).toContain('data-capped')
+  })
+
+  it('formats ordinary emphasis, quotes and lists as before', () => {
+    const src = `**a** _b_ *c* snake_case_name\n\n> > quoted\n\n- a\n  - b\n    - c\n`
+    const html = render(`${src}${'text with *em* and __strong__ \n'.repeat(500)}`)
+    expect(html).not.toContain('data-capped')
+    expect(html).toContain('<strong>a</strong>')
+    expect(html).toContain('snake_case_name')
+    expect(html).toContain('<blockquote>')
+  })
 
   it('numbers many identical headings without rescanning them', () => {
     const html = render('# a\n'.repeat(4000))
