@@ -68,4 +68,10 @@ describe('commit messages in other lists', () => {
       'Description of Fix seam in wall',
     )
   })
+
+  it('names the link of a commit without a message', () => {
+    const w = mount(PynCommitMessage, { props: { message: '', href: '/c/1', stretch: true } })
+    expect(w.find('a').text()).toBe('(no message)')
+    expect(w.find('button').exists()).toBe(false)
+  })
 })

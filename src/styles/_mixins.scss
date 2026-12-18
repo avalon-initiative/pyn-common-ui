@@ -709,7 +709,7 @@ $icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
 
   // Zero specificity, so a component's own positioning wins.
   $item: &;
-  $inside: "a, button, input, select, textarea, label, summary, code, [role='button'], [role='menu'], [role='dialog'], [data-selectable]";
+  $inside: "a, button, input, select, textarea, label, summary, code, [role='button'], [role='menu'], [role='dialog'], [title], [data-selectable]";
 
   @if $keep {
     $inside: $inside + ', ' + $keep;

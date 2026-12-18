@@ -18,7 +18,7 @@ const props = defineProps<{
 
 const { t } = useT()
 const id = useId()
-const subject = computed(() => commitSubject(props.message))
+const subject = computed(() => commitSubject(props.message) || t('commitMessage.none'))
 const body = computed(() => commitBody(props.message))
 const open = ref(false)
 </script>
@@ -47,6 +47,6 @@ const open = ref(false)
         <PynIcon name="more" />
       </button>
     </div>
-    <pre v-if="body" v-show="open" :id="id" :class="styles.body">{{ body }}</pre>
+    <pre v-if="body" v-show="open" :id="id" :class="styles.body" data-selectable>{{ body }}</pre>
   </div>
 </template>
