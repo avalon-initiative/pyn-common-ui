@@ -56,6 +56,8 @@ const props = withDefaults(
     infoLink?: { label: string; href: string }
     /** Turns the logo into a link home. */
     homeHref?: string
+    /** Accessible name of the home link; defaults to "Home". */
+    homeLabel?: string
     /** Shown beside "I have an invitation" on invite-only servers, such as a page to ask for one. */
     inviteLink?: { label: string; href: string }
   }>(),
@@ -171,7 +173,12 @@ function submit() {
   />
   <div v-else :class="styles.page">
     <div :class="styles.logo" data-logo>
-      <a v-if="homeHref" :href="homeHref" :class="styles.home" :aria-label="t('signIn.homeLabel')">
+      <a
+        v-if="homeHref"
+        :href="homeHref"
+        :class="styles.home"
+        :aria-label="homeLabel || t('signIn.homeLabel')"
+      >
         <slot name="logo"><PynLogo variant="full" decorative :size="40" /></slot>
       </a>
       <slot v-else name="logo"><PynLogo variant="full" decorative :size="40" /></slot>

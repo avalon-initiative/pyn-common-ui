@@ -15,6 +15,10 @@ describe('PynSignIn home and invite links', () => {
     const home = w.get('[data-logo] a')
     expect(home.attributes('href')).toBe('/')
     expect(home.attributes('aria-label')).toBe('Home')
+    const named = mount(PynSignIn, {
+      props: { registration: 'open', homeHref: '/', homeLabel: 'Back to Acme' },
+    })
+    expect(named.get('[data-logo] a').attributes('aria-label')).toBe('Back to Acme')
   })
 
   it('offers the invite request beside the invitation on an invite-only server', () => {
