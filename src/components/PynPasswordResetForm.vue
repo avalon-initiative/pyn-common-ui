@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 import styles from '../styles/PynPasswordReset.module.scss'
 import { useT } from '../state/i18n.state'
+import { passwordProblem } from '../state/password.state'
 
 const props = withDefaults(
   defineProps<{
@@ -26,27 +27,56 @@ const hintId = useId()
 const confirmId = useId()
 const problemId = useId()
 const alertBox = ref<HTMLElement>()
-const newInput = ref<HTMLInputElement>()
 
-const tooShort = computed(() => !!props.minLength && next.value.length < props.minLength)
 const showMismatch = computed(() => confirm.value !== '' && next.value !== confirm.value)
-const problem = computed(() => {
-  if (!tried.value) return ''
-  if (tooShort.value) return t('passwordReset.reset.tooShort', { min: props.minLength })
-  return ''
-})
+const problem = computed(() =>
+  tried.value
+    ? passwordProblem(
+        { current: '', next: next.value, confirm: confirm.value },
+        props.minLength,
+        false,
+      )
+    : '',
+)
 const shownError = computed(() => problem.value || props.weakMessage || '')
 
-watch([() => props.invalidLink, shownError], async ([invalid, error]) => {
-  if (!invalid && !error) return
+async function focusAlert() {
   await nextTick()
-  if (invalid) alertBox.value?.focus()
-  else newInput.value?.focus()
+  alertBox.value?.focus()
+}
+
+onMounted(() => {
+  if (props.invalidLink || shownError.value) focusAlert()
 })
+watch(
+  () => props.invalidLink,
+  (invalid) => invalid && focusAlert(),
+)
+watch(
+  () => props.weakMessage,
+  (message) => message && focusAlert(),
+)
+// The same server message twice in a row does not change the prop.
+watch(
+  () => props.busy,
+  (busy, wasBusy) => {
+    if (wasBusy && !busy && props.weakMessage) focusAlert()
+  },
+)
 
 function submit() {
   tried.value = true
-  if (props.busy || !next.value || tooShort.value || next.value !== confirm.value) return
+  if (props.busy) return
+  if (
+    passwordProblem(
+      { current: '', next: next.value, confirm: confirm.value },
+      props.minLength,
+      false,
+    )
+  ) {
+    focusAlert()
+    return
+  }
   emit('submit', next.value)
 }
 </script>
@@ -70,7 +100,15 @@ function submit() {
       </p>
     </template>
     <form v-else :class="styles.card" novalidate @submit.prevent="submit">
-      <p v-if="shownError" :id="problemId" :class="styles.error" role="alert" data-problem>
+      <p
+        v-if="shownError"
+        :id="problemId"
+        ref="alertBox"
+        :class="styles.error"
+        role="alert"
+        tabindex="-1"
+        data-problem
+      >
         {{ shownError }}
       </p>
       <ul
@@ -84,7 +122,6 @@ function submit() {
       <label :class="styles.field"
         >{{ t('passwordReset.reset.password') }}
         <input
-          ref="newInput"
           v-model="next"
           :class="styles.input"
           type="password"
@@ -98,22 +135,24 @@ function submit() {
           :aria-invalid="shownError ? 'true' : undefined"
         />
       </label>
-      <label :class="styles.field"
-        >{{ t('passwordReset.reset.confirm') }}
-        <input
-          v-model="confirm"
-          :class="styles.input"
-          type="password"
-          autocomplete="new-password"
-          required
-          :disabled="busy"
-          :aria-describedby="showMismatch ? confirmId : undefined"
-          :aria-invalid="showMismatch ? 'true' : undefined"
-        />
+      <div :class="styles.field">
+        <label :class="styles.field"
+          >{{ t('passwordReset.reset.confirm') }}
+          <input
+            v-model="confirm"
+            :class="styles.input"
+            type="password"
+            autocomplete="new-password"
+            required
+            :disabled="busy"
+            :aria-describedby="showMismatch ? confirmId : undefined"
+            :aria-invalid="showMismatch ? 'true' : undefined"
+          />
+        </label>
         <span v-if="showMismatch" :id="confirmId" :class="styles.message" role="alert">{{
           t('passwordReset.reset.mismatch')
         }}</span>
-      </label>
+      </div>
       <button type="submit" :class="styles.primary" :disabled="busy">
         {{ t('passwordReset.reset.submit') }}
       </button>
