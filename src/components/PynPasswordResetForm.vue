@@ -11,6 +11,14 @@ const props = withDefaults(
     invalidLink?: boolean
     /** The server rejected the new password as weak; the link stays usable. */
     weakMessage?: string
+    /** The server answered too many attempts. */
+    rateLimited?: boolean
+    /** Seconds from the Retry-After header. */
+    retryAfter?: number
+    /** The server has password reset switched off. */
+    unavailable?: boolean
+    /** Any other failure: server error, network. */
+    failed?: boolean
     rules?: string[]
     minLength?: number
     requestHref?: string
@@ -38,7 +46,23 @@ const problem = computed(() =>
       )
     : '',
 )
-const shownError = computed(() => problem.value || props.weakMessage || '')
+const rateLimitText = computed(() =>
+  props.retryAfter && props.retryAfter > 0
+    ? t(
+        'passwordReset.request.rateLimited',
+        { minutes: Math.ceil(props.retryAfter / 60) },
+        Math.ceil(props.retryAfter / 60),
+      )
+    : t('passwordReset.request.rateLimitedLater'),
+)
+const status = computed(() => {
+  if (props.rateLimited) return { kind: 'rate-limited', text: rateLimitText.value }
+  if (props.failed) return { kind: 'failed', text: t('passwordReset.reset.failed') }
+  return null
+})
+const shownError = computed(
+  () => problem.value || status.value?.text || (status.value ? '' : props.weakMessage) || '',
+)
 
 async function focusAlert() {
   await nextTick()
@@ -46,21 +70,25 @@ async function focusAlert() {
 }
 
 onMounted(() => {
-  if (props.invalidLink || shownError.value) focusAlert()
+  if (props.invalidLink || props.unavailable || shownError.value) focusAlert()
 })
 watch(
   () => props.invalidLink,
   (invalid) => invalid && focusAlert(),
 )
 watch(
-  () => props.weakMessage,
-  (message) => message && focusAlert(),
+  () => [props.unavailable, props.rateLimited, props.failed, props.weakMessage],
+  () => shownError.value && focusAlert(),
 )
-// The same server message twice in a row does not change the prop.
+watch(
+  () => props.unavailable,
+  (off) => off && focusAlert(),
+)
+// The same outcome twice in a row does not change the props.
 watch(
   () => props.busy,
   (busy, wasBusy) => {
-    if (wasBusy && !busy && props.weakMessage) focusAlert()
+    if (wasBusy && !busy && (status.value || props.weakMessage)) focusAlert()
   },
 )
 
@@ -99,6 +127,16 @@ function submit() {
         </button>
       </p>
     </template>
+    <p
+      v-else-if="unavailable"
+      ref="alertBox"
+      :class="styles.error"
+      role="alert"
+      tabindex="-1"
+      data-unavailable
+    >
+      {{ t('passwordReset.request.off') }}
+    </p>
     <form v-else :class="styles.card" novalidate @submit.prevent="submit">
       <p
         v-if="shownError"
@@ -108,6 +146,8 @@ function submit() {
         role="alert"
         tabindex="-1"
         data-problem
+        :data-rate-limited="status?.kind === 'rate-limited' ? '' : undefined"
+        :data-failed="status?.kind === 'failed' ? '' : undefined"
       >
         {{ shownError }}
       </p>

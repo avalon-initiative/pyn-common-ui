@@ -99,6 +99,43 @@ describe('new password form', () => {
     expect(document.activeElement).toBe(alert.element)
     w.unmount()
   })
+  it.each([
+    ['rateLimited', { rateLimited: true, retryAfter: 120 }, 'data-rate-limited'],
+    ['failed', { failed: true }, 'data-failed'],
+  ])(
+    'shows %s in the alert, drops weakMessage, keeps the form and refocuses',
+    async (_n, props, attr) => {
+      const w = mountForm({ ...props, weakMessage: 'Too weak.' })
+      await nextTick()
+      const alert = w.get(`[${attr}]`)
+      expect(alert.attributes('role')).toBe('alert')
+      expect(alert.text()).not.toContain('Too weak.')
+      expect(w.find('form').exists()).toBe(true)
+      expect(document.activeElement).toBe(alert.element)
+      ;(document.activeElement as HTMLElement).blur()
+      await w.setProps({ busy: true })
+      await w.setProps({ busy: false })
+      await nextTick()
+      expect(document.activeElement).toBe(alert.element)
+      w.unmount()
+    },
+  )
+  it('moves focus when a failure arrives after mount', async () => {
+    const w = mountForm()
+    await w.setProps({ failed: true })
+    await nextTick()
+    expect(document.activeElement).toBe(w.get('[data-failed]').element)
+    w.unmount()
+  })
+  it('replaces the form when reset is off on the server and focuses the alert', async () => {
+    const w = mountForm({ unavailable: true })
+    await nextTick()
+    expect(w.find('form').exists()).toBe(false)
+    const alert = w.get('[data-unavailable]')
+    expect(alert.attributes('role')).toBe('alert')
+    expect(document.activeElement).toBe(alert.element)
+    w.unmount()
+  })
   it('offers a new link and focuses the alert when the link is invalid', async () => {
     const w = mountForm({ invalidLink: true })
     await nextTick()

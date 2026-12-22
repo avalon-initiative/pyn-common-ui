@@ -39,6 +39,18 @@ export const NewPasswordWeak: StoryObj<typeof PynPasswordResetForm> = {
   ...NewPassword,
   args: { ...NewPassword.args, weakMessage: 'That password is too easy to guess.' },
 }
+export const NewPasswordRateLimited: StoryObj<typeof PynPasswordResetForm> = {
+  ...NewPassword,
+  args: { ...NewPassword.args, rateLimited: true, retryAfter: 600 },
+}
+export const NewPasswordFailed: StoryObj<typeof PynPasswordResetForm> = {
+  ...NewPassword,
+  args: { ...NewPassword.args, failed: true },
+}
+export const NewPasswordUnavailable: StoryObj<typeof PynPasswordResetForm> = {
+  ...NewPassword,
+  args: { unavailable: true },
+}
 export const LinkInvalidOrExpired: StoryObj<typeof PynPasswordResetForm> = {
   ...NewPassword,
   args: { invalidLink: true, requestHref: '/forgot-password' },
