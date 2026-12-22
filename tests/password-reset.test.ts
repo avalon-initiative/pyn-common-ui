@@ -26,6 +26,37 @@ describe('request form', () => {
     expect(html({ initialAccount: 'someone@example.com' })).toBe(base)
     expect(html({ unavailable: true })).toBe(base)
     expect(html({ rateLimited: true, retryAfter: 600 })).toBe(base)
+    expect(html({ failed: true })).toBe(base)
+  })
+  it('shows one alert by precedence: unavailable, rateLimited, then failed', async () => {
+    const w = mount(PynPasswordResetRequest, {
+      props: { unavailable: true, rateLimited: true, failed: true },
+    })
+    expect(w.findAll('[role="alert"]')).toHaveLength(1)
+    expect(w.find('[data-unavailable]').exists()).toBe(true)
+    await w.setProps({ unavailable: false })
+    expect(w.find('[data-rate-limited]').exists()).toBe(true)
+    await w.setProps({ rateLimited: false })
+    expect(w.get('[data-failed]').attributes('role')).toBe('alert')
+  })
+  it('focuses the alert on mount, on a change and after each busy period', async () => {
+    const w = mount(PynPasswordResetRequest, { props: { failed: true }, attachTo: document.body })
+    await nextTick()
+    await nextTick()
+    const alert = w.get('[data-failed]').element
+    expect(document.activeElement).toBe(alert)
+    ;(alert as HTMLElement).blur()
+    await w.setProps({ busy: true })
+    await w.setProps({ busy: false })
+    await nextTick()
+    await nextTick()
+    expect(document.activeElement).toBe(alert)
+    await w.setProps({ failed: false })
+    await w.setProps({ rateLimited: true })
+    await nextTick()
+    await nextTick()
+    expect(document.activeElement).toBe(w.get('[data-rate-limited]').element)
+    w.unmount()
   })
   it('marks rate limit and unavailable as alerts', async () => {
     const w = mount(PynPasswordResetRequest, { props: { rateLimited: true, retryAfter: 600 } })

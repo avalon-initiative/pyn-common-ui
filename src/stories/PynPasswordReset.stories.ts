@@ -26,6 +26,10 @@ export const RequestUnavailable: StoryObj<typeof PynPasswordResetRequest> = {
   ...RequestForm,
   args: { unavailable: true, signInHref: '/signin' },
 }
+export const RequestFailed: StoryObj<typeof PynPasswordResetRequest> = {
+  ...RequestForm,
+  args: { failed: true, signInHref: '/signin' },
+}
 
 export const NewPassword: StoryObj<typeof PynPasswordResetForm> = {
   render: (args) => ({

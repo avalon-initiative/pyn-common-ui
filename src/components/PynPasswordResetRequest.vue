@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 import styles from '../styles/PynPasswordReset.module.scss'
 import { useT } from '../state/i18n.state'
 
@@ -14,6 +14,8 @@ const props = withDefaults(
     retryAfter?: number
     /** The server has password reset switched off. */
     unavailable?: boolean
+    /** Any other failure: server error, network. Precedence: unavailable, rateLimited, then failed; never shown with sent. */
+    failed?: boolean
     initialAccount?: string
     signInHref?: string
     headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
@@ -25,6 +27,7 @@ const { t } = useT()
 const account = ref(props.initialAccount ?? '')
 const introId = useId()
 const sentNote = ref<HTMLElement>()
+const alertBox = ref<HTMLElement>()
 
 const rateLimitText = computed(() =>
   props.retryAfter && props.retryAfter > 0
@@ -36,6 +39,29 @@ const rateLimitText = computed(() =>
     : t('passwordReset.request.rateLimitedLater'),
 )
 
+const status = computed(() => {
+  if (props.sent) return null
+  if (props.unavailable) return { kind: 'unavailable', text: t('passwordReset.request.off') }
+  if (props.rateLimited) return { kind: 'rate-limited', text: rateLimitText.value }
+  if (props.failed) return { kind: 'failed', text: t('passwordReset.reset.failed') }
+  return null
+})
+
+async function focusAlert() {
+  await nextTick()
+  alertBox.value?.focus()
+}
+
+onMounted(() => status.value && focusAlert())
+watch(
+  () => [props.unavailable, props.rateLimited, props.failed],
+  () => status.value && focusAlert(),
+)
+// The same outcome twice in a row does not change the props.
+watch(
+  () => props.busy,
+  (busy, wasBusy) => wasBusy && !busy && status.value && focusAlert(),
+)
 watch(
   () => props.sent,
   async (done) => {
@@ -61,11 +87,17 @@ function submit() {
     </div>
     <form v-else :class="styles.card" @submit.prevent="submit">
       <p :id="introId" :class="styles.hint">{{ t('passwordReset.request.intro') }}</p>
-      <p v-if="rateLimited" :class="styles.error" role="alert" data-rate-limited>
-        {{ rateLimitText }}
-      </p>
-      <p v-else-if="unavailable" :class="styles.error" role="alert" data-unavailable>
-        {{ t('passwordReset.request.off') }}
+      <p
+        v-if="status"
+        ref="alertBox"
+        :class="styles.error"
+        role="alert"
+        tabindex="-1"
+        :data-unavailable="status.kind === 'unavailable' ? '' : undefined"
+        :data-rate-limited="status.kind === 'rate-limited' ? '' : undefined"
+        :data-failed="status.kind === 'failed' ? '' : undefined"
+      >
+        {{ status.text }}
       </p>
       <label :class="styles.field"
         >{{ t('passwordReset.request.account') }}
