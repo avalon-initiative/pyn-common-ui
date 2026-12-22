@@ -2607,6 +2607,7 @@ describe('PynOrgInvitations', () => {
 describe('PynOrgPendingInvitations', () => {
   it('renders a table with column headers', () => {
     const w = mount(PynOrgPendingInvitations, { props: { invitations: orgInvitations } })
+    expect(w.find('table').attributes('aria-label')).toBe('Pending invitations')
     expect(w.findAll('th[scope=col]').map((h) => h.text())).toEqual([
       'User',
       'Role',
