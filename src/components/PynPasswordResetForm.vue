@@ -1,0 +1,161 @@
+<script setup lang="ts">
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
+import styles from '../styles/PynPasswordReset.module.scss'
+import { useT } from '../state/i18n.state'
+import { passwordProblem } from '../state/password.state'
+
+const props = withDefaults(
+  defineProps<{
+    busy?: boolean
+    /** The link is unknown, used or expired. */
+    invalidLink?: boolean
+    /** The server rejected the new password as weak; the link stays usable. */
+    weakMessage?: string
+    rules?: string[]
+    minLength?: number
+    requestHref?: string
+    headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
+  }>(),
+  { headingLevel: 1 },
+)
+const emit = defineEmits<{ submit: [password: string]; requestNew: [] }>()
+const { t } = useT()
+const next = ref('')
+const confirm = ref('')
+const tried = ref(false)
+const hintId = useId()
+const confirmId = useId()
+const problemId = useId()
+const alertBox = ref<HTMLElement>()
+
+const showMismatch = computed(() => confirm.value !== '' && next.value !== confirm.value)
+const problem = computed(() =>
+  tried.value
+    ? passwordProblem(
+        { current: '', next: next.value, confirm: confirm.value },
+        props.minLength,
+        false,
+      )
+    : '',
+)
+const shownError = computed(() => problem.value || props.weakMessage || '')
+
+async function focusAlert() {
+  await nextTick()
+  alertBox.value?.focus()
+}
+
+onMounted(() => {
+  if (props.invalidLink || shownError.value) focusAlert()
+})
+watch(
+  () => props.invalidLink,
+  (invalid) => invalid && focusAlert(),
+)
+watch(
+  () => props.weakMessage,
+  (message) => message && focusAlert(),
+)
+// The same server message twice in a row does not change the prop.
+watch(
+  () => props.busy,
+  (busy, wasBusy) => {
+    if (wasBusy && !busy && props.weakMessage) focusAlert()
+  },
+)
+
+function submit() {
+  tried.value = true
+  if (props.busy) return
+  if (
+    passwordProblem(
+      { current: '', next: next.value, confirm: confirm.value },
+      props.minLength,
+      false,
+    )
+  ) {
+    focusAlert()
+    return
+  }
+  emit('submit', next.value)
+}
+</script>
+
+<template>
+  <div :class="styles.page">
+    <component :is="`h${headingLevel}`" :class="styles.title">{{
+      t('passwordReset.reset.title')
+    }}</component>
+    <template v-if="invalidLink">
+      <p ref="alertBox" :class="styles.error" role="alert" tabindex="-1" data-invalid-link>
+        {{ t('passwordReset.reset.invalidLink') }}
+      </p>
+      <p :class="styles.aside">
+        <a v-if="requestHref" :href="requestHref" :class="styles.anchor">{{
+          t('passwordReset.reset.requestNew')
+        }}</a>
+        <button v-else type="button" :class="styles.link" @click="emit('requestNew')">
+          {{ t('passwordReset.reset.requestNew') }}
+        </button>
+      </p>
+    </template>
+    <form v-else :class="styles.card" novalidate @submit.prevent="submit">
+      <p
+        v-if="shownError"
+        :id="problemId"
+        ref="alertBox"
+        :class="styles.error"
+        role="alert"
+        tabindex="-1"
+        data-problem
+      >
+        {{ shownError }}
+      </p>
+      <ul
+        v-if="rules?.length"
+        :id="hintId"
+        :class="styles.rules"
+        :aria-label="t('passwordReset.reset.rules')"
+      >
+        <li v-for="rule in rules" :key="rule">{{ rule }}</li>
+      </ul>
+      <label :class="styles.field"
+        >{{ t('passwordReset.reset.password') }}
+        <input
+          v-model="next"
+          :class="styles.input"
+          type="password"
+          autocomplete="new-password"
+          required
+          :disabled="busy"
+          :aria-describedby="
+            [rules?.length ? hintId : '', shownError ? problemId : ''].filter(Boolean).join(' ') ||
+            undefined
+          "
+          :aria-invalid="shownError ? 'true' : undefined"
+        />
+      </label>
+      <div :class="styles.field">
+        <label :class="styles.field"
+          >{{ t('passwordReset.reset.confirm') }}
+          <input
+            v-model="confirm"
+            :class="styles.input"
+            type="password"
+            autocomplete="new-password"
+            required
+            :disabled="busy"
+            :aria-describedby="showMismatch ? confirmId : undefined"
+            :aria-invalid="showMismatch ? 'true' : undefined"
+          />
+        </label>
+        <span v-if="showMismatch" :id="confirmId" :class="styles.message" role="alert">{{
+          t('passwordReset.reset.mismatch')
+        }}</span>
+      </div>
+      <button type="submit" :class="styles.primary" :disabled="busy">
+        {{ t('passwordReset.reset.submit') }}
+      </button>
+    </form>
+  </div>
+</template>

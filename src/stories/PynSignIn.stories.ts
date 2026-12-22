@@ -173,3 +173,7 @@ export const RegisterPreview: Story = {
     link?.click()
   },
 }
+/** The server has password reset on: the host passes the request page. */
+export const WithForgotPassword: Story = {
+  args: { registration: 'open', forgotPasswordHref: '/forgot-password' },
+}
