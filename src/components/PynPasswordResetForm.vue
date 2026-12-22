@@ -7,7 +7,7 @@ import { passwordProblem } from '../state/password.state'
 const props = withDefaults(
   defineProps<{
     busy?: boolean
-    /** The link is unknown, used or expired. */
+    /** The link is unknown, used or expired. Precedence: invalidLink, unavailable, then the form: local check, rateLimited, failed, weakMessage. */
     invalidLink?: boolean
     /** The server rejected the new password as weak; the link stays usable. */
     weakMessage?: string
@@ -56,6 +56,7 @@ const rateLimitText = computed(() =>
     : t('passwordReset.request.rateLimitedLater'),
 )
 const status = computed(() => {
+  if (problem.value) return null
   if (props.rateLimited) return { kind: 'rate-limited', text: rateLimitText.value }
   if (props.failed) return { kind: 'failed', text: t('passwordReset.reset.failed') }
   return null
@@ -78,11 +79,7 @@ watch(
 )
 watch(
   () => [props.unavailable, props.rateLimited, props.failed, props.weakMessage],
-  () => shownError.value && focusAlert(),
-)
-watch(
-  () => props.unavailable,
-  (off) => off && focusAlert(),
+  () => (props.unavailable || shownError.value) && focusAlert(),
 )
 // The same outcome twice in a row does not change the props.
 watch(

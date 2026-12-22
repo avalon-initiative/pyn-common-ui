@@ -1,9 +1,10 @@
 // Password reset components: always the same sent message, link states, local checks.
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import PynPasswordResetForm from '../src/components/PynPasswordResetForm.vue'
 import PynPasswordResetRequest from '../src/components/PynPasswordResetRequest.vue'
+import { translate } from '../src/state/i18n.state'
 import PynSignIn from '../src/components/PynSignIn.vue'
 import PynTroubleSigningIn from '../src/components/PynTroubleSigningIn.vue'
 
@@ -120,6 +121,45 @@ describe('new password form', () => {
       w.unmount()
     },
   )
+  it('shows one state by precedence: link, unavailable, local check, rate limit, failure, weak', async () => {
+    const link = mountForm({ invalidLink: true, unavailable: true })
+    expect(link.find('[data-invalid-link]').exists()).toBe(true)
+    expect(link.find('[data-unavailable]').exists()).toBe(false)
+    link.unmount()
+    const status = mountForm({ rateLimited: true, failed: true, weakMessage: 'Too weak.' })
+    expect(status.find('[data-rate-limited]').exists()).toBe(true)
+    expect(status.find('[data-failed]').exists()).toBe(false)
+    status.unmount()
+    const local = mountForm({ rateLimited: true, minLength: 8 })
+    await fill(local, 'abc', 'abc')
+    const alert = local.get('[data-problem]')
+    expect(alert.attributes('data-rate-limited')).toBeUndefined()
+    expect(alert.text()).not.toBe(translate('passwordReset.request.rateLimitedLater'))
+    local.unmount()
+  })
+  it('chooses the retry text by retryAfter: later without it, singular and plural by minutes', () => {
+    const text = (retryAfter?: number) => {
+      const w = mountForm({ rateLimited: true, retryAfter })
+      const out = w.get('[data-rate-limited]').text()
+      w.unmount()
+      return out
+    }
+    const later = translate('passwordReset.request.rateLimitedLater')
+    expect(text()).toBe(later)
+    expect(text(0)).toBe(later)
+    expect(text(60)).not.toBe(later)
+    expect(text(60)).not.toBe(text(120))
+  })
+  it('moves focus once when unavailable and an error arrive together', async () => {
+    const w = mountForm()
+    const spy = vi.spyOn(HTMLElement.prototype, 'focus')
+    await w.setProps({ unavailable: true, failed: true })
+    await nextTick()
+    await nextTick()
+    expect(spy).toHaveBeenCalledTimes(1)
+    spy.mockRestore()
+    w.unmount()
+  })
   it('moves focus when a failure arrives after mount', async () => {
     const w = mountForm()
     await w.setProps({ failed: true })

@@ -43,6 +43,10 @@ export const NewPasswordRateLimited: StoryObj<typeof PynPasswordResetForm> = {
   ...NewPassword,
   args: { ...NewPassword.args, rateLimited: true, retryAfter: 600 },
 }
+export const NewPasswordRateLimitedNoRetry: StoryObj<typeof PynPasswordResetForm> = {
+  ...NewPassword,
+  args: { ...NewPassword.args, rateLimited: true },
+}
 export const NewPasswordFailed: StoryObj<typeof PynPasswordResetForm> = {
   ...NewPassword,
   args: { ...NewPassword.args, failed: true },
