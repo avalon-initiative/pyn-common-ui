@@ -60,6 +60,8 @@ const props = withDefaults(
     homeLabel?: string
     /** Shown beside "I have an invitation" on invite-only servers, such as a page to ask for one. */
     inviteLink?: { label: string; href: string }
+    /** Shows "Forgot password?" under the password field, linking to the reset request page; left out, no link. */
+    forgotPasswordHref?: string
   }>(),
   { passwordSignIn: true, errorAutoDismissMs: AUTO_DISMISS_MS, headingLevel: 1 },
 )
@@ -238,6 +240,13 @@ function submit() {
             >{{ passwordHint }}</span
           >
         </label>
+        <a
+          v-if="view === 'sign-in' && forgotPasswordHref"
+          :href="forgotPasswordHref"
+          :class="styles.infoLink"
+          data-forgot-password
+          >{{ t('passwordReset.forgotLink') }}</a
+        >
         <label v-if="view === 'sign-in' && staySignedInOption" :class="styles.check"
           ><input v-model="staySignedIn" type="checkbox" data-stay-signed-in />{{
             t('signIn.staySignedIn')
