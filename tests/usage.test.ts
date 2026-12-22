@@ -96,6 +96,10 @@ describe('PynOwnerUsage', () => {
 describe('PynUsageBreakdown', () => {
   it('lists folders and largest paths with the shared-content note', () => {
     const w = mount(PynUsageBreakdown, { props: { breakdown } })
+    expect(w.findAll('table').map((table) => table.attributes('aria-label'))).toEqual([
+      'Folders',
+      'Largest paths',
+    ])
     expect(w.find('[data-note]').text()).toContain('more than the stored content')
     expect(w.find('[data-detail]').text()).toBe('Content 9 GB · LFS 512 MB')
     expect(w.text()).toContain('9.5 GB of 10 GB')

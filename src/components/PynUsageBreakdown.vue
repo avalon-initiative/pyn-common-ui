@@ -23,7 +23,7 @@ defineProps<{ breakdown: RepoUsageBreakdown }>()
       them counts in each. LFS objects are not part of them.
     </p>
     <h3 :class="styles.subtitle">Folders</h3>
-    <table v-if="breakdown.folders.length" :class="styles.table">
+    <table v-if="breakdown.folders.length" :class="styles.table" aria-label="Folders">
       <thead>
         <tr>
           <th scope="col">Folder</th>
@@ -41,7 +41,7 @@ defineProps<{ breakdown: RepoUsageBreakdown }>()
     </table>
     <p v-else :class="styles.empty">No folders hold any content yet.</p>
     <h3 :class="styles.subtitle">Largest Paths</h3>
-    <table v-if="breakdown.largest_paths.length" :class="styles.table">
+    <table v-if="breakdown.largest_paths.length" :class="styles.table" aria-label="Largest paths">
       <thead>
         <tr>
           <th scope="col">Path</th>

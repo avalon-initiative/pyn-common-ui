@@ -12,7 +12,7 @@ const emit = defineEmits<{ cancel: [user: string] }>()
 <template>
   <section :class="styles.page">
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
-    <table v-if="invitations.length" :class="styles.table">
+    <table v-if="invitations.length" :class="styles.table" aria-label="Pending invitations">
       <thead>
         <tr>
           <th scope="col">User</th>

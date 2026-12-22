@@ -35,7 +35,7 @@ defineProps<{ session: AccessSessionInfo; showUser?: boolean }>()
         {{ session.reached.length }} {{ session.reached.length === 1 ? 'route' : 'routes' }} called
       </summary>
       <div :class="styles.scroll">
-        <table :class="styles.table">
+        <table :class="styles.table" aria-label="Routes called">
           <thead>
             <tr>
               <th scope="col">Method</th>

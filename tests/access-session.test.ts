@@ -40,6 +40,7 @@ describe('PynAccessSessionHistory', () => {
     })
     const items = w.findAll('li')
     expect(items).toHaveLength(3)
+    expect(items[0].find('table').attributes('aria-label')).toBe('Routes called')
     expect(items[0].text()).toContain('Active')
     expect(items[1].text()).toContain('Ended by an administrator')
     expect(items[2].text()).toContain('Expired')
