@@ -32,6 +32,10 @@ export const CustomLogo: Story = {
 export const WithHomeAndInviteRequest: Story = {
   args: { homeHref: '/', inviteLink: { label: 'Request an invite', href: '/request-invite' } },
 }
+/** A host names the home link for its own landing page. */
+export const WithHomeLabel: Story = {
+  args: { homeHref: '/', homeLabel: 'Back to the landing page' },
+}
 /** The register form as a sign-up link opens it. */
 export const FromSignUpLink: Story = {
   args: {
