@@ -19,6 +19,7 @@ import {
   exclusivePaths,
   groupByCommit,
   groupByDay,
+  revisionLabel,
   shortHash,
 } from '../state/history.state'
 import type { CommitGroup, HistoryRange } from '../state/history.state'
@@ -96,7 +97,7 @@ const copied = ref<string | null>(null)
 const days = computed(() => groupByDay(groupByCommit(props.revisions)))
 const exclusive = computed(() => exclusivePaths(props.revisions))
 // Without a commit hash the revision number is the only id left.
-const showRev = (rev: Revision) => !rev.commit || exclusive.value.has(rev.path)
+const showRev = (rev: Revision) => rev.id != null && (!rev.commit || exclusive.value.has(rev.path))
 const head = (c: CommitGroup) => c.revisions[0]!
 let timer: ReturnType<typeof setTimeout> | undefined
 let copyTimer: ReturnType<typeof setTimeout> | undefined
@@ -118,9 +119,14 @@ async function copy(commit: string) {
   copyTimer = setTimeout(() => (copied.value = null), 2000)
 }
 
-const tried = ref<number>()
+const tried = ref<string>()
+const restoreKey = (rev: Revision) => `${rev.id}:${rev.commit}:${rev.path}`
+const failed = (rev: Revision) =>
+  props.restoreErrorFor === undefined
+    ? restoreKey(rev) === tried.value
+    : rev.id === props.restoreErrorFor
 const triedRestore = (rev: Revision) => {
-  tried.value = rev.id
+  tried.value = restoreKey(rev)
   emit('restore', rev)
 }
 const restoreProps = (rev: Revision) => ({
@@ -129,9 +135,9 @@ const restoreProps = (rev: Revision) => ({
   lock: props.restoreLock?.(rev),
   me: props.me,
   now: props.now,
-  version: rev.commit ? shortHash(rev.commit) : `r${rev.id}`,
+  version: rev.commit ? shortHash(rev.commit) : revisionLabel(rev),
   busy: props.restoring,
-  error: rev.id === (props.restoreErrorFor ?? tried.value) ? props.restoreError : undefined,
+  error: failed(rev) ? props.restoreError : undefined,
 })
 
 const pick = (e: Event) => (e.target as HTMLSelectElement).value
@@ -291,7 +297,7 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
                 v-if="browseHref"
                 :href="browseHref(head(c))"
                 :class="styles.icon"
-                :aria-label="`Browse the repository at ${c.commit ? shortHash(c.commit) : `r${head(c).id}`}`"
+                :aria-label="`Browse the repository at ${c.commit ? shortHash(c.commit) : revisionLabel(head(c))}`"
                 title="Browse the repository at this commit"
               >
                 <PynIcon name="code" />

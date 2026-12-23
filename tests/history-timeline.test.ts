@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { PynHistory } from '../src'
+import { PynHistory, PynLatestChange, PynPolicyPreview, PynTree } from '../src'
 import { exclusivePaths, groupByCommit, groupByDay, shortHash } from '../src/state/history.state'
 import type { Revision } from '../src'
 
@@ -208,6 +208,76 @@ describe('commit rows', () => {
       },
     })
     expect(shared.findAll('li code').map((c) => c.text())).toEqual(['2d1461c8a9', '9f0e1d2c3b'])
+  })
+})
+
+describe('versions without a revision number', () => {
+  const at = '2026-10-08T11:00:00Z'
+  const shared = {
+    id: null,
+    path: 'a.ts',
+    author: 'alice',
+    message: 'Change',
+    created_at: at,
+    commit: H1,
+    mode: 'shared' as const,
+  }
+
+  it('names them by short hash in the history, the tree and the latest change', () => {
+    const history = mount(PynHistory, { props: { path: 'a.ts', revisions: [shared] } })
+    expect(history.findAll('li code').map((c) => c.text())).toEqual(['2d1461c8a9'])
+    const latest = mount(PynLatestChange, { props: { change: shared } })
+    expect(latest.text()).toContain('2d1461c8a9')
+    expect(latest.find('[title^="Revision"]').exists()).toBe(false)
+    const entry = { kind: 'file' as const, name: 'a.ts', path: 'a.ts', mode: 'shared' as const }
+    const tree = mount(PynTree, {
+      props: { owner: 'o', name: 'n', entries: [{ ...entry, last_change: shared }] },
+    })
+    expect(tree.find('td span[title]').attributes('title')).toBe('2d1461c8a9 by alice')
+  })
+
+  it('shows no rN for an unnumbered version of a path that is exclusive now', () => {
+    const w = mount(PynHistory, {
+      props: {
+        path: 'a.ts',
+        revisions: [
+          { ...shared, id: 2, commit: H2, mode: 'exclusive', created_at: '2026-10-09T11:00:00Z' },
+          shared,
+        ],
+      },
+    })
+    expect(w.findAll('li code').map((c) => c.text())).toEqual(['9f0e1d2c3b', 'r2', '2d1461c8a9'])
+  })
+
+  it('takes the newest mode by date when a version has no number', () => {
+    const exclusive = { ...shared, id: 1, mode: 'exclusive' as const }
+    const later = { ...shared, created_at: '2026-10-09T11:00:00Z' }
+    expect([...exclusivePaths([later, exclusive])]).toEqual([])
+    expect([...exclusivePaths([exclusive, later])]).toEqual([])
+  })
+
+  it('names a stranded one by short hash in the policy preview', () => {
+    const version = {
+      path: 'a.ts',
+      branch: 'dev',
+      branch_owner: 'sam',
+      commit: H1,
+      author: 'sam',
+      created_at: at,
+    }
+    const section = (revision: number | null) =>
+      mount(PynPolicyPreview, {
+        props: {
+          preview: {
+            to_exclusive: ['a.ts'],
+            to_shared: [],
+            released_locks: [],
+            stranded: [{ ...version, revision }],
+          },
+        },
+      }).find('[data-section="stranded"]')
+    expect(section(null).text()).toContain('2d1461c8a9')
+    expect(section(7).text()).not.toContain('2d1461c8a9')
   })
 })
 

@@ -21,7 +21,7 @@ export type Mode = 'shared' | 'exclusive'
 export interface FileRow {
   path: string
   mode: Mode
-  /** Head revision; absent when the path is locked but has no revision yet. */
+  /** Head revision; absent for a shared path, and when the path is locked but has no file yet. */
   revision?: number | null
   lock?: LockInfo | null
   /** When the path last changed (ISO); without it the time column falls back to the revision. */

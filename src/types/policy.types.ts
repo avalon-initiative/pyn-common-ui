@@ -15,7 +15,8 @@ export interface StrandedVersion {
   path: string
   branch: string
   branch_owner: string
-  revision: number
+  /** Null for a version of a shared path, which `commit` names. */
+  revision: number | null
   commit: string
   author: string
   author_current?: string | null

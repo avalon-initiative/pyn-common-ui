@@ -24,6 +24,7 @@ export const WithHistory: Story = { args: { historyHref: '#history' } }
 export const RevisionOnly: Story = {
   args: { change: { ...change, commit: null, mode: 'exclusive' } },
 }
+export const Unnumbered: Story = { args: { change: { ...change, id: null } } }
 export const WithDescription: Story = {
   args: {
     change: {

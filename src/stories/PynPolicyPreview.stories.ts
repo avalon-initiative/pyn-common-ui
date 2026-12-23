@@ -41,6 +41,9 @@ export default meta
 type Story = StoryObj<typeof PynPolicyPreview>
 
 export const Default: Story = {}
+export const UnnumberedStranded: Story = {
+  args: { preview: { ...preview, stranded: [{ ...preview.stranded![0]!, revision: null }] } },
+}
 export const OneDirection: Story = {
   args: { preview: { to_exclusive: ['art/hero.psd'], to_shared: [], released_locks: [] } },
 }

@@ -4,6 +4,7 @@ import { computed, ref, useId } from 'vue'
 import styles from '../styles/PynPolicyPreview.module.scss'
 import PynModeChip from './PynModeChip.vue'
 import PynPerson from './PynPerson.vue'
+import { shortHash } from '../state/history.state'
 import { dirOf, folderOptions, inFolder } from '../state/policy.state'
 import { formatDateTime } from '../utils/datetime'
 import { pluralize, pluralWord } from '../utils/plural'
@@ -175,6 +176,9 @@ const empty = computed(() => !rows.value.length)
                 {{ s.path }}
               </button>
               <span :class="styles.muted">on {{ s.branch }} by {{ s.branch_owner }}</span>
+              <code v-if="s.revision == null" :class="styles.muted" :title="s.commit">{{
+                shortHash(s.commit)
+              }}</code>
             </li>
           </ul>
         </div>

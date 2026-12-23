@@ -127,6 +127,13 @@ export const WithoutCommits: Story = {
   args: { revisions: revisions.map((r) => ({ ...r, commit: undefined, mode: undefined })) },
 }
 
+/** Shared versions have no number and are named by their commit; exclusive ones keep rN. */
+export const UnnumberedShared: Story = {
+  args: {
+    revisions: revisions.map((r) => (r.mode === 'shared' ? { ...r, id: null } : r)),
+    commitHref,
+  },
+}
 /** A commit with a body shows an arrow next to its title that expands the body. */
 export const WithBody: Story = {
   args: {

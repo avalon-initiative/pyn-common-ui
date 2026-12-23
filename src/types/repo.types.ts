@@ -168,7 +168,8 @@ export interface NewUser {
 
 /** One revision of a path, as the history and file views show it. */
 export interface Revision {
-  id: number
+  /** The revision number; null for a version of a shared path, which `commit` names. */
+  id: number | null
   path: string
   author: string
   /** The account's current name when it was renamed. */
