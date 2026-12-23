@@ -41,12 +41,13 @@ export interface CommitGroup {
 /** The commit hash as `pyn log` prints it: the first 10 hex characters. */
 export const shortHash = (commit: string) => commit.slice(0, 10)
 
-/** Whether a lone revision shows `rN`: its path is exclusive, or it has no commit hash. */
-export const showsRevision = (rev: Revision) => !rev.commit || rev.mode === 'exclusive'
+/** Whether a lone revision shows `rN`: it has one, and its path is exclusive or it has no commit hash. */
+export const showsRevision = (rev: Revision) =>
+  rev.id != null && (!rev.commit || rev.mode === 'exclusive')
 
 /** The id of a lone revision: the short hash, `rN`, or both. */
 export function revisionLabel(rev: Revision): string {
-  if (!rev.commit) return `r${rev.id}`
+  if (!rev.commit) return rev.id != null ? `r${rev.id}` : ''
   return showsRevision(rev) ? `${shortHash(rev.commit)} (r${rev.id})` : shortHash(rev.commit)
 }
 
@@ -58,7 +59,7 @@ export function groupByCommit(revisions: Revision[]): CommitGroup[] {
     if (rev.commit && last?.commit === rev.commit) last.revisions.push(rev)
     else
       commits.push({
-        key: rev.commit ?? `r${rev.id}:${rev.path}`,
+        key: rev.commit ?? `r${rev.id ?? rev.created_at}:${rev.path}`,
         commit: rev.commit ?? null,
         created_at: rev.created_at,
         revisions: [rev],
@@ -72,7 +73,10 @@ export function exclusivePaths(revisions: Revision[]): Set<string> {
   const newest = new Map<string, Revision>()
   for (const rev of revisions) {
     const seen = newest.get(rev.path)
-    if (!seen || rev.id > seen.id) newest.set(rev.path, rev)
+    const newer =
+      !seen ||
+      (rev.id != null && seen.id != null ? rev.id > seen.id : rev.created_at > seen.created_at)
+    if (newer) newest.set(rev.path, rev)
   }
   return new Set([...newest.values()].filter((r) => r.mode === 'exclusive').map((r) => r.path))
 }

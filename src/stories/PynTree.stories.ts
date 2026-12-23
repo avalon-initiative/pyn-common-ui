@@ -48,6 +48,17 @@ export const WithSignatures: Story = {
   },
 }
 
+/** Shared files have no revision number; the commit names each version. */
+export const UnnumberedShared: Story = {
+  args: {
+    entries: rootEntries.map((e) =>
+      e.last_change && e.mode === 'shared'
+        ? { ...e, last_change: { ...e.last_change, id: null, commit: '2d1461c8a9f3b7e0' } }
+        : e,
+    ),
+  },
+}
+
 /** Every row state: folder with locked files, lease left for mine and others, last change otherwise. */
 export const RowStates: Story = {
   args: {
