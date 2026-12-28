@@ -44,7 +44,7 @@ const form = reactive<AuditFilter>({
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <ul v-if="entries.length" :class="styles.list">
       <li v-for="e in entries" :key="e.id" :class="styles.item">
-        <div>
+        <div :class="styles.main">
           <div :class="styles.headline">
             <span :class="styles.action" :title="e.action" :data-action="e.action">
               {{ auditActionLabel(e.action) }}
@@ -66,7 +66,7 @@ const form = reactive<AuditFilter>({
             </div>
           </dl>
         </div>
-        <div :class="styles.meta">
+        <div :class="[styles.meta, styles.aside]">
           <PynPerson :name="e.actor" :current="e.actor_current" :identity="e.actor_public" /> ·
           {{ formatDateTime(e.at) }}
         </div>

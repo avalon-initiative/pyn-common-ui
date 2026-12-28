@@ -120,6 +120,30 @@ $icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
   }
 }
 
+// Text column of a row: takes the spare width and wraps inside it.
+@mixin item-main {
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  @include narrow {
+    flex-basis: 100%;
+  }
+}
+
+// Right-hand column of a row: one line, right-aligned; under the text on narrow screens.
+@mixin item-aside {
+  flex: none;
+  text-align: right;
+  white-space: nowrap;
+
+  @include narrow {
+    flex: 0 1 100%;
+    text-align: left;
+    white-space: normal;
+  }
+}
+
 @mixin form {
   max-width: var(--pyn-form-max, 40rem);
   display: flex;
