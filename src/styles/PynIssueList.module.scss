@@ -1,0 +1,54 @@
+@use 'mixins' as m;
+
+@include m.status-tabs;
+@include m.summary-row;
+
+.page {
+  min-width: 0;
+}
+
+.open {
+  color: var(--pyn-success);
+}
+
+.completed {
+  color: var(--pyn-done);
+}
+
+.not_planned,
+.closed {
+  color: var(--pyn-text-muted);
+}
+
+.internal {
+  @include m.label;
+}
+
+.labelButton {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--pyn-radius-pill);
+  font: inherit;
+  cursor: pointer;
+
+  @include m.focus-ring;
+}
+
+.assignees {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+
+  > [role='img'] + [role='img'] {
+    margin-left: calc(-1 * var(--pyn-space-1));
+  }
+}
+
+.more {
+  margin-left: var(--pyn-space-1);
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-xs);
+}
