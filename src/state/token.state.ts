@@ -178,6 +178,10 @@ function isRepositoryResource(resource: string): boolean {
   return TOKEN_RESOURCES.find((r) => r.resource === resource)?.scope === 'repository'
 }
 
+function hasRepositoryPermission(permissions: TokenPermission[]): boolean {
+  return permissions.some((p) => isRepositoryResource(p.resource))
+}
+
 /** Chosen levels as permissions; metadata read is added once any repository permission is set. */
 export function buildPermissions(
   levels: Record<string, TokenLevel | ''>,
@@ -210,7 +214,8 @@ export function tokenFormProblem(f: {
     if (new Date(at) <= f.now) return 'The expiration date must be in the future.'
   }
   if (f.mode === 'selected' && !f.repos.length) return 'Select at least one repository.'
-  if (!f.permissions.length) return 'Add at least one permission.'
+  if (f.mode !== 'public' && !hasRepositoryPermission(f.permissions))
+    return t('tokenForm.problem.repositoryPermission')
   return null
 }
 
@@ -268,7 +273,10 @@ export function tokenSummary(f: {
     parts.push(t('tokenForm.summary.onOrg', { grants: onOwner, owner: f.owner }))
   else if (onOwner)
     parts.push(t('tokenForm.summary.onAccount', { grants: onOwner, owner: f.owner }))
-  if (!f.permissions.length && f.mode !== 'public') return t('tokenForm.summary.none')
+  if (f.mode !== 'public' && !hasRepositoryPermission(f.permissions))
+    return f.permissions.length
+      ? t('tokenForm.problem.repositoryPermission')
+      : t('tokenForm.summary.none')
   const what = list.format(parts)
   return f.expiresAt
     ? t('tokenForm.summary.until', { what, date: formatDate(f.expiresAt) })
