@@ -1,0 +1,33 @@
+{
+  "noun": "issue",
+  "searchLabel": "Search issues",
+  "label": "Issues",
+  "empty": {
+    "title": "No issues",
+    "description": "Issues opened in this repository show up here."
+  },
+  "status": "Status",
+  "open": "Open",
+  "closed": "Closed",
+  "new": "New issue",
+  "labelFilter": "Label",
+  "allLabels": "All labels",
+  "filterByLabel": "Filter by label {name}",
+  "tone": {
+    "open": "Open issue",
+    "completed": "Closed as completed",
+    "notPlanned": "Closed as not planned",
+    "closed": "Closed issue"
+  },
+  "meta": "{number} {when} by {author}",
+  "internal": "Internal",
+  "internalHint": "Visible to the team only",
+  "assignedTo": "Assigned to {names}",
+  "comments": "{count} comment | {count} comments",
+  "when": {
+    "opened": "opened {ago}",
+    "completed": "closed as completed {ago}",
+    "notPlanned": "closed as not planned {ago}",
+    "closed": "closed {ago}"
+  }
+}

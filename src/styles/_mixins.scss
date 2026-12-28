@@ -899,3 +899,122 @@ $icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     animation: none;
   }
 }
+
+// Open and closed tabs, their counts and the New button of a filtered list.
+@mixin status-tabs {
+  .tabs {
+    display: flex;
+    gap: var(--pyn-space-1);
+    padding: var(--pyn-space-1) var(--pyn-space-2);
+  }
+
+  .tab {
+    @include control;
+    gap: var(--pyn-space-2);
+    padding: 0 var(--pyn-space-3);
+    color: var(--pyn-text-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--pyn-radius);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--pyn-text);
+      background: var(--pyn-hover);
+    }
+
+    &[aria-pressed='true'] {
+      color: var(--pyn-text);
+      font-weight: 600;
+    }
+
+    @include focus-ring;
+  }
+
+  .pill {
+    @include pill;
+    line-height: 1rem;
+  }
+
+  .new {
+    @include button-primary;
+    align-self: auto;
+    text-decoration: none;
+  }
+}
+
+// A pull request or issue row: state icon, title with labels, meta line and comment count.
+@mixin summary-row {
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--pyn-space-3);
+    padding: var(--pyn-space-3) var(--pyn-space-4);
+    list-style: none;
+
+    & + & {
+      border-top: 1px solid var(--pyn-border);
+    }
+
+    @include stretched-item('a.title');
+  }
+
+  .icon {
+    flex: none;
+    margin-top: var(--pyn-space-half);
+  }
+
+  .main {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--pyn-space-1) var(--pyn-space-2);
+    min-width: 0;
+  }
+
+  .title {
+    color: var(--pyn-text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  a.title {
+    @include stretched-link;
+
+    &:hover {
+      color: var(--pyn-accent);
+    }
+  }
+
+  .meta {
+    @include muted;
+    flex: 1 1 100%;
+    font-size: var(--pyn-text-xs);
+
+    code {
+      font-family: var(--pyn-font-mono);
+    }
+  }
+
+  .comments {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--pyn-space-1);
+    color: var(--pyn-text-muted);
+    font-size: var(--pyn-text-sm);
+  }
+
+  .hidden {
+    @include visually-hidden;
+  }
+
+  @include narrow {
+    .row {
+      flex-wrap: wrap;
+    }
+  }
+}

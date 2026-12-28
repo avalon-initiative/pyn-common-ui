@@ -1,0 +1,25 @@
+@use 'mixins' as m;
+
+// Fill and text colours of a valid label come inline; the text is black or white, so always AA.
+.chip {
+  @include m.pill;
+  max-width: 100%;
+  border-color: color-mix(in srgb, var(--pyn-text) 20%, transparent);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+a.chip {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  @include m.focus-ring;
+}
+
+.neutral {
+  color: var(--pyn-text);
+  background: var(--pyn-control-bg);
+}
