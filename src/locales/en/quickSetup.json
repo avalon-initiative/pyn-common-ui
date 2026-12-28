@@ -1,0 +1,34 @@
+{
+  "title": "Quick Setup",
+  "cloneWith": "Clone with",
+  "address": {
+    "https": "https address",
+    "ssh": "ssh address",
+    "copyHttps": "Copy HTTPS address",
+    "copySsh": "Copy SSH address",
+    "copy": "Copy",
+    "copied": "Copied",
+    "failed": "Could not copy"
+  },
+  "sshUnsupported": "SSH is not supported yet by PYN. Please try again next release.",
+  "policyOnly": "Only the policy file so far: add your files and push.",
+  "empty": "This repository is empty. Clone it, add your files and push.",
+  "install": {
+    "heading": "…Install PYN and Sign In",
+    "label": "install and sign in commands",
+    "comment": "Install the pyn command (Linux or macOS), then point it at this server and sign in",
+    "other": "On Windows, or to install another way, follow the",
+    "guide": "install guide"
+  },
+  "first": {
+    "heading": "…Then Start From the Command Line",
+    "label": "first commit commands",
+    "comment": "Get a work tree, add your files and publish them"
+  },
+  "lock": {
+    "heading": "…Then Lock a File Before Editing It",
+    "label": "lock commands",
+    "comment": "Files marked exclusive in .pyn/pyn.toml are locked while one person edits them",
+    "release": "Edit the file, then commit and push: the push uploads it and releases the lock"
+  }
+}

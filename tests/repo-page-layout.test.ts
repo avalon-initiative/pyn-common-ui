@@ -272,10 +272,17 @@ describe('PynQuickSetup', () => {
     expect(writeText).toHaveBeenCalledWith(props.httpsUrl)
     expect(w.emitted('copy')).toEqual([['https', props.httpsUrl]])
     const blocks = w.findAllComponents(PynCommandBlock)
-    expect(blocks).toHaveLength(2)
-    expect(blocks[0]!.text()).toContain('pyn clone a/game')
-    expect(blocks[0]!.text()).toContain('pyn push')
-    expect(blocks[1]!.text()).toContain('pyn lock <path>')
+    expect(blocks).toHaveLength(3)
+    const [install, first, lock] = blocks.map((b) => b.props('lines') as string[])
+    const commands = (lines: string[]) => lines.filter((l) => !l.startsWith('#'))
+    expect(commands(install!)).toEqual([
+      expect.stringContaining('scripts/install.sh | bash -s -- --shape cli'),
+      'pyn config set --global server https://h',
+      'pyn login <username>',
+    ])
+    expect(first).toContain('pyn clone a/game')
+    expect(first!.at(-1)).toBe('pyn push')
+    expect(commands(lock!)).toEqual(['pyn lock <path>', 'pyn commit -a -m "Update"', 'pyn push'])
     expect(w.text()).not.toContain('git ')
   })
 
@@ -297,6 +304,14 @@ describe('PynQuickSetup', () => {
     const w = make(PynQuickSetup, { props: { name: 'game' } })
     expect(w.find('[role=tablist]').exists()).toBe(false)
     expect(w.text()).toContain('pyn clone <server>/<owner>/game')
+    expect(w.text()).toContain('pyn config set --global server <server>')
+  })
+
+  it('keeps a server path prefix in the sign-in address', () => {
+    const w = make(PynQuickSetup, {
+      props: { name: 'game', httpsUrl: 'https://h/pyn/a/game' },
+    })
+    expect(w.text()).toContain('pyn config set --global server https://h/pyn\n')
   })
 })
 

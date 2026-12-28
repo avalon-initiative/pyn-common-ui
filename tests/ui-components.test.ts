@@ -1663,8 +1663,8 @@ describe('PynRepoLanding', () => {
   it('shows the quick setup box for an empty repository only', () => {
     const empty = landing({ listing: { path: '', entries: [] }, cloneCommand: 'pyn clone acme/x' })
     expect(empty.find('#quick-setup-title').exists()).toBe(true)
-    expect(empty.find('pre').text()).toContain('pyn clone acme/x')
-    expect(empty.find('pre').text()).toContain('pyn push')
+    expect(empty.text()).toContain('pyn clone acme/x')
+    expect(empty.text()).toContain('pyn push')
     expect(landing().find('#quick-setup-title').exists()).toBe(false)
     const folder = landing({ path: 'Gone', listing: { path: 'Gone', entries: [] } })
     expect(folder.find('#quick-setup-title').exists()).toBe(false)
