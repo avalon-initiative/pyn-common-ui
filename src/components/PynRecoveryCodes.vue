@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /* eslint-disable pyn-texts/no-raw-text */
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
+import PynCopyButton from './PynCopyButton.vue'
 import styles from '../styles/PynRecoveryCodes.module.scss'
-import { copyText } from '../utils/copy'
+import { useT } from '../state/i18n.state'
 import { downloadText } from '../utils/download'
 
 const props = withDefaults(defineProps<{ codes: string[]; filename?: string }>(), {
@@ -10,31 +11,22 @@ const props = withDefaults(defineProps<{ codes: string[]; filename?: string }>()
 })
 const emit = defineEmits<{ saved: [] }>()
 
-const copied = ref(false)
-const copyFailed = ref(false)
+const { t } = useT()
 const longest = computed(() => Math.max(0, ...props.codes.map((c) => c.length)))
-
-async function copy() {
-  copied.value = await copyText(props.codes.join('\n'))
-  copyFailed.value = !copied.value
-}
 </script>
 
 <template>
-  <section :class="styles.card" role="status">
+  <section :class="styles.card">
     <h2 :class="styles.heading">Save Your Recovery Codes</h2>
-    <p :class="styles.note">
+    <p :class="styles.note" role="status">
       Each code signs you in once if you cannot use your other second step. They are shown only now,
       so keep them somewhere safe.
     </p>
     <ul :class="styles.codes" :style="{ '--pyn-code-chars': longest }">
       <li v-for="code in codes" :key="code" :class="styles.code">{{ code }}</li>
     </ul>
-    <p v-if="copyFailed" :class="styles.error" role="status">Could not copy</p>
     <div :class="styles.actions">
-      <button type="button" :class="styles.button" @click="copy">
-        {{ copied ? 'Copied' : 'Copy' }}
-      </button>
+      <PynCopyButton :text="codes.join('\n')" :name="t('recoveryCodes.copyName')" />
       <button
         type="button"
         :class="styles.button"

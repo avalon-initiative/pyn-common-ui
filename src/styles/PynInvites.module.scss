@@ -8,7 +8,10 @@
 
 .code {
   @include m.card;
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
   padding: var(--pyn-space-3) var(--pyn-space-4);
   overflow-wrap: anywhere;
 }

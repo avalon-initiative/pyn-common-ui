@@ -92,21 +92,6 @@
   color: var(--pyn-text);
 }
 
-.secret {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pyn-space-2);
-  padding: var(--pyn-space-3) var(--pyn-space-4);
-  background: var(--pyn-success-bg);
-  border: 1px solid var(--pyn-success);
-  border-radius: var(--pyn-radius);
-}
-
-.code {
-  font-family: var(--pyn-font-mono);
-  overflow-wrap: anywhere;
-}
-
 .link {
   @include m.accent-link(true);
   margin-inline-start: var(--pyn-space-1);

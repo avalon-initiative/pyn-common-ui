@@ -2345,7 +2345,7 @@ describe('PynInvites', () => {
     const w = mount(PynInvites, {
       props: { invites, roles: ['reader', 'writer'], code: 'pyni_x', adding: true },
     })
-    expect(w.find('[role=status]').text()).toContain('pyni_x')
+    expect(w.text()).toContain('pyni_x')
     expect(w.text()).toContain('used by wendy')
     const revoke = w.findAll('button').filter((b) => b.text() === 'Revoke')
     expect(revoke).toHaveLength(1)
@@ -3734,7 +3734,10 @@ describe('PynTokens', () => {
   it('shows the secret once and relays Done', async () => {
     const w = make([], { secret: 'pyn_abc' })
     expect(w.text()).toContain('pyn_abc')
-    await w.find('[role=status] button').trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Done')!
+      .trigger('click')
     expect(w.emitted('dismiss')).toHaveLength(1)
   })
 
@@ -4771,7 +4774,7 @@ describe('PynWebhookDetail', () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.assign(navigator, { clipboard: { writeText } })
     const w = mountIt({ secret: 'whsec_abc' })
-    expect(w.find('[role="status"] code').text()).toBe('whsec_abc')
+    expect(w.find('code').text()).toBe('whsec_abc')
     await byText(w, 'Copy').trigger('click')
     expect(writeText).toHaveBeenCalledWith('whsec_abc')
     await w.vm.$nextTick()

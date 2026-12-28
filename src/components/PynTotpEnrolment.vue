@@ -2,8 +2,9 @@
 /* eslint-disable pyn-texts/no-raw-text */
 import { ref } from 'vue'
 import styles from '../styles/PynTotpEnrolment.module.scss'
+import PynCopyButton from './PynCopyButton.vue'
 import PynQrCode from './PynQrCode.vue'
-import { copyText } from '../utils/copy'
+import { useT } from '../state/i18n.state'
 import type { TotpEnrolment } from '../types/two-factor.types'
 
 const props = defineProps<{
@@ -14,16 +15,10 @@ const props = defineProps<{
 const emit = defineEmits<{ confirm: [code: string]; cancel: [] }>()
 
 const code = ref('')
-const copied = ref(false)
-const copyFailed = ref(false)
+const { t } = useT()
 
 function groups(secret: string): string {
   return secret.replace(/(.{4})(?=.)/g, '$1 ')
-}
-
-async function copy() {
-  copied.value = await copyText(props.enrolment.secret)
-  copyFailed.value = !copied.value
 }
 
 function send() {
@@ -44,13 +39,13 @@ function send() {
       <p :class="styles.note">Can't scan? Enter this setup key in the app instead:</p>
       <div :class="styles.key">
         <code :class="styles.secret" data-setup-key>{{ groups(enrolment.secret) }}</code>
-        <button type="button" :class="styles.button" @click="copy">
-          {{ copied ? 'Copied' : 'Copy key' }}
-        </button>
+        <PynCopyButton
+          :text="enrolment.secret"
+          :label="t('totpEnrolment.copyKey')"
+          :name="t('totpEnrolment.copyName')"
+          :failed-message="t('totpEnrolment.copyFailed')"
+        />
       </div>
-      <p v-if="copyFailed" :class="styles.error" role="status">
-        Could not copy. Type the key into the app instead.
-      </p>
     </div>
     <label :class="styles.field"
       >Code from the app

@@ -79,6 +79,7 @@ function revoke() {
         <PynSecretReveal
           :secret="created.secret"
           :message="t('agents.secretMessage')"
+          :copy-name="t('agents.secretCopyName')"
           @dismiss="emit('dismiss')"
         />
       </div>
