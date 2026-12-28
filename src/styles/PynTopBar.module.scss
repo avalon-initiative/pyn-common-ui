@@ -383,6 +383,19 @@
   font-size: var(--pyn-text-sm);
 }
 
+.drawerFootnote {
+  @include m.menu-item;
+  width: 100%;
+  min-height: var(--pyn-control-md);
+  color: var(--pyn-text-muted);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: var(--pyn-text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
 .drawerRule {
   width: 100%;
   margin: var(--pyn-space-2) 0;

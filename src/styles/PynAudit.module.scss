@@ -28,6 +28,18 @@
 .item {
   @include m.item;
   align-items: flex-start;
+
+  @include m.narrow {
+    row-gap: var(--pyn-space-1);
+  }
+}
+
+.main {
+  @include m.item-main;
+}
+
+.aside {
+  @include m.item-aside;
 }
 
 .headline {

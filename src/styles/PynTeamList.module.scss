@@ -7,13 +7,17 @@
 .item {
   @include m.item;
   @include m.stretched-item;
+
+  @include m.narrow {
+    row-gap: var(--pyn-space-1);
+  }
 }
 
 .who {
+  @include m.item-main;
   display: flex;
   flex-direction: column;
   gap: var(--pyn-space-1);
-  min-width: 0;
 }
 
 .link {
@@ -35,6 +39,7 @@
 }
 
 .meta {
+  @include m.item-aside;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

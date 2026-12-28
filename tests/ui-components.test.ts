@@ -147,6 +147,7 @@ import {
   expiryPreview,
   availableResources,
   buildPermissions,
+  tokenFormProblem,
   TOKEN_EXPIRY_CHOICES,
   isRotating,
   parseEventTypes,
@@ -3661,6 +3662,23 @@ describe('token state', () => {
       { resource: 'account_locks', level: 'read' },
     ])
     expect(buildPermissions({ contents: 'read' }, 'account', 'public')).toEqual([])
+  })
+})
+
+describe('token form problem', () => {
+  const base = {
+    name: 'ci',
+    expiry: '30',
+    customDate: '',
+    now: new Date(tokenProps.now),
+    repos: [] as string[],
+  }
+
+  it('needs a repository permission only with repository access, as the server does', () => {
+    const account = [{ resource: 'account_locks', level: 'read' as const }]
+    expect(tokenFormProblem({ ...base, mode: 'public', permissions: [] })).toBeNull()
+    expect(tokenFormProblem({ ...base, mode: 'all', permissions: [] })).toContain('repository')
+    expect(tokenFormProblem({ ...base, mode: 'all', permissions: account })).toContain('repository')
   })
 })
 

@@ -164,3 +164,22 @@ export const WithTimes: Story = {
     filter,
   },
 }
+
+/** A long description wraps beside the person and time, which stay aligned. */
+export const LongDescriptions: Story = {
+  args: {
+    filter,
+    entries: [
+      {
+        ...entries[0]!,
+        detail:
+          'Moved every texture and level file of the harbour chapter into the new folder layout, then updated the build scripts and the lock rules to match',
+      },
+      {
+        ...entries[1]!,
+        path: 'Content/Chapters/Harbour/Environment/Props/SM_Crane_Base_Rusted_Variant_04.uasset',
+      },
+      entries[3]!,
+    ],
+  },
+}

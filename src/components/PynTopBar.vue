@@ -10,6 +10,7 @@ import PynLogo from './PynLogo.vue'
 import PynMenu from './PynMenu.vue'
 import PynNotificationsBell from './PynNotificationsBell.vue'
 import styles from '../styles/PynTopBar.module.scss'
+import { useT } from '../state/i18n.state'
 import { matchRepos } from '../state/shell.state'
 import { initials } from '../state/profile.state'
 import { themeChoices } from '../state/theme.state'
@@ -92,6 +93,7 @@ const emit = defineEmits<{
   declineNotification: [id: string]
 }>()
 
+const { t } = useT()
 const links = computed(() => ({ ...defaultHrefs(props.user), ...props.hrefs }))
 const owner = computed(() => props.currentOwner ?? props.user ?? '')
 const ownerLink = computed(() =>
@@ -107,10 +109,10 @@ const drawerLocks = computed(() => {
 })
 
 const themeItems = computed<MenuItem[]>(() =>
-  themeChoices.map((t) => ({
-    id: `theme:${t.id}`,
-    label: `${t.label} theme`,
-    checked: props.theme === t.id,
+  themeChoices.map((c) => ({
+    id: `theme:${c.id}`,
+    label: `${c.label} theme`,
+    checked: props.theme === c.id,
   })),
 )
 const create = computed<MenuItem[]>(
@@ -186,8 +188,6 @@ const drawerItems = computed<MenuItem[]>(() => {
     ...(props.owners?.length
       ? [{ id: 'sep-owners', label: '', separator: true }, ...switcher.value]
       : []),
-    { id: 'sep-shortcuts', label: '', separator: true },
-    { id: 'shortcuts', label: 'Keyboard shortcuts' },
   ]
 })
 
@@ -235,8 +235,8 @@ function leaveSearch(e: FocusEvent) {
 
 function slash(e: KeyboardEvent) {
   if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || !props.showSearch) return
-  const t = e.target as HTMLElement | null
-  if (t?.closest('input, textarea, select, [contenteditable]')) return
+  const at = e.target as HTMLElement | null
+  if (at?.closest('input, textarea, select, [contenteditable]')) return
   e.preventDefault()
   void startSearch()
 }
@@ -441,6 +441,11 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
       <div v-if="$slots.drawer" :class="styles.drawerExtra" @click="drawerClick">
         <slot name="drawer" />
       </div>
+      <template v-if="!signedOut" #footer>
+        <button type="button" :class="styles.drawerFootnote" @click="drawerPick('shortcuts')">
+          {{ t('topBar.shortcuts') }}
+        </button>
+      </template>
     </PynDrawer>
   </div>
 </template>

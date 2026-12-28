@@ -8,6 +8,9 @@
     "help": "Add the permissions the token needs, each with its own level.",
     "public": "Public access takes no repository permissions."
   },
+  "problem": {
+    "repositoryPermission": "Add at least one repository permission."
+  },
   "summary": {
     "none": "This token has no permissions yet.",
     "publicRead": "read public repositories",
