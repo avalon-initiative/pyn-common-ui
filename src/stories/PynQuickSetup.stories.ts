@@ -6,8 +6,8 @@ const meta: Meta<typeof PynQuickSetup> = {
   component: PynQuickSetup,
   args: {
     name: 'game',
-    command: 'pyn clone acme/game',
-    httpsUrl: 'https://pyn.example.com/acme/game.pyn',
+    command: 'pyn clone https://pyn.example.com/acme/game',
+    httpsUrl: 'https://pyn.example.com/acme/game',
   },
 }
 export default meta
@@ -19,7 +19,7 @@ export const SshNotSupported: Story = {
     canvasElement.querySelectorAll<HTMLButtonElement>('[role=tab]')[1]?.click(),
 }
 export const WithSshAddress: Story = {
-  args: { sshUrl: 'ssh://git@pyn.example.com/acme/game.pyn' },
+  args: { sshUrl: 'ssh://git@pyn.example.com/acme/game' },
   play: SshNotSupported.play,
 }
 export const WithoutAddress: Story = { args: { httpsUrl: undefined } }
