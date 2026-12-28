@@ -1,0 +1,22 @@
+@use 'mixins' as m;
+
+.copy {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  max-width: 100%;
+}
+
+.button {
+  @include m.button;
+  gap: var(--pyn-space-2);
+}
+
+.status {
+  @include m.visually-hidden;
+}
+
+.error {
+  @include m.error;
+}

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import PynButton from './PynButton.vue'
 import PynFolded from './PynFolded.vue'
+import PynSecretReveal from './PynSecretReveal.vue'
 import PynTokenItem from './PynTokenItem.vue'
 import styles from '../styles/PynTokens.module.scss'
 import { useT } from '../state/i18n.state'
@@ -56,13 +57,13 @@ const lists = computed(() => {
       }}</a>
     </p>
 
-    <div v-if="secret" :class="styles.secret" role="status">
-      <strong>{{ t('tokens.secret.message') }}</strong>
-      <code :class="styles.code">{{ secret }}</code>
-      <button type="button" :class="styles.remove" @click="emit('dismiss')">
-        {{ t('tokens.secret.done') }}
-      </button>
-    </div>
+    <PynSecretReveal
+      v-if="secret"
+      :secret="secret"
+      :message="t('tokens.secret.message')"
+      :copy-name="t('tokens.secret.copyName')"
+      @dismiss="emit('dismiss')"
+    />
 
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
 

@@ -3734,7 +3734,10 @@ describe('PynTokens', () => {
   it('shows the secret once and relays Done', async () => {
     const w = make([], { secret: 'pyn_abc' })
     expect(w.text()).toContain('pyn_abc')
-    await w.find('[role=status] button').trigger('click')
+    await w
+      .findAll('[role=status] button')
+      .find((b) => b.text() === 'Done')!
+      .trigger('click')
     expect(w.emitted('dismiss')).toHaveLength(1)
   })
 

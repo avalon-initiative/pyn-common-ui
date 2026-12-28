@@ -1,0 +1,5 @@
+{
+  "copyKey": "Copy key",
+  "copyName": "Copy key for the authenticator app",
+  "copyFailed": "Could not copy. Type the key into the app instead."
+}

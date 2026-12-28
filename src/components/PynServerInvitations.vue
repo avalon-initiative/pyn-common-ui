@@ -5,6 +5,7 @@ import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynServerInvitations.module.scss'
 import { formatDate } from '../utils/datetime'
 import { useReveal } from '../state/reveal.state'
+import { useT } from '../state/i18n.state'
 import {
   canRevoke,
   EXPIRY_DEFAULT_DAYS,
@@ -50,6 +51,7 @@ const emit = defineEmits<{
 const adding = defineModel<boolean>('adding', { default: false })
 
 const id = useId()
+const { t } = useT()
 const form = reactive({ email: '', days: EXPIRY_DEFAULT_DAYS, target: '', role: '' })
 const tried = ref(false)
 const field = ref<HTMLInputElement | null>(null)
@@ -114,7 +116,8 @@ function state(i: ServerInvitation): string {
       :secret="created"
       message="Copy this invitation code now. It is shown once."
       :link="signUpUrl && `${signUpUrl}#invite=${encodeURIComponent(created)}`"
-      link-label="Copy sign-up link"
+      :copy-name="t('serverInvitations.copyName')"
+      :link-label="t('serverInvitations.signUpLink')"
       @dismiss="emit('dismiss')"
     >
       <template v-if="emailed">The code was also emailed. </template>Give it to the person, who

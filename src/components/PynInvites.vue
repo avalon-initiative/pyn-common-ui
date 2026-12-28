@@ -1,10 +1,12 @@
 <script setup lang="ts">
 /* eslint-disable pyn-texts/no-raw-text */
 import { ref } from 'vue'
+import PynCopyButton from './PynCopyButton.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynInvites.module.scss'
 import { formatDate } from '../utils/datetime'
 import { useReveal } from '../state/reveal.state'
+import { useT } from '../state/i18n.state'
 import type { InviteInfo } from '../types/repo.types'
 
 const props = defineProps<{
@@ -25,6 +27,7 @@ const emit = defineEmits<{
 /** Create form open; New invitation shows while closed. The app closes it after a success. */
 const adding = defineModel<boolean>('adding', { default: false })
 
+const { t } = useT()
 const role = ref(props.roles[0] ?? 'reader')
 const hours = ref(72)
 const field = ref<HTMLSelectElement | null>(null)
@@ -52,9 +55,12 @@ function state(i: InviteInfo): string {
 
 <template>
   <section :class="styles.page">
-    <p v-if="code" :class="styles.code" role="status">
-      Invitation code (shown once): <code>{{ code }}</code>
-    </p>
+    <div v-if="code" :class="styles.code" role="status">
+      <span
+        >{{ t('invites.codeShown') }} <code>{{ code }}</code></span
+      >
+      <PynCopyButton :text="code" :name="t('invites.copyName')" />
+    </div>
     <ul v-if="invites.length" :class="styles.list">
       <li v-for="i in invites" :key="i.id" :class="styles.item">
         <div>
