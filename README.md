@@ -62,7 +62,8 @@ Storybook shows every component live: clone the repository, then `make install` 
 
 Contributions are welcome. Read the
 [contributing guide](https://github.com/avalon-initiative/.github/blob/main/CONTRIBUTING.md), pick a
-[good first issue](https://github.com/orgs/avalon-initiative/projects/4/views/1) and comment `/claim` to reserve it. Questions
+[good first issue](https://github.com/orgs/avalon-initiative/projects/4/views/1) and comment `/claim` to reserve it; only issues
+labelled `status: ready` can be claimed. Questions
 go to [Discussions](https://github.com/orgs/avalon-initiative/discussions) or [Discord](https://discord.gg/FFDsFw9F4g).
 
 ## License
