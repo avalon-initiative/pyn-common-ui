@@ -1,15 +1,16 @@
 <script setup lang="ts">
 /* eslint-disable pyn-texts/no-raw-text */
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynDashboardNotices.module.scss'
+import { useT } from '../state/i18n.state'
 import { isWebLink } from '../state/profile.state'
 import { formatAgo } from '../utils/ago'
 import { formatDateTime } from '../utils/datetime'
 import type { Announcement } from '../types/dashboard.types'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /** Newest first. */
     announcements: Announcement[]
@@ -24,7 +25,7 @@ withDefaults(
     /** The announcement page each title links to (clicks emit `open`); without it, titles link to `link`. */
     announcementHref?: (announcement: Announcement) => string
   }>(),
-  { heading: 'Latest From This Instance', viewAllLabel: 'View all', max: 4 },
+  { viewAllLabel: 'View all', max: 4 },
 )
 const emit = defineEmits<{
   retry: []
@@ -32,11 +33,13 @@ const emit = defineEmits<{
   open: [announcement: Announcement, event: MouseEvent]
 }>()
 const id = useId()
+const { t } = useT()
+const title = computed(() => props.heading ?? t('dashboardNotices.heading'))
 </script>
 
 <template>
   <section :class="styles.panel" :aria-labelledby="id" :aria-busy="loading || undefined">
-    <h2 :id="id" :class="styles.heading">{{ heading }}</h2>
+    <h2 :id="id" :class="styles.heading">{{ title }}</h2>
     <p v-if="loading" :class="styles.status" role="status">Loading…</p>
     <div v-else-if="error" :class="styles.errorBox">
       <p :class="styles.error" role="alert">{{ error }}</p>
