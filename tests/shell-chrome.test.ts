@@ -139,7 +139,9 @@ describe('PynTopBar navigation drawer and bell', () => {
   it('emits from drawer buttons and closes', async () => {
     const w = bar()
     await w.find('button[aria-label="Open navigation"]').trigger('click')
-    const shortcuts = w.findAll('nav button').find((b) => b.text().includes('Keyboard shortcuts'))!
+    const shortcuts = w
+      .findAll('[role=dialog] button')
+      .find((b) => b.text().includes('Keyboard shortcuts'))!
     await shortcuts.trigger('click')
     expect(w.emitted('shortcuts')).toHaveLength(1)
     expect(w.find('[role=dialog]').exists()).toBe(false)

@@ -234,7 +234,7 @@ describe('top bar shortcuts and explore', () => {
     const w = make()
     await trigger(w, 'Open navigation').trigger('click')
     await w
-      .findAll('nav[aria-label="Main"] button')
+      .findAll('[role=dialog] button')
       .find((b) => b.text().includes('Keyboard shortcuts'))!
       .trigger('click')
     expect(w.emitted('shortcuts')).toHaveLength(1)
@@ -557,7 +557,7 @@ describe('drawer items that emit', () => {
   }
   const pickIn = (w: ReturnType<typeof mount>, text: string) =>
     w
-      .findAll('nav[aria-label="Main"] button')
+      .findAll('[role=dialog] button')
       .find((b) => b.text().includes(text))!
       .trigger('click')
 
