@@ -16,9 +16,9 @@ const longest = computed(() => Math.max(0, ...props.codes.map((c) => c.length)))
 </script>
 
 <template>
-  <section :class="styles.card" role="status">
+  <section :class="styles.card">
     <h2 :class="styles.heading">Save Your Recovery Codes</h2>
-    <p :class="styles.note">
+    <p :class="styles.note" role="status">
       Each code signs you in once if you cannot use your other second step. They are shown only now,
       so keep them somewhere safe.
     </p>

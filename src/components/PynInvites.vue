@@ -55,9 +55,9 @@ function state(i: InviteInfo): string {
 
 <template>
   <section :class="styles.page">
-    <div v-if="code" :class="styles.code" role="status">
+    <div v-if="code" :class="styles.code">
       <span
-        >{{ t('invites.codeShown') }} <code>{{ code }}</code></span
+        ><span role="status">{{ t('invites.codeShown') }}</span> <code>{{ code }}</code></span
       >
       <PynCopyButton :text="code" :name="t('invites.copyName')" />
     </div>

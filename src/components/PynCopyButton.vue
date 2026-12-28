@@ -16,6 +16,7 @@ const props = defineProps<{
   /** Replaces the default text shown when the clipboard refuses. */
   failedMessage?: string
 }>()
+const emit = defineEmits<{ result: [ok: boolean] }>()
 const { t } = useT()
 
 const result = ref<'copied' | 'failed'>()
@@ -29,7 +30,9 @@ async function copy() {
   // Emptied first, so a second copy is announced again.
   result.value = undefined
   const ok = await copyText(text)
-  if (text === props.text) result.value = ok ? 'copied' : 'failed'
+  if (text !== props.text) return
+  result.value = ok ? 'copied' : 'failed'
+  emit('result', ok)
 }
 </script>
 
