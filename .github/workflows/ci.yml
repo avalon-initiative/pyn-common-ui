@@ -34,6 +34,18 @@ jobs:
       - name: Checks
         run: bash scripts/release-checks.sh --skip-a11y
 
+      # release.yml skips its checks when a successful run carries the tagged tree's name.
+      - name: Name the tested tree
+        id: tree
+        run: git rev-parse 'HEAD^{tree}' | tee tested-tree.txt | sed 's/^/tree=/' >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tested-tree-${{ steps.tree.outputs.tree }}
+          path: tested-tree.txt
+          if-no-files-found: error
+          overwrite: true
+
   a11y:
     runs-on: ubuntu-latest
     timeout-minutes: 20

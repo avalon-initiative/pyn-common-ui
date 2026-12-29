@@ -17,6 +17,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -42,11 +46,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Any failure to decide runs the checks: they are skipped only for a tree CI already passed.
+      - name: Look for a passing CI run of this tree
+        id: ci
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if bash scripts/ci-green-for-tree.sh "$GITHUB_SHA"; then echo "passed=true" >> "$GITHUB_OUTPUT"; fi
+
       - name: Playwright version
+        if: steps.ci.outputs.passed != 'true'
         id: playwright
         run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Browser cache
+        if: steps.ci.outputs.passed != 'true'
         id: browser-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -54,14 +68,23 @@ jobs:
           key: playwright-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
       - name: Install the browser for the accessibility check
-        if: steps.browser-cache.outputs.cache-hit != 'true'
+        if: steps.ci.outputs.passed != 'true' && steps.browser-cache.outputs.cache-hit != 'true'
         run: npx playwright install chromium
 
       - name: Install the browser's system libraries
+        if: steps.ci.outputs.passed != 'true'
         run: npx playwright install-deps chromium
 
       - name: Checks
+        if: steps.ci.outputs.passed != 'true'
         run: bash scripts/release-checks.sh
+
+      # The checks build dist/; without them it is built here.
+      - name: Build
+        if: steps.ci.outputs.passed == 'true'
+        run: |
+          npm run build
+          node scripts/smoke-dist.mjs
 
       - name: Pack
         run: mkdir npm-package && npm pack --pack-destination npm-package
