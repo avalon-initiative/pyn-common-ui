@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import I18nT from './PynI18nT.vue'
 import PynCommentForm from './PynCommentForm.vue'
+import PynConfirmDialog from './PynConfirmDialog.vue'
+import PynIcon from './PynIcon.vue'
 import PynEditableTitle from './PynEditableTitle.vue'
 import PynIssueSide from './PynIssueSide.vue'
 import PynIssueStateButton from './PynIssueStateButton.vue'
@@ -26,6 +28,7 @@ import type {
   SubIssueMove,
 } from '../types/issue.types'
 import type { CommentOrder } from '../types/pull-request.types'
+import type { PublicIdentity } from '../types/profile.types'
 
 const DESCRIPTION = 'description'
 
@@ -51,7 +54,17 @@ const props = defineProps<{
   /** A description or comment edit being saved, and why it failed. */
   editSaving?: boolean
   editError?: string
+  /** Ids of the comments the viewer may delete; deleting is confirmed first. */
+  deletableComments?: string[]
+  commentDeleting?: boolean
+  commentDeleteError?: string
   canComment?: boolean
+  /** Offers the team-only switch on a new comment; needs a role in the repository. */
+  canPostInternal?: boolean
+  /** Offers making the issue team only or visible to everyone; needs triage. */
+  canSetInternal?: boolean
+  internalBusy?: boolean
+  internalError?: string
   commentSaving?: boolean
   commentError?: string
   canClose?: boolean
@@ -59,7 +72,12 @@ const props = defineProps<{
   stateSaving?: boolean
   stateError?: string
   canAssign?: boolean
-  assigneeCandidates?: string[]
+  /** Accounts that may be assigned. */
+  assigneeCandidates?: (string | PublicIdentity)[]
+  /** The app searches: emits `searchAssignees` and `assigneeCandidates` holds the matches. */
+  assigneeSearchable?: boolean
+  assigneeSearchBusy?: boolean
+  assigneeSearchError?: string
   assigneesBusy?: boolean
   assigneesError?: string
   canLabel?: boolean
@@ -80,6 +98,8 @@ const props = defineProps<{
 }>()
 /** The new comment's text; the app clears it once it is posted. */
 const comment = defineModel<string>('comment', { default: '' })
+/** The new comment is team only; kept until the app changes it. */
+const commentInternal = defineModel<boolean>('commentInternal', { default: false })
 const editingTitle = defineModel<boolean>('editingTitle', { default: false })
 const titleDraft = defineModel<string>('titleDraft', { default: '' })
 /** The comment being edited, `description` for the description, and its text. */
@@ -93,10 +113,14 @@ const emit = defineEmits<{
   saveTitle: [title: string]
   saveBody: [body: string]
   saveComment: [{ id: string; body: string }]
-  submitComment: [body: string]
+  /** `internal` is passed only for a team-only comment, here and on close and reopen. */
+  submitComment: [body: string, internal?: boolean]
   /** `body` is the comment to post with it, empty for none. */
-  close: [{ reason: IssueStateReason; body: string }]
-  reopen: [body: string]
+  close: [{ reason: IssueStateReason; body: string; internal?: boolean }]
+  reopen: [body: string, internal?: boolean]
+  deleteComment: [id: string]
+  setInternal: [internal: boolean]
+  searchAssignees: [query: string]
   assign: [user: string]
   unassign: [user: string]
   addLabel: [id: number]
@@ -117,6 +141,19 @@ const reason = ref<IssueStateReason>('completed')
 const canChangeState = computed(() =>
   props.issue.state === 'open' ? props.canClose : props.canReopen,
 )
+
+const toggleInternal = computed(() => props.canPostInternal && !isInternal(props.issue))
+const teamComment = computed(() => toggleInternal.value && commentInternal.value)
+const flag = (body: string): [true] | [] => (teamComment.value && body ? [true] : [])
+const written = (body: string) => (body.trim() ? body : '')
+function close(chosen: IssueStateReason, text: string) {
+  const body = written(text)
+  emit('close', { reason: chosen, body, ...(flag(body)[0] ? { internal: true } : {}) })
+}
+function reopen(text: string) {
+  const body = written(text)
+  emit('reopen', body, ...flag(body))
+}
 
 const entries = computed<IssueTimelineEntry[]>(() => [
   {
@@ -145,6 +182,31 @@ function save(body: string) {
   else if (id === DESCRIPTION) emit('saveBody', body)
   else emit('saveComment', { id, body })
 }
+const main = ref<HTMLElement | null>(null)
+const deletingId = ref<string | null>(null)
+// `commentDeleteError` belongs to a delete confirmed in the dialog that is open.
+const confirmed = ref(false)
+function askDelete(id: string) {
+  deletingId.value = id
+  confirmed.value = false
+}
+function confirmDelete() {
+  if (deletingId.value === null) return
+  confirmed.value = true
+  emit('deleteComment', deletingId.value)
+}
+// The dialog closes when the comment is gone; its opener went with it, so focus moves to the column.
+watch(
+  () => deletingId.value !== null && bodyOf(deletingId.value) === undefined,
+  async (gone) => {
+    if (!gone) return
+    deletingId.value = null
+    await nextTick()
+    await nextTick()
+    main.value?.focus()
+  },
+)
+
 // The editor closes when the saved text arrives.
 watch(
   () => [editingId.value, bodyOf(editingId.value)] as const,
@@ -204,9 +266,12 @@ watch(
         </span>
         <span data-comment-count>· {{ t('issuePage.comments', issue.commentCount) }}</span>
       </div>
+      <p v-if="isInternal(issue)" :class="styles.team" data-team-notice>
+        <PynIcon name="lock" />{{ t('issuePage.teamOnly') }}
+      </p>
     </header>
     <PynPageColumns :side-label="t('issuePage.details')">
-      <div :class="styles.main">
+      <div ref="main" :class="styles.main" tabindex="-1">
         <PynIssueTimeline
           :entries="entries"
           :owner="owner"
@@ -216,11 +281,13 @@ watch(
           pin-first
           :editable-ids="editableIds"
           :editing-id="editingId"
+          :deletable-ids="deletableComments"
           :has-more="hasMore"
           :more-at="moreAt === undefined ? undefined : moreAt + 1"
           :hidden-count="hiddenCount"
           :busy="loadingMore"
           @edit="edit"
+          @delete="askDelete"
           @more="emit('more')"
         >
           <template v-if="showSubIssues" #pinned>
@@ -265,12 +332,14 @@ watch(
         <PynCommentForm
           v-if="canComment"
           v-model="comment"
+          v-model:internal="commentInternal"
+          :internal-toggle="toggleInternal"
           :heading="t('issuePage.comment.heading')"
           :help="isInternal(issue) ? t('issuePage.comment.internalHelp') : undefined"
           :busy="commentSaving || stateSaving"
           :error="commentError || stateError"
           data-new-comment
-          @submit="emit('submitComment', $event)"
+          @submit="emit('submitComment', $event, ...flag($event))"
         >
           <template v-if="canChangeState" #actions="{ body, disabled }">
             <PynIssueStateButton
@@ -278,8 +347,8 @@ watch(
               :state="issue.state"
               :commenting="!!body.trim()"
               :disabled="disabled"
-              @close="emit('close', { reason: $event, body: body.trim() ? body : '' })"
-              @reopen="emit('reopen', body.trim() ? body : '')"
+              @close="close($event, body)"
+              @reopen="reopen(body)"
             />
           </template>
         </PynCommentForm>
@@ -289,8 +358,8 @@ watch(
             v-model:reason="reason"
             :state="issue.state"
             :disabled="stateSaving"
-            @close="emit('close', { reason: $event, body: '' })"
-            @reopen="emit('reopen', '')"
+            @close="close($event, '')"
+            @reopen="reopen('')"
           />
         </div>
         <slot name="comment" />
@@ -302,6 +371,14 @@ watch(
           :assignee-candidates="assigneeCandidates"
           :assignees-busy="assigneesBusy"
           :assignees-error="assigneesError"
+          :assignee-searchable="assigneeSearchable"
+          :assignee-search-busy="assigneeSearchBusy"
+          :assignee-search-error="assigneeSearchError"
+          :can-set-internal="canSetInternal"
+          :internal-busy="internalBusy"
+          :internal-error="internalError"
+          @search-assignees="emit('searchAssignees', $event)"
+          @set-internal="emit('setInternal', $event)"
           :can-label="canLabel"
           :labels="labels"
           :labels-busy="labelsBusy"
@@ -319,5 +396,18 @@ watch(
         <slot name="side" />
       </template>
     </PynPageColumns>
+    <PynConfirmDialog
+      :open="deletingId !== null"
+      :title="t('issuePage.deleteComment.title')"
+      :confirm-label="t('issuePage.deleteComment.action')"
+      :cancel-label="t('issuePage.deleteComment.cancel')"
+      danger
+      :busy="commentDeleting"
+      :error="confirmed ? commentDeleteError : undefined"
+      @confirm="confirmDelete"
+      @close="deletingId = null"
+    >
+      {{ t('issuePage.deleteComment.body') }}
+    </PynConfirmDialog>
   </div>
 </template>

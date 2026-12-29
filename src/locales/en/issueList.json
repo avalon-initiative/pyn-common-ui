@@ -17,7 +17,8 @@
     "open": "Open issue",
     "completed": "Closed as completed",
     "notPlanned": "Closed as not planned",
-    "closed": "Closed issue"
+    "closed": "Closed issue",
+    "duplicate": "Closed as duplicate"
   },
   "meta": "{number} {when} by {author}",
   "internal": "Internal",
@@ -28,7 +29,8 @@
     "opened": "opened {ago}",
     "completed": "closed as completed {ago}",
     "notPlanned": "closed as not planned {ago}",
-    "closed": "closed {ago}"
+    "closed": "closed {ago}",
+    "duplicate": "closed as duplicate {ago}"
   },
   "typeFilter": "Type",
   "allTypes": "All types",

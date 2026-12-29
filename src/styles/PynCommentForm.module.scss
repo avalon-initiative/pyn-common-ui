@@ -48,3 +48,33 @@
   @include m.button-primary;
   align-self: auto;
 }
+
+.team textarea {
+  border-color: var(--pyn-attention);
+}
+
+.visibility {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-1) var(--pyn-space-3);
+}
+
+.note,
+.teamNote {
+  @include m.muted;
+  margin: 0;
+}
+
+.teamNote {
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-1);
+  color: var(--pyn-text);
+  font-weight: 600;
+
+  > svg {
+    flex: none;
+    color: var(--pyn-attention);
+  }
+}

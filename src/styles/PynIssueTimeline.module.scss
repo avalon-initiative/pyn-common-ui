@@ -17,3 +17,13 @@
 [data-reason='completed'] > .mark {
   color: var(--pyn-done);
 }
+
+.tools {
+  display: inline-flex;
+  flex: none;
+  gap: var(--pyn-space-1);
+}
+
+.internal > svg {
+  margin-inline-end: var(--pyn-space-1);
+}

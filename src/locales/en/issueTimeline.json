@@ -13,5 +13,17 @@
   "notPlanned": "{user} closed this as not planned {ago}",
   "closed": "{user} closed this {ago}",
   "reopened": "{user} reopened this {ago}",
-  "retitled": "{user} changed the title from {from} to {to} {ago}"
+  "retitled": "{user} changed the title from {from} to {to} {ago}",
+  "delete": "Delete comment",
+  "unlabeled": "{user} removed the {label} label {ago}",
+  "unassigned": "{user} unassigned {assignee} {ago}",
+  "selfUnassigned": "{user} removed their assignment {ago}",
+  "retyped": "{user} changed the type from {from} to {to} {ago}",
+  "madeInternal": "{user} made this issue team only {ago}",
+  "madePublic": "{user} made this issue visible to everyone {ago}",
+  "milestoned": "{user} added this to the {to} milestone {ago}",
+  "demilestoned": "{user} removed this from the {from} milestone {ago}",
+  "commentDeleted": "{user} deleted a comment {ago}",
+  "bodyEdited": "{user} edited the description {ago}",
+  "duplicate": "{user} closed this as duplicate {ago}"
 }

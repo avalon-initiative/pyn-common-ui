@@ -1,19 +1,29 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynIcon from './PynIcon.vue'
 import PynLabelChip from './PynLabelChip.vue'
 import PynMenu from './PynMenu.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynIssueSide.module.scss'
 import { useT } from '../state/i18n.state'
-import { percentDone } from '../state/issue.state'
+import { isInternal, percentDone } from '../state/issue.state'
 import type { Issue, IssueLabel, Milestone } from '../types/issue.types'
+import type { PublicIdentity } from '../types/profile.types'
 
 const props = defineProps<{
   issue: Issue
   canAssign?: boolean
-  /** People who may be assigned. */
-  assigneeCandidates?: string[]
+  /** Accounts that may be assigned. */
+  assigneeCandidates?: (string | PublicIdentity)[]
+  /** The app searches: emits `searchAssignees` and `assigneeCandidates` holds the matches. */
+  assigneeSearchable?: boolean
+  assigneeSearchBusy?: boolean
+  assigneeSearchError?: string
+  /** Offers making the issue team only or visible to everyone. */
+  canSetInternal?: boolean
+  internalBusy?: boolean
+  internalError?: string
   assigneesBusy?: boolean
   assigneesError?: string
   canLabel?: boolean
@@ -34,15 +44,83 @@ const emit = defineEmits<{
   removeLabel: [id: number]
   /** A milestone number, or null to take the issue out of its milestone. */
   setMilestone: [number: number | null]
+  /** The trimmed text, after a pause in typing; empty restores the unfiltered list. */
+  searchAssignees: [query: string]
+  setInternal: [internal: boolean]
 }>()
 
 const { t } = useT()
 const assigned = computed(() => new Set(props.issue.assignees?.map((a) => a.user) ?? []))
-const people = computed(() => {
-  const all = [...new Set([...assigned.value, ...(props.assigneeCandidates ?? [])])].sort()
-  if (!all.length) return [{ id: '', label: t('issueSide.nobody'), note: true }]
-  return all.map((u) => ({ id: u, label: u, checked: assigned.value.has(u) }))
+const query = ref('')
+const accounts = computed(() => {
+  const all = new Map<string, PublicIdentity>()
+  for (const c of [...(props.assigneeCandidates ?? []), ...(props.issue.assignees ?? [])]) {
+    const a = typeof c === 'string' ? { user: c } : c
+    if (!all.get(a.user)?.display_name) all.set(a.user, a)
+  }
+  return [...all.values()].sort((a, b) => (a.user < b.user ? -1 : 1))
 })
+// Matches arrive filtered when the app searches; the assigned are always filtered here.
+const matches = computed(() => {
+  const q = query.value.trim().toLowerCase()
+  if (!q) return accounts.value
+  const searched = new Set(
+    props.assigneeSearchable
+      ? props.assigneeCandidates?.map((c) => (typeof c === 'string' ? c : c.user))
+      : [],
+  )
+  return accounts.value.filter(
+    (a) =>
+      searched.has(a.user) || [a.user, a.display_name].some((n) => n?.toLowerCase().includes(q)),
+  )
+})
+const people = computed(() =>
+  matches.value.map((a) => ({
+    id: a.user,
+    label: a.display_name ? `${a.user} · ${a.display_name}` : a.user,
+    checked: assigned.value.has(a.user),
+  })),
+)
+const searchStatus = computed(() => {
+  if (props.assigneeSearchBusy) return t('issueSide.searching')
+  if (props.assigneeSearchError) return ''
+  if (people.value.length) return t('issueSide.listed', people.value.length)
+  return query.value.trim() ? t('issueSide.noMatches') : t('issueSide.nobody')
+})
+
+const SEARCH_DEBOUNCE_MS = 250
+let timer: ReturnType<typeof setTimeout> | undefined
+let sent = ''
+function search(q: string) {
+  sent = q
+  emit('searchAssignees', q)
+}
+function onQuery() {
+  if (!props.assigneeSearchable) return
+  clearTimeout(timer)
+  timer = setTimeout(() => search(query.value.trim()), SEARCH_DEBOUNCE_MS)
+}
+function onMenu(open: boolean) {
+  if (open) return
+  clearTimeout(timer)
+  query.value = ''
+  if (props.assigneeSearchable && sent) search('')
+}
+onBeforeUnmount(() => clearTimeout(timer))
+
+const confirming = ref(false)
+watch(
+  () => props.issue.number,
+  () => (confirming.value = false),
+)
+function toggleInternal() {
+  if (isInternal(props.issue)) confirming.value = true
+  else emit('setInternal', true)
+}
+function makePublic() {
+  confirming.value = false
+  emit('setInternal', false)
+}
 const applied = computed(() => new Set(props.issue.labels.map((l) => l.id)))
 const choices = computed(() => {
   if (!props.labels?.length) return [{ id: '', label: t('issueSide.noRepoLabels'), note: true }]
@@ -101,9 +179,34 @@ function toggleLabel(id: string) {
           align="end"
           fixed
           multi
+          dialog
           @select="toggleAssignee"
+          @toggle="onMenu"
         >
           <PynIcon name="settings" />
+          <template #header>
+            <div :class="styles.search">
+              <input
+                v-model="query"
+                type="search"
+                maxlength="64"
+                autocomplete="off"
+                :class="styles.input"
+                :placeholder="t('issueSide.searchPlaceholder')"
+                :aria-label="t('issueSide.searchLabel')"
+                @input="onQuery"
+              />
+              <p
+                :class="people.length && !assigneeSearchBusy ? styles.hidden : styles.note"
+                role="status"
+              >
+                {{ searchStatus }}
+              </p>
+              <p v-if="assigneeSearchError" :class="styles.error" role="alert">
+                {{ assigneeSearchError }}
+              </p>
+            </div>
+          </template>
         </PynMenu>
       </div>
       <ul v-if="issue.assignees?.length" :class="styles.list">
@@ -182,6 +285,38 @@ function toggleLabel(id: string) {
         {{ t('issueSide.updating') }}
       </p>
       <p v-if="milestoneError" :class="styles.error" role="alert">{{ milestoneError }}</p>
+    </section>
+    <section v-if="canSetInternal" :class="styles.section" data-section="visibility">
+      <h2 :class="styles.heading">{{ t('issueSide.visibility') }}</h2>
+      <p :class="styles.current">
+        <PynIcon :name="isInternal(issue) ? 'lock' : 'eye'" />{{
+          isInternal(issue) ? t('issueSide.teamOnly') : t('issueSide.everyone')
+        }}
+      </p>
+      <button
+        type="button"
+        :class="styles.action"
+        :disabled="internalBusy"
+        data-set-internal
+        @click="toggleInternal"
+      >
+        {{ isInternal(issue) ? t('issueSide.makePublic') : t('issueSide.makeInternal') }}
+      </button>
+      <p v-if="internalBusy" :class="styles.none" aria-live="polite">
+        {{ t('issueSide.updating') }}
+      </p>
+      <p v-if="internalError" :class="styles.error" role="alert">{{ internalError }}</p>
+      <PynConfirmDialog
+        :open="confirming"
+        :title="t('issueSide.confirm.title')"
+        :confirm-label="t('issueSide.confirm.action')"
+        :cancel-label="t('issueSide.confirm.cancel')"
+        danger
+        @confirm="makePublic"
+        @close="confirming = false"
+      >
+        {{ t('issueSide.confirm.body') }}
+      </PynConfirmDialog>
     </section>
   </div>
 </template>

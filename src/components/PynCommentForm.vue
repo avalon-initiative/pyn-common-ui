@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
 import PynIcon from './PynIcon.vue'
+import PynSwitch from './PynSwitch.vue'
 import PynTextArea from './PynTextArea.vue'
 import styles from '../styles/PynCommentForm.module.scss'
 import { useT } from '../state/i18n.state'
@@ -29,9 +30,13 @@ const props = defineProps<{
   heading?: string
   /** Frames the text area and its help in a bordered card. */
   card?: boolean
+  /** Adds the team-only switch, bound to `v-model:internal`. */
+  internalToggle?: boolean
 }>()
 const { t } = useT()
 const body = defineModel<string>({ default: '' })
+const internal = defineModel<boolean>('internal', { default: false })
+const team = computed(() => props.internalToggle && internal.value)
 const emit = defineEmits<{
   submit: [body: string]
   altSubmit: [body: string]
@@ -44,6 +49,7 @@ const canSubmit = computed(
   () => !props.busy && !props.disabled && (props.allowEmpty || !empty.value),
 )
 const headingId = useId()
+const noteId = useId()
 const area = ref<InstanceType<typeof PynTextArea> | null>(null)
 defineExpose({ focus: () => area.value?.focus() })
 
@@ -61,11 +67,15 @@ function onEnter() {
   <form
     :class="styles.form"
     :aria-labelledby="heading ? headingId : undefined"
+    :data-team="team || undefined"
     data-comment-form
     @submit.prevent="submit"
   >
     <h2 v-if="heading" :id="headingId" :class="styles.heading">{{ heading }}</h2>
-    <div :class="card ? styles.card : styles.plain" :data-card="card || undefined">
+    <div
+      :class="[card ? styles.card : styles.plain, team && styles.team]"
+      :data-card="card || undefined"
+    >
       <PynTextArea
         ref="area"
         v-model="body"
@@ -78,6 +88,20 @@ function onEnter() {
         :disabled="disabled || busy"
         @submit="onEnter"
       />
+    </div>
+    <div v-if="internalToggle" :class="styles.visibility">
+      <PynSwitch
+        v-model="internal"
+        :label="t('commentForm.internal.label')"
+        :disabled="disabled || busy"
+        :aria-describedby="noteId"
+        data-internal-toggle
+      />
+      <p :id="noteId" :class="team ? styles.teamNote : styles.note" role="status">
+        <PynIcon v-if="team" name="lock" />{{
+          team ? t('commentForm.internal.on') : t('commentForm.internal.off')
+        }}
+      </p>
     </div>
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <div :class="styles.actions">
@@ -114,7 +138,7 @@ function onEnter() {
         {{ altSubmitLabel }}
       </button>
       <button type="submit" :class="styles.submit" :disabled="!canSubmit" data-submit>
-        {{ submitLabel ?? t('commentForm.submit') }}
+        {{ submitLabel ?? (team ? t('commentForm.internal.submit') : t('commentForm.submit')) }}
       </button>
     </div>
   </form>

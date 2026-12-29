@@ -74,6 +74,7 @@ const ICON = {
   open: 'issue',
   completed: 'check-circle',
   not_planned: 'issue-skipped',
+  duplicate: 'issue-skipped',
   closed: 'check-circle',
 } as const
 const { t } = useT()

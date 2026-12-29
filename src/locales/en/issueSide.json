@@ -12,5 +12,21 @@
   "noMilestone": "No milestone",
   "editMilestone": "Edit milestone",
   "noRepoMilestones": "No open milestones",
-  "milestoneProgress": "{percent}% complete"
+  "milestoneProgress": "{percent}% complete",
+  "searchPlaceholder": "Filter people",
+  "searchLabel": "Filter people to assign",
+  "searching": "Searching…",
+  "noMatches": "No one matches",
+  "listed": "{count} person listed | {count} people listed",
+  "visibility": "Visibility",
+  "teamOnly": "Team only",
+  "everyone": "Everyone with access to the repository",
+  "makeInternal": "Make team only",
+  "makePublic": "Make visible to everyone",
+  "confirm": {
+    "title": "Make visible to everyone?",
+    "body": "Everyone who can see the repository will be able to read this issue. Comments marked team only stay team only.",
+    "action": "Make visible",
+    "cancel": "Cancel"
+  }
 }

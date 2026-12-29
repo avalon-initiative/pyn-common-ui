@@ -23,6 +23,10 @@ const label = computed(() => {
     return props.commenting
       ? t('issueStateButton.commentNotPlanned')
       : t('issueStateButton.notPlanned')
+  if (reason.value === 'duplicate')
+    return props.commenting
+      ? t('issueStateButton.commentDuplicate')
+      : t('issueStateButton.duplicate')
   return props.commenting ? t('issueStateButton.commentCompleted') : t('issueStateButton.completed')
 })
 const icon = computed(() => {
@@ -39,6 +43,11 @@ const reasons = computed(() => [
     id: 'not_planned',
     label: t('issueStateButton.reasonNotPlanned'),
     checked: reason.value === 'not_planned',
+  },
+  {
+    id: 'duplicate',
+    label: t('issueStateButton.reasonDuplicate'),
+    checked: reason.value === 'duplicate',
   },
 ])
 function act() {

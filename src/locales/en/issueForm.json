@@ -4,12 +4,16 @@
   "descriptionLabel": "Description",
   "descriptionPlaceholder": "Add a description",
   "descriptionHelp": "Markdown is supported.",
-  "internal": "This issue will be internal: visible to the team only.",
+  "internal": "Team only: only people with a role in this repository will see this issue.",
   "problem": {
     "title": "Enter a title."
   },
   "cancel": "Cancel",
   "creating": "Creating…",
   "create": "Create issue",
-  "typeLabel": "Type"
+  "typeLabel": "Type",
+  "teamOnly": "Team only",
+  "createInternal": "Create team-only issue",
+  "milestoneLabel": "Milestone",
+  "noMilestone": "No milestone"
 }
