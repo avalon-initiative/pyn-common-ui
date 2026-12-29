@@ -23,7 +23,9 @@ the `X.Y.Z` in `package.json`, published to the `latest` dist-tag.
 
 Pushing the tag starts the
 release workflow: it verifies the tag matches `package.json`, requires the
-tagged commit to be on `main`, reruns the checks and packs the library once. That
+tagged commit to be on `main`, runs the checks and packs the library once. The checks
+are skipped (build and smoke test only) when the latest CI run of the release pull request passed on exactly the tagged
+tree (`scripts/ci-green-for-tree.sh`); if `main` moved under the pull request, or it cannot tell, they run. That
 tarball is published to npm and to GitHub Packages, and attached to a GitHub Release.
 npm accepts it through [trusted publishing](https://docs.npmjs.com/trusted-publishers),
 which is tied to this repository and the file name `release.yml` and must allow

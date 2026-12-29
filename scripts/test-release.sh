@@ -82,4 +82,30 @@ v="$(node -p 'require("./package.json").version')"
 bash scripts/verify-release-version.sh "v${v}-some-title" >/dev/null && ok "verify accepts title suffix" || bad "verify accepts title suffix"
 bash scripts/verify-release-version.sh "v${v}x" >/dev/null 2>&1 && bad "verify rejects junk suffix" || ok "verify rejects junk suffix"
 
+# ci-green-for-tree.sh against a stub gh that answers with already filtered values.
+mkdir "${tmp}/ci-bin"
+cat > "${tmp}/ci-bin/gh" <<'STUB'
+#!/usr/bin/env bash
+[[ -n "${STUB_ERROR:-}" && "$2" == *"${STUB_ERROR}"* ]] && exit 1
+case "$2" in
+  */pulls) echo "${STUB_PULLS-7 abc}" ;;
+  */actions/runs\?*) echo "${STUB_RUN:-success url 1}" ;;
+  */artifacts\?name=tested-tree-"${STUB_TREE:-none}") echo 1 ;;
+  */artifacts*) echo 0 ;;
+  *) exit 1 ;;
+esac
+STUB
+chmod +x "${tmp}/ci-bin/gh"
+tree="$(git rev-parse 'HEAD^{tree}')"
+green() { env PATH="${tmp}/ci-bin:${PATH}" STUB_TREE="${tree}" "$@" bash "${src}/scripts/ci-green-for-tree.sh" >/dev/null 2>&1; }
+green; expect "tested tree skips the checks" "$?" 0
+green STUB_TREE=other; expect "different tree runs the checks" "$?" 1
+green STUB_PULLS=; expect "no pull request runs the checks" "$?" 1
+green STUB_RUN="none - -"; expect "no CI run runs the checks" "$?" 1
+green STUB_RUN="failure url 1"; expect "failed CI runs the checks" "$?" 1
+green STUB_RUN="in_progress url 1"; expect "unfinished CI runs the checks" "$?" 1
+for call in /pulls /actions/runs\? /artifacts; do
+  green STUB_ERROR="${call}"; expect "API error on ${call} runs the checks" "$([[ $? != 0 ]] && echo run)" run
+done
+
 exit "${fail}"
