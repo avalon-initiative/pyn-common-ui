@@ -12,5 +12,12 @@
   },
   "opened": "{author} opened this issue {ago}",
   "comments": "{count} comment | {count} comments",
-  "parent": "Sub-issue of {parent}"
+  "parent": "Sub-issue of {parent}",
+  "teamOnly": "Team only: only people with a role in this repository can see this issue.",
+  "deleteComment": {
+    "title": "Delete comment?",
+    "body": "The comment is removed for everyone. This cannot be undone.",
+    "action": "Delete comment",
+    "cancel": "Cancel"
+  }
 }

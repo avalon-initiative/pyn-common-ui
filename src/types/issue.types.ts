@@ -1,10 +1,8 @@
 import type { PublicIdentity } from './profile.types'
 
-// Provisional: issues are server issue pyn#693 and not built yet.
-
 export type IssueState = 'open' | 'closed'
 
-export type IssueStateReason = 'completed' | 'not_planned'
+export type IssueStateReason = 'completed' | 'not_planned' | 'duplicate'
 
 export interface IssueLabel {
   id: number
@@ -115,7 +113,20 @@ export interface IssueComment {
   visibility: string
 }
 
-export type IssueEventKind = 'labeled' | 'assigned' | 'closed' | 'reopened' | 'retitled'
+export type IssueEventKind =
+  | 'labeled'
+  | 'unlabeled'
+  | 'assigned'
+  | 'unassigned'
+  | 'closed'
+  | 'reopened'
+  | 'retitled'
+  | 'retyped'
+  | 'visibility_changed'
+  | 'milestoned'
+  | 'demilestoned'
+  | 'comment_deleted'
+  | 'body_edited'
 
 export interface IssueEvent {
   id: string
@@ -123,15 +134,17 @@ export interface IssueEvent {
   kind: string
   actor: PublicIdentity
   at: string
-  /** Of a `labeled` event. */
+  /** Of a `labeled` or `unlabeled` event. */
   label?: IssueLabel
-  /** Of an `assigned` event. */
+  /** Of an `assigned` or `unassigned` event. */
   assignee?: PublicIdentity
   /** Of a `closed` event. */
   reason?: IssueStateReason | null
-  /** The old and new titles of a `retitled` event. */
-  from?: string
-  to?: string
+  /** The title, type, visibility or milestone title before and after the change. */
+  from?: string | null
+  to?: string | null
+  /** Anything but `public` marks the line as team only; omitted shows no mark. */
+  visibility?: string
 }
 
 /** A comment has no `kind`. */
@@ -142,4 +155,8 @@ export interface NewIssue {
   body: string
   /** Omitted when no types are offered. */
   type?: string
+  /** Present only when the team-only toggle is on. */
+  internal?: boolean
+  /** Present only when a milestone was picked. */
+  milestone?: number
 }

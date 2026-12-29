@@ -69,3 +69,23 @@ a.parentLink {
   @include m.error;
   margin: 0;
 }
+
+.team {
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  margin: 0;
+  padding: var(--pyn-space-2) var(--pyn-space-3);
+  border: 1px solid var(--pyn-attention);
+  border-radius: var(--pyn-radius);
+  font-weight: 600;
+
+  > svg {
+    flex: none;
+    color: var(--pyn-attention);
+  }
+}
+
+.main:focus {
+  outline: none;
+}

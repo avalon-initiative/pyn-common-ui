@@ -32,3 +32,6 @@ export const EditDescription: Story = {
 export const CardWithHeading: Story = {
   args: { heading: 'Add a comment', card: true, canClose: true },
 }
+export const TeamOnly: Story = {
+  args: { internalToggle: true, internal: true, modelValue: 'For the team.' },
+}

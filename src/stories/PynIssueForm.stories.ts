@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynIssueForm from '../components/PynIssueForm.vue'
+import { milestones } from './issue-data'
 
 const meta: Meta<typeof PynIssueForm> = {
   title: 'Issues/PynIssueForm',
@@ -11,5 +12,6 @@ export default meta
 type Story = StoryObj<typeof PynIssueForm>
 
 export const Empty: Story = {}
+export const TeamOnly: Story = { args: { canSetInternal: true, internal: true, milestones } }
 export const Internal: Story = { args: { visibility: 'internal' } }
 export const Failed: Story = { args: { error: 'Could not create the issue.' } }

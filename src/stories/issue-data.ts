@@ -179,3 +179,32 @@ export const issueTimeline: IssueTimelineEntry[] = [
   { id: 'e4', kind: 'closed', actor: sam, at: '2026-06-01T15:00:00Z', reason: 'completed' },
   { id: 'e5', kind: 'reopened', actor: alex, at: '2026-06-01T16:00:00Z' },
 ]
+
+const line = { actor: sam, at: '2026-06-01T17:00:00Z' }
+export const changeEvents: IssueTimelineEntry[] = [
+  { ...line, id: 'u1', kind: 'unlabeled', label: blocked },
+  { ...line, id: 'u2', kind: 'unassigned', assignee: jamie },
+  { ...line, id: 'u3', kind: 'unassigned', assignee: sam },
+  { ...line, id: 'u4', kind: 'retyped', from: 'task', to: 'bug' },
+  {
+    ...line,
+    id: 'u5',
+    kind: 'visibility_changed',
+    from: 'public',
+    to: 'internal',
+    visibility: 'internal',
+  },
+  {
+    ...line,
+    id: 'u6',
+    kind: 'visibility_changed',
+    from: 'internal',
+    to: 'public',
+    visibility: 'internal',
+  },
+  { ...line, id: 'u7', kind: 'milestoned', to: 'Vertical slice' },
+  { ...line, id: 'u8', kind: 'demilestoned', from: 'Art pass' },
+  { ...line, id: 'u9', kind: 'comment_deleted' },
+  { ...line, id: 'u10', kind: 'body_edited' },
+  { ...line, id: 'u11', kind: 'closed', reason: 'duplicate' },
+]

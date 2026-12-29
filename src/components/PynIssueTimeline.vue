@@ -8,12 +8,13 @@ import PynMarkdown from './PynMarkdown.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynIssueTimeline.module.scss'
 import { useT } from '../state/i18n.state'
-import { isInternal, isIssueComment, shownTimeline } from '../state/issue.state'
+import { isInternal, isIssueComment, issueTypeName, shownTimeline } from '../state/issue.state'
 import { formatAgo } from '../utils/ago'
 import { gapInCommentOrder, inCommentOrder } from '../utils/comment-order'
 import { formatDateTime } from '../utils/datetime'
 import type { IssueEvent, IssueTimelineEntry } from '../types/issue.types'
 import type { CommentOrder } from '../types/pull-request.types'
+import type { MessageKey } from '../types/i18n.types'
 
 const props = defineProps<{
   /** Comments and events, oldest first; `order` decides how they show. */
@@ -26,6 +27,8 @@ const props = defineProps<{
   pinFirst?: boolean
   /** Comments with an edit button, which emits `edit` with the id. */
   editableIds?: string[]
+  /** Comments with a delete button, which emits `delete` with the id. */
+  deletableIds?: string[]
   /** The comment whose body the `editor` slot replaces. */
   editingId?: string | null
   /** Entries are missing at `moreAt`; shows "Load more" there, which emits `more`. */
@@ -35,7 +38,7 @@ const props = defineProps<{
   hiddenCount?: number
   busy?: boolean
 }>()
-const emit = defineEmits<{ edit: [id: string]; more: [] }>()
+const emit = defineEmits<{ edit: [id: string]; delete: [id: string]; more: [] }>()
 
 // `null` marks where the missing entries go.
 const rows = computed<(IssueTimelineEntry | null)[]>(() => {
@@ -53,13 +56,58 @@ const moreLabel = computed(() =>
     ? t('issueTimeline.loadCount', { count: props.hiddenCount })
     : t('issueTimeline.load'),
 )
-function eventIcon(e: IssueEvent) {
-  if (e.kind === 'labeled') return 'tag'
-  if (e.kind === 'assigned') return 'user'
-  if (e.kind === 'retitled') return 'edit'
-  if (e.kind === 'reopened') return 'issue'
-  return e.reason === 'not_planned' ? 'issue-skipped' : 'check-circle'
+const ICONS: Record<string, string> = {
+  labeled: 'tag',
+  unlabeled: 'tag',
+  assigned: 'user',
+  unassigned: 'user',
+  retitled: 'edit',
+  retyped: 'edit',
+  body_edited: 'edit',
+  visibility_changed: 'lock',
+  milestoned: 'milestone',
+  demilestoned: 'milestone',
+  comment_deleted: 'trash',
+  reopened: 'issue',
 }
+function eventIcon(e: IssueEvent) {
+  const skipped = e.reason === 'not_planned' || e.reason === 'duplicate'
+  return ICONS[e.kind] ?? (skipped ? 'issue-skipped' : 'check-circle')
+}
+function line(e: IssueEvent): MessageKey {
+  const own = e.assignee?.user === e.actor.user
+  switch (e.kind) {
+    case 'labeled':
+      return 'issueTimeline.labeled'
+    case 'unlabeled':
+      return 'issueTimeline.unlabeled'
+    case 'assigned':
+      return own ? 'issueTimeline.selfAssigned' : 'issueTimeline.assigned'
+    case 'unassigned':
+      return own ? 'issueTimeline.selfUnassigned' : 'issueTimeline.unassigned'
+    case 'retitled':
+      return 'issueTimeline.retitled'
+    case 'retyped':
+      return 'issueTimeline.retyped'
+    case 'visibility_changed':
+      return e.to === 'public' ? 'issueTimeline.madePublic' : 'issueTimeline.madeInternal'
+    case 'milestoned':
+      return 'issueTimeline.milestoned'
+    case 'demilestoned':
+      return 'issueTimeline.demilestoned'
+    case 'comment_deleted':
+      return 'issueTimeline.commentDeleted'
+    case 'body_edited':
+      return 'issueTimeline.bodyEdited'
+    case 'reopened':
+      return 'issueTimeline.reopened'
+  }
+  if (e.reason === 'completed') return 'issueTimeline.completed'
+  if (e.reason === 'not_planned') return 'issueTimeline.notPlanned'
+  if (e.reason === 'duplicate') return 'issueTimeline.duplicate'
+  return 'issueTimeline.closed'
+}
+const value = (e: IssueEvent, v: string) => (e.kind === 'retyped' ? issueTypeName(v, t) : v)
 </script>
 
 <template>
@@ -90,20 +138,33 @@ function eventIcon(e: IssueEvent) {
                 :class="styles.internal"
                 :title="t('issueList.internalHint')"
                 data-internal
-                >{{ t('issueList.internal') }}</span
+                ><PynIcon name="lock" />{{ t('issueList.internal') }}</span
               >
             </span>
-            <button
-              v-if="editableIds?.includes(e.id) && editingId !== e.id"
-              type="button"
-              :class="styles.edit"
-              :aria-label="t('issueTimeline.edit')"
-              :title="t('issueTimeline.edit')"
-              data-edit
-              @click="emit('edit', e.id)"
-            >
-              <PynIcon name="edit" />
-            </button>
+            <span v-if="editingId !== e.id" :class="styles.tools">
+              <button
+                v-if="editableIds?.includes(e.id)"
+                type="button"
+                :class="styles.edit"
+                :aria-label="t('issueTimeline.edit')"
+                :title="t('issueTimeline.edit')"
+                data-edit
+                @click="emit('edit', e.id)"
+              >
+                <PynIcon name="edit" />
+              </button>
+              <button
+                v-if="deletableIds?.includes(e.id)"
+                type="button"
+                :class="styles.edit"
+                :aria-label="t('issueTimeline.delete')"
+                :title="t('issueTimeline.delete')"
+                data-delete-comment
+                @click="emit('delete', e.id)"
+              >
+                <PynIcon name="trash" />
+              </button>
+            </span>
           </header>
           <div :class="styles.body">
             <slot v-if="editingId === e.id" name="editor" :comment="e" />
@@ -116,72 +177,37 @@ function eventIcon(e: IssueEvent) {
         <p :class="styles.event" :data-reason="e.reason ?? undefined">
           <PynIcon :name="eventIcon(e)" :class="styles.mark" />
           <span :class="styles.who">
-            <I18nT v-if="e.kind === 'labeled'" keypath="issueTimeline.labeled">
+            <I18nT :keypath="line(e)">
               <template #user
                 ><strong><PynPerson :name="e.actor.user" :identity="e.actor" /></strong
               ></template>
               <template #ago>{{ ago(e.at) }}</template>
               <template #label
                 ><PynLabelChip
-                  :name="e.label!.name"
-                  :color="e.label!.color"
-                  :description="e.label!.description"
+                  v-if="e.label"
+                  :name="e.label.name"
+                  :color="e.label.color"
+                  :description="e.label.description"
               /></template>
-            </I18nT>
-            <I18nT
-              v-else-if="e.kind === 'assigned' && e.assignee?.user === e.actor.user"
-              keypath="issueTimeline.selfAssigned"
-            >
-              <template #user
-                ><strong><PynPerson :name="e.actor.user" :identity="e.actor" /></strong
-              ></template>
-              <template #ago>{{ ago(e.at) }}</template>
-            </I18nT>
-            <I18nT v-else-if="e.kind === 'assigned'" keypath="issueTimeline.assigned">
-              <template #user
-                ><strong><PynPerson :name="e.actor.user" :identity="e.actor" /></strong
-              ></template>
-              <template #ago>{{ ago(e.at) }}</template>
               <template #assignee
-                ><strong><PynPerson :name="e.assignee!.user" :identity="e.assignee" /></strong
+                ><strong v-if="e.assignee"
+                  ><PynPerson :name="e.assignee.user" :identity="e.assignee" /></strong
               ></template>
-            </I18nT>
-            <I18nT v-else-if="e.kind === 'retitled'" keypath="issueTimeline.retitled">
-              <template #user
-                ><strong><PynPerson :name="e.actor.user" :identity="e.actor" /></strong
-              ></template>
-              <template #ago>{{ ago(e.at) }}</template>
               <template #from
-                ><del :class="styles.from">{{ e.from }}</del></template
+                ><del v-if="e.kind === 'retitled'" :class="styles.from">{{ e.from }}</del
+                ><strong v-else-if="e.from != null">{{ value(e, e.from) }}</strong></template
               >
               <template #to
-                ><strong>{{ e.to }}</strong></template
+                ><strong v-if="e.to != null">{{ value(e, e.to) }}</strong></template
               >
             </I18nT>
-            <I18nT v-else-if="e.kind === 'reopened'" keypath="issueTimeline.reopened">
-              <template #user
-                ><strong><PynPerson :name="e.actor.user" :identity="e.actor" /></strong
-              ></template>
-              <template #ago>{{ ago(e.at) }}</template>
-            </I18nT>
-            <I18nT v-else-if="e.reason === 'completed'" keypath="issueTimeline.completed">
-              <template #user
-                ><strong><PynPerson :name="e.actor.user" :identity="e.actor" /></strong
-              ></template>
-              <template #ago>{{ ago(e.at) }}</template>
-            </I18nT>
-            <I18nT v-else-if="e.reason === 'not_planned'" keypath="issueTimeline.notPlanned">
-              <template #user
-                ><strong><PynPerson :name="e.actor.user" :identity="e.actor" /></strong
-              ></template>
-              <template #ago>{{ ago(e.at) }}</template>
-            </I18nT>
-            <I18nT v-else keypath="issueTimeline.closed">
-              <template #user
-                ><strong><PynPerson :name="e.actor.user" :identity="e.actor" /></strong
-              ></template>
-              <template #ago>{{ ago(e.at) }}</template>
-            </I18nT>
+            <span
+              v-if="e.visibility && isInternal({ visibility: e.visibility })"
+              :class="styles.internal"
+              :title="t('issueList.internalHint')"
+              data-internal
+              ><PynIcon name="lock" />{{ t('issueList.internal') }}</span
+            >
           </span>
         </p>
       </li>

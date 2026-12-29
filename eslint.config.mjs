@@ -21,7 +21,17 @@ export default tseslint.config(
     },
     rules: {
       '@intlify/vue-i18n/no-missing-keys': 'error',
-      '@intlify/vue-i18n/no-unused-keys': ['error', { src: './src', extensions: ['.ts', '.vue'] }],
+      '@intlify/vue-i18n/no-unused-keys': [
+        'error',
+        {
+          src: './src',
+          extensions: ['.ts', '.vue'],
+          // PynIssueTimeline picks an event's sentence by kind, which the rule cannot follow.
+          ignores: [
+            '/^issueTimeline\\.(labeled|unlabeled|assigned|unassigned|selfAssigned|selfUnassigned|completed|notPlanned|duplicate|closed|reopened|retitled|retyped|madeInternal|madePublic|milestoned|demilestoned|commentDeleted|bodyEdited)$/',
+          ],
+        },
+      ],
       '@intlify/vue-i18n/no-dynamic-keys': 'error',
       '@intlify/vue-i18n/valid-message-syntax': 'error',
       '@intlify/vue-i18n/no-duplicate-keys-in-locale': 'error',

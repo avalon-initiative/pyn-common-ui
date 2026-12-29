@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import PynSelect from './PynSelect.vue'
+import PynSwitch from './PynSwitch.vue'
+import PynIcon from './PynIcon.vue'
 import PynTextArea from './PynTextArea.vue'
 import PynTextField from './PynTextField.vue'
 import styles from '../styles/PynIssueForm.module.scss'
 import { useT } from '../state/i18n.state'
 import { ISSUE_TYPES, isInternal, issueTypeName } from '../state/issue.state'
-import type { NewIssue } from '../types/issue.types'
+import type { Milestone, NewIssue } from '../types/issue.types'
 
 const props = defineProps<{
   busy?: boolean
@@ -18,6 +20,10 @@ const props = defineProps<{
   types?: readonly string[]
   /** Who will see the new issue; anything but `public` says it is team-only. */
   visibility?: string
+  /** Offers the team-only switch, bound to `v-model:internal`. */
+  canSetInternal?: boolean
+  /** Offers a milestone select of the open ones, bound to `v-model:milestone`. */
+  milestones?: Milestone[]
   /** Adds a Cancel link; without it, `cancelable` adds a button that emits `cancel`. */
   cancelHref?: string
   cancelable?: boolean
@@ -26,6 +32,8 @@ const { t } = useT()
 const title = defineModel<string>('title', { default: '' })
 const body = defineModel<string>('body', { default: '' })
 const type = defineModel<string>('type', { default: 'issue' })
+const internal = defineModel<boolean>('internal', { default: false })
+const milestone = defineModel<number | null>('milestone', { default: null })
 const emit = defineEmits<{ submit: [issue: NewIssue]; cancel: [] }>()
 
 const options = computed(() =>
@@ -40,6 +48,21 @@ const chosen = computed({
   set: (v: string) => (type.value = v),
 })
 
+const fixed = computed(() => !!props.visibility && isInternal({ visibility: props.visibility }))
+// A switch that is on stays, and its flag is sent, without `canSetInternal`: the server may refuse.
+const toggle = computed(() => !fixed.value && (props.canSetInternal || internal.value))
+const team = computed(() => fixed.value || internal.value)
+// A draft written as team only stays so when `visibility` turns public.
+watch(fixed, (now, was) => {
+  if (was && !now && (title.value.trim() || body.value.trim())) internal.value = true
+})
+const noteId = useId()
+const open = computed(() => (props.milestones ?? []).filter((m) => m.state === 'open'))
+const picked = computed({
+  get: () => (open.value.some((m) => m.number === milestone.value) ? String(milestone.value) : ''),
+  set: (v: string) => (milestone.value = v ? Number(v) : null),
+})
+
 const tried = ref(false)
 const titleProblem = computed(() =>
   tried.value && !title.value.trim() ? t('issueForm.problem.title') : '',
@@ -50,6 +73,8 @@ function submit() {
   if (!title.value.trim() || props.busy) return
   const issue: NewIssue = { title: title.value.trim(), body: body.value }
   if (options.value.length) issue.type = chosen.value
+  if (toggle.value && internal.value) issue.internal = true
+  if (picked.value) issue.milestone = Number(picked.value)
   emit('submit', issue)
 }
 </script>
@@ -59,9 +84,9 @@ function submit() {
     <header v-if="heading !== ''" :class="styles.header">
       <h1 :class="styles.heading">{{ heading ?? t('issueForm.heading') }}</h1>
     </header>
-    <div :class="styles.box">
-      <p v-if="visibility && isInternal({ visibility })" :class="styles.notice" data-internal>
-        {{ t('issueForm.internal') }}
+    <div :class="[styles.box, team && styles.team]">
+      <p v-if="team" :id="noteId" :class="styles.notice" role="status" data-internal>
+        <PynIcon name="lock" />{{ t('issueForm.internal') }}
       </p>
       <PynTextField
         v-model="title"
@@ -79,6 +104,16 @@ function submit() {
         :options="options"
         :disabled="busy"
       />
+      <PynSelect
+        v-if="open.length"
+        v-model="picked"
+        :label="t('issueForm.milestoneLabel')"
+        :options="[
+          { value: '', label: t('issueForm.noMilestone') },
+          ...open.map((m) => ({ value: String(m.number), label: m.title })),
+        ]"
+        :disabled="busy"
+      />
       <PynTextArea
         v-model="body"
         :label="t('issueForm.descriptionLabel')"
@@ -87,6 +122,14 @@ function submit() {
         :rows="8"
         :disabled="busy"
         @submit="submit"
+      />
+      <PynSwitch
+        v-if="toggle"
+        v-model="internal"
+        :label="t('issueForm.teamOnly')"
+        :disabled="busy"
+        :aria-describedby="team ? noteId : undefined"
+        data-internal-toggle
       />
       <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
       <div :class="styles.actions">
@@ -104,7 +147,13 @@ function submit() {
           {{ t('issueForm.cancel') }}
         </button>
         <button type="submit" :class="styles.submit" :disabled="busy" data-submit>
-          {{ busy ? t('issueForm.creating') : t('issueForm.create') }}
+          {{
+            busy
+              ? t('issueForm.creating')
+              : toggle && internal
+                ? t('issueForm.createInternal')
+                : t('issueForm.create')
+          }}
         </button>
       </div>
     </div>

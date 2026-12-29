@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynIssuePage from '../components/PynIssuePage.vue'
-import { issue, issueLabels, issueTimeline, milestones, subIssues } from './issue-data'
+import {
+  changeEvents,
+  issue,
+  issueLabels,
+  issueTimeline,
+  milestones,
+  subIssues,
+} from './issue-data'
 import { now } from './landing-data'
 
 const meta: Meta<typeof PynIssuePage> = {
@@ -56,3 +63,17 @@ export const Narrow: Story = {
   args: { canClose: true },
   decorators: [() => ({ template: '<div style="width: 22rem"><story /></div>' })],
 }
+export const Moderation: Story = {
+  args: {
+    canPostInternal: true,
+    canSetInternal: true,
+    canClose: true,
+    canAssign: true,
+    assigneeCandidates: [{ user: 'jamie', display_name: 'Jamie Chen' }, { user: 'alex' }],
+    deletableComments: ['c1', 'c2'],
+  },
+}
+export const TeamOnlyComment: Story = {
+  args: { canPostInternal: true, commentInternal: true, comment: 'Keep this between us.' },
+}
+export const ChangeEvents: Story = { args: { timeline: changeEvents } }

@@ -1,5 +1,6 @@
 import { translate } from './i18n.state'
 import { hexColor, textOn } from '../utils/color'
+import { formatDate } from '../utils/datetime'
 import type { Translate } from '../types/i18n.types'
 import type {
   IssueComment,
@@ -40,7 +41,7 @@ export function labelColors(color: string | undefined) {
   return fill ? { backgroundColor: fill, color: textOn(fill) } : undefined
 }
 
-export type IssueTone = 'open' | 'completed' | 'not_planned' | 'closed'
+export type IssueTone = 'open' | 'completed' | 'not_planned' | 'duplicate' | 'closed'
 
 export const issueTone = (issue: Pick<IssueSummary, 'state' | 'stateReason'>): IssueTone =>
   issue.state === 'open' ? 'open' : (issue.stateReason ?? 'closed')
@@ -48,6 +49,7 @@ export const issueTone = (issue: Pick<IssueSummary, 'state' | 'stateReason'>): I
 export function issueToneLabel(tone: IssueTone, t: Translate = translate): string {
   if (tone === 'completed') return t('issueList.tone.completed')
   if (tone === 'not_planned') return t('issueList.tone.notPlanned')
+  if (tone === 'duplicate') return t('issueList.tone.duplicate')
   if (tone === 'closed') return t('issueList.tone.closed')
   return t('issueList.tone.open')
 }
@@ -55,6 +57,7 @@ export function issueToneLabel(tone: IssueTone, t: Translate = translate): strin
 export function issueWhen(tone: IssueTone, ago: string, t: Translate = translate): string {
   if (tone === 'completed') return t('issueList.when.completed', { ago })
   if (tone === 'not_planned') return t('issueList.when.notPlanned', { ago })
+  if (tone === 'duplicate') return t('issueList.when.duplicate', { ago })
   if (tone === 'closed') return t('issueList.when.closed', { ago })
   return t('issueList.when.opened', { ago })
 }
@@ -66,10 +69,29 @@ export const isIssueComment = (entry: IssueTimelineEntry): entry is IssueComment
 
 /** A known kind that carries what its line names. */
 export function isShownEvent(e: IssueEvent): boolean {
-  if (e.kind === 'labeled') return !!e.label
-  if (e.kind === 'assigned') return !!e.assignee
-  if (e.kind === 'retitled') return e.from !== undefined && e.to !== undefined
-  return e.kind === 'closed' || e.kind === 'reopened'
+  switch (e.kind) {
+    case 'labeled':
+    case 'unlabeled':
+      return !!e.label
+    case 'assigned':
+    case 'unassigned':
+      return !!e.assignee
+    case 'retitled':
+    case 'retyped':
+      return e.from != null && e.to != null
+    case 'visibility_changed':
+    case 'milestoned':
+      return e.to != null
+    case 'demilestoned':
+      return e.from != null
+    case 'closed':
+    case 'reopened':
+    case 'comment_deleted':
+    case 'body_edited':
+      return true
+    default:
+      return false
+  }
 }
 
 /** The shown entries, and where the gap before `entries[moreAt]` falls among them. */
@@ -101,4 +123,15 @@ export function isOverdue(m: Pick<Milestone, 'state' | 'dueOn'>, now: Date): boo
   const two = (n: number) => String(n).padStart(2, '0')
   const today = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
   return m.state === 'open' && !!m.dueOn && m.dueOn < today
+}
+
+export function milestoneDue(
+  m: Pick<Milestone, 'state' | 'dueOn'>,
+  now: Date,
+  t: Translate = translate,
+): string {
+  if (!m.dueOn) return t('milestoneList.noDue')
+  // A date without a time; UTC keeps it the same day everywhere.
+  const date = formatDate(m.dueOn, 'UTC')
+  return isOverdue(m, now) ? t('milestoneList.overdue', { date }) : t('milestoneList.due', { date })
 }

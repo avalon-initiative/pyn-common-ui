@@ -2,7 +2,19 @@
 
 @include m.new-form;
 
+.team {
+  border-color: var(--pyn-attention);
+}
+
 .notice {
-  @include m.muted;
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
   margin: 0;
+  font-weight: 600;
+
+  > svg {
+    flex: none;
+    color: var(--pyn-attention);
+  }
 }

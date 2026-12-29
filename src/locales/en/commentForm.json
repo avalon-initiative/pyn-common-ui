@@ -5,5 +5,11 @@
   "submit": "Comment",
   "cancel": "Cancel",
   "closePull": "Close pull request",
-  "closeWithComment": "Close with comment"
+  "closeWithComment": "Close with comment",
+  "internal": {
+    "label": "Team only",
+    "on": "Only people with a role in this repository will see this comment.",
+    "off": "Everyone who can see this conversation will see this comment.",
+    "submit": "Add team-only comment"
+  }
 }
