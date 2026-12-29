@@ -1,0 +1,72 @@
+@use 'mixins' as m;
+
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+}
+
+.input {
+  @include m.input;
+  font-family: var(--pyn-font-mono);
+}
+
+.count {
+  @include m.muted;
+  margin: 0;
+  font-size: var(--pyn-text-xs);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-1) var(--pyn-space-2);
+  padding-block: var(--pyn-space-1);
+  color: var(--pyn-text-muted);
+  overflow-wrap: anywhere;
+
+  & + & {
+    border-top: 1px solid var(--pyn-border);
+  }
+
+  @include m.focus-ring;
+}
+
+.path {
+  flex: 1 1 12rem;
+  min-width: 0;
+  color: var(--pyn-text);
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-xs);
+}
+
+.rev {
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-xs);
+}
+
+.pill {
+  @include m.pill;
+}
+
+.button {
+  @include m.button;
+  align-self: flex-start;
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+}
+
+.error {
+  @include m.error;
+  margin: 0;
+}

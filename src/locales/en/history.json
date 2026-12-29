@@ -1,0 +1,11 @@
+{
+  "changedFiles": "Changed files",
+  "changedFilesIn": "Changed files in {version}",
+  "files": "{count} file changed | {count} files changed",
+  "filesAtLeast": "{count}+ files changed",
+  "exclusive": "{count} exclusive",
+  "restored": "{count} restored",
+  "authored": "authored",
+  "viewCommit": "View commit",
+  "copyCommit": "Copy commit {version}"
+}

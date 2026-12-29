@@ -1764,13 +1764,19 @@ describe('PynHistory', () => {
     expect(w.find('pre').text()).toBe('Tiling was off.\nMips regenerated.')
   })
 
-  it('shows revision, path, author and message', () => {
-    const w = mount(PynHistory, { props: { revisions: [rev(3, 'x/y.ts', 1)] } })
-    expect(w.text()).toContain('r3')
-    expect(w.text()).toContain('x/y.ts')
+  it('shows author and message on the row, revision and path in the dialog', async () => {
+    const w = mount(PynHistory, {
+      attachTo: document.body,
+      props: { revisions: [rev(3, 'x/y.ts', 1)] },
+    })
     expect(w.text()).toContain('alice')
     expect(w.text()).toContain('m3')
-    expect(w.text()).toContain('restored from r1')
+    await w.get('[data-changed-files]').trigger('click')
+    const text = document.querySelector('[role=dialog]')!.textContent
+    expect(text).toContain('r3')
+    expect(text).toContain('x/y.ts')
+    expect(text).toContain('restored from r1')
+    w.unmount()
   })
 
   it('has loading and empty states and an inline error', () => {

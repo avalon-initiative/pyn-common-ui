@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PynFileView, PynHistory, PynRestoreAction } from '../src'
 import type { Revision } from '../src'
@@ -123,9 +123,27 @@ describe('PynHistory restore', () => {
     expect(w.emitted('restore')![0]).toEqual([history[1]])
   })
 
-  it('offers it per changed path in the repository view', () => {
-    const w = make({ path: undefined, restorable: () => true })
-    expect(w.findAll('[data-restore]')).toHaveLength(3)
+  it('offers it per changed path in the Changed files dialog', async () => {
+    const w = make({ path: undefined, restorable: () => true, me: 'alice' })
+    expect(w.findAll('[data-restore]')).toHaveLength(0)
+    await w.findAll('[data-changed-files]')[1]!.trigger('click')
+    const restore = dialog()!.querySelector<HTMLElement>('[data-restore]')!
+    restore.focus()
+    restore.click()
+    await flushPromises()
+    const dialogs = () => [...document.querySelectorAll<HTMLElement>('[role=dialog]')]
+    expect(dialogs()).toHaveLength(2)
+    dialogs()[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await flushPromises()
+    expect(dialogs()).toHaveLength(1)
+    expect(document.activeElement).toBe(restore)
+    restore.click()
+    await flushPromises()
+    const confirm = [...dialogs()[1]!.querySelectorAll('button')].find(
+      (b) => b.textContent!.trim() === 'Restore this version',
+    )!
+    confirm.click()
+    expect(w.emitted('restore')![0]).toEqual([history[1]])
   })
 
   it('passes the lock of the path to the dialog', async () => {

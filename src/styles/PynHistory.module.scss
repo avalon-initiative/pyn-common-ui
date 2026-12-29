@@ -4,6 +4,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--pyn-toolbar-gap);
+
+  &:focus {
+    outline: none;
+  }
 }
 
 .search {
@@ -148,6 +152,10 @@
   gap: var(--pyn-space-1);
   min-width: 0;
   overflow-wrap: anywhere;
+
+  @include m.narrow {
+    flex-basis: 100%;
+  }
 }
 
 .meta {
@@ -167,25 +175,9 @@
 .actions {
   display: flex;
   flex: none;
-  align-items: center;
-  gap: var(--pyn-space-1);
-}
-
-.paths {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pyn-space-1);
-  margin: var(--pyn-space-1) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.change {
-  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--pyn-space-1) var(--pyn-space-2);
-  color: var(--pyn-text-muted);
+  gap: var(--pyn-space-1);
 }
 
 .rev {
@@ -259,4 +251,56 @@
   @include m.button;
   min-height: var(--pyn-control-sm);
   font-size: var(--pyn-text-xs);
+}
+
+.files {
+  @include m.button;
+  min-height: var(--pyn-control-sm);
+  font-size: var(--pyn-text-xs);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.commit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  padding-bottom: var(--pyn-space-3);
+  border-bottom: 1px solid var(--pyn-border);
+  overflow-wrap: anywhere;
+}
+
+.subject {
+  margin: 0;
+  font-weight: 600;
+}
+
+.body {
+  margin: 0;
+  color: var(--pyn-text-muted);
+  font-family: inherit;
+  white-space: pre-wrap;
+}
+
+.fullHash {
+  min-width: 0;
+  color: var(--pyn-text);
+  font-family: var(--pyn-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.commitLink {
+  color: var(--pyn-accent);
+  text-decoration: underline;
+
+  @include m.touch-target($display: inline-flex);
+  @include m.focus-ring;
 }

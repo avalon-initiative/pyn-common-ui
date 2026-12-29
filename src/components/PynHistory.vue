@@ -1,18 +1,23 @@
 <script setup lang="ts">
 /* eslint-disable pyn-texts/no-raw-text */
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onUpdated, ref, watch } from 'vue'
 import PynLoadMore from './PynLoadMore.vue'
 import PynBranchPicker from './PynBranchPicker.vue'
+import PynChangedFiles from './PynChangedFiles.vue'
 import PynCommitMessage from './PynCommitMessage.vue'
+import PynCopyButton from './PynCopyButton.vue'
+import PynDialog from './PynDialog.vue'
 import PynIcon from './PynIcon.vue'
 import PynPerson from './PynPerson.vue'
 import PynRestoreAction from './PynRestoreAction.vue'
 import PynSignatureBadge from './PynSignatureBadge.vue'
 import styles from '../styles/PynHistory.module.scss'
 import { formatAgo } from '../utils/ago'
+import { commitBody, commitSubject } from '../utils/commit-message'
 import { copyText } from '../utils/copy'
 import { formatDateTime } from '../utils/datetime'
 import { pickerBranch } from '../state/branch-picker.state'
+import { useT } from '../state/i18n.state'
 import {
   FILTER_DEBOUNCE_MS,
   HISTORY_RANGES,
@@ -146,10 +151,53 @@ const restoreProps = (rev: Revision) => ({
 })
 
 const pick = (e: Event) => (e.target as HTMLSelectElement).value
+
+const { t, n } = useT()
+const commits = computed(() => days.value.flatMap((d) => d.items))
+// Pages split commits, so the last one loaded may be incomplete.
+const partial = (c: CommitGroup) => !!props.hasMore && c === commits.value[commits.value.length - 1]
+const version = (c: CommitGroup) => (c.commit ? shortHash(c.commit) : revisionLabel(head(c)))
+function summary(c: CommitGroup) {
+  const count = c.revisions.length
+  const locked = c.revisions.filter((r) => r.mode === 'exclusive').length
+  const restored = c.revisions.filter((r) => r.restored_from != null).length
+  return [
+    partial(c)
+      ? t('history.filesAtLeast', { count: n(count) })
+      : t('history.files', { count: n(count) }, count),
+    locked ? t('history.exclusive', { count: n(locked) }) : '',
+    restored ? t('history.restored', { count: n(restored) }) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+const root = ref<HTMLElement>()
+const filesOpen = ref(false)
+const filesKey = ref('')
+const files = computed(() => commits.value.find((c) => c.key === filesKey.value))
+function showFiles(c: CommitGroup, event: MouseEvent) {
+  // Safari does not focus a clicked button, and the dialog returns focus to the focused element.
+  ;(event.currentTarget as HTMLElement).focus()
+  filesKey.value = c.key
+  filesOpen.value = true
+}
+watch(files, async (c) => {
+  if (c || !filesOpen.value) return
+  filesOpen.value = false
+  await nextTick()
+  await nextTick()
+  if (document.activeElement === document.body) root.value?.focus()
+})
+// A Restore button that goes away must not drop focus out of the dialog, where Escape is heard.
+const filesBody = ref<HTMLElement>()
+onUpdated(() => {
+  if (filesOpen.value && document.activeElement === document.body) filesBody.value?.focus()
+})
 </script>
 
 <template>
-  <section :class="styles.page">
+  <section ref="root" :class="styles.page" tabindex="-1">
     <h2 v-if="title" :class="styles.title">{{ title }}</h2>
     <div v-if="(pickerName && branches) || users || range" :class="styles.toolbar">
       <PynBranchPicker
@@ -251,30 +299,21 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
                 <span v-if="path && head(c).restored_from != null" :class="styles.pill"
                   >restored from r{{ head(c).restored_from }}</span
                 >
+                <span v-if="!path" data-file-summary>{{ summary(c) }}</span>
               </div>
-              <ul v-if="!path" :class="styles.paths" aria-label="Changed paths">
-                <li
-                  v-for="rev in c.revisions"
-                  :key="`${rev.id}:${rev.path}`"
-                  :class="styles.change"
-                >
-                  <span :class="styles.path">{{ rev.path }}</span>
-                  <code v-if="showRev(rev)" :class="styles.rev" :title="`Revision ${rev.id}`"
-                    >r{{ rev.id }}</code
-                  >
-                  <span v-if="rev.restored_from != null" :class="styles.pill"
-                    >restored from r{{ rev.restored_from }}</span
-                  >
-                  <PynRestoreAction
-                    v-if="restorable?.(rev)"
-                    :class="styles.restore"
-                    v-bind="restoreProps(rev)"
-                    @restore="triedRestore(rev)"
-                  />
-                </li>
-              </ul>
             </div>
             <div :class="styles.actions">
+              <button
+                v-if="!path"
+                type="button"
+                :class="styles.files"
+                :aria-label="t('history.changedFilesIn', { version: version(c) })"
+                aria-haspopup="dialog"
+                data-changed-files
+                @click="showFiles(c, $event)"
+              >
+                {{ t('history.changedFiles') }}
+              </button>
               <PynSignatureBadge :verification="head(c).verification" :class="styles.signature" />
               <template v-if="c.commit">
                 <a
@@ -326,5 +365,66 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
       {{ path ? `No revisions of ${path}.` : filter ? 'No revisions match.' : 'No revisions yet.' }}
     </p>
     <PynLoadMore v-if="hasMore" :busy="busy" @more="emit('more')" />
+    <PynDialog
+      v-if="!path"
+      :open="filesOpen"
+      :title="t('history.changedFiles')"
+      size="lg"
+      @close="filesOpen = false"
+    >
+      <div v-if="files" ref="filesBody" :class="styles.details" tabindex="-1">
+        <div :class="styles.commit">
+          <p :class="styles.subject">
+            {{ commitSubject(head(files).message) || t('commitMessage.none') }}
+          </p>
+          <pre v-if="commitBody(head(files).message)" :class="styles.body" data-selectable>{{
+            commitBody(head(files).message)
+          }}</pre>
+          <div :class="styles.meta">
+            <PynPerson
+              :name="head(files).author"
+              :current="head(files).author_current"
+              :identity="head(files).author_public"
+            />
+            {{ t('history.authored') }}
+            <time :datetime="files.created_at">{{ formatDateTime(files.created_at) }}</time>
+            <PynSignatureBadge :verification="head(files).verification" />
+          </div>
+          <div v-if="files.commit" :class="styles.meta">
+            <code :class="styles.fullHash" data-selectable>{{ files.commit }}</code>
+            <PynCopyButton
+              :text="files.commit"
+              :name="t('history.copyCommit', { version: version(files) })"
+              @result="$event && emit('copy', files.commit!)"
+            />
+            <a
+              v-if="commitHref"
+              :href="commitHref(files.commit)"
+              :class="styles.commitLink"
+              @click="emit('commit', files.commit!)"
+              >{{ t('history.viewCommit') }}</a
+            >
+          </div>
+        </div>
+        <PynChangedFiles
+          :key="files.key"
+          :revisions="files.revisions"
+          :show-revision="showRev"
+          :has-more="partial(files)"
+          :busy="busy"
+          :error="error"
+          @more="emit('more')"
+        >
+          <template #action="{ rev }">
+            <PynRestoreAction
+              v-if="restorable?.(rev)"
+              :class="styles.restore"
+              v-bind="restoreProps(rev)"
+              @restore="triedRestore(rev)"
+            />
+          </template>
+        </PynChangedFiles>
+      </div>
+    </PynDialog>
   </section>
 </template>

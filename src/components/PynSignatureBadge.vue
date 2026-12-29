@@ -42,6 +42,12 @@ const away = (e: Event) => {
 const escape = (e: KeyboardEvent) => {
   if (e.key === 'Escape' && !e.defaultPrevented) close(true)
 }
+function escapeInside(e: KeyboardEvent) {
+  if (!open.value) return
+  e.stopPropagation()
+  e.preventDefault()
+  close(true)
+}
 const scrolled = () => close(false)
 const leave = (e: FocusEvent) => {
   const next = e.relatedTarget as Node | null
@@ -64,7 +70,8 @@ onBeforeUnmount(stop)
 </script>
 
 <template>
-  <span v-if="state" ref="root" :class="styles.wrap" @focusout="leave">
+  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- delegated Escape, so an enclosing dialog stays open -->
+  <span v-if="state" ref="root" :class="styles.wrap" @focusout="leave" @keydown.esc="escapeInside">
     <button
       ref="trigger"
       type="button"
