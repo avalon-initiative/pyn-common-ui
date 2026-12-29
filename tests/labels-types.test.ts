@@ -15,6 +15,13 @@ describe('issue types', () => {
     ])
   })
 
+  it('never submits a type that is not offered', async () => {
+    const w = mount(PynIssueForm, { props: { title: 'Moat', body: '', types: ['epic', 'bug'] } })
+    expect(w.find('select').element.value).toBe('epic')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('submit')).toEqual([[{ title: 'Moat', body: '', type: 'epic' }]])
+  })
+
   it('filters the list by type only when types are given', async () => {
     const props = { issues: issueList, count: 5, counts: { open: 3, closed: 2 } }
     expect(mount(PynIssueList, { props }).find('select[aria-label="Type"]').exists()).toBe(false)
@@ -76,6 +83,41 @@ describe('PynLabelList', () => {
     expect(w.emitted('update')).toEqual([
       [{ id: 1, name: 'defect', color: '#d73a4a', description: 'Something does not work' }],
     ])
+  })
+
+  it.each(['d73a4a', '#ABC'])('saves an unchanged label coloured %s as a no-op', async (color) => {
+    const labels = [{ id: 1, name: 'bug', color }]
+    const w = mount(PynLabelList, { props: { labels, canEdit: true } })
+    await w.find('[data-edit="1"]').trigger('click')
+    await w.find('form').trigger('submit')
+    expect(w.find('form').exists()).toBe(false)
+    expect(w.emitted('update')).toBeUndefined()
+  })
+
+  it('keeps the create form when other labels arrive', async () => {
+    const w = mount(PynLabelList, { props })
+    await w.find('[data-new-label]').trigger('click')
+    await w.find('input').setValue('chore')
+    await w.find('form').trigger('submit')
+    const other = { id: 8, name: 'other', color: '#000000' }
+    await w.setProps({ labels: [...issueLabels, other] })
+    expect(w.find('form').exists()).toBe(true)
+  })
+
+  it('does not show a failed delete under another label', async () => {
+    const w = mount(PynLabelList, { props, global: { stubs: { transition: true } } })
+    const press = (text: string) =>
+      w
+        .findAll('[role="dialog"] button')
+        .find((b) => b.text() === text)!
+        .trigger('click')
+    await w.find('[data-delete="2"]').trigger('click')
+    await press('Delete label')
+    await w.setProps({ deleteError: 'Label is in use' })
+    expect(w.find('[role="dialog"]').text()).toContain('Label is in use')
+    await press('Cancel')
+    await w.find('[data-delete="1"]').trigger('click')
+    expect(w.find('[role="dialog"]').text()).not.toContain('Label is in use')
   })
 
   it('deletes only after a confirmation and closes it when the label is gone', async () => {

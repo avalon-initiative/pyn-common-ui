@@ -31,6 +31,14 @@ const emit = defineEmits<{ submit: [issue: NewIssue]; cancel: [] }>()
 const options = computed(() =>
   (props.types ?? ISSUE_TYPES).map((v) => ({ value: v, label: issueTypeName(v, t) })),
 )
+// A type that is not offered falls back to the first one.
+const chosen = computed({
+  get: () =>
+    options.value.some((o) => o.value === type.value)
+      ? type.value
+      : (options.value[0]?.value ?? ''),
+  set: (v: string) => (type.value = v),
+})
 
 const tried = ref(false)
 const titleProblem = computed(() =>
@@ -41,7 +49,7 @@ function submit() {
   tried.value = true
   if (!title.value.trim() || props.busy) return
   const issue: NewIssue = { title: title.value.trim(), body: body.value }
-  if (options.value.length) issue.type = type.value
+  if (options.value.length) issue.type = chosen.value
   emit('submit', issue)
 }
 </script>
@@ -66,7 +74,7 @@ function submit() {
       />
       <PynSelect
         v-if="options.length"
-        v-model="type"
+        v-model="chosen"
         :label="t('issueForm.typeLabel')"
         :options="options"
         :disabled="busy"

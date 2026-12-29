@@ -7,6 +7,7 @@ import PynLabelForm from './PynLabelForm.vue'
 import PynLoading from './PynLoading.vue'
 import styles from '../styles/PynLabelList.module.scss'
 import { useT } from '../state/i18n.state'
+import { labelHex } from '../state/issue.state'
 import type { IssueLabel, NewLabel } from '../types/issue.types'
 
 const props = defineProps<{
@@ -34,9 +35,14 @@ const emit = defineEmits<{
 const { t } = useT()
 
 const submitted = ref(false)
+/** The name last sent to be created, and the ids listed then. */
+const created = ref<{ name: string; ids: Set<number> } | null>(null)
+const isListed = () =>
+  !!created.value &&
+  props.labels.some((l) => l.name === created.value!.name && !created.value!.ids.has(l.id))
 const saved = computed(() =>
   editing.value === 'new'
-    ? String(props.labels.length)
+    ? String(isListed())
     : JSON.stringify(props.labels.find((l) => l.id === editing.value)),
 )
 watch(
@@ -57,12 +63,13 @@ watch(editing, async (to, from) => {
 
 function create(label: NewLabel) {
   submitted.value = true
+  created.value = { name: label.name, ids: new Set(props.labels.map((l) => l.id)) }
   emit('create', label)
 }
 function update(old: IssueLabel, label: NewLabel) {
   const same =
     label.name === old.name &&
-    label.color === old.color.toLowerCase() &&
+    label.color === labelHex(old.color) &&
     label.description === (old.description ?? '')
   if (same) {
     editing.value = null
@@ -74,6 +81,16 @@ function update(old: IssueLabel, label: NewLabel) {
 
 const deletingId = ref<number | null>(null)
 const deleting = computed(() => props.labels.find((l) => l.id === deletingId.value))
+// `deleteError` belongs to a delete confirmed in the dialog that is open.
+const confirmed = ref(false)
+function askDelete(id: number) {
+  deletingId.value = id
+  confirmed.value = false
+}
+function confirmDelete(id: number) {
+  confirmed.value = true
+  emit('delete', id)
+}
 </script>
 
 <template>
@@ -152,7 +169,7 @@ const deleting = computed(() => props.labels.find((l) => l.id === deletingId.val
                 :class="styles.danger"
                 :aria-label="t('labelList.deleteNamed', { name: l.name })"
                 :data-delete="l.id"
-                @click="deletingId = l.id"
+                @click="askDelete(l.id)"
               >
                 {{ t('labelList.delete') }}
               </button>
@@ -168,8 +185,8 @@ const deleting = computed(() => props.labels.find((l) => l.id === deletingId.val
       :cancel-label="t('labelList.confirm.cancel')"
       danger
       :busy="busy"
-      :error="deleteError"
-      @confirm="deleting && emit('delete', deleting.id)"
+      :error="confirmed ? deleteError : undefined"
+      @confirm="deleting && confirmDelete(deleting.id)"
       @close="deletingId = null"
     >
       {{ t('labelList.confirm.body', { name: deleting?.name ?? '' }) }}
