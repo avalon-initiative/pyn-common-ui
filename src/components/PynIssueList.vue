@@ -18,7 +18,7 @@ import {
 } from '../state/issue.state'
 import { formatAgo } from '../utils/ago'
 import type { FilterListControl } from '../types/filter-list.types'
-import type { IssueLabel, IssueState, IssueSummary } from '../types/issue.types'
+import type { IssueLabel, IssueState, IssueSummary, MilestoneRef } from '../types/issue.types'
 
 const props = withDefaults(
   defineProps<{
@@ -32,6 +32,10 @@ const props = withDefaults(
     labels?: IssueLabel[]
     /** Id of the label the list is filtered by. */
     selectedLabel?: number | null
+    /** Milestones to filter by; without any there is no milestone select. */
+    milestones?: MilestoneRef[]
+    /** Number of the milestone the list is filtered by, `none` for issues without one. */
+    selectedMilestone?: number | 'none' | null
     /** Types to filter by; without any there is no type select. */
     types?: readonly string[]
     selectedType?: string | null
@@ -47,13 +51,20 @@ const props = withDefaults(
     /** Link of the New issue button; omitted hides it. */
     newHref?: string
   }>(),
-  { status: 'open', filtered: undefined, selectedLabel: null, selectedType: null },
+  {
+    status: 'open',
+    filtered: undefined,
+    selectedLabel: null,
+    selectedMilestone: null,
+    selectedType: null,
+  },
 )
 const query = defineModel<string>('query', { default: '' })
 const emit = defineEmits<{
   'update:status': [status: IssueState]
   selectLabel: [id: number | null]
   selectType: [type: string | null]
+  selectMilestone: [number: number | 'none' | null]
   control: [id: string, value: string]
   'update:page': [page: number]
 }>()
@@ -92,17 +103,33 @@ const allControls = computed<FilterListControl[]>(() => {
         ...props.labels.map((l) => ({ value: String(l.id), label: l.name })),
       ],
     })
+  if (props.milestones?.length)
+    own.push({
+      id: 'milestone',
+      label: t('issueList.milestoneFilter'),
+      value: String(props.selectedMilestone ?? ''),
+      options: [
+        { value: '', label: t('issueList.allMilestones') },
+        { value: 'none', label: t('issueList.withoutMilestone') },
+        ...props.milestones.map((m) => ({ value: String(m.number), label: m.title })),
+      ],
+    })
   return [...own, ...(props.controls ?? [])]
 })
 const isFiltered = computed(
   () =>
     props.filtered ??
-    (props.selectedLabel !== null || props.selectedType !== null || query.value.trim() !== ''),
+    (props.selectedLabel !== null ||
+      props.selectedMilestone !== null ||
+      props.selectedType !== null ||
+      query.value.trim() !== ''),
 )
 function control(id: string, value: string) {
   if (id === 'label' && props.labels?.length)
     emit('selectLabel', value === '' ? null : Number(value))
   else if (id === 'type' && props.types?.length) emit('selectType', value || null)
+  else if (id === 'milestone' && props.milestones?.length)
+    emit('selectMilestone', value === 'none' ? value : value === '' ? null : Number(value))
   else emit('control', id, value)
 }
 </script>
@@ -177,6 +204,16 @@ function control(id: string, value: string) {
             @click="emit('selectLabel', l.id)"
           >
             <PynLabelChip :name="l.name" :color="l.color" :description="l.description" />
+          </button>
+          <button
+            v-if="i.milestone"
+            type="button"
+            :class="styles.milestone"
+            :aria-label="t('issueList.filterByMilestone', { title: i.milestone.title })"
+            data-milestone
+            @click="emit('selectMilestone', i.milestone.number)"
+          >
+            <PynIcon name="milestone" />{{ i.milestone.title }}
           </button>
           <p :class="styles.meta">
             <I18nT keypath="issueList.meta">

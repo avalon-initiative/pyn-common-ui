@@ -1,0 +1,10 @@
+{
+  "title": "Title",
+  "description": "Description",
+  "due": "Due date",
+  "problem": {
+    "title": "Enter a title."
+  },
+  "cancel": "Cancel",
+  "saving": "Saving…"
+}

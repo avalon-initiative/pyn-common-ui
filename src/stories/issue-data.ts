@@ -1,4 +1,11 @@
-import type { Issue, IssueLabel, IssueSummary, IssueTimelineEntry } from '../types/issue.types'
+import type {
+  Issue,
+  IssueLabel,
+  IssueSummary,
+  IssueTimelineEntry,
+  Milestone,
+  SubIssue,
+} from '../types/issue.types'
 
 export const issueLabels: IssueLabel[] = [
   { id: 1, name: 'bug', color: '#d73a4a', description: 'Something does not work' },
@@ -28,6 +35,59 @@ const base = {
   updatedAt: '2026-06-02T10:00:00Z',
 }
 
+export const milestones: Milestone[] = [
+  {
+    number: 3,
+    title: 'Vertical slice',
+    description: 'Everything the first playable build needs.',
+    state: 'open',
+    dueOn: '2026-12-01',
+    openCount: 3,
+    closedCount: 5,
+    href: '#milestone-3',
+  },
+  {
+    number: 2,
+    title: 'Art pass',
+    description: '',
+    state: 'open',
+    dueOn: '2026-01-15',
+    openCount: 1,
+    closedCount: 0,
+  },
+  {
+    number: 1,
+    title: 'Prototype',
+    description: 'A walkable keep.',
+    state: 'closed',
+    openCount: 0,
+    closedCount: 7,
+  },
+]
+
+const here = { owner: 'acme', name: 'castle-quest' }
+
+export const subIssues: SubIssue[] = [
+  { ...here, number: 40, title: 'Explain how to lock a level file', state: 'open', type: 'task' },
+  {
+    ...here,
+    number: 33,
+    title: 'Crash when the moat shader compiles',
+    state: 'closed',
+    stateReason: 'completed',
+    type: 'bug',
+    href: '#33',
+  },
+  {
+    owner: 'acme',
+    name: 'engine',
+    number: 7,
+    title: 'Support texture streaming',
+    state: 'open',
+    href: '#engine-7',
+  },
+]
+
 export const issueList: IssueSummary[] = [
   {
     ...base,
@@ -37,6 +97,7 @@ export const issueList: IssueSummary[] = [
     labels: [bug, blocked],
     assignees: [jamie, alex, sam, kim],
     commentCount: 4,
+    milestone: milestones[0],
     href: '#51',
   },
   {
@@ -85,6 +146,7 @@ export const issueList: IssueSummary[] = [
 export const issue: Issue = {
   ...issueList[0]!,
   commentCount: 2,
+  parent: { ...here, number: 48, title: 'Plan the lighting pass for the keep', href: '#48' },
   body: 'The drawbridge renders **grey** after merging the lighting branch.',
 }
 

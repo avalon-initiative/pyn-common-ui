@@ -1,0 +1,128 @@
+@use 'mixins' as m;
+
+@include m.status-tabs;
+@include m.progress;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.newBox {
+  @include m.flat-box;
+  padding: var(--pyn-space-4);
+}
+
+.box {
+  @include m.flat-box;
+}
+
+.tabs {
+  background: var(--pyn-surface-raised);
+  border-bottom: 1px solid var(--pyn-border);
+}
+
+.state {
+  margin: var(--pyn-space-4);
+}
+
+.error {
+  @include m.error;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-3) var(--pyn-space-6);
+  padding: var(--pyn-space-4);
+  border-bottom: 1px solid var(--pyn-border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.editor {
+  flex: 1;
+}
+
+.about,
+.status {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--pyn-text-md);
+  overflow-wrap: anywhere;
+
+  a {
+    color: var(--pyn-text);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--pyn-accent);
+    }
+
+    @include m.focus-ring;
+  }
+}
+
+.due {
+  @include m.muted;
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-1);
+}
+
+.late {
+  color: var(--pyn-danger);
+}
+
+.description {
+  @include m.muted;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.numbers {
+  @include m.muted;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-1) var(--pyn-space-3);
+
+  strong {
+    color: var(--pyn-text);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-2);
+}
+
+.action {
+  @include m.button;
+}
+
+.danger {
+  @include m.button-danger;
+}

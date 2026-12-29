@@ -68,7 +68,7 @@ function eventIcon(e: IssueEvent) {
     :aria-label="t('issueTimeline.label')"
     :data-order="order ?? 'oldest_first'"
   >
-    <template v-for="e in rows" :key="e?.id ?? 'more'">
+    <template v-for="(e, i) in rows" :key="e?.id ?? 'more'">
       <li v-if="!e" :class="styles.gap" data-kind="more">
         <PynLoadMore :busy="busy" :label="moreLabel" @more="emit('more')" />
       </li>
@@ -185,6 +185,7 @@ function eventIcon(e: IssueEvent) {
           </span>
         </p>
       </li>
+      <li v-if="i === 0 && $slots.pinned"><slot name="pinned" /></li>
     </template>
   </ol>
 </template>

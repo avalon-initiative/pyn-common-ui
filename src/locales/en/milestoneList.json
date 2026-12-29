@@ -1,0 +1,34 @@
+{
+  "label": "Milestones",
+  "status": "Status",
+  "open": "Open",
+  "closed": "Closed",
+  "new": "New milestone",
+  "create": "Create milestone",
+  "save": "Save changes",
+  "edit": "Edit",
+  "editNamed": "Edit milestone {title}",
+  "close": "Close",
+  "closeNamed": "Close milestone {title}",
+  "reopen": "Reopen",
+  "reopenNamed": "Reopen milestone {title}",
+  "delete": "Delete",
+  "deleteNamed": "Delete milestone {title}",
+  "due": "Due by {date}",
+  "overdue": "Overdue, due by {date}",
+  "noDue": "No due date",
+  "complete": "{percent}% complete",
+  "openCount": "{count} open",
+  "closedCount": "{count} closed",
+  "empty": {
+    "open": "No open milestones",
+    "closed": "No closed milestones",
+    "description": "Milestones of this repository show up here."
+  },
+  "confirm": {
+    "title": "Delete milestone",
+    "body": "Delete {title}? Its issues are kept, without a milestone.",
+    "action": "Delete milestone",
+    "cancel": "Cancel"
+  }
+}

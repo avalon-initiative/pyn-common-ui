@@ -1,6 +1,24 @@
 @use 'mixins' as m;
 
 @include m.detail-side;
+@include m.progress;
+
+.milestone {
+  color: var(--pyn-text);
+  font-size: var(--pyn-text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+a.milestone {
+  text-decoration: none;
+
+  &:hover {
+    color: var(--pyn-accent);
+  }
+
+  @include m.focus-ring;
+}
 
 .list,
 .chips {

@@ -1,0 +1,18 @@
+{
+  "heading": "Sub-issues",
+  "progress": "{done} of {total} closed",
+  "list": "Sub-issues",
+  "add": "Add existing issue",
+  "create": "Create sub-issue",
+  "reference": {
+    "label": "Issue to add",
+    "placeholder": "#12 or owner/repo#12",
+    "problem": "Enter an issue as #12 or owner/repo#12."
+  },
+  "submit": "Add",
+  "cancel": "Cancel",
+  "remove": "Remove sub-issue {issue}",
+  "moveUp": "Move {issue} up",
+  "moveDown": "Move {issue} down",
+  "updating": "Updating…"
+}

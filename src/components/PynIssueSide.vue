@@ -6,7 +6,8 @@ import PynMenu from './PynMenu.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynIssueSide.module.scss'
 import { useT } from '../state/i18n.state'
-import type { Issue, IssueLabel } from '../types/issue.types'
+import { percentDone } from '../state/issue.state'
+import type { Issue, IssueLabel, Milestone } from '../types/issue.types'
 
 const props = defineProps<{
   issue: Issue
@@ -20,12 +21,19 @@ const props = defineProps<{
   labels?: IssueLabel[]
   labelsBusy?: boolean
   labelsError?: string
+  canMilestone?: boolean
+  /** The repository's milestones; open ones are offered and the issue's own shows its progress. */
+  milestones?: Milestone[]
+  milestoneBusy?: boolean
+  milestoneError?: string
 }>()
 const emit = defineEmits<{
   assign: [user: string]
   unassign: [user: string]
   addLabel: [id: number]
   removeLabel: [id: number]
+  /** A milestone number, or null to take the issue out of its milestone. */
+  setMilestone: [number: number | null]
 }>()
 
 const { t } = useT()
@@ -44,6 +52,26 @@ const choices = computed(() => {
     checked: applied.value.has(l.id),
   }))
 })
+const current = computed(() => props.issue.milestone)
+const progress = computed(() => {
+  const m = props.milestones?.find((m) => m.number === current.value?.number)
+  return m ? percentDone(m.closedCount, m.openCount + m.closedCount) : null
+})
+const milestoneChoices = computed(() => {
+  const offered = (props.milestones ?? []).filter(
+    (m) => m.state === 'open' || m.number === current.value?.number,
+  )
+  if (!offered.length) return [{ id: '', label: t('issueSide.noRepoMilestones'), note: true }]
+  return offered.map((m) => ({
+    id: String(m.number),
+    label: m.title,
+    checked: m.number === current.value?.number,
+  }))
+})
+function toggleMilestone(id: string) {
+  if (!id) return
+  emit('setMilestone', Number(id) === current.value?.number ? null : Number(id))
+}
 function toggleAssignee(user: string) {
   if (!user) return
   if (assigned.value.has(user)) emit('unassign', user)
@@ -111,6 +139,42 @@ function toggleLabel(id: string) {
       <p v-else :class="styles.none">{{ t('issueSide.noLabels') }}</p>
       <p v-if="labelsBusy" :class="styles.none" aria-live="polite">{{ t('issueSide.updating') }}</p>
       <p v-if="labelsError" :class="styles.error" role="alert">{{ labelsError }}</p>
+    </section>
+    <section :class="styles.section" data-section="milestone">
+      <div :class="styles.headingRow">
+        <h2 :class="styles.heading">{{ t('issueSide.milestone') }}</h2>
+        <PynMenu
+          v-if="canMilestone"
+          :class="styles.gear"
+          :label="t('issueSide.editMilestone')"
+          :items="milestoneChoices"
+          :disabled="milestoneBusy"
+          align="end"
+          fixed
+          @select="toggleMilestone"
+        >
+          <PynIcon name="settings" />
+        </PynMenu>
+      </div>
+      <template v-if="current">
+        <template v-if="progress !== null">
+          <span :class="styles.track" aria-hidden="true"
+            ><span :class="styles.fill" :style="{ width: `${progress}%` }"
+          /></span>
+          <span :class="styles.hidden">{{
+            t('issueSide.milestoneProgress', { percent: progress })
+          }}</span>
+        </template>
+        <a v-if="current.href" :href="current.href" :class="styles.milestone">{{
+          current.title
+        }}</a>
+        <span v-else :class="styles.milestone">{{ current.title }}</span>
+      </template>
+      <p v-else :class="styles.none">{{ t('issueSide.noMilestone') }}</p>
+      <p v-if="milestoneBusy" :class="styles.none" aria-live="polite">
+        {{ t('issueSide.updating') }}
+      </p>
+      <p v-if="milestoneError" :class="styles.error" role="alert">{{ milestoneError }}</p>
     </section>
   </div>
 </template>
