@@ -11,5 +11,6 @@
     "internalHelp": "Markdown is supported. Visible to the team only."
   },
   "opened": "{author} opened this issue {ago}",
-  "comments": "{count} comment | {count} comments"
+  "comments": "{count} comment | {count} comments",
+  "parent": "Sub-issue of {parent}"
 }

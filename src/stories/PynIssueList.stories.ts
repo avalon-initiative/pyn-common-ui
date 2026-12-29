@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynIssueList from '../components/PynIssueList.vue'
-import { issueLabels, issueList } from './issue-data'
+import { issueLabels, issueList, milestones } from './issue-data'
 import { now } from './landing-data'
 
 const open = issueList.filter((i) => i.state === 'open')
@@ -14,6 +14,7 @@ const meta: Meta<typeof PynIssueList> = {
     count: open.length,
     counts: { open: 3, closed: 2 },
     labels: issueLabels,
+    milestones,
     now,
     newHref: '/acme/castle-quest/issues/new',
   },

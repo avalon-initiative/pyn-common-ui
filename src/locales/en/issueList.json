@@ -31,5 +31,9 @@
     "closed": "closed {ago}"
   },
   "typeFilter": "Type",
-  "allTypes": "All types"
+  "allTypes": "All types",
+  "milestoneFilter": "Milestone",
+  "allMilestones": "All milestones",
+  "withoutMilestone": "No milestone",
+  "filterByMilestone": "Filter by milestone {title}"
 }

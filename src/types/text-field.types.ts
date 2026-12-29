@@ -28,7 +28,7 @@ export interface TextFieldProps extends FieldProps {
   mono?: boolean
 }
 
-export type TextFieldType = 'text' | 'email' | 'url' | 'search' | 'password' | 'tel'
+export type TextFieldType = 'text' | 'email' | 'url' | 'search' | 'password' | 'tel' | 'date'
 
 /** One choice in `PynSelect`. */
 export interface SelectOption {

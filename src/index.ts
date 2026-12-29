@@ -947,20 +947,30 @@ export { default as PynIssueTimeline } from './components/PynIssueTimeline.vue'
 export { default as PynIssueTypeChip } from './components/PynIssueTypeChip.vue'
 export { default as PynLabelForm } from './components/PynLabelForm.vue'
 export { default as PynLabelList } from './components/PynLabelList.vue'
-export { ISSUE_TYPES } from './state/issue.state'
+export { default as PynMilestoneForm } from './components/PynMilestoneForm.vue'
+export { default as PynMilestoneList } from './components/PynMilestoneList.vue'
+export { default as PynSubIssues } from './components/PynSubIssues.vue'
+export { ISSUE_TYPES, issueRefText, parseIssueRef } from './state/issue.state'
 export type {
   Issue,
   IssueComment,
   IssueEvent,
   IssueEventKind,
   IssueLabel,
+  IssueLink,
+  IssueRef,
   IssueState,
   IssueStateReason,
   IssueSummary,
   IssueTimelineEntry,
   IssueType,
+  Milestone,
+  MilestoneRef,
   NewIssue,
   NewLabel,
+  NewMilestone,
+  SubIssue,
+  SubIssueMove,
 } from './types/issue.types'
 export { default as PynTagsPage } from './components/PynTagsPage.vue'
 export { default as PynTagDialog } from './components/PynTagDialog.vue'

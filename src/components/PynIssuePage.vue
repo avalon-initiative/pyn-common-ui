@@ -10,11 +10,21 @@ import PynIssueTimeline from './PynIssueTimeline.vue'
 import PynIssueTypeChip from './PynIssueTypeChip.vue'
 import PynPageColumns from './PynPageColumns.vue'
 import PynPerson from './PynPerson.vue'
+import PynSubIssues from './PynSubIssues.vue'
 import styles from '../styles/PynIssuePage.module.scss'
 import { useT } from '../state/i18n.state'
-import { isInternal, isIssueComment } from '../state/issue.state'
+import { isInternal, isIssueComment, issueRefText } from '../state/issue.state'
 import { formatAgo } from '../utils/ago'
-import type { Issue, IssueLabel, IssueStateReason, IssueTimelineEntry } from '../types/issue.types'
+import type {
+  Issue,
+  IssueLabel,
+  IssueRef,
+  IssueStateReason,
+  IssueTimelineEntry,
+  Milestone,
+  SubIssue,
+  SubIssueMove,
+} from '../types/issue.types'
 import type { CommentOrder } from '../types/pull-request.types'
 
 const DESCRIPTION = 'description'
@@ -56,6 +66,17 @@ const props = defineProps<{
   labels?: IssueLabel[]
   labelsBusy?: boolean
   labelsError?: string
+  canMilestone?: boolean
+  milestones?: Milestone[]
+  milestoneBusy?: boolean
+  milestoneError?: string
+  /** The sub-issues the viewer may see, in order. */
+  subIssues?: SubIssue[]
+  /** Offers adding an existing issue, removing and reordering. */
+  canEditSubIssues?: boolean
+  canCreateSubIssue?: boolean
+  subIssuesBusy?: boolean
+  subIssuesError?: string
 }>()
 /** The new comment's text; the app clears it once it is posted. */
 const comment = defineModel<string>('comment', { default: '' })
@@ -64,6 +85,9 @@ const titleDraft = defineModel<string>('titleDraft', { default: '' })
 /** The comment being edited, `description` for the description, and its text. */
 const editingId = defineModel<string | null>('editingId', { default: null })
 const editDraft = defineModel<string>('editDraft', { default: '' })
+const addingSubIssue = defineModel<boolean>('addingSubIssue', { default: false })
+/** The typed issue to add; the app clears it once it is added. */
+const subIssueReference = defineModel<string>('subIssueReference', { default: '' })
 const emit = defineEmits<{
   editTitle: []
   saveTitle: [title: string]
@@ -77,10 +101,18 @@ const emit = defineEmits<{
   unassign: [user: string]
   addLabel: [id: number]
   removeLabel: [id: number]
+  setMilestone: [number: number | null]
+  addSubIssue: [ref: IssueRef]
+  removeSubIssue: [ref: IssueRef]
+  moveSubIssue: [move: SubIssueMove]
+  createSubIssue: []
   more: []
 }>()
 
 const { t } = useT()
+const showSubIssues = computed(
+  () => !!props.subIssues?.length || props.canEditSubIssues || props.canCreateSubIssue,
+)
 const reason = ref<IssueStateReason>('completed')
 const canChangeState = computed(() =>
   props.issue.state === 'open' ? props.canClose : props.canReopen,
@@ -140,6 +172,18 @@ watch(
           ><span :class="styles.number">#{{ issue.number }}</span></template
         >
       </PynEditableTitle>
+      <p v-if="issue.parent" :class="styles.parent" data-parent>
+        <I18nT keypath="issuePage.parent">
+          <template #parent>
+            <component
+              :is="issue.parent.href ? 'a' : 'span'"
+              :href="issue.parent.href"
+              :class="styles.parentLink"
+              >{{ issueRefText(issue.parent, owner, name) }} {{ issue.parent.title }}</component
+            >
+          </template>
+        </I18nT>
+      </p>
       <div :class="styles.meta">
         <PynIssueStateChip :state="issue.state" :reason="issue.stateReason" />
         <PynIssueTypeChip v-if="issue.type" :type="issue.type" />
@@ -179,6 +223,23 @@ watch(
           @edit="edit"
           @more="emit('more')"
         >
+          <template v-if="showSubIssues" #pinned>
+            <PynSubIssues
+              v-model:adding="addingSubIssue"
+              v-model:reference="subIssueReference"
+              :items="subIssues ?? []"
+              :owner="owner"
+              :name="name"
+              :can-edit="canEditSubIssues"
+              :can-create="canCreateSubIssue"
+              :busy="subIssuesBusy"
+              :error="subIssuesError"
+              @add="emit('addSubIssue', $event)"
+              @remove="emit('removeSubIssue', $event)"
+              @move="emit('moveSubIssue', $event)"
+              @create="emit('createSubIssue')"
+            />
+          </template>
           <template #editor>
             <PynCommentForm
               v-model="editDraft"
@@ -245,6 +306,11 @@ watch(
           :labels="labels"
           :labels-busy="labelsBusy"
           :labels-error="labelsError"
+          :can-milestone="canMilestone"
+          :milestones="milestones"
+          :milestone-busy="milestoneBusy"
+          :milestone-error="milestoneError"
+          @set-milestone="emit('setMilestone', $event)"
           @assign="emit('assign', $event)"
           @unassign="emit('unassign', $event)"
           @add-label="emit('addLabel', $event)"

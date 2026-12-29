@@ -1,0 +1,144 @@
+@use 'mixins' as m;
+
+@include m.progress;
+
+.panel {
+  @include m.flat-box;
+}
+
+.header {
+  @include m.list-header;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--pyn-text-base);
+}
+
+.progress {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-sm);
+  font-weight: 400;
+
+  .track {
+    width: 6rem;
+  }
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  padding: var(--pyn-space-2) var(--pyn-space-4);
+  border-bottom: 1px solid var(--pyn-border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.icon {
+  flex: none;
+}
+
+.open {
+  color: var(--pyn-success);
+}
+
+.completed {
+  color: var(--pyn-done);
+}
+
+.not_planned,
+.closed {
+  color: var(--pyn-text-muted);
+}
+
+.hidden {
+  @include m.visually-hidden;
+}
+
+.main {
+  display: flex;
+  flex: 1 1 8rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--pyn-space-1) var(--pyn-space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  color: var(--pyn-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a.title {
+  @include m.focus-ring;
+
+  &:hover {
+    color: var(--pyn-accent);
+  }
+}
+
+.ref {
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-sm);
+}
+
+.actions {
+  display: flex;
+  gap: var(--pyn-space-1);
+  margin-left: auto;
+}
+
+.action {
+  @include m.button;
+  padding-inline: var(--pyn-space-2);
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.form,
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-2);
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+  border-top: 1px solid var(--pyn-border);
+}
+
+.form {
+  align-items: flex-end;
+}
+
+.field {
+  flex: 1 1 12rem;
+}
+
+.button {
+  @include m.button;
+}
+
+.busy {
+  @include m.muted;
+  padding: 0 var(--pyn-space-4) var(--pyn-space-3);
+}
+
+.error {
+  @include m.error;
+  margin: var(--pyn-space-3) var(--pyn-space-4);
+}
