@@ -8,8 +8,7 @@ import PynLoadMore from './PynLoadMore.vue'
 import PynMilestoneForm from './PynMilestoneForm.vue'
 import styles from '../styles/PynMilestoneList.module.scss'
 import { useT } from '../state/i18n.state'
-import { isOverdue, percentDone } from '../state/issue.state'
-import { formatDate } from '../utils/datetime'
+import { isOverdue, milestoneDue, percentDone } from '../state/issue.state'
 import type { IssueState, Milestone, NewMilestone } from '../types/issue.types'
 
 const props = withDefaults(
@@ -49,6 +48,8 @@ const emit = defineEmits<{
   reopen: [number: number]
   delete: [number: number]
   more: []
+  /** The open form has unsaved changes. */
+  dirty: [dirty: boolean]
 }>()
 const { t } = useT()
 
@@ -106,14 +107,7 @@ function confirmDelete(number: number) {
 }
 
 const percent = (m: Milestone) => percentDone(m.closedCount, m.openCount + m.closedCount)
-function due(m: Milestone) {
-  if (!m.dueOn) return t('milestoneList.noDue')
-  // A date without a time; UTC keeps it the same day everywhere.
-  const date = formatDate(m.dueOn, 'UTC')
-  return isOverdue(m, props.now ?? new Date())
-    ? t('milestoneList.overdue', { date })
-    : t('milestoneList.due', { date })
-}
+const due = (m: Milestone) => milestoneDue(m, props.now ?? new Date(), t)
 </script>
 
 <template>
@@ -138,6 +132,7 @@ function due(m: Milestone) {
         :description-error="descriptionError"
         :due-error="dueError"
         @save="create"
+        @dirty="emit('dirty', $event)"
         @cancel="editing = null"
       />
     </div>
@@ -183,6 +178,7 @@ function due(m: Milestone) {
             :description-error="descriptionError"
             :due-error="dueError"
             @save="update(m, $event)"
+            @dirty="emit('dirty', $event)"
             @cancel="editing = null"
           />
           <template v-else>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import PynTextArea from './PynTextArea.vue'
 import PynTextField from './PynTextField.vue'
 import styles from '../styles/PynMilestoneForm.module.scss'
 import { useT } from '../state/i18n.state'
+import { useDirty } from '../state/dirty.state'
 import type { Milestone, NewMilestone } from '../types/issue.types'
 
 const props = defineProps<{
@@ -16,7 +17,12 @@ const props = defineProps<{
   descriptionError?: string
   dueError?: string
 }>()
-const emit = defineEmits<{ save: [milestone: NewMilestone]; cancel: [] }>()
+const emit = defineEmits<{
+  save: [milestone: NewMilestone]
+  cancel: []
+  /** The fields differ from how the form opened; false again when it closes. */
+  dirty: [dirty: boolean]
+}>()
 const { t } = useT()
 
 const title = ref(props.milestone?.title ?? '')
@@ -26,6 +32,12 @@ const tried = ref(false)
 const titleProblem = computed(() =>
   tried.value && !title.value.trim() ? t('milestoneForm.problem.title') : undefined,
 )
+
+const dirty = useDirty(
+  () => [title.value.trim(), description.value.trim(), due.value],
+  (value) => emit('dirty', value),
+)
+onBeforeUnmount(() => dirty.value && emit('dirty', false))
 
 const field = ref<InstanceType<typeof PynTextField> | null>(null)
 onMounted(() => field.value?.focus())

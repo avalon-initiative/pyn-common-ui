@@ -1,0 +1,73 @@
+@use 'mixins' as m;
+
+@include m.progress;
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pyn-space-3);
+}
+
+.title {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-size: var(--pyn-text-xl);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-2);
+}
+
+.action {
+  @include m.button;
+}
+
+.error {
+  @include m.error;
+  margin: 0;
+}
+
+.due {
+  @include m.muted;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-1);
+  margin: 0;
+}
+
+.late {
+  color: var(--pyn-danger);
+}
+
+.description {
+  @include m.muted;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.numbers {
+  @include m.muted;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-1) var(--pyn-space-3);
+  margin: 0;
+
+  strong {
+    color: var(--pyn-text);
+  }
+}
