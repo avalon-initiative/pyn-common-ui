@@ -57,3 +57,7 @@ describe('number references', () => {
     expect(activityDetail({ action: 'pull_opened', detail: '#3 Title' } as never)).toBe('!3 Title')
   })
 })
+
+it('leaves a repository named . or .. as text', () => {
+  expect(splitRefs('acme/..#1 and acme/.!2', () => '/x').every((p) => !p.href)).toBe(true)
+})

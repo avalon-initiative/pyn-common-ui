@@ -1,6 +1,6 @@
 import { inject, type InjectionKey } from 'vue'
 
-/** A written reference: `!12` is a pull request, `#12` an issue; `owner/name` only when the text names another repository. */
+/** A written reference: `!12` is a pull request, `#12` an issue; `owner` and `name` are absent when unknown, so fall back to the current repository. */
 export interface NumberRef {
   kind: 'issue' | 'pull'
   number: number
@@ -22,7 +22,7 @@ export interface RefPart {
 }
 
 const REF =
-  /(?<![\p{L}\p{N}_#!&/.-])(?:([a-z0-9][a-z0-9_-]*)\/([\w.-]+))?([#!])([1-9]\d{0,8})(?![\p{L}\p{N}_]|\.\d)/gu
+  /(?<![\p{L}\p{N}_#!&/.-])(?:([a-z0-9][a-z0-9_-]*)\/((?!\.{1,2}[#!])[\w.-]+))?([#!])([1-9]\d{0,8})(?![\p{L}\p{N}_]|\.\d)/gu
 // Older merge commits name their pull request with `#`.
 const MERGE = 'Merge pull request '
 
