@@ -1,6 +1,6 @@
 // Runs axe (WCAG 2 A and AA, 2.1, 2.2) on every story of the static Storybook build (npm run build-storybook) in light and dark.
 // Exits 1 on any violation not listed in scripts/a11y-exceptions.json (story, rule, reason; rule "*" skips the story). Needs a Playwright Chromium (npx playwright install chromium).
-// Usage: node scripts/a11y.mjs [story-id-prefix ...]
+// Usage: node scripts/a11y.mjs [--shard i/n] [story-id-prefix ...]
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import os from 'node:os'
@@ -30,16 +30,29 @@ const exceptions = JSON.parse(readFileSync(path.join(root, 'scripts/a11y-excepti
 const allowed = new Set(exceptions.map((e) => `${e.story}|${e.rule}`))
 const skipped = new Set(exceptions.filter((e) => e.rule === '*').map((e) => e.story))
 
-const prefixes = process.argv.slice(2)
+const args = process.argv.slice(2)
+let shard = 1
+let shards = 1
+const flag = args.indexOf('--shard')
+if (flag !== -1) {
+  const [, value = ''] = args.splice(flag, 2)
+  ;[shard, shards] = /^\d+\/\d+$/.test(value) ? value.split('/').map(Number) : [0, 0]
+  if (shard < 1 || shard > shards) {
+    console.error(`Bad --shard "${value}"; expected i/n with 1 <= i <= n.`)
+    process.exit(1)
+  }
+}
+const prefixes = args
 const index = JSON.parse(readFileSync(path.join(siteDir, 'index.json'), 'utf8'))
-const stories = Object.values(index.entries)
-  .filter(
-    (e) =>
-      e.type === 'story' &&
-      !skipped.has(e.id) &&
-      (!prefixes.length || prefixes.some((p) => e.id.startsWith(p))),
-  )
+const all = Object.values(index.entries)
+  .filter((e) => e.type === 'story')
   .map((e) => e.id)
+  .sort()
+// Every n-th story of the sorted list, so the shards together cover each story once.
+const mine = new Set(all.filter((_, i) => i % shards === shard - 1))
+const stories = [...mine].filter(
+  (id) => !skipped.has(id) && (!prefixes.length || prefixes.some((p) => id.startsWith(p))),
+)
 
 const first = stories[0]
 const server = createServer((req, res) => {
@@ -161,13 +174,21 @@ try {
   server.close()
 }
 
+const known = new Set(all)
+for (const { story } of exceptions) {
+  if (!known.has(story)) {
+    console.error(`FAIL exception names a story that does not exist: ${story}`)
+    failures++
+  }
+}
 if (!prefixes.length) {
   for (const key of allowed) {
-    if (!used.has(key) && !key.endsWith('|*')) {
+    if (mine.has(key.split('|')[0]) && !used.has(key) && !key.endsWith('|*')) {
       console.error(`FAIL stale exception: ${key}`)
       failures++
     }
   }
 }
-console.log(`${checked} story checks, ${failures} failure(s)`)
+const part = shards > 1 ? ` (shard ${shard}/${shards} of ${all.length} stories)` : ''
+console.log(`${checked} story checks${part}, ${failures} failure(s)`)
 if (failures > 0 || checked !== expected) process.exit(1)

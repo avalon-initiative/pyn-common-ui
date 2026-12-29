@@ -8,10 +8,39 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels the run it supersedes.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
-  ci:
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Same gate `make release` runs locally, less the accessibility check: lint, format check,
+      # type-check, component tests, library build, built-package smoke test, Storybook build.
+      - name: Checks
+        run: bash scripts/release-checks.sh --skip-a11y
+
+  a11y:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -42,7 +71,22 @@ jobs:
       - name: Install the browser's system libraries
         run: npx playwright install-deps chromium
 
-      # Same gate `make release` runs locally: lint, format check, type-check, component
-      # tests, library build, built-package smoke test, Storybook build.
-      - name: Checks
-        run: bash scripts/release-checks.sh
+      - name: Storybook build
+        run: npm run build-storybook
+
+      - name: Accessibility check
+        run: node scripts/a11y.mjs --shard ${{ matrix.shard }}/${{ strategy.job-total }}
+
+  # The required status check: passes only when every job it needs did.
+  ci:
+    if: always()
+    needs: [checks, a11y]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All jobs succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          jq -e 'to_entries | all(.value.result == "success")' <<<"$NEEDS"
