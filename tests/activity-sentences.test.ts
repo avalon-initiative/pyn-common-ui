@@ -46,7 +46,7 @@ describe('activity sentences', () => {
 
   it('words pull request actions and never shows an underscore name', () => {
     expect(activityAction(entry('pull_opened', '#3 Title'))).toBe('opened pull request')
-    expect(activityDetail(entry('pull_opened', '#3 Title'))).toBe('#3 Title')
+    expect(activityDetail(entry('pull_opened', '#3 Title'))).toBe('!3 Title')
     expect(activityAction(entry('pull_merged', '#3 Title'))).toBe('merged pull request')
     expect(activityAction(entry('some_new_thing', ''))).toBe('some new thing')
   })

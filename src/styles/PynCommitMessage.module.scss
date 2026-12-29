@@ -63,6 +63,12 @@ a.subject:hover {
   font-weight: 400;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+
+  // Above a stretched subject link.
+  a {
+    position: relative;
+    z-index: 1;
+  }
 }
 
 .truncate .subject {

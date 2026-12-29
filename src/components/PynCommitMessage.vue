@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
 import PynIcon from './PynIcon.vue'
+import PynRefText from './PynRefText.vue'
 import styles from '../styles/PynCommitMessage.module.scss'
 import { useT } from '../state/i18n.state'
 import { commitBody, commitSubject } from '../utils/commit-message'
@@ -33,7 +34,7 @@ const open = ref(false)
         :data-stretched="stretch || undefined"
         >{{ subject }}</a
       >
-      <span v-else :class="styles.subject">{{ subject }}</span>
+      <span v-else :class="styles.subject"><PynRefText :text="subject" /></span>
       <button
         v-if="body"
         type="button"
@@ -47,6 +48,12 @@ const open = ref(false)
         <PynIcon name="more" />
       </button>
     </div>
-    <pre v-if="body" v-show="open" :id="id" :class="styles.body" data-selectable>{{ body }}</pre>
+    <pre
+      v-if="body"
+      v-show="open"
+      :id="id"
+      :class="styles.body"
+      data-selectable
+    ><PynRefText :text="body" /></pre>
   </div>
 </template>

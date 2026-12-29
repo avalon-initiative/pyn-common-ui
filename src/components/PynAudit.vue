@@ -6,6 +6,7 @@ import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynAudit.module.scss'
 import { formatDateTime } from '../utils/datetime'
 import { commitSubject } from '../utils/commit-message'
+import { pullNumbered } from '../state/refs.state'
 import { AUDIT_ACTIONS, auditActionLabel, auditTimeLabel, splitAuditIds } from '../state/repo.state'
 import type { AuditEntry, AuditFilter } from '../types/repo.types'
 
@@ -52,7 +53,10 @@ const form = reactive<AuditFilter>({
             <code v-if="e.path" :class="styles.path">{{ e.path }}</code>
           </div>
           <div :class="styles.meta">
-            <template v-for="(part, i) in splitAuditIds(commitSubject(e.detail))" :key="i">
+            <template
+              v-for="(part, i) in splitAuditIds(pullNumbered(e.action, commitSubject(e.detail)))"
+              :key="i"
+            >
               <code v-if="part.id" :class="styles.id" :title="part.id">{{ part.text }}</code>
               <template v-else>{{ part.text }}</template>
             </template>

@@ -27,7 +27,7 @@ export const Creating: Story = {
 export const Failed: Story = {
   args: {
     title: 'Add level two and rebalance the tutorial',
-    error: 'A pull request for these branches is already open (#42).',
+    error: 'A pull request for these branches is already open (!42).',
   },
 }
 export const WithCompareSummary: Story = {

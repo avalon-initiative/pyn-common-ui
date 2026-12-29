@@ -2,6 +2,7 @@ import DOMPurify from 'dompurify'
 import { Marked, Tokenizer } from 'marked'
 import { blobPath, contentUrl } from './blob.state'
 import { highlight, languageFromTag } from './code.state'
+import { splitRefs, type RefHref } from './refs.state'
 import { treePath } from './tree.state'
 
 type Repo = { owner: string; name: string }
@@ -167,6 +168,29 @@ function externalImage(img: Element, src: string): Node {
   return a
 }
 
+/** Links `!12` and `#12` in text outside links and code. */
+function linkRefs(doc: DocumentFragment, build: RefHref, repo: Repo | null) {
+  const walker = document.createTreeWalker(doc, NodeFilter.SHOW_TEXT)
+  const texts: Text[] = []
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text
+    if (/[#!]\d/.test(node.data) && !node.parentElement?.closest('a, code, pre')) texts.push(node)
+  }
+  for (const node of texts) {
+    const parts = splitRefs(node.data, build, repo)
+    if (!parts.some((p) => p.href)) continue
+    node.replaceWith(
+      ...parts.map(({ text, href }) => {
+        if (!href) return document.createTextNode(text)
+        const a = document.createElement('a')
+        a.setAttribute('href', href)
+        a.textContent = text
+        return a
+      }),
+    )
+  }
+}
+
 /** Longer sources are shown unformatted; parsing time grows with the square of some inputs. */
 export const MARKDOWN_LIMIT = 128 * 1024
 
@@ -183,10 +207,11 @@ export function renderMarkdown(
   repo: Repo | null,
   dir: string,
   branch?: string,
+  refHref?: RefHref,
 ): string {
   if (source.length > MARKDOWN_LIMIT) return plainText(source)
   try {
-    return render(source, repo, dir, branch)
+    return render(source, repo, dir, branch, refHref)
   } catch {
     // Deep nesting overflows the parser's stack; the guards above throw for input that would stall it.
     return plainText(source)
@@ -285,7 +310,13 @@ function runWork(source: string): number {
   return work
 }
 
-function render(source: string, repo: Repo | null, dir: string, branch?: string): string {
+function render(
+  source: string,
+  repo: Repo | null,
+  dir: string,
+  branch?: string,
+  refHref?: RefHref,
+): string {
   if (tooDeep(source)) throw new Error('nested too deep')
   if (runWork(source) > RUN_WORK_LIMIT) throw new Error('too many delimiters in one word')
   emphasisWork = 0
@@ -311,6 +342,7 @@ function render(source: string, repo: Repo | null, dir: string, branch?: string)
     if (path !== null && repo) img.setAttribute('src', contentUrl(repo, path, undefined, branch))
     else img.replaceWith(externalImage(img, src))
   }
+  if (refHref) linkRefs(doc, refHref, repo)
   for (const table of doc.querySelectorAll('table')) table.setAttribute('tabindex', '0')
   assignHeadingIds(doc)
   const host = document.createElement('div')
