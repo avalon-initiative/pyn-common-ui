@@ -1,0 +1,79 @@
+@use 'mixins' as m;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+  min-width: 0;
+}
+
+.preview {
+  display: flex;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--pyn-space-3);
+}
+
+.name {
+  flex: 1 1 10rem;
+}
+
+.description {
+  flex: 2 1 14rem;
+}
+
+.color {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: flex-start;
+  gap: var(--pyn-space-2);
+
+  > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.swatch {
+  @include m.control;
+  width: var(--pyn-control-md);
+
+  // Level with the input under the field's label.
+  margin-top: calc(var(--pyn-text-base) * var(--pyn-leading-body) + var(--pyn-space-2));
+  padding: var(--pyn-space-1);
+  background: var(--pyn-control-bg);
+  border: 1px solid var(--pyn-border-strong);
+  border-radius: var(--pyn-radius);
+  cursor: pointer;
+
+  @include m.focus-ring;
+}
+
+.hidden {
+  @include m.visually-hidden;
+}
+
+.error {
+  @include m.error;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--pyn-space-3);
+}
+
+.cancel {
+  @include m.button;
+}
+
+.submit {
+  @include m.button-primary;
+  align-self: auto;
+}

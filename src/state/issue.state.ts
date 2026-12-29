@@ -6,11 +6,35 @@ import type {
   IssueEvent,
   IssueSummary,
   IssueTimelineEntry,
+  IssueType,
 } from '../types/issue.types'
+
+/** `#rrggbb` of a label colour written with or without `#`, or null. */
+export const labelHex = (color: string | undefined) =>
+  hexColor(color && !color.startsWith('#') ? `#${color}` : color)
+
+export const ISSUE_TYPES: readonly IssueType[] = ['epic', 'issue', 'task', 'bug']
+
+/** A type this version does not know is named as the server sends it. */
+export function issueTypeName(type: string, t: Translate = translate): string {
+  if (type === 'epic') return t('issueType.epic')
+  if (type === 'issue') return t('issueType.issue')
+  if (type === 'task') return t('issueType.task')
+  if (type === 'bug') return t('issueType.bug')
+  return type
+}
+
+export function issueTypeIcon(type: string): string {
+  if (type === 'epic') return 'epic'
+  if (type === 'issue') return 'issue'
+  if (type === 'task') return 'task'
+  if (type === 'bug') return 'bug'
+  return 'circle'
+}
 
 /** Inline colours of a label chip; undefined when the colour is not a hex colour. */
 export function labelColors(color: string | undefined) {
-  const fill = hexColor(color && !color.startsWith('#') ? `#${color}` : color)
+  const fill = labelHex(color)
   return fill ? { backgroundColor: fill, color: textOn(fill) } : undefined
 }
 

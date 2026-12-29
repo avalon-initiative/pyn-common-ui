@@ -7,6 +7,7 @@ import PynIssueSide from './PynIssueSide.vue'
 import PynIssueStateButton from './PynIssueStateButton.vue'
 import PynIssueStateChip from './PynIssueStateChip.vue'
 import PynIssueTimeline from './PynIssueTimeline.vue'
+import PynIssueTypeChip from './PynIssueTypeChip.vue'
 import PynPageColumns from './PynPageColumns.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynIssuePage.module.scss'
@@ -141,6 +142,7 @@ watch(
       </PynEditableTitle>
       <div :class="styles.meta">
         <PynIssueStateChip :state="issue.state" :reason="issue.stateReason" />
+        <PynIssueTypeChip v-if="issue.type" :type="issue.type" />
         <span
           v-if="isInternal(issue)"
           :class="styles.internal"

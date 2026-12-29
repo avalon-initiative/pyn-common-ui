@@ -1,0 +1,7 @@
+{
+  "epic": "Epic",
+  "issue": "Issue",
+  "task": "Task",
+  "bug": "Bug",
+  "label": "Type: {name}"
+}

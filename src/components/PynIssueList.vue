@@ -4,11 +4,18 @@ import I18nT from './PynI18nT.vue'
 import PynAvatar from './PynAvatar.vue'
 import PynFilterList from './PynFilterList.vue'
 import PynIcon from './PynIcon.vue'
+import PynIssueTypeChip from './PynIssueTypeChip.vue'
 import PynLabelChip from './PynLabelChip.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynIssueList.module.scss'
 import { useT } from '../state/i18n.state'
-import { isInternal, issueTone, issueToneLabel, issueWhen } from '../state/issue.state'
+import {
+  isInternal,
+  issueTone,
+  issueToneLabel,
+  issueTypeName,
+  issueWhen,
+} from '../state/issue.state'
 import { formatAgo } from '../utils/ago'
 import type { FilterListControl } from '../types/filter-list.types'
 import type { IssueLabel, IssueState, IssueSummary } from '../types/issue.types'
@@ -25,6 +32,9 @@ const props = withDefaults(
     labels?: IssueLabel[]
     /** Id of the label the list is filtered by. */
     selectedLabel?: number | null
+    /** Types to filter by; without any there is no type select. */
+    types?: readonly string[]
+    selectedType?: string | null
     /** Further selects, such as sort; each emits `control`. */
     controls?: FilterListControl[]
     page?: number
@@ -37,12 +47,13 @@ const props = withDefaults(
     /** Link of the New issue button; omitted hides it. */
     newHref?: string
   }>(),
-  { status: 'open', filtered: undefined, selectedLabel: null },
+  { status: 'open', filtered: undefined, selectedLabel: null, selectedType: null },
 )
 const query = defineModel<string>('query', { default: '' })
 const emit = defineEmits<{
   'update:status': [status: IssueState]
   selectLabel: [id: number | null]
+  selectType: [type: string | null]
   control: [id: string, value: string]
   'update:page': [page: number]
 }>()
@@ -60,24 +71,39 @@ const assigned = (issue: IssueSummary) =>
   t('issueList.assignedTo', { names: (issue.assignees ?? []).map((a) => a.user).join(', ') })
 
 const allControls = computed<FilterListControl[]>(() => {
-  if (!props.labels?.length) return props.controls ?? []
-  const label: FilterListControl = {
-    id: 'label',
-    label: t('issueList.labelFilter'),
-    value: String(props.selectedLabel ?? ''),
-    options: [
-      { value: '', label: t('issueList.allLabels') },
-      ...props.labels.map((l) => ({ value: String(l.id), label: l.name })),
-    ],
-  }
-  return [label, ...(props.controls ?? [])]
+  const own: FilterListControl[] = []
+  if (props.types?.length)
+    own.push({
+      id: 'type',
+      label: t('issueList.typeFilter'),
+      value: props.selectedType ?? '',
+      options: [
+        { value: '', label: t('issueList.allTypes') },
+        ...props.types.map((v) => ({ value: v, label: issueTypeName(v, t) })),
+      ],
+    })
+  if (props.labels?.length)
+    own.push({
+      id: 'label',
+      label: t('issueList.labelFilter'),
+      value: String(props.selectedLabel ?? ''),
+      options: [
+        { value: '', label: t('issueList.allLabels') },
+        ...props.labels.map((l) => ({ value: String(l.id), label: l.name })),
+      ],
+    })
+  return [...own, ...(props.controls ?? [])]
 })
 const isFiltered = computed(
-  () => props.filtered ?? (props.selectedLabel !== null || query.value.trim() !== ''),
+  () =>
+    props.filtered ??
+    (props.selectedLabel !== null || props.selectedType !== null || query.value.trim() !== ''),
 )
 function control(id: string, value: string) {
-  if (id !== 'label' || !props.labels?.length) emit('control', id, value)
-  else emit('selectLabel', value === '' ? null : Number(value))
+  if (id === 'label' && props.labels?.length)
+    emit('selectLabel', value === '' ? null : Number(value))
+  else if (id === 'type' && props.types?.length) emit('selectType', value || null)
+  else emit('control', id, value)
 }
 </script>
 
@@ -134,6 +160,7 @@ function control(id: string, value: string) {
         <div :class="styles.main">
           <a v-if="i.href" :href="i.href" :class="styles.title">{{ i.title }}</a>
           <span v-else :class="styles.title">{{ i.title }}</span>
+          <PynIssueTypeChip v-if="i.type" :type="i.type" />
           <span
             v-if="isInternal(i)"
             :class="styles.internal"

@@ -29,6 +29,7 @@ export const WithoutAssignees: Story = {
   args: { issues: open.map((i) => ({ ...i, assignees: undefined })) },
 }
 export const FilteredByLabel: Story = { args: { issues: [], count: 0, selectedLabel: 4 } }
+export const FilterableByType: Story = { args: { types: ['epic', 'issue', 'task', 'bug'] } }
 export const Empty: Story = {
   args: { issues: [], count: 0, counts: { open: 0, closed: 0 }, labels: [] },
 }

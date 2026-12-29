@@ -14,10 +14,23 @@ export interface IssueLabel {
   description?: string | null
 }
 
+/** The built-in work item types. */
+export type IssueType = 'epic' | 'issue' | 'task' | 'bug'
+
+/** What the label form reports. */
+export interface NewLabel {
+  name: string
+  /** `#rrggbb`. */
+  color: string
+  description: string
+}
+
 export interface IssueSummary {
   /** One sequence with pull requests. */
   number: number
   title: string
+  /** An `IssueType` or one a newer server added; absent means `issue`. */
+  type?: string
   state: IssueState
   stateReason?: IssueStateReason | null
   /** Anything but `public` is visible to the team only. */
@@ -74,4 +87,6 @@ export type IssueTimelineEntry = IssueComment | IssueEvent
 export interface NewIssue {
   title: string
   body: string
+  /** Omitted when no types are offered. */
+  type?: string
 }

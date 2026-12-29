@@ -10,5 +10,6 @@
   },
   "cancel": "Cancel",
   "creating": "Creating…",
-  "create": "Create issue"
+  "create": "Create issue",
+  "typeLabel": "Type"
 }

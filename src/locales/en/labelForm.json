@@ -1,0 +1,15 @@
+{
+  "label": "Label",
+  "name": "Name",
+  "description": "Description",
+  "color": "Color",
+  "colorHelp": "A hex color, such as #d73a4a.",
+  "pick": "Pick a color",
+  "preview": "Preview",
+  "cancel": "Cancel",
+  "saving": "Saving…",
+  "problem": {
+    "name": "Enter a name.",
+    "color": "Enter a hex color."
+  }
+}
