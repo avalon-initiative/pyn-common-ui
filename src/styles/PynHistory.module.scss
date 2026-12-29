@@ -73,6 +73,10 @@
     font: inherit;
     cursor: pointer;
     outline: none;
+
+    &:not([data-pointer]) {
+      @include m.focus-ring;
+    }
   }
 }
 
