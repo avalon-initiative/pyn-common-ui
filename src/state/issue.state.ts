@@ -4,9 +4,11 @@ import type { Translate } from '../types/i18n.types'
 import type {
   IssueComment,
   IssueEvent,
+  IssueRef,
   IssueSummary,
   IssueTimelineEntry,
   IssueType,
+  Milestone,
 } from '../types/issue.types'
 
 /** `#rrggbb` of a label colour written with or without `#`, or null. */
@@ -74,4 +76,29 @@ export function isShownEvent(e: IssueEvent): boolean {
 export function shownTimeline(entries: readonly IssueTimelineEntry[], moreAt = entries.length) {
   const keep = (e: IssueTimelineEntry) => isIssueComment(e) || isShownEvent(e)
   return { shown: entries.filter(keep), moreAt: entries.slice(0, moreAt).filter(keep).length }
+}
+
+export const issueRefKey = (r: IssueRef) => `${r.owner}/${r.name}#${r.number}`.toLowerCase()
+
+/** `#N` in the repository `owner/name`, `owner/repo#N` elsewhere. */
+export function issueRefText(r: IssueRef, owner: string, name: string): string {
+  const here = `${r.owner}/${r.name}`.toLowerCase() === `${owner}/${name}`.toLowerCase()
+  return here ? `#${r.number}` : `${r.owner}/${r.name}#${r.number}`
+}
+
+/** Reads `#12`, `12` or `owner/repo#12`; null for anything else, pull requests (`!12`) included. */
+export function parseIssueRef(text: string, owner: string, name: string): IssueRef | null {
+  const m = /^(?:([\w.-]+)\/([\w.-]+)#|#)?([1-9]\d{0,14})$/.exec(text.trim())
+  if (!m) return null
+  return { owner: m[1] ?? owner, name: m[2] ?? name, number: Number(m[3]) }
+}
+
+export const percentDone = (done: number, total: number) =>
+  total > 0 ? Math.floor((done / total) * 100) : 0
+
+/** Open, with a due date before the day of `now` where the viewer is. */
+export function isOverdue(m: Pick<Milestone, 'state' | 'dueOn'>, now: Date): boolean {
+  const two = (n: number) => String(n).padStart(2, '0')
+  const today = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
+  return m.state === 'open' && !!m.dueOn && m.dueOn < today
 }

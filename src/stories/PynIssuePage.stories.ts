@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynIssuePage from '../components/PynIssuePage.vue'
-import { issue, issueLabels, issueTimeline } from './issue-data'
+import { issue, issueLabels, issueTimeline, milestones, subIssues } from './issue-data'
 import { now } from './landing-data'
 
 const meta: Meta<typeof PynIssuePage> = {
@@ -10,6 +10,8 @@ const meta: Meta<typeof PynIssuePage> = {
   args: {
     issue,
     timeline: issueTimeline,
+    subIssues,
+    milestones,
     owner: 'acme',
     name: 'castle-quest',
     now,
@@ -29,6 +31,9 @@ export const Team: Story = {
     assigneeCandidates: ['jamie', 'alex'],
     canLabel: true,
     labels: issueLabels,
+    canMilestone: true,
+    canEditSubIssues: true,
+    canCreateSubIssue: true,
   },
 }
 export const Internal: Story = { args: { issue: { ...issue, visibility: 'internal' } } }
@@ -44,6 +49,7 @@ export const NoDescription: Story = {
   args: {
     issue: { ...issue, body: '', labels: [], assignees: [], commentCount: 0 },
     timeline: [],
+    subIssues: [],
   },
 }
 export const Narrow: Story = {

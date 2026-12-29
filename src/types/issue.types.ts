@@ -26,7 +26,7 @@ export interface NewLabel {
 }
 
 export interface IssueSummary {
-  /** One sequence with pull requests. */
+  /** Issues are numbered apart from pull requests: `#N` here, `!N` there. */
   number: number
   title: string
   /** An `IssueType` or one a newer server added; absent means `issue`. */
@@ -38,6 +38,7 @@ export interface IssueSummary {
   labels: IssueLabel[]
   author: PublicIdentity
   assignees?: PublicIdentity[]
+  milestone?: MilestoneRef | null
   /** Comments the viewer may see. */
   commentCount: number
   createdAt: string
@@ -50,6 +51,58 @@ export interface IssueSummary {
 export interface Issue extends IssueSummary {
   /** Markdown; empty without a description. */
   body: string
+  /** The issue this is a sub-issue of; omitted when the viewer may not see it. */
+  parent?: IssueLink | null
+}
+
+/** An issue in this or another repository. */
+export interface IssueRef {
+  owner: string
+  /** Repository name. */
+  name: string
+  number: number
+}
+
+export interface IssueLink extends IssueRef {
+  title: string
+  href?: string
+}
+
+export interface SubIssue extends IssueLink {
+  type?: string
+  state: IssueState
+  stateReason?: IssueStateReason | null
+}
+
+/** A move reported by the sub-issues panel: `issue` goes right after `after`, or first. */
+export interface SubIssueMove {
+  issue: IssueRef
+  after: IssueRef | null
+}
+
+export interface MilestoneRef {
+  /** Milestones have their own sequence in each repository. */
+  number: number
+  title: string
+  href?: string
+}
+
+export interface Milestone extends MilestoneRef {
+  /** Plain text; empty without one. */
+  description: string
+  state: IssueState
+  /** `YYYY-MM-DD`. */
+  dueOn?: string | null
+  /** Issues the viewer may see. */
+  openCount: number
+  closedCount: number
+}
+
+/** What the milestone form reports. */
+export interface NewMilestone {
+  title: string
+  description: string
+  dueOn: string | null
 }
 
 export interface IssueComment {

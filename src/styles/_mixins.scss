@@ -1256,3 +1256,20 @@ $icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     align-self: auto;
   }
 }
+
+// Decorative completion bar; the numbers beside it carry the meaning. The fill's width is bound inline.
+@mixin progress {
+  .track {
+    display: block;
+    height: var(--pyn-space-2);
+    overflow: hidden;
+    background: var(--pyn-control-bg-hover);
+    border-radius: var(--pyn-radius-pill);
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    background: var(--pyn-success-fill);
+  }
+}

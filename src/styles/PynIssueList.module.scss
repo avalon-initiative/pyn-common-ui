@@ -52,3 +52,24 @@
   color: var(--pyn-text-muted);
   font-size: var(--pyn-text-xs);
 }
+
+.milestone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pyn-space-1);
+  max-width: 100%;
+  padding: 0;
+  color: var(--pyn-text-muted);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: var(--pyn-text-xs);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--pyn-accent);
+  }
+
+  @include m.focus-ring;
+}

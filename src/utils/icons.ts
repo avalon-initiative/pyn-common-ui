@@ -65,6 +65,9 @@ import {
   Rows2,
   Bug,
   Layers,
+  Milestone,
+  ArrowDown,
+  ArrowUp,
   SquareCheckBig,
 } from '@lucide/icons'
 import type { IconNode, IconPack, IconSource } from '../types/icon.types'
@@ -131,6 +134,9 @@ export const lucideIcons: IconPack = {
   comment: MessageSquare,
   issue: CircleDot,
   epic: Layers,
+  milestone: Milestone,
+  'arrow-up': ArrowUp,
+  'arrow-down': ArrowDown,
   task: SquareCheckBig,
   bug: Bug,
   'issue-skipped': CircleSlash,

@@ -40,6 +40,20 @@
   }
 }
 
+.parent {
+  @include m.muted;
+  overflow-wrap: anywhere;
+}
+
+.parentLink {
+  color: var(--pyn-text);
+  font-weight: 600;
+}
+
+a.parentLink {
+  @include m.accent-link($always: true);
+}
+
 .internal {
   @include m.label;
 }
