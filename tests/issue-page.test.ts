@@ -100,6 +100,6 @@ describe('PynIssueForm', () => {
     expect(w.emitted('submit')).toBeUndefined()
     await w.find('input').setValue('  Broken gate ')
     await w.trigger('submit')
-    expect(w.emitted('submit')).toEqual([[{ title: 'Broken gate', body: '' }]])
+    expect(w.emitted('submit')).toEqual([[{ title: 'Broken gate', body: '', type: 'issue' }]])
   })
 })

@@ -29,5 +29,7 @@
     "completed": "closed as completed {ago}",
     "notPlanned": "closed as not planned {ago}",
     "closed": "closed {ago}"
-  }
+  },
+  "typeFilter": "Type",
+  "allTypes": "All types"
 }

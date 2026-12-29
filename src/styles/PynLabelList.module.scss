@@ -1,0 +1,98 @@
+@use 'mixins' as m;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.new {
+  @include m.button-primary;
+  align-self: auto;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.newBox {
+  @include m.flat-box;
+  padding: var(--pyn-space-4);
+}
+
+.box {
+  @include m.flat-box;
+}
+
+.header {
+  @include m.list-header;
+  margin: 0;
+}
+
+.state,
+.error {
+  margin: var(--pyn-space-4);
+}
+
+.error {
+  @include m.error;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2) var(--pyn-space-4);
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+  border-bottom: 1px solid var(--pyn-border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.editor {
+  flex: 1;
+}
+
+.name {
+  display: flex;
+  flex: 0 1 14rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+}
+
+.description {
+  @include m.muted;
+  flex: 1 1 10rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: var(--pyn-space-2);
+  margin-left: auto;
+}
+
+.action {
+  @include m.button;
+}
+
+.danger {
+  @include m.button-danger;
+}

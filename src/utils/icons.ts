@@ -63,6 +63,9 @@ import {
   MessageSquare,
   Pencil,
   Rows2,
+  Bug,
+  Layers,
+  SquareCheckBig,
 } from '@lucide/icons'
 import type { IconNode, IconPack, IconSource } from '../types/icon.types'
 
@@ -127,6 +130,9 @@ export const lucideIcons: IconPack = {
   'pull-draft': GitPullRequestDraft,
   comment: MessageSquare,
   issue: CircleDot,
+  epic: Layers,
+  task: SquareCheckBig,
+  bug: Bug,
   'issue-skipped': CircleSlash,
   edit: Pencil,
   rows: Rows2,

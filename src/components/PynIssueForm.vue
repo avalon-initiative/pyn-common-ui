@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import PynSelect from './PynSelect.vue'
 import PynTextArea from './PynTextArea.vue'
 import PynTextField from './PynTextField.vue'
 import styles from '../styles/PynIssueForm.module.scss'
 import { useT } from '../state/i18n.state'
-import { isInternal } from '../state/issue.state'
+import { ISSUE_TYPES, isInternal, issueTypeName } from '../state/issue.state'
 import type { NewIssue } from '../types/issue.types'
 
 const props = defineProps<{
@@ -13,6 +14,8 @@ const props = defineProps<{
   /** Heading above the form; empty hides it. */
   heading?: string
   titleMax?: number
+  /** Types offered, by default the built-in ones; empty hides the select. */
+  types?: readonly string[]
   /** Who will see the new issue; anything but `public` says it is team-only. */
   visibility?: string
   /** Adds a Cancel link; without it, `cancelable` adds a button that emits `cancel`. */
@@ -22,7 +25,12 @@ const props = defineProps<{
 const { t } = useT()
 const title = defineModel<string>('title', { default: '' })
 const body = defineModel<string>('body', { default: '' })
+const type = defineModel<string>('type', { default: 'issue' })
 const emit = defineEmits<{ submit: [issue: NewIssue]; cancel: [] }>()
+
+const options = computed(() =>
+  (props.types ?? ISSUE_TYPES).map((v) => ({ value: v, label: issueTypeName(v, t) })),
+)
 
 const tried = ref(false)
 const titleProblem = computed(() =>
@@ -32,7 +40,9 @@ const titleProblem = computed(() =>
 function submit() {
   tried.value = true
   if (!title.value.trim() || props.busy) return
-  emit('submit', { title: title.value.trim(), body: body.value })
+  const issue: NewIssue = { title: title.value.trim(), body: body.value }
+  if (options.value.length) issue.type = type.value
+  emit('submit', issue)
 }
 </script>
 
@@ -52,6 +62,13 @@ function submit() {
         :maxlength="titleMax ?? 256"
         :counter="false"
         :error="titleProblem"
+        :disabled="busy"
+      />
+      <PynSelect
+        v-if="options.length"
+        v-model="type"
+        :label="t('issueForm.typeLabel')"
+        :options="options"
         :disabled="busy"
       />
       <PynTextArea

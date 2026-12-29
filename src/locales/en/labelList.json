@@ -1,0 +1,21 @@
+{
+  "heading": "{count} label | {count} labels",
+  "label": "Labels",
+  "new": "New label",
+  "edit": "Edit",
+  "editNamed": "Edit label {name}",
+  "delete": "Delete",
+  "deleteNamed": "Delete label {name}",
+  "create": "Create label",
+  "save": "Save changes",
+  "empty": {
+    "title": "No labels",
+    "description": "Labels of this repository show up here."
+  },
+  "confirm": {
+    "title": "Delete label",
+    "body": "Delete {name}? It is removed from every issue that has it.",
+    "action": "Delete label",
+    "cancel": "Cancel"
+  }
+}

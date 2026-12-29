@@ -944,6 +944,10 @@ export { default as PynIssueSide } from './components/PynIssueSide.vue'
 export { default as PynIssueStateButton } from './components/PynIssueStateButton.vue'
 export { default as PynIssueStateChip } from './components/PynIssueStateChip.vue'
 export { default as PynIssueTimeline } from './components/PynIssueTimeline.vue'
+export { default as PynIssueTypeChip } from './components/PynIssueTypeChip.vue'
+export { default as PynLabelForm } from './components/PynLabelForm.vue'
+export { default as PynLabelList } from './components/PynLabelList.vue'
+export { ISSUE_TYPES } from './state/issue.state'
 export type {
   Issue,
   IssueComment,
@@ -954,7 +958,9 @@ export type {
   IssueStateReason,
   IssueSummary,
   IssueTimelineEntry,
+  IssueType,
   NewIssue,
+  NewLabel,
 } from './types/issue.types'
 export { default as PynTagsPage } from './components/PynTagsPage.vue'
 export { default as PynTagDialog } from './components/PynTagDialog.vue'
