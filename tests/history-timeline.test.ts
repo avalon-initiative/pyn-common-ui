@@ -60,6 +60,23 @@ describe('PynHistory timeline', () => {
     }
   })
 
+  it('marks a filter on label click after blur, but not on an abandoned press', async () => {
+    const w = mount(PynHistory, { props: { revisions: revs, now, users: ['alice'], range: 'all' } })
+    const labels = w.findAll('label').filter((label) => label.find('select').exists())
+    expect(labels).toHaveLength(2)
+    for (const label of labels) {
+      const filter = label.get('select')
+      await label.trigger('pointerdown')
+      await filter.trigger('blur')
+      await label.trigger('click')
+      expect(filter.attributes('data-pointer')).toBeDefined()
+
+      await filter.trigger('blur')
+      await label.trigger('pointerdown', { button: 2 })
+      expect(filter.attributes('data-pointer')).toBeUndefined()
+    }
+  })
+
   it('renders a heading per day with a bordered list of rows', () => {
     const w = mount(PynHistory, { props: { revisions: revs, now } })
     expect(w.findAll('h3').map((h) => h.text())).toEqual([

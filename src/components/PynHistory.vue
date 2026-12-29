@@ -168,12 +168,14 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
         @new-branch="emit('newBranch')"
       />
       <span :class="styles.filters">
-        <label v-if="users" :class="styles.select" @pointerdown="userPointer = true">
+        <label v-if="users" :class="styles.select">
           <PynIcon name="users" :class="styles.selectIcon" />
           <select
             :value="user ?? ''"
             aria-label="Filter by user"
             :data-pointer="userPointer || undefined"
+            @pointerdown="userPointer = true"
+            @click="userPointer = true"
             @blur="userPointer = false"
             @keydown="userPointer = false"
             @change="emit('selectUser', pick($event))"
@@ -182,12 +184,14 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
             <option v-for="u in users" :key="u" :value="u">{{ u }}</option>
           </select>
         </label>
-        <label v-if="range" :class="styles.select" @pointerdown="rangePointer = true">
+        <label v-if="range" :class="styles.select">
           <PynIcon name="calendar" :class="styles.selectIcon" />
           <select
             :value="range"
             aria-label="Filter by time range"
             :data-pointer="rangePointer || undefined"
+            @pointerdown="rangePointer = true"
+            @click="rangePointer = true"
             @blur="rangePointer = false"
             @keydown="rangePointer = false"
             @change="emit('selectRange', pick($event) as HistoryRange)"
