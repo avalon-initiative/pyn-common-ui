@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { compileString } from 'sass'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PynHistory, PynLatestChange, PynPolicyPreview, PynTree } from '../src'
@@ -85,8 +85,7 @@ describe('PynHistory timeline', () => {
       'Changes on Oct 06 2026',
       'Changes on Oct 08 2026',
     ])
-    expect(w.findAll('ul:not([aria-label]) > li')).toHaveLength(4)
-    expect(w.text()).toContain('r4')
+    expect(w.findAll('li')).toHaveLength(4)
   })
 
   it('shows the title and toolbar only when given', async () => {
@@ -159,7 +158,7 @@ describe('PynHistory timeline', () => {
     const badges = w.findAll('[data-signature]')
     expect(badges).toHaveLength(1)
     expect(badges[0]!.text()).toBe('Verified')
-    expect(badges[0]!.element.closest('li')!.textContent).toContain('r3')
+    expect(badges[0]!.element.closest('li')!.textContent).toContain('m3')
     expect(
       mount(PynHistory, { props: { revisions: revs } })
         .find('[data-signature]')
@@ -210,7 +209,7 @@ describe('commit rows', () => {
     expect([...set]).toEqual(['m.umap'])
   })
 
-  it('lists the changed paths under one row per commit, rN only on exclusive ones', () => {
+  it('lists no file on the row, only how many changed', () => {
     const w = mount(PynHistory, {
       props: {
         revisions: [
@@ -220,15 +219,89 @@ describe('commit rows', () => {
         ],
       },
     })
-    const rows = w.findAll('ul[aria-label="Changed paths"]')
-    expect(rows).toHaveLength(2)
-    const changes = rows[0]!.findAll('li').map((l) => l.text())
-    expect(changes[0]).toBe('Source/Game.ts')
-    expect(changes[1]).toContain('Maps/Main.umap')
-    expect(changes[1]).toContain('r3')
-    expect(changes[1]).toContain('restored from r1')
+    expect(w.findAll('[data-file-summary]').map((s) => s.text())).toEqual([
+      '2 files changed · 1 exclusive · 1 restored',
+      '1 file changed · 1 exclusive',
+    ])
+    expect(w.text()).not.toContain('Maps/Main.umap')
+    expect(w.findAll('[data-changed-files]')).toHaveLength(2)
     expect(w.findAll('button[aria-label^="Copy commit"]')).toHaveLength(2)
-    expect(w.text()).not.toContain('r4')
+  })
+
+  it('lists the paths in a dialog, rN only on exclusive ones, and returns focus on Escape', async () => {
+    const w = mount(PynHistory, {
+      attachTo: document.body,
+      props: {
+        commitHref: (c: string) => `/c/${c}`,
+        revisions: [
+          { ...r(4, 'Source/Game.ts', H1, 'shared'), message: 'Change\n\nWhy it changed.' },
+          { ...r(3, 'Maps/Main.umap', H1, 'exclusive'), restored_from: 1 },
+        ],
+      },
+    })
+    const open = w.get('[data-changed-files]')
+    await open.trigger('click')
+    await flushPromises()
+    const dialog = document.querySelector<HTMLElement>('[role=dialog]')!
+    expect(document.activeElement).toBe(dialog)
+    expect(dialog.textContent).toContain('Why it changed.')
+    expect(dialog.textContent).toContain(H1)
+    expect(dialog.querySelector(`a[href="/c/${H1}"]`)!.textContent).toBe('View commit')
+    const rows = [...dialog.querySelectorAll('li')].map((l) => l.textContent!.replace(/\s+/g, ' '))
+    expect(rows[0]!.trim()).toBe('Source/Game.ts')
+    expect(rows[1]).toContain('r3')
+    expect(rows[1]).toContain('restored from r1')
+    dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await flushPromises()
+    expect(document.querySelector('[role=dialog]')).toBeNull()
+    expect(document.activeElement).toBe(open.element)
+    w.unmount()
+  })
+
+  it('renders a very large commit in steps and filters it by path', async () => {
+    const many = Array.from({ length: 250 }, (_, i) => r(i, `Assets/f${i}.uasset`, H1, 'shared'))
+    const w = mount(PynHistory, { attachTo: document.body, props: { revisions: many } })
+    await w.get('[data-changed-files]').trigger('click')
+    const dialog = document.querySelector<HTMLElement>('[role=dialog]')!
+    const rows = () => dialog.querySelectorAll('li')
+    expect(rows()).toHaveLength(100)
+    const more = [...dialog.querySelectorAll('button')].find(
+      (b) => b.textContent!.trim() === 'Show more files',
+    )!
+    more.focus()
+    more.click()
+    await flushPromises()
+    expect(rows()).toHaveLength(200)
+    expect(document.activeElement).toBe(rows()[100])
+    const input = dialog.querySelector('input')!
+    input.value = 'F24'
+    input.dispatchEvent(new Event('input'))
+    await flushPromises()
+    expect(rows()).toHaveLength(11)
+    w.unmount()
+  })
+
+  it('says a commit cut by the page may hold more, and loads it from the dialog', async () => {
+    const w = mount(PynHistory, {
+      attachTo: document.body,
+      props: { revisions: [r(2, 'a.ts', H1, 'shared')], hasMore: true },
+    })
+    expect(w.get('[data-file-summary]').text()).toBe('1+ files changed')
+    await w.get('[data-changed-files]').trigger('click')
+    const button = document.querySelector<HTMLElement>('[data-more-files]')!
+    button.focus()
+    button.click()
+    expect(w.emitted('more')).toHaveLength(1)
+    await w.setProps({
+      hasMore: false,
+      revisions: [r(2, 'a.ts', H1, 'shared'), r(1, 'b.ts', H1, 'shared')],
+    })
+    await flushPromises()
+    const dialog = document.querySelector<HTMLElement>('[role=dialog]')!
+    expect(dialog.querySelectorAll('li')).toHaveLength(2)
+    expect(dialog.contains(document.activeElement)).toBe(true)
+    expect(dialog.querySelector('[data-more-files]')).toBeNull()
+    w.unmount()
   })
 
   it('shows rN in the per-path view only when the newest listed revision is exclusive', () => {

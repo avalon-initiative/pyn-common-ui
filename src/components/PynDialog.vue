@@ -48,6 +48,8 @@ function onKeydown(e: KeyboardEvent) {
     e.stopPropagation()
     emit('close')
   } else if (e.key === 'Tab' && panel.value) {
+    // A dialog opened inside this one traps its own focus.
+    e.stopPropagation()
     const next = trapTarget(panel.value, document.activeElement, e.shiftKey)
     if (next) {
       e.preventDefault()

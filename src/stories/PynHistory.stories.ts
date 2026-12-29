@@ -172,6 +172,43 @@ export const Restorable: Story = { args: restoreArgs }
 export const RestorableInRepositoryView: Story = {
   args: { ...restoreArgs, revisions, path: undefined },
 }
+const openFiles = ({ canvasElement }: { canvasElement: HTMLElement }) =>
+  (canvasElement.querySelector('[data-changed-files]') as HTMLElement | null)?.click()
+const bigCommit: Revision[] = Array.from({ length: 1200 }, (_, i) => ({
+  ...revisions[2]!,
+  id: null,
+  path: `Source/Imported/Module${Math.floor(i / 40)}/File${i}.ts`,
+  message: 'Import the repository',
+}))
+/** A commit of over a thousand files stays one row. */
+export const VeryLargeCommit: Story = { args: { revisions: [...bigCommit, ...revisions.slice(4)] } }
+export const ChangedFilesOneFile: Story = {
+  args: { revisions: [revisions[1]!], commitHref },
+  play: openFiles,
+}
+export const ChangedFilesMany: Story = {
+  args: { revisions: bigCommit, commitHref },
+  play: openFiles,
+}
+export const ChangedFilesRestorable: Story = {
+  args: {
+    ...restoreArgs,
+    path: undefined,
+    commitHref,
+    revisions: [
+      { ...revisions[0]!, commit: C.gate },
+      { ...revisions[2]! },
+      { ...revisions[1]!, commit: C.gate, verification: verifiedSignature },
+    ],
+    restorable: (r: Revision) => r.mode === 'exclusive',
+  },
+  play: openFiles,
+}
+/** The page ends inside the commit, so more of it can be loaded. */
+export const ChangedFilesPartlyLoaded: Story = {
+  args: { revisions: bigCommit.slice(0, 50), hasMore: true },
+  play: openFiles,
+}
 /** The path is exclusive and free: the dialog says its lock is taken first. */
 export const RestoreAsksFirst: Story = { args: restoreArgs, play: openRestore }
 export const RestoreWhileLockedByOther: Story = {
