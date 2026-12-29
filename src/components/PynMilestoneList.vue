@@ -53,10 +53,11 @@ const emit = defineEmits<{
 const { t } = useT()
 
 const submitted = ref(false)
-/** What a successful save changes: a new milestone raises the count, an edit changes its entry. */
+/** What a successful save changes: a new milestone raises the count, an edit changes its text or date. */
 const saved = computed(() => {
   if (editing.value === 'new') return String(props.counts.open + props.counts.closed)
-  return JSON.stringify(props.milestones.find((m) => m.number === editing.value))
+  const m = props.milestones.find((m) => m.number === editing.value)
+  return m && JSON.stringify([m.title, m.description, m.dueOn ?? null])
 })
 watch(
   () => [editing.value, saved.value] as const,

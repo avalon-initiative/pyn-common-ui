@@ -44,6 +44,59 @@ describe('PynSubIssues', () => {
     expect(w.find('button[aria-label="Move #40 up"]').attributes('disabled')).toBeDefined()
   })
 
+  const live = (more: Record<string, unknown> = {}) =>
+    mount(PynSubIssues, {
+      props: { items: subIssues, ...repo, canEdit: true, ...more },
+      attachTo: document.body,
+    })
+  const press = async (w: ReturnType<typeof live>, label: string) => {
+    const button = w.find<HTMLButtonElement>(`button[aria-label="${label}"]`)
+    button.element.focus()
+    await button.trigger('click')
+  }
+  const focused = () => document.activeElement?.getAttribute('aria-label')
+  const [first, second, third] = subIssues
+
+  it('gives the focus back to a moved row once the change is no longer busy', async () => {
+    const w = live()
+    await press(w, 'Move #33 up')
+    await w.setProps({ busy: true })
+    await w.setProps({ items: [second!, first!, third!] })
+    ;(document.activeElement as HTMLElement).blur()
+    await w.setProps({ busy: false })
+    await flushPromises()
+    expect(focused()).toBe('Move #33 down')
+    w.unmount()
+  })
+
+  it('does not take the focus on a change after a failed move', async () => {
+    const w = live()
+    await press(w, 'Move #33 up')
+    await w.setProps({ error: 'Could not move' })
+    ;(document.activeElement as HTMLElement).blur()
+    await w.setProps({ items: [second!, first!, third!] })
+    await flushPromises()
+    expect(document.activeElement).toBe(document.body)
+    w.unmount()
+  })
+
+  it('moves the focus to the neighbouring remove button, or Add, after a removal', async () => {
+    const w = live()
+    await press(w, 'Remove sub-issue #33')
+    await w.setProps({ items: [first!, third!] })
+    await flushPromises()
+    expect(focused()).toBe('Remove sub-issue acme/engine#7')
+    await press(w, 'Remove sub-issue acme/engine#7')
+    await w.setProps({ items: [first!] })
+    await flushPromises()
+    expect(focused()).toBe('Remove sub-issue #40')
+    await press(w, 'Remove sub-issue #40')
+    await w.setProps({ items: [] })
+    await flushPromises()
+    expect(document.activeElement).toBe(w.find('[data-add]').element)
+    w.unmount()
+  })
+
   it('adds only a readable reference', async () => {
     const w = panel({ canEdit: true, adding: true, reference: '!4' })
     await w.find('form').trigger('submit')
@@ -78,6 +131,26 @@ describe('PynIssuePage sub-issues and milestone', () => {
     await pick(1)
     expect(w.emitted('setMilestone')).toEqual([[null], [2]])
   })
+
+  it('has a milestone section only with something to show or do', () => {
+    const bare = { ...issue, milestone: undefined }
+    const section = (more: Record<string, unknown> = {}) =>
+      page({ issue: bare, ...more })
+        .find('[data-section="milestone"]')
+        .exists()
+    expect(section()).toBe(false)
+    expect(section({ canMilestone: true })).toBe(true)
+    expect(section({ milestones: [] })).toBe(true)
+    expect(page().find('[data-section="milestone"]').exists()).toBe(true)
+  })
+
+  it('can clear a milestone that is not offered', async () => {
+    const others = milestones.filter((m) => m.number !== issue.milestone!.number)
+    const w = page({ milestones: others, canMilestone: true })
+    await w.find('button[aria-label="Edit milestone"]').trigger('click')
+    await w.find('[data-section="milestone"] [role="menuitemradio"]').trigger('click')
+    expect(w.emitted('setMilestone')).toEqual([[null]])
+  })
 })
 
 describe('PynMilestoneList', () => {
@@ -107,6 +180,29 @@ describe('PynMilestoneList', () => {
     await w.setProps({ counts: { open: 3, closed: 1 } })
     await flushPromises()
     expect(w.emitted('update:editing')).toEqual([[null]])
+  })
+})
+
+describe('PynMilestoneList drafts', () => {
+  it('keeps the draft of a failed update when only the counts change', async () => {
+    const w = mount(PynMilestoneList, {
+      props: {
+        milestones,
+        counts: { open: 2, closed: 1 },
+        canEdit: true,
+        editing: milestones[0]!.number,
+        now,
+      },
+    })
+    await w.find('input').setValue('Renamed')
+    await w.find('form').trigger('submit')
+    await w.setProps({
+      saveError: 'Could not save',
+      milestones: milestones.map((m) => ({ ...m, openCount: m.openCount + 1 })),
+    })
+    await flushPromises()
+    expect(w.emitted('update:editing')).toBeUndefined()
+    expect(w.find<HTMLInputElement>('input').element.value).toBe('Renamed')
   })
 })
 

@@ -58,9 +58,12 @@ const progress = computed(() => {
   return m ? percentDone(m.closedCount, m.openCount + m.closedCount) : null
 })
 const milestoneChoices = computed(() => {
-  const offered = (props.milestones ?? []).filter(
-    (m) => m.state === 'open' || m.number === current.value?.number,
+  const mine = current.value
+  const offered: { number: number; title: string }[] = (props.milestones ?? []).filter(
+    (m) => m.state === 'open' || m.number === mine?.number,
   )
+  // The issue's own is listed even when not offered, so that it can be cleared.
+  if (mine && !offered.some((m) => m.number === mine.number)) offered.unshift(mine)
   if (!offered.length) return [{ id: '', label: t('issueSide.noRepoMilestones'), note: true }]
   return offered.map((m) => ({
     id: String(m.number),
@@ -140,7 +143,11 @@ function toggleLabel(id: string) {
       <p v-if="labelsBusy" :class="styles.none" aria-live="polite">{{ t('issueSide.updating') }}</p>
       <p v-if="labelsError" :class="styles.error" role="alert">{{ labelsError }}</p>
     </section>
-    <section :class="styles.section" data-section="milestone">
+    <section
+      v-if="current || canMilestone || milestones"
+      :class="styles.section"
+      data-section="milestone"
+    >
       <div :class="styles.headingRow">
         <h2 :class="styles.heading">{{ t('issueSide.milestone') }}</h2>
         <PynMenu

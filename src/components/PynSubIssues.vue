@@ -77,27 +77,43 @@ function add() {
   if (found && !props.busy) emit('add', found)
 }
 
-/** The row and direction last moved, to give its button the focus back once the order changes. */
-let moved: { key: string; by: -1 | 1 } | null = null
+/** The row last moved (by -1 or 1) or removed (0), to give the focus back once that settles. */
+let pending: { key: string; at: number; by: -1 | 0 | 1 } | null = null
 function move(at: number, by: -1 | 1) {
   const issue = props.items[at]!
   const before = props.items.filter((_, i) => i !== at)[at + by - 1]
-  moved = { key: issueRefKey(issue), by }
+  pending = { key: issueRefKey(issue), at, by }
   emit('move', { issue: refOf(issue), after: before ? refOf(before) : null })
 }
+function remove(at: number) {
+  const issue = props.items[at]!
+  pending = { key: issueRefKey(issue), at, by: 0 }
+  emit('remove', refOf(issue))
+}
+function refocus({ key, at, by }: NonNullable<typeof pending>) {
+  const active = document.activeElement
+  if (active && active !== document.body && !root.value?.contains(active)) return
+  const rows = [...(root.value?.querySelectorAll('[data-sub-issue]') ?? [])]
+  const row = rows.find((el) => el.getAttribute('data-sub-issue') === key)
+  const find = (selector: string, from = row) =>
+    from?.querySelector<HTMLElement>(`${selector}:not(:disabled)`)
+  if (by) return (find(`[data-move="${by}"]`) ?? find(`[data-move="${-by}"]`))?.focus()
+  const next = find('[data-remove]', row ?? rows[Math.min(at, rows.length - 1)])
+  if (next) next.focus()
+  else if (adding.value) field.value?.focus()
+  else root.value?.querySelector<HTMLElement>('[data-add]')?.focus()
+}
 watch(
-  () => props.items.map(issueRefKey).join(' '),
-  async () => {
-    if (!moved) return
-    const { key, by } = moved
-    moved = null
+  [() => props.items.map(issueRefKey).join(' '), () => props.busy, () => props.error],
+  async ([order, busy, error], [before, wasBusy]) => {
+    if (!pending || busy) return
+    const done = pending
+    const settled = order !== before || wasBusy
+    if (!settled && !error) return
+    pending = null
+    if (!settled) return
     await nextTick()
-    const row = [...(root.value?.querySelectorAll('[data-sub-issue]') ?? [])].find(
-      (el) => el.getAttribute('data-sub-issue') === key,
-    )
-    const button = (d: number) =>
-      row?.querySelector<HTMLButtonElement>(`[data-move="${d}"]:not(:disabled)`)
-    ;(button(by) ?? button(-by))?.focus()
+    refocus(done)
   },
 )
 </script>
@@ -155,7 +171,7 @@ watch(
             :disabled="busy"
             :aria-label="t('subIssues.remove', { issue: textOf(i) })"
             data-remove
-            @click="emit('remove', refOf(i))"
+            @click="remove(at)"
           >
             <PynIcon name="close" />
           </button>
