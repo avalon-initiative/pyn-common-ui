@@ -1,15 +1,6 @@
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--pyn-space-1);
-  padding: 0 var(--pyn-space-3);
-  color: var(--pyn-on-accent);
-  border-radius: var(--pyn-radius-pill);
-  font-size: var(--pyn-text-sm);
-  font-weight: 600;
-  line-height: 2rem;
-  white-space: nowrap;
-}
+@use 'mixins' as m;
+
+@include m.state-chip;
 
 .open {
   background: var(--pyn-success-fill);

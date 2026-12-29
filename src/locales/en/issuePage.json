@@ -1,0 +1,15 @@
+{
+  "details": "Details",
+  "description": {
+    "label": "Description",
+    "placeholder": "Add a description",
+    "save": "Save"
+  },
+  "comment": {
+    "label": "Comment",
+    "heading": "Add a comment",
+    "internalHelp": "Markdown is supported. Visible to the team only."
+  },
+  "opened": "{author} opened this issue {ago}",
+  "comments": "{count} comment | {count} comments"
+}

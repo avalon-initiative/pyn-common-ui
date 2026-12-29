@@ -1,0 +1,21 @@
+@use 'mixins' as m;
+
+@include m.detail-side;
+
+.list,
+.chips {
+  display: flex;
+  gap: var(--pyn-space-1);
+  margin: 0;
+  padding: 0;
+  font-size: var(--pyn-text-sm);
+  list-style: none;
+}
+
+.list {
+  flex-direction: column;
+}
+
+.chips {
+  flex-wrap: wrap;
+}

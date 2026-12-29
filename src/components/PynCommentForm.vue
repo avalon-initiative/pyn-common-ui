@@ -102,6 +102,7 @@ function onEnter() {
         <PynIcon name="pull-closed" :class="styles.closeIcon" />
         {{ empty ? t('commentForm.closePull') : t('commentForm.closeWithComment') }}
       </button>
+      <slot name="actions" :body="body" :disabled="busy || disabled" />
       <button
         v-if="altSubmitLabel"
         type="button"

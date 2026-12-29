@@ -1,7 +1,12 @@
 import { translate } from './i18n.state'
 import { hexColor, textOn } from '../utils/color'
 import type { Translate } from '../types/i18n.types'
-import type { IssueSummary } from '../types/issue.types'
+import type {
+  IssueComment,
+  IssueEvent,
+  IssueSummary,
+  IssueTimelineEntry,
+} from '../types/issue.types'
 
 /** Inline colours of a label chip; undefined when the colour is not a hex colour. */
 export function labelColors(color: string | undefined) {
@@ -29,3 +34,20 @@ export function issueWhen(tone: IssueTone, ago: string, t: Translate = translate
 }
 
 export const isInternal = (issue: Pick<IssueSummary, 'visibility'>) => issue.visibility !== 'public'
+
+export const isIssueComment = (entry: IssueTimelineEntry): entry is IssueComment =>
+  !('kind' in entry)
+
+/** A known kind that carries what its line names. */
+export function isShownEvent(e: IssueEvent): boolean {
+  if (e.kind === 'labeled') return !!e.label
+  if (e.kind === 'assigned') return !!e.assignee
+  if (e.kind === 'retitled') return e.from !== undefined && e.to !== undefined
+  return e.kind === 'closed' || e.kind === 'reopened'
+}
+
+/** The shown entries, and where the gap before `entries[moreAt]` falls among them. */
+export function shownTimeline(entries: readonly IssueTimelineEntry[], moreAt = entries.length) {
+  const keep = (e: IssueTimelineEntry) => isIssueComment(e) || isShownEvent(e)
+  return { shown: entries.filter(keep), moreAt: entries.slice(0, moreAt).filter(keep).length }
+}
