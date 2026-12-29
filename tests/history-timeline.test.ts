@@ -45,7 +45,7 @@ describe('PynHistory timeline', () => {
     )
   })
 
-  it('restores each filter ring on keyboard input or after leaving the control', async () => {
+  it('keeps the ring after a keyboard selection fires a click and resets on blur', async () => {
     const w = mount(PynHistory, { props: { revisions: revs, now, users: ['alice'], range: 'all' } })
     const filters = w.findAll('select')
     expect(filters).toHaveLength(2)
@@ -53,6 +53,7 @@ describe('PynHistory timeline', () => {
       await filter.trigger('pointerdown')
       expect(filter.attributes('data-pointer')).toBeDefined()
       await filter.trigger('keydown', { key: 'ArrowDown' })
+      await filter.trigger('click', { detail: 0 })
       expect(filter.attributes('data-pointer')).toBeUndefined()
       await filter.trigger('pointerdown')
       await filter.trigger('blur')

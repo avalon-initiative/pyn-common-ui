@@ -94,6 +94,8 @@ const emit = defineEmits<{
 // Native selects can match :focus-visible even after a pointer click.
 const userPointer = ref(false)
 const rangePointer = ref(false)
+// Chromium also clicks the select after a keyboard choice. Only the label or its icon counts here.
+const isLabelClick = (event: MouseEvent) => !(event.target instanceof HTMLSelectElement)
 const typed = ref(props.filter ?? '')
 const pickerName = computed(() => pickerBranch(props.branch, props.branches ?? []))
 const copied = ref<string | null>(null)
@@ -168,14 +170,14 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
         @new-branch="emit('newBranch')"
       />
       <span :class="styles.filters">
-        <label v-if="users" :class="styles.select">
+        <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- the label only tracks clicks for focus styling. The native select handles keyboard input. -->
+        <label v-if="users" :class="styles.select" @click="userPointer ||= isLabelClick($event)">
           <PynIcon name="users" :class="styles.selectIcon" />
           <select
             :value="user ?? ''"
             aria-label="Filter by user"
             :data-pointer="userPointer || undefined"
             @pointerdown="userPointer = true"
-            @click="userPointer = true"
             @blur="userPointer = false"
             @keydown="userPointer = false"
             @change="emit('selectUser', pick($event))"
@@ -184,14 +186,14 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
             <option v-for="u in users" :key="u" :value="u">{{ u }}</option>
           </select>
         </label>
-        <label v-if="range" :class="styles.select">
+        <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- the label only tracks clicks for focus styling. The native select handles keyboard input. -->
+        <label v-if="range" :class="styles.select" @click="rangePointer ||= isLabelClick($event)">
           <PynIcon name="calendar" :class="styles.selectIcon" />
           <select
             :value="range"
             aria-label="Filter by time range"
             :data-pointer="rangePointer || undefined"
             @pointerdown="rangePointer = true"
-            @click="rangePointer = true"
             @blur="rangePointer = false"
             @keydown="rangePointer = false"
             @change="emit('selectRange', pick($event) as HistoryRange)"
