@@ -8,8 +8,8 @@ defineProps<{ pull: NonNullable<BranchListItem['pull']> }>()
 
 <template>
   <span :class="styles.pull">
-    <a v-if="pull.href" :href="pull.href" :class="styles.link">#{{ pull.number }}</a>
-    <span v-else :class="styles.link">#{{ pull.number }}</span>
+    <a v-if="pull.href" :href="pull.href" :class="styles.link">!{{ pull.number }}</a>
+    <span v-else :class="styles.link">!{{ pull.number }}</span>
     <PynPullStateChip :state="pull.state" :draft="pull.draft" />
   </span>
 </template>

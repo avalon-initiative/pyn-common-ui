@@ -157,7 +157,7 @@ describe('PynBranchList pull requests', () => {
     ])
     const pulls = w.findAll('[data-pull]')
     expect(pulls[0]!.find('a').attributes('href')).toBe('/p/12')
-    expect(pulls[0]!.text()).toContain('#12')
+    expect(pulls[0]!.text()).toContain('!12')
     expect(pulls[0]!.text()).toContain('Open')
     expect(pulls[1]!.find('a').exists()).toBe(false)
     expect(pulls[1]!.text()).toContain('Draft')

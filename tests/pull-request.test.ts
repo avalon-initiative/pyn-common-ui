@@ -373,7 +373,7 @@ describe('PynPullRequestPage', () => {
 
   it('shows the overview with the merge box, timeline and side column', () => {
     const w = make(PynPullRequestPage, { props: base })
-    expect(w.find('[data-pull-bar]').text()).toContain('#42')
+    expect(w.find('[data-pull-bar]').text()).toContain('!42')
     expect(w.find('section[aria-label=Merge]').exists()).toBe(true)
     expect(w.findAll('ol[aria-label=Timeline] > li').length).toBe(1 + pullEvents.length)
     expect(w.find('aside').exists()).toBe(true)
@@ -501,7 +501,8 @@ describe('pull request search', () => {
     expect(matchesPullQuery(merged, 'is:merged readme')).toBe(true)
     expect(matchesPullQuery(open, 'author:SAM')).toBe(false)
     expect(matchesPullQuery(open, 'head:feature/level-two base:main')).toBe(true)
-    expect(matchesPullQuery(open, '#42')).toBe(true)
+    expect(matchesPullQuery(open, '!42')).toBe(true)
+    expect(matchesPullQuery(open, '#42')).toBe(false)
   })
 })
 
@@ -513,7 +514,7 @@ describe('PynPullRequestList', () => {
     const w = make(PynPullRequestList, { props })
     const items = w.findAll('[data-pull]')
     expect(items).toHaveLength(3)
-    expect(items[0]!.text()).toContain('#42')
+    expect(items[0]!.text()).toContain('!42')
     expect(items[0]!.text()).toContain('Jamie Park')
     expect(items[0]!.find('[data-review]').text()).toBe('Review required')
     expect(items[2]!.find('[data-locked]').text()).toBe('2 paths locked')

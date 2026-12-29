@@ -118,7 +118,7 @@ const lockedText = (n: number) => t('pullRequestList.locked', n)
           </span>
           <p :class="styles.meta">
             <I18nT keypath="pullRequestList.meta">
-              <template #number>#{{ p.number }}</template>
+              <template #number>!{{ p.number }}</template>
               <template #verb>{{ pullWhen(p, t).verb }}</template>
               <template #ago>{{ formatAgo(pullWhen(p).at, now ?? new Date()) }}</template>
               <template #author>

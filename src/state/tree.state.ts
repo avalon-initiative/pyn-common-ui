@@ -1,3 +1,4 @@
+import { pullNumbered } from './refs.state'
 import { detailPhrase, isAccessPhrased } from './activity.state'
 import { repoPath } from './repo.state'
 import type { Revision } from '../types/repo.types'
@@ -97,7 +98,7 @@ export function groupCheckins<T extends Checkin>(entries: T[]): { entry: T; revi
 
 /** The verb phrase, and the detail still to show after it. */
 function sentence(e: Detailed): { verb: string; detail: string } {
-  const detail = e.detail ?? ''
+  const detail = pullNumbered(e.action, e.detail ?? '')
   const phrase = detailPhrase(e.action, detail, e.actor ?? '')
   if (phrase) return { verb: phrase, detail: '' }
   const verb = VERBS[e.action] ?? e.action.replaceAll('_', ' ')

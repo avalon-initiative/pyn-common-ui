@@ -5,6 +5,7 @@ import PynLoadMore from './PynLoadMore.vue'
 import PynBranchPicker from './PynBranchPicker.vue'
 import PynChangedFiles from './PynChangedFiles.vue'
 import PynCommitMessage from './PynCommitMessage.vue'
+import PynRefText from './PynRefText.vue'
 import PynCopyButton from './PynCopyButton.vue'
 import PynDialog from './PynDialog.vue'
 import PynIcon from './PynIcon.vue'
@@ -375,11 +376,10 @@ onUpdated(() => {
       <div v-if="files" ref="filesBody" :class="styles.details" tabindex="-1">
         <div :class="styles.commit">
           <p :class="styles.subject">
-            {{ commitSubject(head(files).message) || t('commitMessage.none') }}
+            <PynRefText :text="commitSubject(head(files).message) || t('commitMessage.none')" />
           </p>
-          <pre v-if="commitBody(head(files).message)" :class="styles.body" data-selectable>{{
-            commitBody(head(files).message)
-          }}</pre>
+          <pre v-if="commitBody(head(files).message)" :class="styles.body" data-selectable>
+<PynRefText :text="commitBody(head(files).message)" /></pre>
           <div :class="styles.meta">
             <PynPerson
               :name="head(files).author"

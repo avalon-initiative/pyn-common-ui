@@ -235,7 +235,7 @@ export function matchesPullQuery(pr: PullRequestSummary, input: string): boolean
   if (q.head && pr.head !== q.head) return false
   if (q.base && pr.base !== q.base) return false
   const t = q.text.toLowerCase()
-  return !t || pr.title.toLowerCase().includes(t) || `#${pr.number}` === t
+  return !t || pr.title.toLowerCase().includes(t) || `!${pr.number}` === t
 }
 
 /** A conflict no merge can settle by content, on a path anyone may edit at once. */

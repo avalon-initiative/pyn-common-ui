@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import styles from '../styles/PynMarkdown.module.scss'
 import { renderMarkdown } from '../state/markdown.state'
+import { useRefHref } from '../state/refs.state'
 
 const props = defineProps<{
   source: string
@@ -14,12 +15,15 @@ const props = defineProps<{
   branch?: string
 }>()
 
+const refHref = useRefHref()
+
 const html = computed(() =>
   renderMarkdown(
     props.source,
     props.owner && props.name ? { owner: props.owner, name: props.name } : null,
     props.dir ?? '',
     props.branch,
+    refHref,
   ),
 )
 </script>

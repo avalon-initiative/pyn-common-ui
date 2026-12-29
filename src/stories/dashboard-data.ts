@@ -158,7 +158,7 @@ export const pullActivity: RecentActivity = act(
   'core-engine',
   'bob',
   'pull',
-  'opened pull request #12',
+  'opened pull request !12',
   null,
   'Add level two',
   '2026-10-07T15:00:00Z',

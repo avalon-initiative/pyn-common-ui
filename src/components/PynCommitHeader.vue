@@ -3,6 +3,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import PynIcon from './PynIcon.vue'
 import PynPerson from './PynPerson.vue'
+import PynRefText from './PynRefText.vue'
 import PynRowTime from './PynRowTime.vue'
 import PynSignatureBadge from './PynSignatureBadge.vue'
 import styles from '../styles/PynCommitHeader.module.scss'
@@ -49,14 +50,14 @@ onBeforeUnmount(() => clearTimeout(timer))
 <template>
   <header :class="styles.header">
     <div :class="styles.top">
-      <component :is="`h${level}`" :class="[styles.title, !subject && styles.untitled]">{{
-        subject || 'No commit message'
-      }}</component>
+      <component :is="`h${level}`" :class="[styles.title, !subject && styles.untitled]"
+        ><PynRefText :text="subject || 'No commit message'"
+      /></component>
       <a v-if="browseHref" :href="browseHref" :class="styles.browse">
         <PynIcon name="code" />Browse files
       </a>
     </div>
-    <pre v-if="body" :class="styles.body" data-body>{{ body }}</pre>
+    <pre v-if="body" :class="styles.body" data-body><PynRefText :text="body" /></pre>
     <div :class="styles.bar">
       <div :class="styles.people">
         <span :class="styles.who" data-author>

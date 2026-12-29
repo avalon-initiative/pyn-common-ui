@@ -1,3 +1,4 @@
+import { pullNumbered } from './refs.state'
 import { byExpiry } from '../utils/lease'
 import { repoSlug } from './repo.state'
 import { activityVerb } from './tree.state'
@@ -30,7 +31,7 @@ export const filterActivity = (entries: RecentActivity[], query: string): Recent
           includes(e.actor ?? '', q) ||
           includes(repoSlug(e), q) ||
           includes(e.path ?? '', q) ||
-          includes(e.detail ?? '', q) ||
+          includes(pullNumbered(e.action, e.detail ?? ''), q) ||
           includes(activityVerb(e), q),
       )
     : entries

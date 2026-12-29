@@ -10,7 +10,7 @@ defineProps<{ number: number; title: string; state: PullRequestState; draft?: bo
   <div :class="styles.bar" data-pull-bar>
     <PynPullStateChip :class="styles.chip" :state="state" :draft="draft" />
     <span :class="styles.title"
-      ><span :class="styles.number">#{{ number }}</span> {{ title }}</span
+      ><span :class="styles.number">!{{ number }}</span> {{ title }}</span
     >
     <div v-if="$slots.default" :class="styles.actions"><slot /></div>
   </div>
