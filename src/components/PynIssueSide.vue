@@ -13,6 +13,9 @@ import type { PublicIdentity } from '../types/profile.types'
 
 const props = defineProps<{
   issue: Issue
+  /** The issue's repository. */
+  owner?: string
+  name?: string
   canAssign?: boolean
   /** Accounts that may be assigned. */
   assigneeCandidates?: (string | PublicIdentity)[]
@@ -110,7 +113,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 const confirming = ref(false)
 watch(
-  () => props.issue.number,
+  [() => props.owner, () => props.name, () => props.issue.number, () => props.canSetInternal],
   () => (confirming.value = false),
 )
 function toggleInternal() {

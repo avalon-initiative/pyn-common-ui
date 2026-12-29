@@ -39,6 +39,19 @@ const percent = computed(() =>
 const submitted = ref(false)
 watch(editing, () => (submitted.value = false))
 watch(
+  () => props.milestone.number,
+  () => {
+    submitted.value = false
+    editing.value = false
+  },
+)
+const failed = computed(
+  () => !!(props.saveError || props.titleError || props.descriptionError || props.dueError),
+)
+watch(failed, (now) => {
+  if (now) submitted.value = false
+})
+watch(
   () =>
     JSON.stringify([
       props.milestone.title,
@@ -46,7 +59,7 @@ watch(
       props.milestone.dueOn ?? null,
     ]),
   () => {
-    if (submitted.value) editing.value = false
+    if (submitted.value && !failed.value) editing.value = false
   },
 )
 function update(next: NewMilestone) {
@@ -75,6 +88,7 @@ watch(editing, async (open) => {
   <div :class="styles.header">
     <PynMilestoneForm
       v-if="canEdit && editing"
+      :key="milestone.number"
       :milestone="milestone"
       :submit-label="t('milestoneList.save')"
       :busy="busy"

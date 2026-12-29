@@ -65,6 +65,68 @@ describe('team only', () => {
   })
 })
 
+describe('a team-only draft', () => {
+  const internal = { ...issue, visibility: 'internal' }
+
+  it('stays team only when its issue turns public', async () => {
+    const w = page({ issue: internal, canComment: true, canPostInternal: true })
+    await w.find('[data-new-comment] textarea').setValue('secret')
+    await w.setProps({ issue })
+    await w.find('[data-new-comment]').trigger('submit')
+    expect(w.emitted('submitComment')).toEqual([['secret', true]])
+    await w.find('[data-internal-toggle]').setValue(false)
+    await w.find('[data-new-comment]').trigger('submit')
+    expect(w.emitted('submitComment')![1]).toEqual(['secret'])
+    w.unmount()
+  })
+
+  it('keeps its flag when the right to post team only is lost', async () => {
+    const w = page({ canComment: true, canPostInternal: true, canClose: true })
+    await w.find('[data-internal-toggle]').setValue(true)
+    await w.find('[data-new-comment] textarea').setValue('secret')
+    await w.setProps({ canPostInternal: false })
+    expect(w.find('[data-internal-toggle]').exists()).toBe(true)
+    await w.find('[data-new-comment]').trigger('submit')
+    await w.find('[data-state-button]').trigger('click')
+    await w.setProps({ issue: { ...issue, state: 'closed' }, canReopen: true })
+    await w.find('[data-state-button]').trigger('click')
+    expect(w.emitted('submitComment')).toEqual([['secret', true]])
+    expect(w.emitted('close')).toEqual([[{ reason: 'completed', body: 'secret', internal: true }]])
+    expect(w.emitted('reopen')).toEqual([['secret', true]])
+    w.unmount()
+  })
+
+  it('keeps the flag of a new issue when the right to set it is lost', async () => {
+    const w = mount(PynIssueForm, { props: { canSetInternal: true, title: 'T' } })
+    await w.find('[data-internal-toggle]').setValue(true)
+    await w.setProps({ canSetInternal: false })
+    expect(w.find('[data-internal-toggle]').exists()).toBe(true)
+    await w.find('form').trigger('submit')
+    expect(w.emitted('submit')![0]![0]).toMatchObject({ internal: true })
+  })
+
+  it('keeps a new issue team only when the visibility turns public', async () => {
+    const w = mount(PynIssueForm, { props: { visibility: 'internal', title: 'T' } })
+    await w.setProps({ visibility: 'public' })
+    await w.find('form').trigger('submit')
+    expect(w.emitted('submit')![0]![0]).toMatchObject({ internal: true })
+  })
+
+  it.each([
+    ['repository', { name: 'other' }],
+    ['right to change it', { canSetInternal: false }],
+  ])('drops the visibility confirmation when the %s changes', async (_, change) => {
+    const w = page({ issue: internal, canSetInternal: true })
+    await w.find('[data-set-internal]').trigger('click')
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+    await w.setProps(change)
+    await w.setProps({ canSetInternal: true })
+    await flushPromises()
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    w.unmount()
+  })
+})
+
 describe('timeline', () => {
   it('words every change the server reports', () => {
     const w = page({ timeline: changeEvents })
@@ -157,5 +219,33 @@ describe('milestones', () => {
     await w.find('form').trigger('submit')
     expect(w.emitted('close')).toEqual([[3]])
     expect(w.emitted('update')![0]![0]).toMatchObject({ number: 3, title: 'Renamed' })
+  })
+
+  const header = () =>
+    mount(PynMilestoneHeader, { props: { milestone: milestones[0]!, canEdit: true, now } })
+
+  it("never carries one milestone's edit over to another", async () => {
+    const w = header()
+    await w.find('[data-edit]').trigger('click')
+    await w.find('input').setValue('Renamed')
+    await w.setProps({ milestone: milestones[1]! })
+    expect(w.find('form').exists()).toBe(false)
+    await w.find('[data-edit]').trigger('click')
+    expect((w.find('input').element as HTMLInputElement).value).toBe(milestones[1]!.title)
+  })
+
+  it('keeps the text of a failed save through a refresh', async () => {
+    const w = header()
+    await w.find('[data-edit]').trigger('click')
+    await w.find('input').setValue('Renamed')
+    await w.find('form').trigger('submit')
+    await w.setProps({ saveError: 'no' })
+    await w.setProps({ milestone: { ...milestones[0]!, description: 'theirs' } })
+    await w.setProps({ saveError: undefined })
+    await w.setProps({ milestone: { ...milestones[0]!, description: 'theirs again' } })
+    expect((w.find('input').element as HTMLInputElement).value).toBe('Renamed')
+    await w.find('form').trigger('submit')
+    await w.setProps({ milestone: { ...milestones[0]!, title: 'Renamed' } })
+    expect(w.find('form').exists()).toBe(false)
   })
 })

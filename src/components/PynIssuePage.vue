@@ -142,8 +142,18 @@ const canChangeState = computed(() =>
   props.issue.state === 'open' ? props.canClose : props.canReopen,
 )
 
-const toggleInternal = computed(() => props.canPostInternal && !isInternal(props.issue))
+// A switch that is on stays, and its flag is sent, without `canPostInternal`: the server may refuse.
+const toggleInternal = computed(
+  () => !isInternal(props.issue) && (props.canPostInternal || commentInternal.value),
+)
 const teamComment = computed(() => toggleInternal.value && commentInternal.value)
+// A draft written while the issue was team only stays so when the issue turns public.
+watch(
+  () => isInternal(props.issue),
+  (team, was) => {
+    if (was && !team && comment.value.trim()) commentInternal.value = true
+  },
+)
 const flag = (body: string): [true] | [] => (teamComment.value && body ? [true] : [])
 const written = (body: string) => (body.trim() ? body : '')
 function close(chosen: IssueStateReason, text: string) {
@@ -367,6 +377,8 @@ watch(
       <template #side>
         <PynIssueSide
           :issue="issue"
+          :owner="owner"
+          :name="name"
           :can-assign="canAssign"
           :assignee-candidates="assigneeCandidates"
           :assignees-busy="assigneesBusy"

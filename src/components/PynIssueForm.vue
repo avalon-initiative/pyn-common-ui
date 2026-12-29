@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import PynSelect from './PynSelect.vue'
 import PynSwitch from './PynSwitch.vue'
 import PynIcon from './PynIcon.vue'
@@ -49,8 +49,13 @@ const chosen = computed({
 })
 
 const fixed = computed(() => !!props.visibility && isInternal({ visibility: props.visibility }))
-const toggle = computed(() => props.canSetInternal && !fixed.value)
-const team = computed(() => fixed.value || (toggle.value && internal.value))
+// A switch that is on stays, and its flag is sent, without `canSetInternal`: the server may refuse.
+const toggle = computed(() => !fixed.value && (props.canSetInternal || internal.value))
+const team = computed(() => fixed.value || internal.value)
+// A draft written as team only stays so when `visibility` turns public.
+watch(fixed, (now, was) => {
+  if (was && !now && (title.value.trim() || body.value.trim())) internal.value = true
+})
 const noteId = useId()
 const open = computed(() => (props.milestones ?? []).filter((m) => m.state === 'open'))
 const picked = computed({
