@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynPullTimeline from '../components/PynPullTimeline.vue'
 import { now } from './landing-data'
+import { aliceIdentity } from './person-data'
 import { lockfile } from './diff-data'
 import { openPull, pullEvents, pullThreads, reviewEvents } from './pull-request-data'
 import { threadContext } from '../state/review.state'
@@ -29,6 +30,15 @@ export default meta
 type Story = StoryObj<typeof PynPullTimeline>
 
 export const OldestFirst: Story = { args: { order: 'oldest_first' } }
+/** A person with a picture reads on the same baseline as the words after the name. */
+export const WithPictures: Story = {
+  args: {
+    events: [description, ...pullEvents, ...reviewEvents].map((e) => ({
+      ...e,
+      actor: { ...e.actor, avatar_url: aliceIdentity.avatar_url },
+    })),
+  },
+}
 /** The description stays on top; everything after it runs newest first. */
 export const NewestFirst: Story = { args: { order: 'newest_first' } }
 /** Only the first page is loaded: "Load more" follows the newest loaded event. */

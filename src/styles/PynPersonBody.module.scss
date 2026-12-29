@@ -5,6 +5,12 @@
   min-width: 0;
 }
 
+// A picture has no baseline, so an empty first item gives the box its text's, to line up with the words around it.
+.person::before {
+  content: '\200b';
+  margin-right: calc(-1 * var(--pyn-space-2));
+}
+
 .text {
   min-width: 0;
   overflow-wrap: anywhere;
