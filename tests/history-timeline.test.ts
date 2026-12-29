@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { mount } from '@vue/test-utils'
+import { compileString } from 'sass'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PynHistory, PynLatestChange, PynPolicyPreview, PynTree } from '../src'
 import { exclusivePaths, groupByCommit, groupByDay, shortHash } from '../src/state/history.state'
@@ -34,6 +36,48 @@ describe('groupByDay', () => {
 })
 
 describe('PynHistory timeline', () => {
+  it('keeps the shared keyboard focus ring on the user and date filters in compiled CSS', () => {
+    const css = compileString(readFileSync('src/styles/PynHistory.module.scss', 'utf8'), {
+      loadPaths: ['src/styles'],
+    }).css
+    expect(css).toMatch(
+      /\.select select:not\(\[data-pointer\]\):focus-visible\s*\{[^}]*outline: 2px solid var\(--pyn-accent\);[^}]*outline-offset: 2px;/,
+    )
+  })
+
+  it('keeps the ring after a keyboard selection fires a click and resets on blur', async () => {
+    const w = mount(PynHistory, { props: { revisions: revs, now, users: ['alice'], range: 'all' } })
+    const filters = w.findAll('select')
+    expect(filters).toHaveLength(2)
+    for (const filter of filters) {
+      await filter.trigger('pointerdown')
+      expect(filter.attributes('data-pointer')).toBeDefined()
+      await filter.trigger('keydown', { key: 'ArrowDown' })
+      await filter.trigger('click', { detail: 0 })
+      expect(filter.attributes('data-pointer')).toBeUndefined()
+      await filter.trigger('pointerdown')
+      await filter.trigger('blur')
+      expect(filter.attributes('data-pointer')).toBeUndefined()
+    }
+  })
+
+  it('marks a filter on label click after blur, but not on an abandoned press', async () => {
+    const w = mount(PynHistory, { props: { revisions: revs, now, users: ['alice'], range: 'all' } })
+    const labels = w.findAll('label').filter((label) => label.find('select').exists())
+    expect(labels).toHaveLength(2)
+    for (const label of labels) {
+      const filter = label.get('select')
+      await label.trigger('pointerdown')
+      await filter.trigger('blur')
+      await label.trigger('click')
+      expect(filter.attributes('data-pointer')).toBeDefined()
+
+      await filter.trigger('blur')
+      await label.trigger('pointerdown', { button: 2 })
+      expect(filter.attributes('data-pointer')).toBeUndefined()
+    }
+  })
+
   it('renders a heading per day with a bordered list of rows', () => {
     const w = mount(PynHistory, { props: { revisions: revs, now } })
     expect(w.findAll('h3').map((h) => h.text())).toEqual([
