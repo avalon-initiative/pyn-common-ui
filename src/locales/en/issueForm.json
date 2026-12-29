@@ -1,0 +1,14 @@
+{
+  "heading": "New Issue",
+  "title": "Title",
+  "descriptionLabel": "Description",
+  "descriptionPlaceholder": "Add a description",
+  "descriptionHelp": "Markdown is supported.",
+  "internal": "This issue will be internal: visible to the team only.",
+  "problem": {
+    "title": "Enter a title."
+  },
+  "cancel": "Cancel",
+  "creating": "Creating…",
+  "create": "Create issue"
+}

@@ -1,0 +1,8 @@
+@use 'mixins' as m;
+
+@include m.new-form;
+
+.notice {
+  @include m.muted;
+  margin: 0;
+}

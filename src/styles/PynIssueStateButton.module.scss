@@ -1,0 +1,38 @@
+@use 'mixins' as m;
+
+.group {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.button {
+  @include m.button;
+  gap: var(--pyn-space-2);
+}
+
+.split > .button {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.reason {
+  > button {
+    @include m.button;
+    height: 100%;
+    margin-left: -1px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+}
+
+.completed {
+  color: var(--pyn-done);
+}
+
+.not_planned {
+  color: var(--pyn-text-muted);
+}
+
+.open {
+  color: var(--pyn-success);
+}

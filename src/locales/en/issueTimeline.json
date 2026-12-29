@@ -1,0 +1,17 @@
+{
+  "label": "Timeline",
+  "edit": "Edit",
+  "commented": "{user} commented {ago}",
+  "edited": "edited",
+  "none": "No description provided.",
+  "load": "Load more",
+  "loadCount": "Load {count} more",
+  "labeled": "{user} added the {label} label {ago}",
+  "assigned": "{user} assigned {assignee} {ago}",
+  "selfAssigned": "{user} self-assigned this {ago}",
+  "completed": "{user} closed this as completed {ago}",
+  "notPlanned": "{user} closed this as not planned {ago}",
+  "closed": "{user} closed this {ago}",
+  "reopened": "{user} reopened this {ago}",
+  "retitled": "{user} changed the title from {from} to {to} {ago}"
+}

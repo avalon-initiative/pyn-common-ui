@@ -1,0 +1,53 @@
+@use 'mixins' as m;
+
+.title {
+  margin: 0;
+  font-size: var(--pyn-text-display);
+  font-weight: 400;
+  line-height: var(--pyn-leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--pyn-space-2);
+}
+
+.field {
+  flex: 1 1 20rem;
+}
+
+.editActions {
+  display: flex;
+  gap: var(--pyn-space-2);
+}
+
+.save {
+  @include m.button-primary;
+}
+
+.cancel {
+  @include m.button;
+}
+
+.edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--pyn-space-1);
+  color: var(--pyn-text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--pyn-radius);
+  font-size: var(--pyn-text-base);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--pyn-text);
+    background: var(--pyn-hover);
+  }
+
+  @include m.focus-ring;
+}

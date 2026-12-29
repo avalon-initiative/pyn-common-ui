@@ -1,0 +1,11 @@
+{
+  "assignees": "Assignees",
+  "noAssignees": "No one assigned",
+  "editAssignees": "Edit assignees",
+  "nobody": "Nobody to assign",
+  "labels": "Labels",
+  "noLabels": "None yet",
+  "editLabels": "Edit labels",
+  "noRepoLabels": "This repository has no labels",
+  "updating": "Updating…"
+}

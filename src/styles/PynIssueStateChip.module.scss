@@ -1,0 +1,16 @@
+@use 'mixins' as m;
+
+@include m.state-chip;
+
+.open {
+  background: var(--pyn-success-fill);
+}
+
+.completed {
+  background: var(--pyn-done-fill);
+}
+
+.not_planned,
+.closed {
+  background: var(--pyn-neutral-fill);
+}

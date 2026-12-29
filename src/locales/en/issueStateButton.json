@@ -1,0 +1,11 @@
+{
+  "completed": "Close as completed",
+  "notPlanned": "Close as not planned",
+  "commentCompleted": "Comment and close as completed",
+  "commentNotPlanned": "Comment and close as not planned",
+  "reopen": "Reopen issue",
+  "commentReopen": "Comment and reopen",
+  "reason": "Choose why the issue is closed",
+  "reasonCompleted": "Completed",
+  "reasonNotPlanned": "Not planned"
+}

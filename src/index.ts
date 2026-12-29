@@ -937,7 +937,25 @@ export { matchesPullQuery, parsePullQuery } from './state/pull-request.state'
 export type { PullQuery } from './state/pull-request.state'
 export { default as PynLabelChip } from './components/PynLabelChip.vue'
 export { default as PynIssueList } from './components/PynIssueList.vue'
-export type { IssueLabel, IssueState, IssueStateReason, IssueSummary } from './types/issue.types'
+export { default as PynEditableTitle } from './components/PynEditableTitle.vue'
+export { default as PynIssueForm } from './components/PynIssueForm.vue'
+export { default as PynIssuePage } from './components/PynIssuePage.vue'
+export { default as PynIssueSide } from './components/PynIssueSide.vue'
+export { default as PynIssueStateButton } from './components/PynIssueStateButton.vue'
+export { default as PynIssueStateChip } from './components/PynIssueStateChip.vue'
+export { default as PynIssueTimeline } from './components/PynIssueTimeline.vue'
+export type {
+  Issue,
+  IssueComment,
+  IssueEvent,
+  IssueEventKind,
+  IssueLabel,
+  IssueState,
+  IssueStateReason,
+  IssueSummary,
+  IssueTimelineEntry,
+  NewIssue,
+} from './types/issue.types'
 export { default as PynTagsPage } from './components/PynTagsPage.vue'
 export { default as PynTagDialog } from './components/PynTagDialog.vue'
 export { filterTags, isCommitId, shortCommit, tagNameProblem } from './state/tags.state'

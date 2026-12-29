@@ -1,0 +1,19 @@
+@use 'mixins' as m;
+
+@include m.timeline;
+
+.team {
+  border-color: var(--pyn-attention);
+}
+
+.internal {
+  @include m.label;
+}
+
+.from {
+  overflow-wrap: anywhere;
+}
+
+[data-reason='completed'] > .mark {
+  color: var(--pyn-done);
+}

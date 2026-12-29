@@ -1,4 +1,4 @@
-import type { IssueLabel, IssueSummary } from '../types/issue.types'
+import type { Issue, IssueLabel, IssueSummary, IssueTimelineEntry } from '../types/issue.types'
 
 export const issueLabels: IssueLabel[] = [
   { id: 1, name: 'bug', color: '#d73a4a', description: 'Something does not work' },
@@ -71,4 +71,40 @@ export const issueList: IssueSummary[] = [
     author: alex,
     href: '#29',
   },
+]
+
+export const issue: Issue = {
+  ...issueList[0]!,
+  commentCount: 2,
+  body: 'The drawbridge renders **grey** after merging the lighting branch.',
+}
+
+export const issueTimeline: IssueTimelineEntry[] = [
+  { id: 'e1', kind: 'labeled', actor: sam, at: '2026-06-01T11:00:00Z', label: bug },
+  { id: 'e2', kind: 'assigned', actor: sam, at: '2026-06-01T11:05:00Z', assignee: jamie },
+  {
+    id: 'c1',
+    author: jamie,
+    body: 'Reproduced on the main branch.',
+    createdAt: '2026-06-01T12:00:00Z',
+    editedAt: '2026-06-01T12:10:00Z',
+    visibility: 'public',
+  },
+  {
+    id: 'c2',
+    author: sam,
+    body: 'The source file holds a client name, keep this one here.',
+    createdAt: '2026-06-01T13:00:00Z',
+    visibility: 'internal',
+  },
+  {
+    id: 'e3',
+    kind: 'retitled',
+    actor: jamie,
+    at: '2026-06-01T14:00:00Z',
+    from: 'Texture missing',
+    to: 'Drawbridge texture is missing after a merge',
+  },
+  { id: 'e4', kind: 'closed', actor: sam, at: '2026-06-01T15:00:00Z', reason: 'completed' },
+  { id: 'e5', kind: 'reopened', actor: alex, at: '2026-06-01T16:00:00Z' },
 ]
