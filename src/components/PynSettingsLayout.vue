@@ -16,6 +16,8 @@ const props = defineProps<{
   title?: string
   /** A banded header, for server administration. */
   variant?: 'admin'
+  /** Leaves out the section list, for a host that shows the sections in its own sidebar. */
+  hideNav?: boolean
 }>()
 /** A section link was clicked; the event lets the host switch in place instead of navigating. */
 const emit = defineEmits<{ select: [id: string, event: MouseEvent] }>()
@@ -42,8 +44,8 @@ watch(
       <h2 v-if="title" :class="styles.title">{{ title }}</h2>
       <div v-if="$slots.actions" :class="styles.actions"><slot name="actions" /></div>
     </header>
-    <div :class="styles.columns">
-      <div :class="styles.side">
+    <div :class="[styles.columns, hideNav && styles.single]">
+      <div v-if="!hideNav" :class="styles.side">
         <button
           type="button"
           :class="styles.toggle"

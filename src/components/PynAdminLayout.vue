@@ -9,6 +9,8 @@ const props = withDefaults(
     items: Pick<NavItem, 'id' | 'label' | 'href'>[]
     current: string
     title?: string
+    /** Leaves out the section list, for a host that shows the sections in its own sidebar. */
+    hideNav?: boolean
   }>(),
   { title: 'Server Administration' },
 )
@@ -18,6 +20,7 @@ const sections = computed(() => props.items.map((i) => ({ ...i })))
 
 <template>
   <PynSettingsLayout
+    :hide-nav="hideNav"
     :sections="sections"
     :current="current"
     :title="title"

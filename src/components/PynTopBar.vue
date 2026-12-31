@@ -75,6 +75,10 @@ const props = withDefaults(
     showSearch?: boolean
     /** Id of the main content the skip link jumps to. */
     mainId?: string
+    /** The host shows the navigation (`PynShell`'s drawer): the menu button is for narrow screens only and emits `menu`. */
+    externalMenu?: boolean
+    /** With `externalMenu`, whether that navigation is open. */
+    menuOpen?: boolean
   }>(),
   { showSearch: true, mainId: MAIN_ID },
 )
@@ -88,6 +92,7 @@ const emit = defineEmits<{
   account: [id: string]
   create: [id: string]
   shortcuts: []
+  menu: []
   dismissNotification: [id: string]
   acceptNotification: [id: string]
   declineNotification: [id: string]
@@ -249,12 +254,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
     <a :href="`#${mainId}`" :class="styles.skip" data-skip>Skip to content</a>
     <button
       type="button"
-      :class="[styles.iconButton, styles.menuButton]"
+      :class="[styles.iconButton, styles.menuButton, externalMenu && styles.narrowOnly]"
       :aria-label="expiring ? 'Open navigation, a lock expires soon' : 'Open navigation'"
       aria-haspopup="dialog"
-      :aria-expanded="drawer"
+      :aria-expanded="externalMenu ? !!menuOpen : drawer"
       data-menu-button
-      @click="drawer = true"
+      @click="externalMenu ? emit('menu') : (drawer = true)"
     >
       <PynIcon name="menu" />
       <span v-if="expiring" :class="styles.dot" aria-hidden="true" data-lock-dot />

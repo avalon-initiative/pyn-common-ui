@@ -13,6 +13,8 @@ const props = defineProps<{
   /** Section of the open sub-page. */
   current: string
   title?: string
+  /** Leaves out the section list, for a host that shows the sections in its own sidebar. */
+  hideNav?: boolean
 }>()
 
 const sections = computed(() =>
@@ -28,6 +30,7 @@ const sections = computed(() =>
 
 <template>
   <PynSettingsLayout
+    :hide-nav="hideNav"
     :sections="sections"
     :current="current"
     :title="title"

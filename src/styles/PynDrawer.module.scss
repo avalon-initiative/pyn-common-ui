@@ -89,6 +89,19 @@
   padding: var(--pyn-space-4);
 }
 
+.flush {
+  .panel {
+    @include m.narrow {
+      width: min(var(--pyn-drawer-width), 100% - var(--pyn-space-10));
+    }
+  }
+
+  .body {
+    overflow: hidden;
+    padding: 0;
+  }
+}
+
 .footer {
   display: flex;
   justify-content: flex-end;

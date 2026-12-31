@@ -26,6 +26,14 @@
     );
 }
 
+.withNav {
+  grid-template-columns: auto minmax(0, 1fr);
+
+  @include m.narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .top {
   grid-area: top;
   display: flex;
@@ -61,6 +69,44 @@
 
   @include m.narrow {
     display: none;
+  }
+}
+
+.navArea {
+  grid-area: side;
+
+  @include m.narrow {
+    display: none;
+  }
+}
+
+// The columns stay under the top bar and scroll on their own.
+.navColumns {
+  position: sticky;
+  top: var(--pyn-topbar-height);
+  display: flex;
+  height: calc(100vh - var(--pyn-topbar-height));
+  height: calc(100dvh - var(--pyn-topbar-height));
+
+  > * {
+    overflow-y: auto;
+  }
+}
+
+.navSidebar {
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--pyn-surface);
+  border-right: 1px solid var(--pyn-border);
+}
+
+.drawerColumns {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+
+  > * {
+    overflow-y: auto;
   }
 }
 
