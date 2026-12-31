@@ -23,4 +23,6 @@ export interface NavGroup {
   id: string
   heading?: string
   items: NavItem[]
+  /** Puts a search field above the list (`PynContextSidebar`). */
+  searchable?: boolean
 }

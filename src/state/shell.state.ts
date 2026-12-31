@@ -5,6 +5,10 @@ export interface NavItem {
   icon?: string
   /** A count shown beside the label; hidden when 0 or empty. */
   badge?: number | string
+  /** Read in place of the badge number; defaults to "<count> items". */
+  badgeLabel?: string
+  /** Not built yet: marked "Later"; with an empty `href` it is not a link. */
+  later?: boolean
 }
 
 export const mainNav: NavItem[] = [
