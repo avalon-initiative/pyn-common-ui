@@ -47,3 +47,16 @@
     overflow-y: auto;
   }
 }
+
+@container pyn-main (max-width: 56rem) {
+  .columns,
+  .start {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sticky {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+}

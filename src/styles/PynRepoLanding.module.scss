@@ -35,3 +35,14 @@
     color: var(--pyn-accent);
   }
 }
+
+// Matches where PynPageColumns drops its side column beside a shell's navigation.
+@container pyn-main (max-width: 56rem) {
+  .aboveToolbar {
+    display: block;
+  }
+
+  .railAbout {
+    display: none;
+  }
+}

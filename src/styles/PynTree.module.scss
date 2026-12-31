@@ -1,6 +1,7 @@
 @use 'mixins' as m;
 
 .box {
+  container-type: inline-size;
   overflow: hidden;
   background: var(--pyn-bg);
   border: 1px solid var(--pyn-border);
@@ -110,7 +111,7 @@
   text-align: center;
 }
 
-@include m.narrow {
+@mixin stacked {
   .table,
   .table tbody {
     display: block;
@@ -160,4 +161,27 @@
   .lock {
     grid-area: lock;
   }
+}
+
+@include m.narrow {
+  @include stacked;
+}
+
+// A narrow box beside other columns: shorter columns first, then the stacked rows.
+@container (max-width: 48rem) {
+  .colName {
+    width: 35%;
+  }
+
+  .colTime {
+    width: 7rem;
+  }
+
+  .colLock {
+    width: 6.5rem;
+  }
+}
+
+@container (max-width: 32rem) {
+  @include stacked;
 }

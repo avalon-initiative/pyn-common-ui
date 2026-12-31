@@ -29,6 +29,11 @@
 .withNav {
   grid-template-columns: auto minmax(0, 1fr);
 
+  // The columns take width that viewport queries cannot see; pages query `pyn-main` instead.
+  .main {
+    container: pyn-main / inline-size;
+  }
+
   @include m.narrow {
     grid-template-columns: minmax(0, 1fr);
   }
