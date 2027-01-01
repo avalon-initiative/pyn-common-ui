@@ -23,6 +23,7 @@
   min-height: 0;
   margin-inline: calc(-1 * var(--pyn-space-3));
   padding-inline: var(--pyn-space-3);
+  padding-block-end: var(--pyn-space-1);
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -108,7 +109,7 @@
   padding: 0 var(--pyn-space-3);
 }
 
-// Keyboard focus scrolls an item clear of the sticky foot.
+// In the drawer, keyboard focus scrolls an item clear of the sticky foot.
 .group li > *,
 .body > .list li > * {
   scroll-margin-bottom: 7rem;
@@ -187,9 +188,5 @@
 
   .list.pinned {
     flex-direction: column;
-  }
-
-  .group li > * {
-    scroll-margin-bottom: 14rem;
   }
 }
