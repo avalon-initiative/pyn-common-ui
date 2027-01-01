@@ -24,18 +24,21 @@
 }
 
 .folded {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pyn-space-1);
   margin-top: var(--pyn-space-1);
   padding-top: var(--pyn-space-2);
   border-top: 1px solid var(--pyn-border);
 }
 
-.expand {
+.button {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
-  margin-top: auto;
   padding: 0;
   color: var(--pyn-text-muted);
   background: none;
@@ -52,4 +55,8 @@
   @include m.touch-target($square: true);
 
   @include m.focus-ring;
+}
+
+.expand {
+  margin-top: auto;
 }

@@ -40,6 +40,12 @@ $lift: var(--pyn-shadow-floating);
   @include m.focus-ring;
 }
 
+// Stands in for a missing icon.
+.letters {
+  font-size: var(--pyn-text-sm);
+  font-weight: 600;
+}
+
 // The item and its panel are one shape: three sides are drawn inside the item, the fourth is the joint.
 .grown.grown {
   --pyn-nav-edge: var(--pyn-border);

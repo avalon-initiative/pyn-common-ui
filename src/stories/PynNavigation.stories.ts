@@ -30,9 +30,16 @@ interface Page {
   back?: { href: string; label: string }
   collapsed?: boolean
   home?: boolean
+  /** The sidebar holds the global destinations, so the rail shows only when collapsed. */
+  alone?: boolean
   /** The code page's content: the file list with its README, or a file beside the tree. */
   code?: 'root' | 'file'
 }
+
+const owners = [
+  { name: 'root', kind: 'user' as const },
+  { name: 'avalon', kind: 'org' as const },
+]
 
 const tabs: RepoShellTab[] = [
   { section: '', label: 'Code' },
@@ -56,6 +63,7 @@ const page = (p: Page): Story => ({
     setup: () => ({
       p,
       globalItems,
+      owners,
       collapsed: ref(!!p.collapsed),
       tabs,
       now,
@@ -81,12 +89,12 @@ const page = (p: Page): Story => ({
       },
     }),
     template: `
-      <PynShell :wide="p.code === 'file'" :collapsed="collapsed" :rail-when-collapsed="p.home">
+      <PynShell :wide="p.code === 'file'" :collapsed="collapsed" :rail-when-collapsed="p.alone">
         <template #top="{ openNav, navOpen }">
-          <PynTopBar user="root" theme="system" :current-owner="p.home ? 'root' : 'avalon'" :repo="p.title === 'forge-game' ? 'forge-game' : undefined" external-menu :menu-open="navOpen" @menu="openNav" />
+          <PynTopBar user="root" theme="system" :current-owner="p.home ? 'root' : 'avalon'" :repo="p.title === 'forge-game' ? 'forge-game' : undefined" :owners="owners" external-menu :menu-open="navOpen" @menu="openNav" />
         </template>
         <template #rail="{ collapsed: folded }">
-          <PynGlobalRail :items="globalItems" :current="p.rail" :collapsed="folded" :sections="p.home ? undefined : p.groups" :section-current="p.current" :sections-label="p.title" @expand="collapsed = false" />
+          <PynGlobalRail :items="globalItems" :current="p.rail" :collapsed="folded" :sections="p.home ? undefined : p.groups" :section-current="p.current" :sections-label="p.title" :back="p.back" @expand="collapsed = false" />
         </template>
         <template #sidebar="{ drawer }">
           <PynContextSidebar :title="p.title" :subtitle="p.subtitle" :groups="p.groups" :current="p.current" :back="p.back" :collapsible="!drawer" :inline="drawer" @collapse="collapsed = true" />
@@ -121,12 +129,31 @@ export const RepositorySettings = page({
   back: { href: '/avalon/forge-game', label: 'Back to repository' },
 })
 
-export const Organization = page({
+const org = {
   title: 'avalon',
   subtitle: 'Organization',
   groups: orgGroups,
   current: 'overview',
   rail: 'orgs',
+  alone: true,
+}
+
+/** One sidebar, with no rail beside it. */
+export const Organization = page(org)
+
+export const OrganizationCollapsed = page({ ...org, collapsed: true })
+
+/** The way back stays when the sidebar folds, and a section without an icon shows its first letters. */
+export const SettingsCollapsed = page({
+  ...repo,
+  subtitle: 'Settings',
+  groups: settingsGroups.map((g) => ({
+    ...g,
+    items: g.items.map((item) => ({ ...item, icon: undefined })),
+  })),
+  current: 'labels',
+  back: { href: '/avalon/forge-game', label: 'Back to repository' },
+  collapsed: true,
 })
 
 /** Home needs no rail until the sidebar is collapsed. */
@@ -137,6 +164,7 @@ export const Home = page({
   current: 'home',
   rail: 'home',
   home: true,
+  alone: true,
 })
 
 /** Below 40rem the menu button opens the rail and sidebar together. */

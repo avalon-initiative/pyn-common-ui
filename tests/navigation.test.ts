@@ -10,7 +10,7 @@ import {
   sectionGroups,
 } from '../src/index'
 import { flyoutPosition } from '../src/state/flyout.state'
-import { globalItems, homeGroups, repoGroups } from '../src/stories/nav-data'
+import { globalItems, homeGroups, orgGroups, repoGroups } from '../src/stories/nav-data'
 
 const mounted: { unmount: () => void }[] = []
 const keep = <T extends { unmount: () => void }>(w: T) => (mounted.push(w), w)
@@ -107,6 +107,49 @@ describe('PynGlobalRail', () => {
   })
 })
 
+describe('PynNavItem pop-out input', () => {
+  const issues = () => {
+    const w = keep(
+      mount(PynContextSidebar, {
+        props: { title: 'forge-game', groups: repoGroups },
+        attachTo: document.body,
+      }),
+    )
+    return { w, link: w.find('a[href$="/issues"]') }
+  }
+  const tap = async (link: ReturnType<typeof issues>['link']) => {
+    await link.trigger('pointerdown', { pointerType: 'touch' })
+    await link.trigger('mouseenter')
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+    link.element.dispatchEvent(click)
+    await nextTick()
+    return click
+  }
+
+  it('opens the pages on the first tap and follows the link on the next', async () => {
+    const { w, link } = issues()
+    const first = await tap(link)
+    expect(first.defaultPrevented).toBe(true)
+    expect(w.emitted('select')).toBeUndefined()
+    expect(w.find('[data-flyout]').exists()).toBe(true)
+    const second = await tap(link)
+    expect(second.defaultPrevented).toBe(false)
+    expect(w.emitted('select')?.[0]?.[0]).toBe('issues')
+  })
+
+  it.each(['pointerup', 'pointercancel'])(
+    'opens on keyboard focus after a press ended by %s elsewhere',
+    async (end) => {
+      const { w, link } = issues()
+      await link.trigger('pointerdown')
+      window.dispatchEvent(new Event(end))
+      ;(link.element as HTMLElement).focus()
+      await nextTick()
+      expect(w.find('[data-flyout]').exists()).toBe(true)
+    },
+  )
+})
+
 describe('PynContextSidebar', () => {
   const repo = (props = {}) =>
     keep(
@@ -166,6 +209,32 @@ describe('PynContextSidebar', () => {
   })
 })
 
+describe('PynGlobalRail folding a sidebar', () => {
+  const rail = (props: object) =>
+    keep(mount(PynGlobalRail, { props: { items: globalItems, collapsed: true, ...props } }))
+
+  it('keeps the way back and letters a section without an icon', async () => {
+    const sections = sectionGroups([
+      { id: 'a', label: 'Password', href: '/a' },
+      { id: 'b', label: 'SSH keys', href: '/b' },
+    ])
+    const w = rail({ sections, back: { href: '/r', label: 'Back to repository' } })
+    const back = w.find('[data-back]')
+    expect(back.attributes('href')).toBe('/r')
+    expect(back.attributes('aria-label')).toBe('Back to repository')
+    await back.trigger('click')
+    expect(w.emitted('back')).toHaveLength(1)
+    expect(w.findAll('[data-letters]').map((s) => s.text())).toEqual(['Pa', 'SS'])
+  })
+
+  it('does not repeat what an organization sidebar shares with the rail', () => {
+    const w = rail({ sections: orgGroups })
+    const hrefs = w.findAll('[data-folded] a').map((a) => a.attributes('href'))
+    expect(hrefs).toContain('/avalon')
+    expect(hrefs).not.toContain('/_/issues')
+  })
+})
+
 describe('sectionGroups', () => {
   it('keeps headings and icons', () => {
     const groups = sectionGroups([{ id: 'a', label: 'A', href: '/a', group: 'G', icon: 'tag' }])
@@ -207,6 +276,67 @@ describe('PynShell navigation', () => {
     expect(w.find('[role="dialog"] [data-rail]').exists()).toBe(false)
     await w.setProps({ collapsed: true })
     expect(w.find('[data-nav] [data-rail]').exists()).toBe(true)
+  })
+
+  it('keeps the sidebar when there is no rail to take its place', () => {
+    const w = keep(
+      mount(PynShell, { props: { collapsed: true }, slots: { sidebar: slots.sidebar } }),
+    )
+    expect(w.find('[data-side]').exists()).toBe(true)
+  })
+
+  it('closes a pop-out on Escape before the drawer', async () => {
+    const w = keep(
+      mount(PynShell, {
+        slots: {
+          top: slots.top,
+          rail: () => h(PynGlobalRail, { items: repoGroups[1]!.items }),
+        },
+        attachTo: document.body,
+      }),
+    )
+    await w.find('[data-open]').trigger('click')
+    const link = w.find('[role="dialog"] a[href$="/issues"]')
+    ;(link.element as HTMLElement).focus()
+    await nextTick()
+    await link.trigger('keydown', { key: 'Escape' })
+    expect(w.find('[data-flyout]').exists()).toBe(false)
+    expect(w.find('[role="dialog"]').exists()).toBe(true)
+    await link.trigger('keydown', { key: 'Escape' })
+    expect(w.find('[role="dialog"]').exists()).toBe(false)
+  })
+
+  it('takes the owners, extra links and drawer slot of its top bar into the drawer', async () => {
+    const w = keep(
+      mount(PynShell, {
+        slots: {
+          top: (p: { openNav: () => void; navOpen: boolean }) =>
+            h(
+              PynTopBar,
+              {
+                theme: 'system',
+                user: 'root',
+                externalMenu: true,
+                menuOpen: p.navOpen,
+                onMenu: p.openNav,
+                owners: [{ name: 'avalon', kind: 'org' }],
+                extraLinks: [{ id: 'docs', label: 'Docs', href: '/docs' }],
+              },
+              { drawer: () => h('a', { href: '/extra', 'data-extra': '' }, 'extra') },
+            ),
+          sidebar: slots.sidebar,
+        },
+        attachTo: document.body,
+      }),
+    )
+    await w.find('[data-menu-button]').trigger('click')
+    await nextTick()
+    const extra = w.find('[role="dialog"] [data-drawer-extra]').element
+    expect(extra.textContent).toContain('Docs')
+    expect(extra.textContent).toContain('avalon')
+    extra.querySelector<HTMLElement>('[data-extra]')!.click()
+    await nextTick()
+    expect(w.find('[role="dialog"]').exists()).toBe(false)
   })
 
   it('keeps the old side slot working', () => {

@@ -67,7 +67,9 @@ export const repoGroups: NavGroup[] = [
   },
 ]
 
+/** The person's destinations sit on top: organization pages have no rail beside them. */
 export const orgGroups: NavGroup[] = [
+  { id: 'you', items: globalItems.slice(0, 4) },
   {
     id: 'org',
     items: [

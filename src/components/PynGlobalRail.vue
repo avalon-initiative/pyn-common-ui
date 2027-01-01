@@ -20,15 +20,24 @@ const props = defineProps<{
   sectionCurrent?: string
   /** Accessible name of the folded sidebar, such as the repository name. */
   sectionsLabel?: string
+  /** The sidebar's way back, kept above the folded sections. */
+  back?: { href: string; label?: string }
 }>()
-const emit = defineEmits<{ expand: []; select: [id: string, event: MouseEvent] }>()
+const emit = defineEmits<{
+  expand: []
+  select: [id: string, event: MouseEvent]
+  back: [event: MouseEvent]
+}>()
 
 const { t } = useT()
 const folded = computed(() =>
   props.collapsed
     ? (props.sections ?? []).flatMap((group) =>
         group.items
-          .filter((item) => !item.later && item.href)
+          // A destination the rail already has is not repeated under the divider.
+          .filter(
+            (item) => !item.later && item.href && !props.items.some((i) => i.href === item.href),
+          )
           // Counts belong to the open sidebar; folded icons stay plain.
           .map((item) => ({
             item: { ...item, badge: undefined },
@@ -55,11 +64,22 @@ const folded = computed(() =>
       </ul>
     </nav>
     <nav
-      v-if="folded.length"
+      v-if="folded.length || (collapsed && back)"
       :class="[styles.part, styles.folded]"
       :aria-label="sectionsLabel ?? t('nav.sections')"
       data-folded
     >
+      <a
+        v-if="back"
+        :href="back.href"
+        :class="styles.button"
+        :aria-label="back.label ?? t('nav.back')"
+        :title="back.label ?? t('nav.back')"
+        data-back
+        @click="emit('back', $event)"
+      >
+        <PynIcon name="arrow-left" />
+      </a>
       <ul :class="styles.list">
         <PynNavItem
           v-for="{ item, key } in folded"
@@ -74,7 +94,7 @@ const folded = computed(() =>
     <button
       v-if="collapsed"
       type="button"
-      :class="styles.expand"
+      :class="[styles.button, styles.expand]"
       :aria-label="t('nav.expand')"
       :title="t('nav.expand')"
       data-expand

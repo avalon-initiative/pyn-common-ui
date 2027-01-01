@@ -114,6 +114,11 @@
   > * {
     overflow-y: auto;
   }
+
+  // The top bar's links follow the sidebar, not a screen below it.
+  .navSidebar > * {
+    min-height: 0;
+  }
 }
 
 .main {

@@ -55,3 +55,14 @@
 .side {
   grid-area: side;
 }
+
+// Beside a shell's navigation, the same width at which PynPageColumns drops its side column.
+@container pyn-main (max-width: 56rem) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'head'
+      'main'
+      'side';
+  }
+}

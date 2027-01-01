@@ -40,7 +40,21 @@ const link = () => root.value?.querySelector<HTMLElement>(':scope > a, :scope > 
 // Focus opens it for the keyboard only; a click's focus does not.
 let pressed = false
 let held = false
-const press = (down: boolean) => (pressed = down)
+// A finger cannot hover: the first tap opens the pages, the next one follows the link.
+let tapOpens = false
+
+// Released anywhere, or taken over by a scroll or drag.
+function release() {
+  pressed = false
+  window.removeEventListener('pointerup', release)
+  window.removeEventListener('pointercancel', release)
+}
+function onPointerDown(e: PointerEvent) {
+  pressed = true
+  tapOpens = e.pointerType === 'touch' && pops.value && !open.value
+  window.addEventListener('pointerup', release)
+  window.addEventListener('pointercancel', release)
+}
 
 // Time to cross from the item to a panel row without the panel closing under the pointer.
 const LEAVE_MS = 250
@@ -68,7 +82,9 @@ async function show() {
   const el = link()
   if (!pops.value || open.value || !el) return
   padding = parseFloat(getComputedStyle(el).paddingRight) || 0
-  document.addEventListener('keydown', onEscape)
+  // Capture, so an enclosing drawer does not take this Escape.
+  document.addEventListener('keydown', onEscape, true)
+  document.addEventListener('pointerdown', onOutside, true)
   window.addEventListener('scroll', onScroll, true)
   window.addEventListener('resize', hide)
   await reposition()
@@ -77,11 +93,18 @@ function hide() {
   clearTimeout(leaving)
   at.value = null
   held = false
-  document.removeEventListener('keydown', onEscape)
+  document.removeEventListener('keydown', onEscape, true)
+  document.removeEventListener('pointerdown', onOutside, true)
   window.removeEventListener('scroll', onScroll, true)
   window.removeEventListener('resize', hide)
 }
-onBeforeUnmount(hide)
+function onOutside(e: Event) {
+  if (!root.value?.contains(e.target as Node)) hide()
+}
+onBeforeUnmount(() => {
+  release()
+  hide()
+})
 
 function close() {
   const inside = root.value?.contains(document.activeElement)
@@ -124,6 +147,15 @@ async function onKey(e: KeyboardEvent) {
     close()
   }
 }
+function onClick(event: MouseEvent) {
+  if (tapOpens) {
+    tapOpens = false
+    event.preventDefault()
+    event.stopPropagation()
+    held = true
+    void show()
+  } else if (props.item.href) pick(props.item.id, event)
+}
 function pick(id: string, event: MouseEvent) {
   emit('select', id, event)
   hide()
@@ -138,8 +170,7 @@ function pick(id: string, event: MouseEvent) {
     :style="at ? { height: `${at.height}px` } : undefined"
     @mouseenter="show"
     @mouseleave="onLeave"
-    @pointerdown="press(true)"
-    @pointerup="press(false)"
+    @pointerdown="onPointerDown"
     @focusin="onFocusIn"
     @focusout="onFocusOut"
     @keydown="onKey"
@@ -158,13 +189,12 @@ function pick(id: string, event: MouseEvent) {
       :aria-current="ariaCurrent"
       :aria-expanded="pops ? open : undefined"
       :aria-controls="open ? panelId : undefined"
-      @click="item.href && pick(item.id, $event)"
+      @click="onClick"
     >
-      <PynIcon
-        v-if="item.icon || rail"
-        :name="item.icon ?? 'circle'"
-        :class="rail ? undefined : styles.icon"
-      />
+      <PynIcon v-if="item.icon" :name="item.icon" :class="rail ? undefined : styles.icon" />
+      <span v-else-if="rail" :class="styles.letters" aria-hidden="true" data-letters>{{
+        item.label.slice(0, 2)
+      }}</span>
       <span :class="rail ? styles.hidden : styles.label">{{ item.label }}</span>
       <template v-if="item.later">
         <span :class="styles.pill" aria-hidden="true" data-later>{{ t('nav.later') }}</span>

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, provide, ref } from 'vue'
 import PynDrawer from './PynDrawer.vue'
 import PynBreadcrumbs from './PynBreadcrumbs.vue'
 import PynPage from './PynPage.vue'
 import styles from '../styles/PynShell.module.scss'
 import { useT } from '../state/i18n.state'
 import { MAIN_ID } from '../state/top-bar.state'
+import { SHELL_DRAWER } from '../state/shell.state'
 import type { Crumb } from '../types/tree.types'
 
 withDefaults(
@@ -20,7 +21,7 @@ withDefaults(
     wide?: boolean
     /** Drops the page column and padding, for full-bleed public page sections. */
     flush?: boolean
-    /** Hides the `sidebar` slot; give a collapsed rail in its place. */
+    /** Hides the `sidebar` slot, if there is a `rail` slot to take its place. */
     collapsed?: boolean
     /** Shows the `rail` slot only when collapsed, for a page whose sidebar holds the same destinations. */
     railWhenCollapsed?: boolean
@@ -30,6 +31,8 @@ withDefaults(
 
 const { t } = useT()
 const navOpen = ref(false)
+const drawerExtra = ref<HTMLElement | null>(null)
+provide(SHELL_DRAWER, drawerExtra)
 const openNav = () => (navOpen.value = true)
 const closeNav = () => (navOpen.value = false)
 function onNavClick(e: MouseEvent) {
@@ -67,7 +70,7 @@ onBeforeUnmount(() => wideScreen?.removeEventListener('change', onWiden))
           :collapsed="!!collapsed"
           :drawer="false"
         />
-        <div v-if="$slots.sidebar && !collapsed" :class="styles.navSidebar">
+        <div v-if="$slots.sidebar && (!collapsed || !$slots.rail)" :class="styles.navSidebar">
           <slot name="sidebar" :drawer="false" />
         </div>
       </div>
@@ -97,8 +100,9 @@ onBeforeUnmount(() => wideScreen?.removeEventListener('change', onWiden))
       <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- delegated: closes the drawer after a link inside is activated -->
       <div :class="styles.drawerColumns" @click="onNavClick">
         <slot v-if="!railWhenCollapsed" name="rail" :collapsed="false" :drawer="true" />
-        <div v-if="$slots.sidebar" :class="styles.navSidebar">
+        <div :class="styles.navSidebar">
           <slot name="sidebar" :drawer="true" />
+          <div ref="drawerExtra" data-drawer-extra />
         </div>
       </div>
     </PynDrawer>
