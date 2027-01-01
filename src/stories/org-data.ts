@@ -25,6 +25,10 @@ export const teams: TeamInfo[] = [
     description: 'Texture and model work.',
     created_at: '2026-09-10T09:00:00Z',
     members: ['bob', 'carol'],
+    member_roles: [
+      { user: 'bob', role: 'lead' },
+      { user: 'carol', role: 'member' },
+    ],
     repos: [
       { repo: 'studio/game', role: 'writer' },
       { repo: 'studio/assets', role: 'maintainer' },

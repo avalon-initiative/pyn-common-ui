@@ -1,0 +1,12 @@
+{
+  "newTeam": "New Team",
+  "createHeading": "Create a Team",
+  "editTitle": "Edit Team",
+  "editDescription": "Rename the team or change what it is about.",
+  "name": "Team name",
+  "slugHint": "Will be created as:",
+  "description": "Description",
+  "create": "Create Team",
+  "save": "Save",
+  "cancel": "Cancel"
+}

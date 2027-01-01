@@ -2788,12 +2788,12 @@ describe('PynTeamDetail', () => {
     expect(w.text()).toContain('1 member')
   })
 
-  it('opens Add a member and adds from the candidates, then removes one', async () => {
+  it('opens Add Member and adds from the candidates, then removes one', async () => {
     const w = mount(PynTeamDetail, { props })
     expect(w.find('[data-add]').exists()).toBe(false)
     await w
       .findAll('button')
-      .find((b) => b.text() === 'Add a member')!
+      .find((b) => b.text() === 'Add Member')!
       .trigger('click')
     await w.find('[data-add] select').setValue('alice')
     await w.find('[data-add] form').trigger('submit')
@@ -2813,7 +2813,7 @@ describe('PynTeamDetail', () => {
   it('selects a single member', async () => {
     const w = mount(PynTeamDetail, { props })
     await w.find('input[aria-label="Select carol"]').setValue(true)
-    expect(w.find('[data-remove-selected]').text()).toContain('1 selected')
+    expect(w.find('[data-remove-selected]').text()).toContain('Remove 1 Selected')
     await w.find('[data-remove-selected]').trigger('click')
     expect(w.emitted('removeMany')?.[0]).toEqual([['carol']])
   })
@@ -2822,7 +2822,7 @@ describe('PynTeamDetail', () => {
     const w = mount(PynTeamDetail, { props: { ...props, candidates: [] } })
     await w
       .findAll('button')
-      .find((b) => b.text() === 'Add a member')!
+      .find((b) => b.text() === 'Add Member')!
       .trigger('click')
     expect(w.find('[data-add]').text()).toContain('Every member')
   })

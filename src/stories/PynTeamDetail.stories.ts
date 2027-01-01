@@ -29,3 +29,6 @@ export const Empty: Story = { args: { team: teams[1] } }
 export const NotAMember: Story = {
   args: { adding: true, error: 'That user is not a member of the organization.' },
 }
+export const OlderServer: Story = {
+  args: { team: { ...teams[0]!, member_roles: undefined } },
+}

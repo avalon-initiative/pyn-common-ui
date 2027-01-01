@@ -1,5 +1,5 @@
 import type { Member } from '../types/repo.types'
-import type { Grantee, MemberSource, RepoTeam } from '../types/team.types'
+import type { Grantee, MemberSource, RepoTeam, TeamInfo, TeamMember } from '../types/team.types'
 import { orgPath } from './org.state'
 
 /** The app route of a team page; `team` is empty for the list. */
@@ -79,3 +79,7 @@ export const matchingMembers = (members: string[], query: string): string[] => {
 
 export const toggleMember = (chosen: string[], user: string): string[] =>
   chosen.includes(user) ? chosen.filter((u) => u !== user) : [...chosen, user]
+
+/** Members as rows, leads first when the server sends roles; `role` is absent otherwise. */
+export const teamRows = (team: TeamInfo): { user: string; role?: TeamMember['role'] }[] =>
+  team.member_roles ?? team.members.map((user) => ({ user }))

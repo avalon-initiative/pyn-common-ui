@@ -1,0 +1,7 @@
+{
+  "heading": "Delete This Team",
+  "note": "Its members lose the access it gave them and its roles on repositories are removed. Type",
+  "toConfirm": "to confirm.",
+  "inputLabel": "Type {slug} to confirm",
+  "delete": "Delete Team"
+}
