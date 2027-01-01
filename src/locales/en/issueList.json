@@ -38,6 +38,7 @@
   "allMilestones": "All Milestones",
   "withoutMilestone": "No Milestone",
   "filterByMilestone": "Filter by milestone {title}",
+  "filterByOrganizationMilestone": "Filter by milestone {title} {scope}",
   "epic": {
     "noun": "epic",
     "searchLabel": "Search epics",

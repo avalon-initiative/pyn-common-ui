@@ -18,5 +18,23 @@ export const NoIssues: Story = { args: { items: [], total: 0, hasMore: false } }
 export const NoPullRequests: Story = {
   args: { kind: 'pulls', items: [], total: 0, hasMore: false },
 }
+export const OpenAndClosed: Story = {
+  args: {
+    status: 'open',
+    counts: { open: 12, closed: 4 },
+    label: 'Milestone issues',
+  },
+}
+export const NoClosedInAMilestone: Story = {
+  args: {
+    items: [],
+    total: 0,
+    hasMore: false,
+    status: 'closed',
+    counts: { open: 12, closed: 0 },
+    label: 'Milestone issues',
+    emptyDescription: 'Closed issues of this milestone show up here.',
+  },
+}
 export const Loading: Story = { args: { loading: true } }
 export const Failed: Story = { args: { error: 'Could not load your issues.' } }

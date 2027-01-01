@@ -34,6 +34,8 @@ const props = withDefaults(
     /** Why a close or reopen failed. */
     stateError?: string
     deleteError?: string
+    /** Text under an empty list; the default speaks of the repository. */
+    emptyDescription?: string
     now?: Date
   }>(),
   { status: 'open' },
@@ -163,7 +165,7 @@ const due = (m: Milestone) => milestoneDue(m, props.now ?? new Date(), t)
         icon="milestone"
         :heading-level="2"
         :title="status === 'open' ? t('milestoneList.empty.open') : t('milestoneList.empty.closed')"
-        :description="t('milestoneList.empty.description')"
+        :description="emptyDescription ?? t('milestoneList.empty.description')"
       />
       <ul v-else :class="styles.rows" :aria-label="t('milestoneList.label')">
         <li v-for="m in milestones" :key="m.number" :class="styles.row" data-milestone>

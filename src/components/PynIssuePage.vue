@@ -125,7 +125,7 @@ const emit = defineEmits<{
   unassign: [user: string]
   addLabel: [id: number]
   removeLabel: [id: number]
-  setMilestone: [number: number | null]
+  setMilestone: [number: number | null, scope?: 'organization']
   addSubIssue: [ref: IssueRef]
   removeSubIssue: [ref: IssueRef]
   moveSubIssue: [move: SubIssueMove]
@@ -159,6 +159,10 @@ const written = (body: string) => (body.trim() ? body : '')
 function close(chosen: IssueStateReason, text: string) {
   const body = written(text)
   emit('close', { reason: chosen, body, ...(flag(body)[0] ? { internal: true } : {}) })
+}
+function setMilestone(number: number | null, scope?: 'organization') {
+  if (scope) emit('setMilestone', number, scope)
+  else emit('setMilestone', number)
 }
 function reopen(text: string) {
   const body = written(text)
@@ -399,7 +403,7 @@ watch(
           :milestones="milestones"
           :milestone-busy="milestoneBusy"
           :milestone-error="milestoneError"
-          @set-milestone="emit('setMilestone', $event)"
+          @set-milestone="setMilestone"
           @assign="emit('assign', $event)"
           @unassign="emit('unassign', $event)"
           @add-label="emit('addLabel', $event)"

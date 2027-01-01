@@ -10,6 +10,11 @@
   overflow-wrap: anywhere;
 }
 
+.scope {
+  @include m.label;
+  align-self: flex-start;
+}
+
 a.milestone {
   text-decoration: none;
 

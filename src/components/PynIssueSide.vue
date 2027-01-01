@@ -7,8 +7,14 @@ import PynMenu from './PynMenu.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynIssueSide.module.scss'
 import { useT } from '../state/i18n.state'
-import { isInternal, percentDone } from '../state/issue.state'
-import type { Issue, IssueLabel, Milestone } from '../types/issue.types'
+import {
+  isInternal,
+  milestoneEntry,
+  milestoneKey,
+  milestonePick,
+  percentDone,
+} from '../state/issue.state'
+import type { Issue, IssueLabel, Milestone, MilestoneRef } from '../types/issue.types'
 import type { PublicIdentity } from '../types/profile.types'
 
 const props = defineProps<{
@@ -35,7 +41,7 @@ const props = defineProps<{
   labelsBusy?: boolean
   labelsError?: string
   canMilestone?: boolean
-  /** The repository's milestones; open ones are offered and the issue's own shows its progress. */
+  /** The repository's and organization's milestones: open ones are offered, the issue's own shows progress. */
   milestones?: Milestone[]
   milestoneBusy?: boolean
   milestoneError?: string
@@ -45,8 +51,8 @@ const emit = defineEmits<{
   unassign: [user: string]
   addLabel: [id: number]
   removeLabel: [id: number]
-  /** A milestone number, or null to take the issue out of its milestone. */
-  setMilestone: [number: number | null]
+  /** A milestone number, or null to take the issue out; `scope` only for an organization's. */
+  setMilestone: [number: number | null, scope?: 'organization']
   /** The trimmed text, after a pause in typing; empty restores the unfiltered list. */
   searchAssignees: [query: string]
   setInternal: [internal: boolean]
@@ -134,27 +140,34 @@ const choices = computed(() => {
   }))
 })
 const current = computed(() => props.issue.milestone)
+const keyOf = (m: MilestoneRef) => milestoneKey(m.number, m.scope)
+const currentKey = computed(() => (current.value ? keyOf(current.value) : ''))
 const progress = computed(() => {
-  const m = props.milestones?.find((m) => m.number === current.value?.number)
+  const m = props.milestones?.find((m) => keyOf(m) === currentKey.value)
   return m ? percentDone(m.closedCount, m.openCount + m.closedCount) : null
 })
 const milestoneChoices = computed(() => {
   const mine = current.value
-  const offered: { number: number; title: string }[] = (props.milestones ?? []).filter(
-    (m) => m.state === 'open' || m.number === mine?.number,
+  const offered: MilestoneRef[] = (props.milestones ?? []).filter(
+    (m) => m.state === 'open' || keyOf(m) === currentKey.value,
   )
   // The issue's own is listed even when not offered, so that it can be cleared.
-  if (mine && !offered.some((m) => m.number === mine.number)) offered.unshift(mine)
+  if (mine && !offered.some((m) => keyOf(m) === currentKey.value)) offered.unshift(mine)
   if (!offered.length) return [{ id: '', label: t('issueSide.noRepoMilestones'), note: true }]
   return offered.map((m) => ({
-    id: String(m.number),
-    label: m.title,
-    checked: m.number === current.value?.number,
+    id: keyOf(m),
+    label: milestoneEntry(m, t),
+    checked: keyOf(m) === currentKey.value,
   }))
 })
 function toggleMilestone(id: string) {
   if (!id) return
-  emit('setMilestone', Number(id) === current.value?.number ? null : Number(id))
+  if (id === currentKey.value) emit('setMilestone', null)
+  else {
+    const [number, scope] = milestonePick(id)
+    if (scope) emit('setMilestone', number, scope)
+    else emit('setMilestone', number)
+  }
 }
 function toggleAssignee(user: string) {
   if (!user) return
@@ -282,6 +295,9 @@ function toggleLabel(id: string) {
           current.title
         }}</a>
         <span v-else :class="styles.milestone">{{ current.title }}</span>
+        <span v-if="current.scope === 'organization'" :class="styles.scope" data-milestone-scope>{{
+          t('milestoneScope.organization')
+        }}</span>
       </template>
       <p v-else :class="styles.none">{{ t('issueSide.noMilestone') }}</p>
       <p v-if="milestoneBusy" :class="styles.none" aria-live="polite">

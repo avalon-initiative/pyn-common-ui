@@ -34,3 +34,10 @@ export const Narrow: Story = {
   args: { canEdit: true, hasMore: true },
   decorators: [() => ({ template: '<div style="width: 22rem"><story /></div>' })],
 }
+export const EmptyForAnOrganization: Story = {
+  args: {
+    milestones: [],
+    counts: { open: 0, closed: 0 },
+    emptyDescription: 'Milestones shared by the repositories of this organization show up here.',
+  },
+}

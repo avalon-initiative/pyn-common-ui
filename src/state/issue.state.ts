@@ -10,6 +10,8 @@ import type {
   IssueTimelineEntry,
   IssueType,
   Milestone,
+  MilestoneRef,
+  MilestoneScope,
 } from '../types/issue.types'
 
 /** `#rrggbb` of a label colour written with or without `#`, or null. */
@@ -130,6 +132,22 @@ export function isOverdue(m: Pick<Milestone, 'state' | 'dueOn'>, now: Date): boo
   const today = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
   return m.state === 'open' && !!m.dueOn && m.dueOn < today
 }
+
+/** `3`, or `organization:3`; also what the server's `milestone` filter takes. */
+export const milestoneKey = (number: number, scope?: MilestoneScope) =>
+  scope === 'organization' ? `organization:${number}` : String(number)
+
+/** The arguments an event reports a picked key with; the scope only for an organization's. */
+export function milestonePick(key: string): [number: number, scope?: 'organization'] {
+  const [scope, number] = key.split(':')
+  return number === undefined ? [Number(scope)] : [Number(number), 'organization']
+}
+
+/** A milestone's name in a menu or select, marking an organization's. */
+export const milestoneEntry = (
+  m: Pick<MilestoneRef, 'title' | 'scope'>,
+  t: Translate = translate,
+) => (m.scope === 'organization' ? t('milestoneScope.entry', { title: m.title }) : m.title)
 
 export function milestoneDue(
   m: Pick<Milestone, 'state' | 'dueOn'>,

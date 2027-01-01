@@ -1,5 +1,16 @@
 @use 'mixins' as m;
 
+@include m.status-tabs;
+
+.tabs {
+  background: var(--pyn-surface-raised);
+  border-bottom: 1px solid var(--pyn-border);
+}
+
+.hidden {
+  @include m.visually-hidden;
+}
+
 .box {
   @include m.flat-box;
   min-width: 0;

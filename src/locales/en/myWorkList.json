@@ -4,6 +4,7 @@
     "label": "Your issues",
     "empty": {
       "title": "No open issues",
+      "closedTitle": "No closed issues",
       "description": "Issues assigned to you show up here."
     }
   },
@@ -12,8 +13,12 @@
     "label": "Your pull requests",
     "empty": {
       "title": "No pull requests waiting",
+      "closedTitle": "No closed pull requests",
       "description": "Pull requests waiting for your review show up here."
     }
   },
+  "status": "Status",
+  "open": "Open",
+  "closed": "Closed",
   "retry": "Try again"
 }
