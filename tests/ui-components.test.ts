@@ -6,7 +6,10 @@ import { copyText } from '../src/utils/copy'
 import { PYN_ICON_PACK } from '../src/state/icon-pack.state'
 import { addPermission, chooseRepo, openList, toggleOption } from './pick-helpers'
 import { currentSession, sessionList } from '../src/stories/session-data'
+import { heldLocks, myIssues, myPulls } from '../src/stories/my-work-data'
 import {
+  PynDashboardAssigned,
+  PynMyWorkList,
   PynAccountDelete,
   PynAccountNotice,
   PynAccountPendingDeletion,
@@ -6801,5 +6804,40 @@ describe('PynSessionList', () => {
     expect(w.findAll('button')).toHaveLength(0)
     await w.setProps({ loading: false })
     expect(w.text()).toContain('No active sessions.')
+  })
+})
+
+describe('your work across repositories', () => {
+  it('lists rows with their repository and reports retry and more', async () => {
+    const w = mount(PynMyWorkList, {
+      props: { kind: 'issues', items: myIssues, total: 12, hasMore: true },
+    })
+    expect(w.text()).toContain('12 issues')
+    expect(w.findAll('[data-issue]')).toHaveLength(3)
+    expect(w.find('a[href="/avalon/game-assets"]').text()).toBe('avalon/game-assets')
+    expect(w.findAll('[data-issue] button')).toHaveLength(0)
+    await w.find('[data-load-more] button').trigger('click')
+    expect(w.emitted('more')).toHaveLength(1)
+    await w.setProps({ error: 'List failed.' })
+    await w.find('section button').trigger('click')
+    expect(w.emitted('retry')).toHaveLength(1)
+    await w.setProps({ kind: 'pulls', items: [], total: 0, error: undefined })
+    expect(w.text()).toContain('No pull requests waiting')
+  })
+
+  it('groups what is assigned to you, with totals and view-all links', async () => {
+    const w = mount(PynDashboardAssigned, {
+      props: { issues: myIssues, pulls: myPulls, locks: heldLocks, issueTotal: 12 },
+    })
+    expect(w.findAll('[data-group]').map((g) => g.attributes('data-group'))).toEqual([
+      'issues',
+      'pulls',
+      'locks',
+    ])
+    expect(w.find('[data-group="issues"] h3').text()).toBe('Issues 12')
+    await w.find('[data-group="pulls"] a[href="/_/pulls"]').trigger('click')
+    expect(w.emitted('viewAll')?.[0]?.[0]).toBe('pulls')
+    await w.setProps({ issues: [], pulls: [], locks: [] })
+    expect(w.text()).toContain('Nothing assigned to you')
   })
 })

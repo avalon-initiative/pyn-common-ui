@@ -1,4 +1,25 @@
+import type { IssueSummary } from './issue.types'
+import type { PullRequestSummary } from './pull-request.types'
 import type { ActivityEntry } from './tree.types'
+
+export interface WorkRepo {
+  label: string
+  href: string
+}
+
+/** One of your issues with its repository, as `GET /v1/me/issues` lists them. */
+export interface MyIssueItem {
+  owner: string
+  name: string
+  issue: IssueSummary
+}
+
+/** One of your pull requests with its repository, as `GET /v1/me/pulls` lists them. */
+export interface MyPullItem {
+  owner: string
+  name: string
+  pull: PullRequestSummary
+}
 
 export type RecentKind = 'repository' | 'organization' | 'person' | 'file'
 
