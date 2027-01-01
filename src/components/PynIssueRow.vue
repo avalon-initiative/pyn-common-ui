@@ -17,7 +17,7 @@ import {
 } from '../state/issue.state'
 import { formatAgo } from '../utils/ago'
 import type { WorkRepo } from '../types/dashboard.types'
-import type { IssueListKind, IssueSummary } from '../types/issue.types'
+import type { IssueListKind, IssueSummary, MilestoneRef } from '../types/issue.types'
 
 const props = withDefaults(
   defineProps<{
@@ -32,7 +32,10 @@ const props = withDefaults(
   }>(),
   { filterable: true, kind: 'issue' },
 )
-const emit = defineEmits<{ selectLabel: [id: number]; selectMilestone: [number: number] }>()
+const emit = defineEmits<{
+  selectLabel: [id: number]
+  selectMilestone: [number: number, scope?: 'organization']
+}>()
 
 const MAX_ASSIGNEES = 3
 const ICON = {
@@ -43,6 +46,18 @@ const ICON = {
   closed: 'check-circle',
 } as const
 const { t } = useT()
+const filterName = (m: MilestoneRef) =>
+  m.scope === 'organization'
+    ? // The name holds the visible text, the title and then its mark.
+      t('issueList.filterByOrganizationMilestone', {
+        title: m.title,
+        scope: t('milestoneScope.organization'),
+      })
+    : t('issueList.filterByMilestone', { title: m.title })
+function selectMilestone({ number, scope }: MilestoneRef) {
+  if (scope === 'organization') emit('selectMilestone', number, scope)
+  else emit('selectMilestone', number)
+}
 const comments = (n: number) => t('issueList.comments', n)
 const assigned = computed(() =>
   t('issueList.assignedTo', { names: (props.issue.assignees ?? []).map((a) => a.user).join(', ') }),
@@ -82,15 +97,17 @@ const assigned = computed(() =>
         v-if="issue.milestone"
         :type="filterable ? 'button' : undefined"
         :class="[styles.milestone, filterable && styles.clickable]"
-        :aria-label="
-          filterable
-            ? t('issueList.filterByMilestone', { title: issue.milestone.title })
-            : undefined
-        "
+        :aria-label="filterable ? filterName(issue.milestone) : undefined"
         data-milestone
-        @click="filterable && emit('selectMilestone', issue.milestone.number)"
+        @click="filterable && selectMilestone(issue.milestone)"
       >
         <PynIcon name="milestone" />{{ issue.milestone.title }}
+        <span
+          v-if="issue.milestone.scope === 'organization'"
+          :class="styles.scope"
+          data-milestone-scope
+          >{{ t('milestoneScope.organization') }}</span
+        >
       </component>
       <p :class="styles.meta">
         <a v-if="repo" :href="repo.href" :class="styles.repo">{{ repo.label }}</a>

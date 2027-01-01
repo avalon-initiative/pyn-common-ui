@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynIssueList from '../components/PynIssueList.vue'
-import { issueLabels, issueList, milestones } from './issue-data'
+import { issueLabels, issueList, milestones, orgMilestone } from './issue-data'
 import { now } from './landing-data'
 
 const open = issueList.filter((i) => i.state === 'open')
@@ -59,4 +59,13 @@ export const NoEpics: Story = {
 export const Paged: Story = { args: { count: 75, page: 2, pageSize: 30 } }
 export const Narrow: Story = {
   decorators: [() => ({ template: '<div style="width: 22rem"><story /></div>' })],
+}
+export const OrganizationMilestone: Story = {
+  args: {
+    issues: [{ ...open[0]!, milestone: orgMilestone }],
+    count: 1,
+    milestones: [...milestones, orgMilestone],
+    selectedMilestone: 3,
+    selectedMilestoneScope: 'organization',
+  },
 }

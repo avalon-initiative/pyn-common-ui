@@ -81,9 +81,13 @@ export interface SubIssueMove {
   after: IssueRef | null
 }
 
+export type MilestoneScope = 'repository' | 'organization'
+
 export interface MilestoneRef {
-  /** Milestones have their own sequence in each repository. */
+  /** Each repository and each organization numbers its own milestones. */
   number: number
+  /** Absent means `repository`. */
+  scope?: MilestoneScope
   title: string
   href?: string
 }
@@ -162,4 +166,6 @@ export interface NewIssue {
   internal?: boolean
   /** Present only when a milestone was picked. */
   milestone?: number
+  /** Present only when the picked milestone is the organization's. */
+  milestoneScope?: 'organization'
 }

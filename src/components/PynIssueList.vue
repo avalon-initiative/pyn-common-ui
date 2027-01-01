@@ -5,7 +5,7 @@ import PynIcon from './PynIcon.vue'
 import PynIssueRow from './PynIssueRow.vue'
 import styles from '../styles/PynIssueList.module.scss'
 import { useT } from '../state/i18n.state'
-import { issueTypeName } from '../state/issue.state'
+import { issueTypeName, milestoneEntry, milestoneKey, milestonePick } from '../state/issue.state'
 import type { FilterListControl } from '../types/filter-list.types'
 import type {
   IssueLabel,
@@ -13,6 +13,7 @@ import type {
   IssueState,
   IssueSummary,
   MilestoneRef,
+  MilestoneScope,
 } from '../types/issue.types'
 
 const props = withDefaults(
@@ -33,6 +34,8 @@ const props = withDefaults(
     milestones?: MilestoneRef[]
     /** Number of the milestone the list is filtered by, `none` for issues without one. */
     selectedMilestone?: number | 'none' | null
+    /** Scope of `selectedMilestone`; absent means `repository`. */
+    selectedMilestoneScope?: MilestoneScope
     /** Types to filter by; without any there is no type select. */
     types?: readonly string[]
     selectedType?: string | null
@@ -62,7 +65,7 @@ const emit = defineEmits<{
   'update:status': [status: IssueState]
   selectLabel: [id: number | null]
   selectType: [type: string | null]
-  selectMilestone: [number: number | 'none' | null]
+  selectMilestone: [number: number | 'none' | null, scope?: 'organization']
   control: [id: string, value: string]
   'update:page': [page: number]
 }>()
@@ -115,11 +118,17 @@ const allControls = computed<FilterListControl[]>(() => {
     own.push({
       id: 'milestone',
       label: t('issueList.milestoneFilter'),
-      value: String(props.selectedMilestone ?? ''),
+      value:
+        typeof props.selectedMilestone === 'number'
+          ? milestoneKey(props.selectedMilestone, props.selectedMilestoneScope)
+          : (props.selectedMilestone ?? ''),
       options: [
         { value: '', label: t('issueList.allMilestones') },
         { value: 'none', label: t('issueList.withoutMilestone') },
-        ...props.milestones.map((m) => ({ value: String(m.number), label: m.title })),
+        ...props.milestones.map((m) => ({
+          value: milestoneKey(m.number, m.scope),
+          label: milestoneEntry(m, t),
+        })),
       ],
     })
   return [...own, ...(props.controls ?? [])]
@@ -132,13 +141,18 @@ const isFiltered = computed(
       props.selectedType !== null ||
       query.value.trim() !== ''),
 )
+function selectMilestone(number: number, scope?: 'organization') {
+  if (scope) emit('selectMilestone', number, scope)
+  else emit('selectMilestone', number)
+}
 function control(id: string, value: string) {
   if (id === 'label' && props.labels?.length)
     emit('selectLabel', value === '' ? null : Number(value))
   else if (id === 'type' && props.types?.length) emit('selectType', value || null)
-  else if (id === 'milestone' && props.milestones?.length)
-    emit('selectMilestone', value === 'none' ? value : value === '' ? null : Number(value))
-  else emit('control', id, value)
+  else if (id === 'milestone' && props.milestones?.length) {
+    if (value === 'none' || value === '') emit('selectMilestone', value === '' ? null : value)
+    else selectMilestone(...milestonePick(value))
+  } else emit('control', id, value)
 }
 </script>
 
@@ -190,7 +204,7 @@ function control(id: string, value: string) {
         :now="now"
         :kind="kind"
         @select-label="emit('selectLabel', $event)"
-        @select-milestone="emit('selectMilestone', $event)"
+        @select-milestone="selectMilestone"
       />
     </PynFilterList>
   </div>

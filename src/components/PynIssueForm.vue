@@ -7,8 +7,15 @@ import PynTextArea from './PynTextArea.vue'
 import PynTextField from './PynTextField.vue'
 import styles from '../styles/PynIssueForm.module.scss'
 import { useT } from '../state/i18n.state'
-import { ISSUE_TYPES, isInternal, issueTypeName } from '../state/issue.state'
-import type { Milestone, NewIssue } from '../types/issue.types'
+import {
+  ISSUE_TYPES,
+  isInternal,
+  issueTypeName,
+  milestoneEntry,
+  milestoneKey,
+  milestonePick,
+} from '../state/issue.state'
+import type { Milestone, MilestoneScope, NewIssue } from '../types/issue.types'
 
 const props = defineProps<{
   busy?: boolean
@@ -22,7 +29,7 @@ const props = defineProps<{
   visibility?: string
   /** Offers the team-only switch, bound to `v-model:internal`. */
   canSetInternal?: boolean
-  /** Offers a milestone select of the open ones, bound to `v-model:milestone`. */
+  /** Offers a milestone select of the open ones: `v-model:milestone` and `v-model:milestoneScope`. */
   milestones?: Milestone[]
   /** Adds a Cancel link; without it, `cancelable` adds a button that emits `cancel`. */
   cancelHref?: string
@@ -34,6 +41,8 @@ const body = defineModel<string>('body', { default: '' })
 const type = defineModel<string>('type', { default: 'issue' })
 const internal = defineModel<boolean>('internal', { default: false })
 const milestone = defineModel<number | null>('milestone', { default: null })
+/** `organization` when the picked milestone is the organization's. */
+const milestoneScope = defineModel<MilestoneScope>('milestoneScope')
 const emit = defineEmits<{ submit: [issue: NewIssue]; cancel: [] }>()
 
 const options = computed(() =>
@@ -59,8 +68,16 @@ watch(fixed, (now, was) => {
 const noteId = useId()
 const open = computed(() => (props.milestones ?? []).filter((m) => m.state === 'open'))
 const picked = computed({
-  get: () => (open.value.some((m) => m.number === milestone.value) ? String(milestone.value) : ''),
-  set: (v: string) => (milestone.value = v ? Number(v) : null),
+  get: () => {
+    if (milestone.value === null) return ''
+    const key = milestoneKey(milestone.value, milestoneScope.value)
+    return open.value.some((m) => milestoneKey(m.number, m.scope) === key) ? key : ''
+  },
+  set: (v: string) => {
+    const [number, scope] = v ? milestonePick(v) : [null]
+    milestone.value = number
+    milestoneScope.value = scope
+  },
 })
 
 const tried = ref(false)
@@ -74,7 +91,11 @@ function submit() {
   const issue: NewIssue = { title: title.value.trim(), body: body.value }
   if (options.value.length) issue.type = chosen.value
   if (toggle.value && internal.value) issue.internal = true
-  if (picked.value) issue.milestone = Number(picked.value)
+  if (picked.value) {
+    const [number, scope] = milestonePick(picked.value)
+    issue.milestone = number
+    if (scope) issue.milestoneScope = scope
+  }
   emit('submit', issue)
 }
 </script>
@@ -110,7 +131,10 @@ function submit() {
         :label="t('issueForm.milestoneLabel')"
         :options="[
           { value: '', label: t('issueForm.noMilestone') },
-          ...open.map((m) => ({ value: String(m.number), label: m.title })),
+          ...open.map((m) => ({
+            value: milestoneKey(m.number, m.scope),
+            label: milestoneEntry(m, t),
+          })),
         ]"
         :disabled="busy"
       />

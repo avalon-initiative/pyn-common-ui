@@ -1,7 +1,16 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { PynIssueList, PynIssuePage, PynMilestoneList, PynSubIssues, parseIssueRef } from '../src'
-import { issue, issueList, milestones, subIssues } from '../src/stories/issue-data'
+import {
+  PynIssueForm,
+  PynIssueList,
+  PynIssuePage,
+  PynMilestoneList,
+  PynMyWorkList,
+  PynSubIssues,
+  parseIssueRef,
+} from '../src'
+import { myIssues } from '../src/stories/my-work-data'
+import { issue, issueList, milestones, orgMilestone, subIssues } from '../src/stories/issue-data'
 import { now } from '../src/stories/landing-data'
 import { chooseFilter } from './pick-helpers'
 
@@ -217,5 +226,95 @@ describe('PynIssueList milestones', () => {
     await chooseFilter(w, 'milestone', 'All Milestones')
     await w.find('button[aria-label="Filter by milestone Vertical slice"]').trigger('click')
     expect(w.emitted('selectMilestone')).toEqual([['none'], [2], [null], [3]])
+  })
+})
+
+describe('organization milestones', () => {
+  const both = [...milestones, orgMilestone]
+
+  it('are set apart from the repository milestone of the same number', async () => {
+    const w = mount(PynIssuePage, {
+      props: {
+        issue: { ...issue, milestone: orgMilestone },
+        milestones: both,
+        canMilestone: true,
+        ...repo,
+        now,
+      },
+      attachTo: document.body,
+    })
+    const section = w.find('[data-section="milestone"]')
+    expect(section.find('[data-milestone-scope]').text()).toBe('Organization')
+    const pick = async (name: string) => {
+      await section.find('button').trigger('click')
+      const items = section.findAll('[role^="menuitem"]')
+      await items.find((i) => i.text().replace('✓', '').trim() === name)!.trigger('click')
+    }
+    await pick('Vertical slice')
+    await pick('Launch across every repository (Organization)')
+    await w.setProps({ issue })
+    await pick('Launch across every repository (Organization)')
+    expect(w.emitted('setMilestone')).toEqual([[3], [null], [3, 'organization']])
+    w.unmount()
+  })
+
+  it('filter the list by scope and number, from a row and the select', async () => {
+    const w = mount(PynIssueList, {
+      props: {
+        issues: [{ ...issueList[0]!, milestone: orgMilestone }],
+        count: 1,
+        counts: { open: 1, closed: 0 },
+        milestones: both,
+        now,
+      },
+    })
+    const row = w.find('button[data-milestone]')
+    expect(row.attributes('aria-label')).toBe(
+      'Filter by milestone Launch across every repository Organization',
+    )
+    await row.trigger('click')
+    await chooseFilter(w, 'milestone', 'Launch across every repository (Organization)')
+    await chooseFilter(w, 'milestone', 'Vertical slice')
+    expect(w.emitted('selectMilestone')).toEqual([[3, 'organization'], [3, 'organization'], [3]])
+  })
+
+  it('are picked for a new issue with their scope', async () => {
+    const w = mount(PynIssueForm, { props: { milestones: both, title: 'T' } })
+    const select = w.findAll('select')[1]!
+    await select.setValue('organization:3')
+    await w.find('form').trigger('submit')
+    await select.setValue('3')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('submit')).toEqual([
+      [{ title: 'T', body: '', type: 'issue', milestone: 3, milestoneScope: 'organization' }],
+      [{ title: 'T', body: '', type: 'issue', milestone: 3 }],
+    ])
+  })
+
+  it('take their own empty text', () => {
+    const w = mount(PynMilestoneList, {
+      props: { milestones: [], counts: { open: 0, closed: 0 }, emptyDescription: 'Shared ones.' },
+    })
+    expect(w.text()).toContain('Shared ones.')
+  })
+
+  it('list their issues behind Open and Closed tabs with their own texts', async () => {
+    const w = mount(PynMyWorkList, {
+      props: {
+        kind: 'issues',
+        items: myIssues,
+        total: 3,
+        status: 'open',
+        counts: { open: 3, closed: 0 },
+        label: 'Milestone issues',
+        emptyDescription: 'Nothing here.',
+      },
+    })
+    expect(w.attributes('aria-label')).toBe('Milestone issues')
+    await w.find('[data-status-tab="closed"]').trigger('click')
+    expect(w.emitted('update:status')).toEqual([['closed']])
+    await w.setProps({ status: 'closed', items: [], total: 0 })
+    expect(w.text()).toContain('No closed issues')
+    expect(w.text()).toContain('Nothing here.')
   })
 })

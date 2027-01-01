@@ -967,7 +967,7 @@ export { default as PynMilestoneHeader } from './components/PynMilestoneHeader.v
 export { default as PynMilestoneForm } from './components/PynMilestoneForm.vue'
 export { default as PynMilestoneList } from './components/PynMilestoneList.vue'
 export { default as PynSubIssues } from './components/PynSubIssues.vue'
-export { ISSUE_TYPES, issueRefText, parseIssueRef } from './state/issue.state'
+export { ISSUE_TYPES, issueRefText, milestoneKey, parseIssueRef } from './state/issue.state'
 export type {
   Issue,
   IssueComment,
@@ -984,6 +984,7 @@ export type {
   IssueType,
   Milestone,
   MilestoneRef,
+  MilestoneScope,
   NewIssue,
   NewLabel,
   NewMilestone,

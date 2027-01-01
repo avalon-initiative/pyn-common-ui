@@ -35,6 +35,19 @@ const base = {
   updatedAt: '2026-06-02T10:00:00Z',
 }
 
+/** Shares its number with a repository milestone. */
+export const orgMilestone: Milestone = {
+  number: 3,
+  scope: 'organization',
+  title: 'Launch across every repository',
+  description: '',
+  state: 'open',
+  dueOn: null,
+  openCount: 1,
+  closedCount: 3,
+  href: '#org-milestone-3',
+}
+
 export const milestones: Milestone[] = [
   {
     number: 3,
