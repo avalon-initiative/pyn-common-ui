@@ -429,7 +429,6 @@ describe('PynContextSidebar collapsed', () => {
     await w.setProps({ collapsed: true })
     const expand = w.get('[data-expand]')
     expect(document.activeElement).toBe(expand.element)
-    expect(expand.attributes('title')).toBeTruthy()
     await expand.trigger('click')
     expect(w.emitted('expand')).toHaveLength(1)
   })
@@ -446,6 +445,49 @@ describe('PynContextSidebar pop-out titles', () => {
     await w.find('li:has(> a[href$="/issues"])').trigger('mouseenter')
     expect(w.find('[data-flyout]').exists()).toBe(true)
     expect(w.find('[data-flyout-head]').exists()).toBe(header)
+  })
+})
+
+describe('PynContextSidebar collapsed pop-out names', () => {
+  const side = (groups = repoGroups) =>
+    keep(
+      mount(PynContextSidebar, {
+        props: {
+          title: 'forge-game',
+          groups,
+          collapsed: true,
+          collapsible: true,
+          back: { href: '/r', label: 'Back to repository' },
+        },
+        attachTo: document.body,
+      }),
+    )
+
+  it.each([
+    ['[data-back]', 'Back to repository'],
+    ['[data-expand]', 'Expand sidebar'],
+  ])('names %s on hover and on focus', async (selector, name) => {
+    const w = side()
+    const control = w.get<HTMLElement>(selector)
+    const row = w.get(`li:has(> ${selector})`)
+    expect(control.attributes('title')).toBeUndefined()
+    await row.trigger('mouseenter')
+    expect(w.get('[data-flyout-head]').text()).toBe(name)
+    await row.trigger('mouseleave')
+    await vi.waitFor(() => expect(w.find('[data-flyout]').exists()).toBe(false))
+    control.element.focus()
+    await nextTick()
+    expect(w.get('[data-flyout-head]').text()).toBe(name)
+  })
+
+  it('says a later page is later in its header', async () => {
+    const w = side([
+      { id: 'g', items: [{ id: 'boards', label: 'Boards', href: '', icon: 'board', later: true }] },
+    ])
+    await w.get('li:has(> span)').trigger('mouseenter')
+    const head = w.get('[data-flyout-head]')
+    expect(head.text()).toContain('Later')
+    expect(head.find('a, button').exists()).toBe(false)
   })
 })
 

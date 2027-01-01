@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
-import PynIcon from './PynIcon.vue'
 import PynNavItem from './PynNavItem.vue'
 import styles from '../styles/PynContextSidebar.module.scss'
 import { useT } from '../state/i18n.state'
@@ -63,17 +62,19 @@ const shown = computed(() =>
         <span v-if="subtitle" :class="styles.sub" :title="subtitle">{{ subtitle }}</span>
       </span>
     </div>
-    <a
-      v-if="back"
-      :href="back.href"
-      :class="styles.back"
-      :title="collapsed ? (back.label ?? t('nav.back')) : undefined"
-      data-back
-      @click="emit('back', $event)"
-    >
-      <PynIcon name="arrow-left" :class="styles.icon" />
-      <span :class="styles.text">{{ back.label ?? t('nav.back') }}</span>
-    </a>
+    <ul v-if="back" :class="styles.list">
+      <PynNavItem
+        :item="{
+          id: 'back',
+          label: back.label ?? t('nav.back'),
+          href: back.href,
+          icon: 'arrow-left',
+        }"
+        :rail="collapsed"
+        data-back
+        @select="(_, e) => emit('back', e)"
+      />
+    </ul>
     <section v-for="{ group, query, items } in shown" :key="group.id" :class="styles.group">
       <h2 v-if="group.heading" :class="styles.heading">{{ group.heading }}</h2>
       <slot
@@ -108,17 +109,22 @@ const shown = computed(() =>
     <slot v-if="!collapsed" />
     <div v-if="collapsible || collapsed" :class="styles.foot">
       <!-- One button for both states, so keyboard focus stays on it. -->
-      <button
-        type="button"
-        :class="styles.toggle"
-        :title="collapsed ? t('nav.expand') : undefined"
-        :data-collapse="collapsed ? undefined : ''"
-        :data-expand="collapsed ? '' : undefined"
-        @click="collapsed ? emit('expand') : emit('collapse')"
-      >
-        <PynIcon name="sidebar" />
-        <span :class="styles.text">{{ collapsed ? t('nav.expand') : t('nav.collapse') }}</span>
-      </button>
+      <ul :class="styles.list">
+        <PynNavItem
+          :item="{
+            id: 'toggle',
+            label: collapsed ? t('nav.expand') : t('nav.collapse'),
+            href: '',
+            icon: 'sidebar',
+          }"
+          button
+          :class="styles.toggle"
+          :rail="collapsed"
+          :data-collapse="collapsed ? undefined : ''"
+          :data-expand="collapsed ? '' : undefined"
+          @select="collapsed ? emit('expand') : emit('collapse')"
+        />
+      </ul>
     </div>
   </nav>
 </template>

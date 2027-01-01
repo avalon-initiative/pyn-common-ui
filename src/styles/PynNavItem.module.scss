@@ -40,6 +40,28 @@ $lift: var(--pyn-shadow-floating);
   @include m.focus-ring;
 }
 
+// A native button, drawn like the links around it.
+button.button {
+  font-family: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  &.link {
+    width: 100%;
+    font: inherit;
+    text-align: start;
+  }
+
+  &.railLink {
+    padding: 0;
+  }
+
+  &:hover {
+    background: var(--pyn-hover);
+  }
+}
+
 // Stands in for a missing icon.
 .letters {
   font-size: var(--pyn-text-sm);
@@ -117,6 +139,7 @@ $lift: var(--pyn-shadow-floating);
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: var(--pyn-space-2);
   box-sizing: border-box;
   min-height: var(--pyn-flyout-row);
   margin: 0;

@@ -8,6 +8,9 @@ import { hasBadge } from '../state/nav.state'
 import type { FlyoutPosition } from '../state/flyout.state'
 import type { NavItem } from '../state/shell.state'
 
+// Attributes belong to the control, not the list item around it.
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps<{
   item: NavItem
   /** `id` of the open page, among the items and their children. */
@@ -18,6 +21,8 @@ const props = defineProps<{
   marks?: 'page' | 'true'
   /** Lists the children under the item instead of popping them out, for a drawer. */
   inline?: boolean
+  /** A button that acts on select, for an item that is not a link. */
+  button?: boolean
 }>()
 const emit = defineEmits<{ select: [id: string, event: MouseEvent] }>()
 
@@ -37,7 +42,8 @@ const ariaCurrent = computed(() => {
   return childCurrent.value ? 'true' : undefined
 })
 
-const link = () => root.value?.querySelector<HTMLElement>(':scope > a, :scope > span')
+const link = () =>
+  root.value?.querySelector<HTMLElement>(':scope > a, :scope > button, :scope > span')
 
 // Focus opens it for the keyboard only; a click's focus does not.
 let pressed = false
@@ -156,7 +162,7 @@ function onClick(event: MouseEvent) {
     event.stopPropagation()
     held = true
     void show()
-  } else if (props.item.href) pick(props.item.id, event)
+  } else if (props.item.href || props.button) pick(props.item.id, event)
 }
 function pick(id: string, event: MouseEvent) {
   emit('select', id, event)
@@ -178,12 +184,15 @@ function pick(id: string, event: MouseEvent) {
     @keydown="onKey"
   >
     <component
-      :is="item.href ? 'a' : 'span'"
+      :is="button ? 'button' : item.href ? 'a' : 'span'"
+      v-bind="$attrs"
+      :type="button ? 'button' : undefined"
       :href="item.href || undefined"
       :class="[
         rail ? styles.railLink : styles.link,
         item.later && styles.later,
-        !item.href && styles.inert,
+        !item.href && !button && styles.inert,
+        button && styles.button,
         open && styles.grown,
       ]"
       :style="at?.link"
@@ -237,6 +246,7 @@ function pick(id: string, event: MouseEvent) {
         data-flyout-head
       >
         {{ item.label }}
+        <span v-if="item.later" :class="styles.pill">{{ t('nav.later') }}</span>
       </p>
       <ul v-if="hasPages" :class="styles.children">
         <li v-for="child in item.children" :key="child.id">
