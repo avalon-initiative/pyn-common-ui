@@ -25,5 +25,7 @@
   "demilestoned": "{user} removed this from the {from} milestone {ago}",
   "commentDeleted": "{user} deleted a comment {ago}",
   "bodyEdited": "{user} edited the description {ago}",
-  "duplicate": "{user} closed this as duplicate {ago}"
+  "duplicate": "{user} closed this as duplicate {ago}",
+  "teamAssigned": "{user} assigned the {team} team {ago}",
+  "teamUnassigned": "{user} unassigned the {team} team {ago}"
 }

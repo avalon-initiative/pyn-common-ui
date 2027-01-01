@@ -28,7 +28,7 @@ export default tseslint.config(
           extensions: ['.ts', '.vue'],
           // PynIssueTimeline picks an event's sentence by kind, which the rule cannot follow.
           ignores: [
-            '/^issueTimeline\\.(labeled|unlabeled|assigned|unassigned|selfAssigned|selfUnassigned|completed|notPlanned|duplicate|closed|reopened|retitled|retyped|madeInternal|madePublic|milestoned|demilestoned|commentDeleted|bodyEdited)$/',
+            '/^issueTimeline\\.(labeled|unlabeled|assigned|unassigned|selfAssigned|selfUnassigned|completed|notPlanned|duplicate|closed|reopened|retitled|retyped|madeInternal|madePublic|milestoned|demilestoned|commentDeleted|bodyEdited|teamAssigned|teamUnassigned)$/',
           ],
         },
       ],

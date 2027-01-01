@@ -153,6 +153,7 @@ export { default as PynPolicyPreview } from './components/PynPolicyPreview.vue'
 export { default as PynTeamList } from './components/PynTeamList.vue'
 export { default as PynTeamForm } from './components/PynTeamForm.vue'
 export { default as PynTeamDetail } from './components/PynTeamDetail.vue'
+export { default as PynTeamChip } from './components/PynTeamChip.vue'
 export { default as PynTeamDelete } from './components/PynTeamDelete.vue'
 export { default as PynTeamGrant } from './components/PynTeamGrant.vue'
 export { default as PynDismissButton } from './components/PynDismissButton.vue'
@@ -980,6 +981,7 @@ export type {
   IssueStateReason,
   IssueListKind,
   IssueSummary,
+  IssueTeam,
   IssueTimelineEntry,
   IssueType,
   Milestone,

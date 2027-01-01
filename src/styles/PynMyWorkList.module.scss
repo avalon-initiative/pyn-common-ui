@@ -24,6 +24,19 @@
   font-weight: 600;
 }
 
+.group {
+  border-top: 1px solid var(--pyn-border);
+}
+
+.heading {
+  margin: 0;
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+  background: var(--pyn-surface-raised);
+  border-bottom: 1px solid var(--pyn-border);
+  font-size: var(--pyn-text-sm);
+  font-weight: 600;
+}
+
 .rows {
   margin: 0;
   padding: 0;

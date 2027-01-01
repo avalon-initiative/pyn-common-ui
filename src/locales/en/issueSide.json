@@ -28,5 +28,13 @@
     "body": "Everyone who can see the repository will be able to read this issue. Comments marked team only stay team only.",
     "action": "Make visible",
     "cancel": "Cancel"
-  }
+  },
+  "teams": "Teams",
+  "people": "People",
+  "teamEntry": "{name} (team {slug})",
+  "assignedTeams": "Assigned teams",
+  "searchTeamsPlaceholder": "Filter people and teams",
+  "searchTeamsLabel": "Filter people and teams to assign",
+  "teamsListed": "{count} team listed | {count} teams listed",
+  "listedWithTeams": "{teams}, {people}"
 }

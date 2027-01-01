@@ -61,6 +61,8 @@ const ICONS: Record<string, string> = {
   unlabeled: 'tag',
   assigned: 'user',
   unassigned: 'user',
+  team_assigned: 'users',
+  team_unassigned: 'users',
   retitled: 'edit',
   retyped: 'edit',
   body_edited: 'edit',
@@ -85,6 +87,10 @@ function line(e: IssueEvent): MessageKey {
       return own ? 'issueTimeline.selfAssigned' : 'issueTimeline.assigned'
     case 'unassigned':
       return own ? 'issueTimeline.selfUnassigned' : 'issueTimeline.unassigned'
+    case 'team_assigned':
+      return 'issueTimeline.teamAssigned'
+    case 'team_unassigned':
+      return 'issueTimeline.teamUnassigned'
     case 'retitled':
       return 'issueTimeline.retitled'
     case 'retyped':
@@ -193,6 +199,9 @@ const value = (e: IssueEvent, v: string) => (e.kind === 'retyped' ? issueTypeNam
                 ><strong v-if="e.assignee"
                   ><PynPerson :name="e.assignee.user" :identity="e.assignee" /></strong
               ></template>
+              <template #team
+                ><strong>{{ e.kind === 'team_assigned' ? e.to : e.from }}</strong></template
+              >
               <template #from
                 ><del v-if="e.kind === 'retitled'" :class="styles.from">{{ e.from }}</del
                 ><strong v-else-if="e.from != null">{{ value(e, e.from) }}</strong></template

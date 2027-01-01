@@ -2,6 +2,7 @@ import type {
   Issue,
   IssueLabel,
   IssueSummary,
+  IssueTeam,
   IssueTimelineEntry,
   Milestone,
   SubIssue,
@@ -98,6 +99,31 @@ export const subIssues: SubIssue[] = [
     title: 'Support texture streaming',
     state: 'open',
     href: '#engine-7',
+  },
+]
+
+export const issueTeams: IssueTeam[] = [
+  { slug: 'art', name: 'Art', href: '#team-art' },
+  { slug: 'level-design', name: 'Level Design', href: '#team-level-design' },
+  { slug: 'tools', name: 'Tools and Pipeline Engineering', href: '#team-tools' },
+]
+
+export const teamEvents: IssueTimelineEntry[] = [
+  {
+    id: 't1',
+    kind: 'team_assigned',
+    actor: sam,
+    at: '2026-06-01T17:00:00Z',
+    to: 'art',
+    visibility: 'internal',
+  },
+  {
+    id: 't2',
+    kind: 'team_unassigned',
+    actor: sam,
+    at: '2026-06-01T18:00:00Z',
+    from: 'art',
+    visibility: 'internal',
   },
 ]
 

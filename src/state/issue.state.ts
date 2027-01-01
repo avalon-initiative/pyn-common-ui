@@ -89,8 +89,10 @@ export function isShownEvent(e: IssueEvent): boolean {
       return e.from != null && e.to != null
     case 'visibility_changed':
     case 'milestoned':
+    case 'team_assigned':
       return e.to != null
     case 'demilestoned':
+    case 'team_unassigned':
       return e.from != null
     case 'closed':
     case 'reopened':

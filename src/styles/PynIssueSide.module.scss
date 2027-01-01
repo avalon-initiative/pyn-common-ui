@@ -26,7 +26,8 @@ a.milestone {
 }
 
 .list,
-.chips {
+.chips,
+.teams {
   display: flex;
   gap: var(--pyn-space-1);
   margin: 0;
@@ -39,8 +40,15 @@ a.milestone {
   flex-direction: column;
 }
 
-.chips {
+.chips,
+.teams {
   flex-wrap: wrap;
+}
+
+.teams > li {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .search {

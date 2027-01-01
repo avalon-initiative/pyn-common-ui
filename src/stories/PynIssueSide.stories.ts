@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynIssueSide from '../components/PynIssueSide.vue'
-import { issue, issueLabels, milestones, orgMilestone } from './issue-data'
+import { issue, issueLabels, issueTeams, milestones, orgMilestone } from './issue-data'
 
 const meta: Meta<typeof PynIssueSide> = {
   title: 'Issues/PynIssueSide',
@@ -21,4 +21,14 @@ export const OrganizationMilestone: Story = {
     milestones: [...milestones, orgMilestone],
     canMilestone: true,
   },
+}
+export const TeamAssignees: Story = {
+  args: {
+    issue: { ...issue, teamAssignees: issueTeams },
+    teamCandidates: issueTeams,
+    canAssign: true,
+  },
+}
+export const TeamsOnly: Story = {
+  args: { issue: { ...issue, assignees: [], teamAssignees: issueTeams.slice(0, 1) } },
 }
