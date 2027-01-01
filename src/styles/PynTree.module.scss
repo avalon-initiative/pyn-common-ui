@@ -111,7 +111,22 @@
   text-align: center;
 }
 
-@mixin stacked {
+// A narrow box beside other columns leaves the message some room.
+@container (max-width: 48rem) {
+  .colName {
+    width: 35%;
+  }
+
+  .colTime {
+    width: 7rem;
+  }
+
+  .colLock {
+    width: 6.5rem;
+  }
+}
+
+@include m.narrow {
   .table,
   .table tbody {
     display: block;
@@ -161,27 +176,4 @@
   .lock {
     grid-area: lock;
   }
-}
-
-@include m.narrow {
-  @include stacked;
-}
-
-// A narrow box beside other columns: shorter columns first, then the stacked rows.
-@container (max-width: 48rem) {
-  .colName {
-    width: 35%;
-  }
-
-  .colTime {
-    width: 7rem;
-  }
-
-  .colLock {
-    width: 6.5rem;
-  }
-}
-
-@container (max-width: 32rem) {
-  @include stacked;
 }

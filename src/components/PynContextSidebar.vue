@@ -21,6 +21,8 @@ const props = defineProps<{
   back?: { href: string; label?: string }
   /** Adds the "Collapse sidebar" button. */
   collapsible?: boolean
+  /** Lists an item's children under it instead of popping them out, for the drawer. */
+  inline?: boolean
 }>()
 const emit = defineEmits<{
   collapse: []
@@ -45,7 +47,7 @@ const shown = computed(() =>
 </script>
 
 <template>
-  <nav :class="styles.side" :aria-label="title">
+  <nav :class="styles.side" :aria-label="title" data-flyout-edge>
     <div :class="styles.head">
       <span :class="styles.mark" aria-hidden="true">
         <img v-if="avatarUrl" :src="avatarUrl" alt="" :class="styles.image" />
@@ -78,13 +80,14 @@ const shown = computed(() =>
         />
       </slot>
       <ul v-if="items.length" :class="styles.list">
-        <li v-for="item in items" :key="item.id">
-          <PynNavItem
-            :item="item"
-            :current="item.id === current"
-            @select="(id, e) => emit('select', id, e)"
-          />
-        </li>
+        <PynNavItem
+          v-for="item in items"
+          :key="item.id"
+          :item="item"
+          :current="current"
+          :inline="inline"
+          @select="(id, e) => emit('select', id, e)"
+        />
       </ul>
       <p v-else-if="query" :class="styles.empty">{{ t('nav.noMatches') }}</p>
     </section>

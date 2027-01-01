@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import {
   PynContextSidebar,
@@ -9,6 +9,7 @@ import {
   PynTopBar,
   sectionGroups,
 } from '../src/index'
+import { flyoutPosition } from '../src/state/flyout.state'
 import { globalItems, homeGroups, repoGroups } from '../src/stories/nav-data'
 
 const mounted: { unmount: () => void }[] = []
@@ -45,7 +46,7 @@ describe('PynGlobalRail', () => {
     const w = collapsed()
     const folded = w.find('[data-folded]')
     expect(folded.attributes('aria-label')).toBe('forge-game')
-    expect(folded.findAll('a').map((a) => a.text())).toEqual([
+    expect(folded.findAll('a').map((a) => a.text().split(',')[0])).toEqual([
       'Code',
       'Issues',
       'Milestones',
@@ -57,32 +58,52 @@ describe('PynGlobalRail', () => {
     expect(w.emitted('expand')).toHaveLength(1)
   })
 
-  it('opens a card of the group on focus and closes it with Escape, keeping focus', async () => {
+  const entry = (w: ReturnType<typeof collapsed>, end: string) =>
+    w.findAll('[data-folded] li').find((li) => li.find(`a[href$="${end}"]`).exists())!
+
+  it('pops the pages of an item out of it, only for an item with children', async () => {
     const w = collapsed()
-    const issues = w.find('[data-folded] a[href$="/issues"]')
-    ;(issues.element as HTMLElement).focus()
+    await entry(w, '/milestones').trigger('mouseenter')
+    expect(w.find('[data-flyout]').exists()).toBe(false)
+    const issues = entry(w, '/issues')
+    await issues.trigger('mouseenter')
+    const panel = w.find('[data-flyout]')
+    expect(panel.attributes('aria-label')).toBe('Issues')
+    expect(panel.findAll('a').map((a) => a.text())).toEqual([
+      'All issues',
+      'Assigned to you',
+      'Labels',
+    ])
+    expect(issues.find('a').attributes('aria-expanded')).toBe('true')
+    // The pointer may cut across a neighbour on its way into the panel.
+    vi.useFakeTimers()
+    await issues.trigger('mouseleave')
+    vi.advanceTimersByTime(100)
+    await issues.trigger('mouseenter')
+    vi.advanceTimersByTime(1000)
     await nextTick()
-    const card = w.find('[data-card]')
-    expect(card.text()).toContain('Plan')
-    expect(card.text()).toContain('Milestones')
-    expect(card.text()).toContain('coming later')
-    expect(issues.attributes('aria-expanded')).toBe('true')
-    ;(card.find('a').element as HTMLElement).focus()
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(w.find('[data-flyout]').exists()).toBe(true)
+    await issues.trigger('mouseleave')
+    vi.advanceTimersByTime(300)
     await nextTick()
-    expect(w.find('[data-card]').exists()).toBe(false)
-    expect(document.activeElement).toBe(issues.element)
+    expect(w.find('[data-flyout]').exists()).toBe(false)
+    vi.useRealTimers()
   })
 
-  it('opens on hover only for a group with several pages', async () => {
+  it('opens on focus, enters with the right arrow and closes with Escape, keeping focus', async () => {
     const w = collapsed()
-    const items = w.findAll('[data-folded] li')
-    await items[0].trigger('mouseenter')
-    expect(w.find('[data-card]').exists()).toBe(false)
-    await items[1].trigger('mouseenter')
-    expect(w.find('[data-card]').exists()).toBe(true)
-    await items[1].trigger('mouseleave')
-    expect(w.find('[data-card]').exists()).toBe(false)
+    const link = entry(w, '/issues').find('a')
+    ;(link.element as HTMLElement).focus()
+    await nextTick()
+    expect(w.find('[data-flyout]').exists()).toBe(true)
+    await link.trigger('keydown', { key: 'ArrowRight' })
+    await nextTick()
+    await nextTick()
+    expect(document.activeElement?.textContent).toBe('All issues')
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(w.find('[data-flyout]').exists()).toBe(false)
+    expect(document.activeElement).toBe(link.element)
   })
 })
 
@@ -106,6 +127,16 @@ describe('PynContextSidebar', () => {
     expect(w.find('[aria-current="page"]').text()).toContain('Issues')
     expect(w.find('[aria-current="page"]').text()).toContain('6 items')
     expect(w.find('[data-collapse]').exists()).toBe(false)
+  })
+
+  it('shows an arrow and says so for items with children, listed inline in a drawer', () => {
+    const w = repo({ current: 'labels' })
+    expect(w.findAll('[data-arrow]')).toHaveLength(2)
+    expect(w.text()).toContain('has more pages')
+    expect(w.find('a[href$="/issues"]').attributes('aria-current')).toBe('true')
+    const inline = repo({ inline: true })
+    expect(inline.findAll('[data-arrow]')).toHaveLength(0)
+    expect(inline.text()).toContain('Assigned to you')
   })
 
   it('marks what is not built and does not link it without an href', () => {
@@ -205,5 +236,22 @@ describe('external navigation and settings', () => {
       }),
     )
     expect(w.find('nav').exists()).toBe(false)
+  })
+})
+
+describe('flyoutPosition', () => {
+  const item = { top: 100, left: 10, width: 36, height: 36, right: 46 }
+
+  it('joins the panel to the item, top aligned and overlapping its border', () => {
+    const at = flyoutPosition(item, 56, 0, 120, 800)
+    expect(at.link.width).toBe('46px')
+    expect(at.panel.left).toBe('55px')
+    expect(at.panel.top).toBe('100px')
+  })
+
+  it('grows upward when the window ends below', () => {
+    const at = flyoutPosition(item, 56, 0, 120, 160)
+    expect(at.up).toBe(true)
+    expect(at.panel.top).toBe('16px')
   })
 })

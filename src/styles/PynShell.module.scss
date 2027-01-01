@@ -89,6 +89,7 @@
 .navColumns {
   position: sticky;
   top: var(--pyn-topbar-height);
+  z-index: 8;
   display: flex;
   height: calc(100vh - var(--pyn-topbar-height));
   height: calc(100dvh - var(--pyn-topbar-height));

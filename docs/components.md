@@ -25,7 +25,9 @@ One tab bar and one settings layout: `PynTabs` (items `{ label, href, count?, co
 
 Beside the columns, content has less room than the viewport suggests, so `<main>` is then a container named `pyn-main`: `PynPageColumns`, `PynRepoLanding` and `PynFileView` query it, and the file table (`PynTree`) queries its own width. Use `wide` for the file and policy views as before.
 
-`PynGlobalRail`: `items` (`NavItem[]` with `icon`, `badge`, `badgeLabel`), `current` (the section the page is under), `collapsed`, `sections` (`NavGroup[]`), `sectionCurrent`, `sectionsLabel`; emits `expand` and `select(id, event)`. Hovering or focusing a folded icon of a group with several pages opens a card of the group, which Escape closes. `later` items are not folded in.
+`PynGlobalRail`: `items` (`NavItem[]` with `icon`, `badge`, `badgeLabel`), `current` (the section the page is under), `collapsed`, `sections` (`NavGroup[]`), `sectionCurrent`, `sectionsLabel`; emits `expand` and `select(id, event)`. `later` items are not folded in.
+
+An item with `children` (`NavItem[]`), in the rail or the sidebar, pops them out of itself: the item and its panel form one shape, the panel's first row repeating the item's name, and in the sidebar a triangle marks such items. Hover or keyboard focus opens it, ArrowRight moves into it, ArrowLeft or Escape closes it; the link itself still goes to the item's page. In the drawer set `inline` on `PynContextSidebar` (`:inline="drawer"`), which lists the children under their item instead. `current` may name a child, which also marks its parent.
 
 `PynContextSidebar`: `title`, `subtitle`, `avatarUrl`, `groups`, `current`, `back` (`{ href, label }`, for settings), `collapsible`; emits `collapse`, `select`, `back` and `search(groupId, query)`. An item with `later` is marked "Later" and is not a link when its `href` is empty. A group with `searchable` gets a search field that filters its labels (the `search` slot, with `group`, `query` and `setQuery`, replaces it).
 

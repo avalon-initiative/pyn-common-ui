@@ -89,7 +89,7 @@ const page = (p: Page): Story => ({
           <PynGlobalRail :items="globalItems" :current="p.rail" :collapsed="folded" :sections="p.home ? undefined : p.groups" :section-current="p.current" :sections-label="p.title" @expand="collapsed = false" />
         </template>
         <template #sidebar="{ drawer }">
-          <PynContextSidebar :title="p.title" :subtitle="p.subtitle" :groups="p.groups" :current="p.current" :back="p.back" :collapsible="!drawer" @collapse="collapsed = true" />
+          <PynContextSidebar :title="p.title" :subtitle="p.subtitle" :groups="p.groups" :current="p.current" :back="p.back" :collapsible="!drawer" :inline="drawer" @collapse="collapsed = true" />
         </template>
         <PynRepoShell v-if="p.code" owner="avalon" name="forge-game" visibility="public" current="" :tabs="tabs" :locked-count="2" :pull-count="1" :facts="[{ value: '8h leases' }]" :social="{ watch: {}, fork: {}, star: {} }" hide-lock-strip>
           <PynRepoLanding v-if="p.code === 'root'" v-bind="root" me="jamie" :now="now" />

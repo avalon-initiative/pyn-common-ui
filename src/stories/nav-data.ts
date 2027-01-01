@@ -19,7 +19,18 @@ export const repoGroups: NavGroup[] = [
     id: 'plan',
     heading: 'Plan',
     items: [
-      { id: 'issues', label: 'Issues', href: `${repo}/issues`, icon: 'issue', badge: 6 },
+      {
+        id: 'issues',
+        label: 'Issues',
+        href: `${repo}/issues`,
+        icon: 'issue',
+        badge: 6,
+        children: [
+          { id: 'all-issues', label: 'All issues', href: `${repo}/issues` },
+          { id: 'my-issues', label: 'Assigned to you', href: `${repo}/issues/assigned` },
+          { id: 'labels', label: 'Labels', href: `${repo}/labels` },
+        ],
+      },
       { id: 'milestones', label: 'Milestones', href: `${repo}/milestones`, icon: 'milestone' },
       { id: 'boards', label: 'Boards', href: '', icon: 'board', later: true },
     ],
@@ -40,7 +51,19 @@ export const repoGroups: NavGroup[] = [
   {
     id: 'manage',
     heading: 'Manage',
-    items: [{ id: 'settings', label: 'Settings', href: `${repo}/settings`, icon: 'settings' }],
+    items: [
+      {
+        id: 'settings',
+        label: 'Settings',
+        href: `${repo}/settings`,
+        icon: 'settings',
+        children: [
+          { id: 'general', label: 'General', href: `${repo}/settings` },
+          { id: 'members', label: 'Collaborators and teams', href: `${repo}/settings/members` },
+          { id: 'webhooks', label: 'Webhooks', href: `${repo}/settings/webhooks` },
+        ],
+      },
+    ],
   },
 ]
 

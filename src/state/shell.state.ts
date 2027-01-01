@@ -9,6 +9,8 @@ export interface NavItem {
   badgeLabel?: string
   /** Not built yet: marked "Later"; with an empty `href` it is not a link. */
   later?: boolean
+  /** Pages under this one; the rail and contextual sidebar pop them out of the item. */
+  children?: NavItem[]
 }
 
 export const mainNav: NavItem[] = [
