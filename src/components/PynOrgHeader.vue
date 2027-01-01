@@ -20,6 +20,8 @@ const props = defineProps<{
   avatarUrl?: string | null
   /** Only an http(s) URL is shown, as an external link. */
   url?: string | null
+  /** Leaves the tab bar off, for a page whose sidebar already lists the sections. */
+  hideTabs?: boolean
 }>()
 
 const tabs = computed(() =>
@@ -64,6 +66,6 @@ const tabs = computed(() =>
       </div>
       <div v-if="$slots.actions" :class="styles.actions"><slot name="actions" /></div>
     </div>
-    <PynTabs :items="tabs" label="Organization" />
+    <PynTabs v-if="!hideTabs" :items="tabs" label="Organization" />
   </header>
 </template>
