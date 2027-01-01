@@ -76,7 +76,7 @@ if (process.env.A11Y_DEBUG)
 
 // One page per worker; stories are switched through the Storybook channel instead of reloading.
 async function worker(browser) {
-  const context = await browser.newContext({ colorScheme: 'light' })
+  const context = await browser.newContext({ colorScheme: 'light', reducedMotion: 'reduce' })
   let page
   const setup = async () => {
     await page?.close().catch(() => {})
