@@ -5,6 +5,7 @@ import PynIcon from './PynIcon.vue'
 import PynLabelChip from './PynLabelChip.vue'
 import PynMenu from './PynMenu.vue'
 import PynPerson from './PynPerson.vue'
+import PynTeamChip from './PynTeamChip.vue'
 import styles from '../styles/PynIssueSide.module.scss'
 import { useT } from '../state/i18n.state'
 import {
@@ -14,7 +15,7 @@ import {
   milestonePick,
   percentDone,
 } from '../state/issue.state'
-import type { Issue, IssueLabel, Milestone, MilestoneRef } from '../types/issue.types'
+import type { Issue, IssueLabel, IssueTeam, Milestone, MilestoneRef } from '../types/issue.types'
 import type { PublicIdentity } from '../types/profile.types'
 
 const props = defineProps<{
@@ -25,6 +26,8 @@ const props = defineProps<{
   canAssign?: boolean
   /** Accounts that may be assigned. */
   assigneeCandidates?: (string | PublicIdentity)[]
+  /** Teams that may be assigned; offered in the assignee menu beside people. */
+  teamCandidates?: IssueTeam[]
   /** The app searches: emits `searchAssignees` and `assigneeCandidates` holds the matches. */
   assigneeSearchable?: boolean
   assigneeSearchBusy?: boolean
@@ -49,6 +52,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   assign: [user: string]
   unassign: [user: string]
+  assignTeam: [slug: string]
+  unassignTeam: [slug: string]
   addLabel: [id: number]
   removeLabel: [id: number]
   /** A milestone number, or null to take the issue out; `scope` only for an organization's. */
@@ -90,10 +95,51 @@ const people = computed(() =>
     checked: assigned.value.has(a.user),
   })),
 )
+const assignedTeams = computed(
+  () => new Set(props.issue.teamAssignees?.map((team) => team.slug) ?? []),
+)
+const teams = computed(() => {
+  const all = new Map<string, IssueTeam>()
+  for (const team of [...(props.teamCandidates ?? []), ...(props.issue.teamAssignees ?? [])])
+    if (!all.has(team.slug)) all.set(team.slug, team)
+  const q = query.value.trim().toLowerCase()
+  return [...all.values()]
+    .filter((team) => !q || [team.slug, team.name].some((n) => n.toLowerCase().includes(q)))
+    .sort((a, b) => (a.slug < b.slug ? -1 : 1))
+})
+const offersTeams = computed(
+  () => !!(props.teamCandidates?.length || props.issue.teamAssignees?.length),
+)
+// Team ids are prefixed: a slug may equal an account name, which holds no colon.
+const TEAM = 'team:'
+const choicesToAssign = computed(() => {
+  if (!teams.value.length) return people.value
+  return [
+    { id: 'heading:teams', label: t('issueSide.teams'), heading: true },
+    ...teams.value.map((team) => ({
+      id: TEAM + team.slug,
+      label: t('issueSide.teamEntry', { name: team.name, slug: team.slug }),
+      mark: 'users',
+      checked: assignedTeams.value.has(team.slug),
+    })),
+    ...(people.value.length
+      ? [{ id: 'heading:people', label: t('issueSide.people'), heading: true }, ...people.value]
+      : []),
+  ]
+})
+const found = computed(() => people.value.length + teams.value.length)
+const listed = computed(() => {
+  const count = t('issueSide.listed', people.value.length)
+  if (!teams.value.length) return count
+  return t('issueSide.listedWithTeams', {
+    teams: t('issueSide.teamsListed', teams.value.length),
+    people: count,
+  })
+})
 const searchStatus = computed(() => {
   if (props.assigneeSearchBusy) return t('issueSide.searching')
   if (props.assigneeSearchError) return ''
-  if (people.value.length) return t('issueSide.listed', people.value.length)
+  if (found.value) return listed.value
   return query.value.trim() ? t('issueSide.noMatches') : t('issueSide.nobody')
 })
 
@@ -171,6 +217,12 @@ function toggleMilestone(id: string) {
 }
 function toggleAssignee(user: string) {
   if (!user) return
+  if (user.startsWith(TEAM)) {
+    const slug = user.slice(TEAM.length)
+    if (assignedTeams.value.has(slug)) emit('unassignTeam', slug)
+    else emit('assignTeam', slug)
+    return
+  }
   if (assigned.value.has(user)) emit('unassign', user)
   else emit('assign', user)
 }
@@ -190,7 +242,7 @@ function toggleLabel(id: string) {
           v-if="canAssign"
           :class="styles.gear"
           :label="t('issueSide.editAssignees')"
-          :items="people"
+          :items="choicesToAssign"
           :disabled="assigneesBusy"
           align="end"
           fixed
@@ -208,14 +260,17 @@ function toggleLabel(id: string) {
                 maxlength="64"
                 autocomplete="off"
                 :class="styles.input"
-                :placeholder="t('issueSide.searchPlaceholder')"
-                :aria-label="t('issueSide.searchLabel')"
+                :placeholder="
+                  offersTeams
+                    ? t('issueSide.searchTeamsPlaceholder')
+                    : t('issueSide.searchPlaceholder')
+                "
+                :aria-label="
+                  offersTeams ? t('issueSide.searchTeamsLabel') : t('issueSide.searchLabel')
+                "
                 @input="onQuery"
               />
-              <p
-                :class="people.length && !assigneeSearchBusy ? styles.hidden : styles.note"
-                role="status"
-              >
+              <p :class="found && !assigneeSearchBusy ? styles.hidden : styles.note" role="status">
                 {{ searchStatus }}
               </p>
               <p v-if="assigneeSearchError" :class="styles.error" role="alert">
@@ -230,7 +285,19 @@ function toggleLabel(id: string) {
           <PynPerson :name="a.user" :identity="a" avatar size="sm" />
         </li>
       </ul>
-      <p v-else :class="styles.none">{{ t('issueSide.noAssignees') }}</p>
+      <ul
+        v-if="issue.teamAssignees?.length"
+        :class="styles.teams"
+        :aria-label="t('issueSide.assignedTeams')"
+        data-team-assignees
+      >
+        <li v-for="team in issue.teamAssignees" :key="team.slug">
+          <PynTeamChip :name="team.name" :href="team.href" />
+        </li>
+      </ul>
+      <p v-if="!issue.assignees?.length && !issue.teamAssignees?.length" :class="styles.none">
+        {{ t('issueSide.noAssignees') }}
+      </p>
       <p v-if="assigneesBusy" :class="styles.none" aria-live="polite">
         {{ t('issueSide.updating') }}
       </p>

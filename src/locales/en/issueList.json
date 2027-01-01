@@ -52,5 +52,6 @@
       "open": "Open epic",
       "closed": "Closed epic"
     }
-  }
+  },
+  "assignedTeams": "Assigned to teams: {names}"
 }

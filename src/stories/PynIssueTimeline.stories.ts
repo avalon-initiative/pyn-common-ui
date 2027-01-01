@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynIssueTimeline from '../components/PynIssueTimeline.vue'
-import { issueTimeline } from './issue-data'
+import { issueTimeline, teamEvents } from './issue-data'
 import { now } from './landing-data'
 
 const meta: Meta<typeof PynIssueTimeline> = {
@@ -14,3 +14,4 @@ type Story = StoryObj<typeof PynIssueTimeline>
 
 export const Default: Story = {}
 export const MoreToLoad: Story = { args: { hasMore: true, moreAt: 2, hiddenCount: 12 } }
+export const TeamAssignments: Story = { args: { entries: teamEvents } }

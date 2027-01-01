@@ -22,6 +22,7 @@ import type {
   IssueLabel,
   IssueRef,
   IssueStateReason,
+  IssueTeam,
   IssueTimelineEntry,
   Milestone,
   SubIssue,
@@ -74,6 +75,8 @@ const props = defineProps<{
   canAssign?: boolean
   /** Accounts that may be assigned. */
   assigneeCandidates?: (string | PublicIdentity)[]
+  /** Teams that may be assigned. */
+  teamCandidates?: IssueTeam[]
   /** The app searches: emits `searchAssignees` and `assigneeCandidates` holds the matches. */
   assigneeSearchable?: boolean
   assigneeSearchBusy?: boolean
@@ -123,6 +126,8 @@ const emit = defineEmits<{
   searchAssignees: [query: string]
   assign: [user: string]
   unassign: [user: string]
+  assignTeam: [slug: string]
+  unassignTeam: [slug: string]
   addLabel: [id: number]
   removeLabel: [id: number]
   setMilestone: [number: number | null, scope?: 'organization']
@@ -385,6 +390,7 @@ watch(
           :name="name"
           :can-assign="canAssign"
           :assignee-candidates="assigneeCandidates"
+          :team-candidates="teamCandidates"
           :assignees-busy="assigneesBusy"
           :assignees-error="assigneesError"
           :assignee-searchable="assigneeSearchable"
@@ -406,6 +412,8 @@ watch(
           @set-milestone="setMilestone"
           @assign="emit('assign', $event)"
           @unassign="emit('unassign', $event)"
+          @assign-team="emit('assignTeam', $event)"
+          @unassign-team="emit('unassignTeam', $event)"
           @add-label="emit('addLabel', $event)"
           @remove-label="emit('removeLabel', $event)"
         />

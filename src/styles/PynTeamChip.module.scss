@@ -1,0 +1,40 @@
+@use 'mixins' as m;
+
+// Squared and bordered, unlike the round avatars of people.
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pyn-space-1);
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 var(--pyn-space-2);
+  color: var(--pyn-text);
+  background: var(--pyn-surface-raised);
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius);
+  font-size: var(--pyn-text-xs);
+  line-height: 1.5rem;
+  text-decoration: none;
+
+  > svg {
+    flex: none;
+  }
+}
+
+a.chip {
+  &:hover {
+    color: var(--pyn-accent);
+  }
+
+  @include m.focus-ring;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hidden {
+  @include m.visually-hidden;
+}

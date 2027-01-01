@@ -51,6 +51,22 @@ button.labelButton {
   }
 }
 
+.teams {
+  display: inline-flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--pyn-space-1);
+  min-width: 0;
+  max-width: min(12rem, 35%);
+
+  @include m.narrow {
+    justify-content: flex-start;
+    max-width: 100%;
+  }
+}
+
 .more {
   margin-left: var(--pyn-space-1);
   color: var(--pyn-text-muted);

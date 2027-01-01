@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import PynButton from './PynButton.vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynIcon from './PynIcon.vue'
@@ -33,10 +33,26 @@ const props = defineProps<{
   label?: string
   emptyTitle?: string
   emptyDescription?: string
+  /** Issues assigned to your teams, listed as their own group under `issues`; hidden when empty. */
+  teamItems?: MyIssueItem[]
+  teamTotal?: number
+  teamHasMore?: boolean
+  teamBusy?: boolean
+  teamError?: string
 }>()
-const emit = defineEmits<{ more: []; retry: []; 'update:status': [status: IssueState] }>()
+const emit = defineEmits<{
+  more: []
+  retry: []
+  moreTeams: []
+  retryTeams: []
+  'update:status': [status: IssueState]
+}>()
 
 const { t } = useT()
+const teamHeading = useId()
+const showTeams = computed(
+  () => props.kind === 'issues' && !props.loading && !!(props.teamItems?.length || props.teamError),
+)
 const repo = (item: MyIssueItem | MyPullItem) => ({
   label: repoSlug(item),
   href: repoPath(item),
@@ -120,5 +136,35 @@ const text = computed(() => ({
       <PynLoadMore v-if="hasMore" :busy="busy" @more="emit('more')" />
     </template>
     <PynEmptyState v-else compact :title="text.title" :description="text.description" />
+    <div v-if="showTeams" :class="styles.group" data-team-group>
+      <h2 :id="teamHeading" :class="styles.heading">
+        {{ t('myWorkList.teams.heading') }}
+        <span v-if="teamTotal !== undefined" :class="styles.pill">{{ teamTotal }}</span>
+      </h2>
+      <ul v-if="teamItems?.length" :class="styles.rows" :aria-labelledby="teamHeading">
+        <PynIssueRow
+          v-for="item in teamItems"
+          :key="`${repoSlug(item)}#${item.issue.number}`"
+          :issue="item.issue"
+          :repo="repo(item)"
+          :filterable="false"
+          :now="now"
+        />
+      </ul>
+      <div v-if="teamError" :class="styles.errorBox">
+        <p :class="styles.error" role="alert">{{ teamError }}</p>
+        <PynButton
+          :label="t('myWorkList.teams.retry')"
+          variant="secondary"
+          @click="emit('retryTeams')"
+        />
+      </div>
+      <PynLoadMore
+        v-else-if="teamHasMore"
+        :busy="teamBusy"
+        :label="t('myWorkList.teams.more')"
+        @more="emit('moreTeams')"
+      />
+    </div>
   </section>
 </template>

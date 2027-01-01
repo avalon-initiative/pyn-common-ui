@@ -14,6 +14,8 @@ export interface MenuItem {
   note?: boolean
   /** `PynIcon` name shown before the label, in place of the check mark. */
   icon?: string
+  /** `PynIcon` name shown between the check mark and the label. */
+  mark?: string
   /** A small avatar shown before the label in place of `icon`; initials of `name` stand in without `src`. */
   avatar?: { name: string; src?: string | null }
 }

@@ -6,6 +6,7 @@ import PynIcon from './PynIcon.vue'
 import PynIssueTypeChip from './PynIssueTypeChip.vue'
 import PynLabelChip from './PynLabelChip.vue'
 import PynPerson from './PynPerson.vue'
+import PynTeamChip from './PynTeamChip.vue'
 import styles from '../styles/PynIssueRow.module.scss'
 import { useT } from '../state/i18n.state'
 import {
@@ -38,6 +39,7 @@ const emit = defineEmits<{
 }>()
 
 const MAX_ASSIGNEES = 3
+const MAX_TEAMS = 2
 const ICON = {
   open: 'issue',
   completed: 'check-circle',
@@ -61,6 +63,10 @@ function selectMilestone({ number, scope }: MilestoneRef) {
 const comments = (n: number) => t('issueList.comments', n)
 const assigned = computed(() =>
   t('issueList.assignedTo', { names: (props.issue.assignees ?? []).map((a) => a.user).join(', ') }),
+)
+const teams = computed(() => props.issue.teamAssignees ?? [])
+const assignedTeams = computed(() =>
+  t('issueList.assignedTeams', { names: teams.value.map((team) => team.name).join(', ') }),
 )
 </script>
 
@@ -130,6 +136,18 @@ const assigned = computed(() =>
         </I18nT>
       </p>
     </div>
+    <span v-if="teams.length" :class="styles.teams" :title="assignedTeams" data-team-assignees>
+      <PynTeamChip
+        v-for="team in teams.slice(0, MAX_TEAMS)"
+        :key="team.slug"
+        :name="team.name"
+        aria-hidden="true"
+      />
+      <span v-if="teams.length > MAX_TEAMS" :class="styles.more" aria-hidden="true"
+        >+{{ teams.length - MAX_TEAMS }}</span
+      >
+      <span :class="styles.hidden">{{ assignedTeams }}</span>
+    </span>
     <span v-if="issue.assignees?.length" :class="styles.assignees" :title="assigned" data-assignees>
       <PynAvatar
         v-for="a in issue.assignees.slice(0, MAX_ASSIGNEES)"

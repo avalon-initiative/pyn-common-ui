@@ -212,7 +212,7 @@ function choose(id: string) {
               /><PynIcon v-else-if="item.icon" :name="item.icon" /><template v-else>{{
                 item.checked ? '✓' : ''
               }}</template></span
-            >{{ item.label }}</a
+            ><PynIcon v-if="item.mark" :name="item.mark" :class="styles.mark" />{{ item.label }}</a
           >
           <button
             v-else
@@ -234,7 +234,7 @@ function choose(id: string) {
               /><PynIcon v-else-if="item.icon" :name="item.icon" /><template v-else>{{
                 item.checked ? '✓' : ''
               }}</template></span
-            >{{ item.label }}
+            ><PynIcon v-if="item.mark" :name="item.mark" :class="styles.mark" />{{ item.label }}
           </button>
         </template>
       </div>

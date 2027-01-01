@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynMyWorkList from '../components/PynMyWorkList.vue'
-import { myIssues, myPulls, now } from './my-work-data'
+import { myIssues, myPulls, myTeamIssues, now } from './my-work-data'
 
 const meta: Meta<typeof PynMyWorkList> = {
   title: 'Dashboard/PynMyWorkList',
@@ -36,5 +36,9 @@ export const NoClosedInAMilestone: Story = {
     emptyDescription: 'Closed issues of this milestone show up here.',
   },
 }
+export const AssignedToMyTeams: Story = {
+  args: { teamItems: myTeamIssues, teamTotal: 7, teamHasMore: true },
+}
+export const TeamIssuesFailed: Story = { args: { teamError: 'Could not load team issues.' } }
 export const Loading: Story = { args: { loading: true } }
 export const Failed: Story = { args: { error: 'Could not load your issues.' } }

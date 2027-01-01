@@ -26,6 +26,14 @@ export interface NewLabel {
   description: string
 }
 
+/** A team of the organization that owns the repository. */
+export interface IssueTeam {
+  slug: string
+  name: string
+  /** The team's page; without it the name is plain text. */
+  href?: string
+}
+
 export interface IssueSummary {
   /** Issues are numbered apart from pull requests: `#N` here, `!N` there. */
   number: number
@@ -39,6 +47,8 @@ export interface IssueSummary {
   labels: IssueLabel[]
   author: PublicIdentity
   assignees?: PublicIdentity[]
+  /** Absent when none, or when the viewer may not see teams. */
+  teamAssignees?: IssueTeam[]
   milestone?: MilestoneRef | null
   /** Comments the viewer may see. */
   commentCount: number
@@ -125,6 +135,8 @@ export type IssueEventKind =
   | 'unlabeled'
   | 'assigned'
   | 'unassigned'
+  | 'team_assigned'
+  | 'team_unassigned'
   | 'closed'
   | 'reopened'
   | 'retitled'
@@ -147,7 +159,7 @@ export interface IssueEvent {
   assignee?: PublicIdentity
   /** Of a `closed` event. */
   reason?: IssueStateReason | null
-  /** The title, type, visibility or milestone title before and after the change. */
+  /** The title, type, visibility, milestone title or team slug before and after the change. */
   from?: string | null
   to?: string | null
   /** Anything but `public` marks the line as team only; omitted shows no mark. */

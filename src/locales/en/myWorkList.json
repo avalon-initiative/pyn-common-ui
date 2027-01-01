@@ -20,5 +20,10 @@
   "status": "Status",
   "open": "Open",
   "closed": "Closed",
-  "retry": "Try again"
+  "retry": "Try again",
+  "teams": {
+    "heading": "Assigned to My Teams",
+    "more": "Load More Team Issues",
+    "retry": "Retry Team Issues"
+  }
 }
