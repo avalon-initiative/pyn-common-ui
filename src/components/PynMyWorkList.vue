@@ -82,7 +82,7 @@ const text = computed(() => ({
         :data-status-tab="s"
         @click="emit('update:status', s)"
       >
-        <PynIcon :name="s === 'open' ? 'issue' : 'check'" />{{
+        <PynIcon :name="s === 'closed' ? 'check' : kind === 'pulls' ? 'pull-request' : 'issue'" />{{
           s === 'open' ? t('myWorkList.open') : t('myWorkList.closed')
         }}
         <span v-if="counts" :class="styles.pill">{{ counts[s] }}</span>
