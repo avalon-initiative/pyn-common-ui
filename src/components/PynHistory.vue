@@ -39,6 +39,8 @@ const props = defineProps<{
   filter?: string
   path?: string
   hasMore?: boolean
+  /** Total files per commit hash, from a server that never splits a commit across pages and may list only some. */
+  fileCounts?: Record<string, number>
   loading?: boolean
   busy?: boolean
   error?: string
@@ -155,13 +157,18 @@ const pick = (e: Event) => (e.target as HTMLSelectElement).value
 
 const { t, n } = useT()
 const commits = computed(() => days.value.flatMap((d) => d.items))
-// Pages split commits, so the last one loaded may be incomplete.
-const partial = (c: CommitGroup) => !!props.hasMore && c === commits.value[commits.value.length - 1]
+const totalFiles = (c: CommitGroup) => (c.commit ? props.fileCounts?.[c.commit] : undefined)
+const capped = (c: CommitGroup) => (totalFiles(c) ?? 0) > c.revisions.length
+// Without a total, pages may split commits, so the last one loaded may be incomplete.
+const partial = (c: CommitGroup) =>
+  totalFiles(c) === undefined && !!props.hasMore && c === commits.value[commits.value.length - 1]
 const version = (c: CommitGroup) => (c.commit ? shortHash(c.commit) : revisionLabel(head(c)))
 function summary(c: CommitGroup) {
-  const count = c.revisions.length
-  const locked = c.revisions.filter((r) => r.mode === 'exclusive').length
-  const restored = c.revisions.filter((r) => r.restored_from != null).length
+  const count = totalFiles(c) ?? c.revisions.length
+  // Unlisted files may be exclusive or restored too, so a capped commit gives neither number.
+  const listed = capped(c) ? [] : c.revisions
+  const locked = listed.filter((r) => r.mode === 'exclusive').length
+  const restored = listed.filter((r) => r.restored_from != null).length
   return [
     partial(c)
       ? t('history.filesAtLeast', { count: n(count) })
@@ -411,6 +418,7 @@ onUpdated(() => {
           :revisions="files.revisions"
           :show-revision="showRev"
           :has-more="partial(files)"
+          :total="totalFiles(files)"
           :busy="busy"
           :error="error"
           @more="emit('more')"

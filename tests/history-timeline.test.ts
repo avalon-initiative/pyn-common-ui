@@ -304,6 +304,44 @@ describe('commit rows', () => {
     w.unmount()
   })
 
+  it('shows the total of a commit that lists only some of its files', async () => {
+    const w = mount(PynHistory, {
+      attachTo: document.body,
+      props: {
+        revisions: [
+          r(4, 'a.uasset', H1, 'exclusive'),
+          { ...r(3, 'b.ts', H1, 'shared'), restored_from: 1 },
+        ],
+        fileCounts: { [H1]: 1200 },
+        hasMore: true,
+      },
+    })
+    expect(w.get('[data-file-summary]').text()).toBe('1,200 files changed')
+    await w.get('[data-changed-files]').trigger('click')
+    const dialog = document.querySelector<HTMLElement>('[role=dialog]')!
+    expect(dialog.textContent).toContain('Only the first 2 of 1,200 files are listed.')
+    expect(dialog.textContent).toContain('2 of 2 files shown')
+    expect(dialog.querySelector('[data-more-files]')).toBeNull()
+    w.unmount()
+  })
+
+  it('treats a commit whose total is all listed as complete, on the last row too', async () => {
+    const w = mount(PynHistory, {
+      attachTo: document.body,
+      props: {
+        revisions: [r(4, 'a.uasset', H1, 'exclusive'), r(3, 'b.ts', H1, 'shared')],
+        fileCounts: { [H1]: 2 },
+        hasMore: true,
+      },
+    })
+    expect(w.get('[data-file-summary]').text()).toBe('2 files changed · 1 exclusive')
+    await w.get('[data-changed-files]').trigger('click')
+    const dialog = document.querySelector<HTMLElement>('[role=dialog]')!
+    expect(dialog.textContent).not.toContain('are listed')
+    expect(dialog.querySelector('[data-more-files]')).toBeNull()
+    w.unmount()
+  })
+
   it('shows rN in the per-path view only when the newest listed revision is exclusive', () => {
     const converted = mount(PynHistory, {
       props: {

@@ -209,6 +209,15 @@ export const ChangedFilesPartlyLoaded: Story = {
   args: { revisions: bigCommit.slice(0, 50), hasMore: true },
   play: openFiles,
 }
+const cappedCommit: Story['args'] = {
+  revisions: [...bigCommit.slice(0, 100), ...revisions.slice(4)],
+  fileCounts: { [C.gate]: 1200, [C.lighting]: 1, [C.first]: 1 },
+  hasMore: true,
+  commitHref,
+}
+/** The server lists the first 100 files of a commit and says how many it changes. */
+export const CappedCommit: Story = { args: cappedCommit }
+export const ChangedFilesCapped: Story = { args: cappedCommit, play: openFiles }
 /** The path is exclusive and free: the dialog says its lock is taken first. */
 export const RestoreAsksFirst: Story = { args: restoreArgs, play: openRestore }
 export const RestoreWhileLockedByOther: Story = {

@@ -13,6 +13,8 @@ const props = defineProps<{
   showRevision?: (rev: Revision) => boolean
   /** More of this commit may follow on the next page. */
   hasMore?: boolean
+  /** Files the commit changes, when `revisions` lists only the first of them. */
+  total?: number
   busy?: boolean
   error?: string
 }>()
@@ -30,7 +32,8 @@ const matches = computed(() => {
     : props.revisions
 })
 const shown = computed(() => matches.value.slice(0, limit.value))
-const searchable = computed(() => props.revisions.length > 10 || props.hasMore)
+const capped = computed(() => (props.total ?? 0) > props.revisions.length)
+const searchable = computed(() => props.revisions.length > 10 || props.hasMore || capped.value)
 watch(filter, () => (limit.value = STEP))
 
 const revisionName = (rev: Revision) => `r${rev.id}`
@@ -70,6 +73,9 @@ watch(
     />
     <p v-if="searchable" :class="styles.count" role="status">
       {{ t('changedFiles.count', { shown: n(shown.length), total: n(revisions.length) }) }}
+    </p>
+    <p v-if="capped" :class="styles.count">
+      {{ t('changedFiles.capped', { listed: n(revisions.length), total: n(total!) }) }}
     </p>
     <ul ref="list" :class="styles.list" :aria-label="t('changedFiles.list')">
       <li v-for="rev in shown" :key="`${rev.id}:${rev.path}`" :class="styles.change" tabindex="-1">
