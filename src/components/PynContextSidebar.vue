@@ -4,6 +4,7 @@ import PynNavItem from './PynNavItem.vue'
 import styles from '../styles/PynContextSidebar.module.scss'
 import { useT } from '../state/i18n.state'
 import { filterNavItems } from '../state/nav.state'
+import type { NavItem } from '../state/shell.state'
 import type { NavGroup } from '../types/shell.types'
 
 const props = defineProps<{
@@ -24,6 +25,8 @@ const props = defineProps<{
   collapsed?: boolean
   /** Lists an item's children under it instead of popping them out, for the drawer. */
   inline?: boolean
+  /** Icon links with counts above the collapse button; their ids share `current` and `select` with the groups. */
+  pinned?: NavItem[]
 }>()
 const emit = defineEmits<{
   collapse: []
@@ -52,64 +55,79 @@ const shown = computed(() =>
 
 <template>
   <nav :class="[styles.side, collapsed && styles.icons]" :aria-label="title" data-flyout-edge>
-    <div :class="styles.head" :title="collapsed ? title : undefined">
-      <span :class="styles.mark" aria-hidden="true">
-        <img v-if="avatarUrl" :src="avatarUrl" alt="" :class="styles.image" />
-        <template v-else>{{ title.charAt(0).toUpperCase() }}</template>
-      </span>
-      <span :class="styles.who">
-        <span :class="styles.title" :title="title">{{ title }}</span>
-        <span v-if="subtitle" :class="styles.sub" :title="subtitle">{{ subtitle }}</span>
-      </span>
-    </div>
-    <ul v-if="back" :class="styles.list">
-      <PynNavItem
-        :item="{
-          id: 'back',
-          label: back.label ?? t('nav.back'),
-          href: back.href,
-          icon: 'arrow-left',
-        }"
-        :rail="collapsed"
-        data-back
-        @select="(_, e) => emit('back', e)"
-      />
-    </ul>
-    <section v-for="{ group, query, items } in shown" :key="group.id" :class="styles.group">
-      <h2 v-if="group.heading" :class="styles.heading">{{ group.heading }}</h2>
-      <slot
-        v-if="group.searchable"
-        name="search"
-        :group="group"
-        :query="query"
-        :set-query="(q: string) => setQuery(group.id, q)"
-      >
-        <input
-          type="search"
-          :class="styles.search"
-          :value="query"
-          :placeholder="t('nav.search.placeholder')"
-          :aria-label="t('nav.search.label')"
-          @input="setQuery(group.id, ($event.target as HTMLInputElement).value)"
-        />
-      </slot>
-      <ul v-if="items.length" :class="styles.list">
+    <!-- Scrolls on its own, so the foot covers nothing. -->
+    <div :class="styles.body">
+      <div :class="styles.head" :title="collapsed ? title : undefined">
+        <span :class="styles.mark" aria-hidden="true">
+          <img v-if="avatarUrl" :src="avatarUrl" alt="" :class="styles.image" />
+          <template v-else>{{ title.charAt(0).toUpperCase() }}</template>
+        </span>
+        <span :class="styles.who">
+          <span :class="styles.title" :title="title">{{ title }}</span>
+          <span v-if="subtitle" :class="styles.sub" :title="subtitle">{{ subtitle }}</span>
+        </span>
+      </div>
+      <ul v-if="back" :class="styles.list">
         <PynNavItem
-          v-for="item in items"
+          :item="{
+            id: 'back',
+            label: back.label ?? t('nav.back'),
+            href: back.href,
+            icon: 'arrow-left',
+          }"
+          :rail="collapsed"
+          data-back
+          @select="(_, e) => emit('back', e)"
+        />
+      </ul>
+      <section v-for="{ group, query, items } in shown" :key="group.id" :class="styles.group">
+        <h2 v-if="group.heading" :class="styles.heading">{{ group.heading }}</h2>
+        <slot
+          v-if="group.searchable"
+          name="search"
+          :group="group"
+          :query="query"
+          :set-query="(q: string) => setQuery(group.id, q)"
+        >
+          <input
+            type="search"
+            :class="styles.search"
+            :value="query"
+            :placeholder="t('nav.search.placeholder')"
+            :aria-label="t('nav.search.label')"
+            @input="setQuery(group.id, ($event.target as HTMLInputElement).value)"
+          />
+        </slot>
+        <ul v-if="items.length" :class="styles.list">
+          <PynNavItem
+            v-for="item in items"
+            :key="item.id"
+            :item="item"
+            :current="current"
+            :inline="inline && !collapsed"
+            :rail="collapsed"
+            @select="(id, e) => emit('select', id, e)"
+          />
+        </ul>
+        <p v-else-if="query" :class="styles.empty">{{ t('nav.noMatches') }}</p>
+      </section>
+      <slot v-if="!collapsed" />
+    </div>
+    <div v-if="pinned?.length || collapsible || collapsed" :class="styles.foot">
+      <ul v-if="pinned?.length" :class="[styles.list, styles.pinned]" data-pinned>
+        <PynNavItem
+          v-for="item in pinned"
           :key="item.id"
           :item="item"
           :current="current"
-          :inline="inline && !collapsed"
-          :rail="collapsed"
+          :above="!collapsed"
+          rail
+          zero
           @select="(id, e) => emit('select', id, e)"
         />
       </ul>
-      <p v-else-if="query" :class="styles.empty">{{ t('nav.noMatches') }}</p>
-    </section>
-    <slot v-if="!collapsed" />
-    <div v-if="collapsible || collapsed" :class="styles.foot">
       <!-- One button for both states, so keyboard focus stays on it. -->
-      <ul :class="styles.list">
+      <ul v-if="collapsible || collapsed" :class="styles.list">
         <PynNavItem
           :item="{
             id: 'toggle',

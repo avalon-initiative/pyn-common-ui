@@ -8,7 +8,7 @@ export interface NavItem {
   label: string
   href: string
   icon?: string
-  /** A count shown beside the label; hidden when 0 or empty. */
+  /** A count shown beside the label; hidden when 0 or empty (pinned items show 0). */
   badge?: number | string
   /** Read in place of the badge number; defaults to "<count> items". */
   badgeLabel?: string

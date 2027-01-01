@@ -23,6 +23,10 @@ const props = defineProps<{
   inline?: boolean
   /** A button that acts on select, for an item that is not a link. */
   button?: boolean
+  /** Pops a rail item's name above it, without its pages: for a row of icons. */
+  above?: boolean
+  /** Shows a badge of 0 too. */
+  zero?: boolean
 }>()
 const emit = defineEmits<{ select: [id: string, event: MouseEvent] }>()
 
@@ -32,10 +36,11 @@ const root = ref<HTMLElement>()
 const panel = ref<HTMLElement>()
 const at = ref<FlyoutPosition | null>(null)
 
-const hasPages = computed(() => !!props.item.children?.length && !props.inline)
+const hasPages = computed(() => !!props.item.children?.length && !props.inline && !props.above)
 // An icon pops out its name, above its pages if it has any.
 const pops = computed(() => hasPages.value || !!props.rail)
 const open = computed(() => !!at.value)
+const counted = computed(() => hasBadge(props.item) || (!!props.zero && props.item.badge === 0))
 const childCurrent = computed(() => !!props.item.children?.some((c) => c.id === props.current))
 const ariaCurrent = computed(() => {
   if (props.item.id === props.current) return props.marks ?? 'page'
@@ -76,7 +81,15 @@ function place(panelHeight = 0) {
   const edge = row.closest('[data-flyout-edge]') ?? row
   const join = edge.getBoundingClientRect().right
   const box = row.getBoundingClientRect()
-  at.value = flyoutPosition(box, join, padding, panelHeight, window.innerHeight)
+  const pos = flyoutPosition(box, join, padding, panelHeight, window.innerHeight)
+  // The link stays put, and the name sits on top of it.
+  at.value = props.above
+    ? {
+        ...pos,
+        link: {},
+        panel: { left: `${box.left}px`, bottom: `${window.innerHeight - box.top - 1}px` },
+      }
+    : pos
 }
 async function reposition() {
   place()
@@ -193,7 +206,7 @@ function pick(id: string, event: MouseEvent) {
         item.later && styles.later,
         !item.href && !button && styles.inert,
         button && styles.button,
-        open && styles.grown,
+        open && !above && styles.grown,
       ]"
       :style="at?.link"
       :aria-current="ariaCurrent"
@@ -212,7 +225,7 @@ function pick(id: string, event: MouseEvent) {
         }}</span>
         <span :class="styles.hidden">{{ t('nav.comingLater') }}</span>
       </template>
-      <template v-else-if="hasBadge(item)">
+      <template v-else-if="counted">
         <span :class="rail ? styles.badge : styles.pill" aria-hidden="true" data-count>{{
           item.badge
         }}</span>
@@ -232,7 +245,12 @@ function pick(id: string, event: MouseEvent) {
       v-if="at"
       :id="panelId"
       ref="panel"
-      :class="[styles.panel, at.up && styles.up, !hasPages && styles.tip]"
+      :class="[
+        styles.panel,
+        at.up && !above && styles.up,
+        !hasPages && styles.tip,
+        above && styles.over,
+      ]"
       :style="{ ...at.panel, '--pyn-flyout-row': `${at.height - 2}px` }"
       :role="hasPages ? 'group' : undefined"
       :aria-label="hasPages ? item.label : undefined"

@@ -124,6 +124,7 @@
   // The top bar's links follow the sidebar, not a screen below it.
   .navSidebar > * {
     width: 100%;
+    height: auto;
     min-height: 0;
   }
 }

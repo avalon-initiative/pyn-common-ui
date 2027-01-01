@@ -12,6 +12,14 @@ export const globalItems: NavItem[] = [
   { id: 'explore', label: 'Explore', href: '/_/explore', icon: 'globe' },
 ]
 
+/** The person's pages, pinned under a repository's or organization's own. */
+export const pinnedItems: NavItem[] = [
+  { ...globalItems[0]!, id: 'your-home' },
+  { ...globalItems[1]!, id: 'your-issues' },
+  { ...globalItems[2]!, id: 'your-pulls', badge: 0 },
+  { ...globalItems[3]!, id: 'your-locks', label: 'Locks', badge: 12 },
+]
+
 const repo = '/avalon/forge-game'
 export const repoGroups: NavGroup[] = [
   { id: 'code', items: [{ id: 'code', label: 'Code', href: repo, icon: 'code' }] },

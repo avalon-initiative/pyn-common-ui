@@ -491,6 +491,42 @@ describe('PynContextSidebar collapsed pop-out names', () => {
   })
 })
 
+describe('PynContextSidebar pinned items', () => {
+  const pinned = [
+    { id: 'my-locks', label: 'Locks', href: '/_/locks', icon: 'lock', badge: 0 },
+    { id: 'my-pulls', label: 'Pull requests', href: '/_/pulls', icon: 'pull-request' },
+  ]
+  const side = (props: object = {}) =>
+    keep(
+      mount(PynContextSidebar, {
+        props: { title: 'forge-game', groups: repoGroups, pinned, current: 'my-locks', ...props },
+        attachTo: document.body,
+      }),
+    )
+
+  it.each([false, true])('names, counts and marks them, collapsed %s', async (collapsed) => {
+    const w = side({ collapsed, collapsible: true })
+    const links = w.findAll('[data-pinned] a')
+    expect(links.map((a) => a.attributes('href'))).toEqual(['/_/locks', '/_/pulls'])
+    expect(links[0]!.text()).toContain('Locks')
+    expect(links[0]!.get('[data-count]').text()).toBe('0')
+    expect(links[0]!.attributes('aria-current')).toBe('page')
+    expect(links[1]!.find('[data-count]').exists()).toBe(false)
+    const second = links[1]!.element as HTMLElement
+    second.focus()
+    await nextTick()
+    expect(w.get('[data-flyout-head]').text()).toBe('Pull requests')
+    await links[1]!.trigger('click')
+    expect(w.emitted('select')![0]![0]).toBe('my-pulls')
+  })
+
+  it('shows them without a collapse button, and adds nothing when empty', () => {
+    expect(side().find('[data-pinned]').exists()).toBe(true)
+    expect(side({ pinned: [] }).find('[data-pinned]').exists()).toBe(false)
+    expect(side({ pinned: [] }).find('[data-collapse]').exists()).toBe(false)
+  })
+})
+
 describe('PynShell collapsing without a rail', () => {
   const top = (p: { openNav: () => void }) => h('button', { 'data-open': '', onClick: p.openNav })
   const sidebar = (p: { collapsed: boolean; drawer: boolean }) =>
