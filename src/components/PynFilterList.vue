@@ -74,6 +74,11 @@ const heading = computed(() =>
 )
 const chosen = (c: FilterListControl) =>
   c.options.find((o) => o.value === c.value)?.label ?? c.label
+// Some option labels already start with the control's name.
+const named = (c: FilterListControl) => {
+  const now = chosen(c)
+  return now === c.label || now.startsWith(`${c.label}:`) ? now : `${c.label}: ${now}`
+}
 const choices = (c: FilterListControl) =>
   c.options.map((o) => ({ id: o.value, label: o.label, checked: o.value === c.value }))
 const go = (p: number) => {
@@ -101,7 +106,7 @@ const go = (p: number) => {
         :key="c.id"
         :class="styles.control"
         :data-filter="c.id"
-        :label="`${c.label}: ${chosen(c)}`"
+        :label="named(c)"
         :items="choices(c)"
         align="start"
         fixed

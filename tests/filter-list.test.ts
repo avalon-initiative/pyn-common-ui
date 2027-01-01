@@ -51,6 +51,12 @@ describe('PynFilterList', () => {
     expect(w.find('nav[aria-label=Pagination]').exists()).toBe(false)
   })
 
+  it('does not repeat a prefix the option label already carries', () => {
+    const prefixed = [{ ...controls[0]!, options: [{ value: 'all', label: 'Type: All' }] }]
+    const w = mount(PynFilterList, { props: { count: 0, noun: 'team', controls: prefixed } })
+    expect(w.find('[data-filter="type"] button').attributes('aria-label')).toBe('Type: All')
+  })
+
   it('puts the count, selects and search in one row under the tabs with bar inside', () => {
     const w = mount(PynFilterList, {
       props: { count: 2, noun: 'team', controls, bar: 'inside' },
