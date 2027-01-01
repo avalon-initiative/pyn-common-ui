@@ -23,6 +23,20 @@ export default meta
 type Story = StoryObj<typeof PynIssueList>
 
 export const Open: Story = {}
+export const ChipsTogether: Story = {
+  args: {
+    issues: [
+      {
+        ...open[0]!,
+        type: 'bug',
+        visibility: 'internal',
+        labels: issueLabels.slice(0, 2),
+        milestone: milestones[0],
+      },
+    ],
+    count: 1,
+  },
+}
 export const Closed: Story = {
   args: { status: 'closed', issues: issueList.filter((i) => i.state === 'closed'), count: 2 },
 }

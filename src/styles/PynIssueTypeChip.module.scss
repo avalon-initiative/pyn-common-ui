@@ -2,8 +2,6 @@
 
 .chip {
   @include m.pill;
-  display: inline-flex;
-  align-items: center;
   gap: var(--pyn-space-1);
   max-width: 100%;
   color: var(--pyn-text-muted);

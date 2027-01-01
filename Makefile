@@ -38,7 +38,8 @@ storybook: ## Storybook dev server on :6006
 build-storybook: ## Static Storybook build
 	npm run build-storybook
 
-a11y: build-storybook ## axe (WCAG 2.2 A and AA) on every story in light and dark; needs `npx playwright install chromium` once
+a11y: build-storybook ## Chip alignment and axe (WCAG 2.2 A and AA) on every story in light and dark; needs `npx playwright install chromium` once
+	node scripts/alignment.mjs
 	node scripts/a11y.mjs
 
 check: lint format-check typecheck test smoke a11y ## Everything a pull request must pass
