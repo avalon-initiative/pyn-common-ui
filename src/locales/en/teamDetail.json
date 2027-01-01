@@ -12,6 +12,7 @@
   "allAdded": "Every member of the organization is in this team.",
   "grantsAccess": "New members get this team's access to its repositories.",
   "noun": "member",
+  "nounPlural": "members",
   "find": "Find a member",
   "findPlaceholder": "Find a member…",
   "listLabel": "Team members",

@@ -113,6 +113,7 @@ function removeChosen() {
         <PynFilterList
           v-model:query="query"
           :noun="t('teamDetail.noun')"
+          :plural="t('teamDetail.nounPlural')"
           :search-label="t('teamDetail.find')"
           :placeholder="t('teamDetail.findPlaceholder')"
           :label="t('teamDetail.listLabel')"
