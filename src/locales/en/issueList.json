@@ -11,7 +11,7 @@
   "closed": "Closed",
   "new": "New issue",
   "labelFilter": "Label",
-  "allLabels": "All labels",
+  "allLabels": "All Labels",
   "filterByLabel": "Filter by label {name}",
   "tone": {
     "open": "Open issue",
@@ -33,10 +33,10 @@
     "duplicate": "closed as duplicate {ago}"
   },
   "typeFilter": "Type",
-  "allTypes": "All types",
+  "allTypes": "All Types",
   "milestoneFilter": "Milestone",
-  "allMilestones": "All milestones",
-  "withoutMilestone": "No milestone",
+  "allMilestones": "All Milestones",
+  "withoutMilestone": "No Milestone",
   "filterByMilestone": "Filter by milestone {title}",
   "epic": {
     "noun": "epic",

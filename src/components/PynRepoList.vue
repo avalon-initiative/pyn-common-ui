@@ -70,7 +70,7 @@ const controls = computed(() => [
     label: 'Sort',
     value: sort.value,
     options: [
-      { value: 'updated', label: 'Last updated' },
+      { value: 'updated', label: 'Last Updated' },
       { value: 'name', label: 'Name' },
     ],
   },

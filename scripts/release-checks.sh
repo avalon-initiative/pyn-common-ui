@@ -29,6 +29,7 @@ npm run build-storybook
 if [[ "${1:-}" != "--skip-a11y" ]]; then
   echo "release-checks: accessibility (axe on every story)"
   node scripts/a11y.mjs
+  node scripts/alignment.mjs
 fi
 
 echo "release-checks: all checks passed"

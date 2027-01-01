@@ -2,6 +2,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { PynFilterList, pageCount, pageWindow, rangeText, rowCountText } from '../src'
+import { chooseFilter } from './pick-helpers'
 
 const controls = [
   {
@@ -44,8 +45,16 @@ describe('PynFilterList', () => {
     expect(w.find('[data-count]').text()).toContain('Sort')
     expect(w.findAll('ul > li')).toHaveLength(2)
     expect(w.find('input[type=search]').attributes('aria-label')).toBe('Find a team')
-    expect(w.find('button').text()).toBe('New')
+    expect(w.findAll('button').at(-1)!.text()).toBe('New')
+    expect(w.find('[data-filter="type"] button').text()).toBe('All')
+    expect(w.find('[data-filter="type"] button').attributes('aria-label')).toBe('Type: All')
     expect(w.find('nav[aria-label=Pagination]').exists()).toBe(false)
+  })
+
+  it('does not repeat a prefix the option label already carries', () => {
+    const prefixed = [{ ...controls[0]!, options: [{ value: 'all', label: 'Type: All' }] }]
+    const w = mount(PynFilterList, { props: { count: 0, noun: 'team', controls: prefixed } })
+    expect(w.find('[data-filter="type"] button').attributes('aria-label')).toBe('Type: All')
   })
 
   it('puts the count, selects and search in one row under the tabs with bar inside', () => {
@@ -59,7 +68,7 @@ describe('PynFilterList', () => {
     expect(box.find(':scope > div:first-child [data-tab]').exists()).toBe(true)
     const bar = w.find('[data-count]')
     expect(bar.text()).toContain('2 teams')
-    expect(bar.find('select').exists()).toBe(true)
+    expect(bar.find('[data-filter]').exists()).toBe(true)
     expect(bar.find('input[type=search]').exists()).toBe(true)
     expect(w.findAll('[data-count]')).toHaveLength(1)
   })
@@ -79,7 +88,7 @@ describe('PynFilterList', () => {
     })
     await w.find('input').setValue('ga')
     expect(w.emitted('update:query')?.[0]).toEqual(['ga'])
-    await w.find('select').setValue('public')
+    await chooseFilter(w, 'type', 'Public')
     expect(w.emitted('control')?.[0]).toEqual(['type', 'public'])
     expect(w.find('[data-range]').text()).toBe('31–60 of 90')
     await w.find('[data-next]').trigger('click')

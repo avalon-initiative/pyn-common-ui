@@ -8,7 +8,7 @@
   color: var(--pyn-mine);
   background: var(--pyn-mine-bg);
   border-radius: 50%;
-  font-size: var(--pyn-text-sm);
+  container-type: inline-size;
   font-weight: 600;
   line-height: 1;
   user-select: none;
@@ -16,25 +16,21 @@
   &[data-size='xs'] {
     width: 1rem;
     height: 1rem;
-    font-size: 0.5rem;
   }
 
   &[data-size='sm'] {
     width: 1.5rem;
     height: 1.5rem;
-    font-size: var(--pyn-text-xs);
   }
 
   &[data-size='lg'] {
     width: 4rem;
     height: 4rem;
-    font-size: var(--pyn-text-lg);
   }
 
   &[data-size='xl'] {
     width: 7rem;
     height: 7rem;
-    font-size: var(--pyn-text-xl);
   }
 }
 
@@ -46,4 +42,8 @@
 
 .initials {
   display: block;
+
+  // Follows the avatar's width, with a floor that keeps the small ones legible.
+  font-size: max(min(0.6875rem, 45cqi), 40cqi);
+  white-space: nowrap;
 }

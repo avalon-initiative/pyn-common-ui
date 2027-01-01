@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { PynIssueForm, PynIssueList, PynIssueTypeChip, PynLabelList } from '../src'
 import { issueLabels, issueList } from '../src/stories/issue-data'
+import { chooseFilter } from './pick-helpers'
 
 describe('issue types', () => {
   it('names the built-in types and keeps one it does not know', () => {
@@ -24,10 +25,10 @@ describe('issue types', () => {
 
   it('filters the list by type only when types are given', async () => {
     const props = { issues: issueList, count: 5, counts: { open: 3, closed: 2 } }
-    expect(mount(PynIssueList, { props }).find('select[aria-label="Type"]').exists()).toBe(false)
+    expect(mount(PynIssueList, { props }).find('[data-filter="type"]').exists()).toBe(false)
     const w = mount(PynIssueList, { props: { ...props, types: ['epic', 'bug'] } })
-    await w.find('select[aria-label="Type"]').setValue('bug')
-    await w.find('select[aria-label="Type"]').setValue('')
+    await chooseFilter(w, 'type', 'Bug')
+    await chooseFilter(w, 'type', 'All Types')
     expect(w.emitted('selectType')).toEqual([['bug'], [null]])
   })
 

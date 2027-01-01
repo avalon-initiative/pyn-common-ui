@@ -86,6 +86,10 @@ jobs:
       - name: Storybook build
         run: npm run build-storybook
 
+      - name: Chip alignment check
+        if: matrix.shard == 1
+        run: node scripts/alignment.mjs
+
       - name: Accessibility check
         run: node scripts/a11y.mjs --shard ${{ matrix.shard }}/${{ strategy.job-total }}
 

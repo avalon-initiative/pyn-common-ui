@@ -19,3 +19,15 @@ export const BrokenImage: Story = { args: { src: 'about:blank#missing.png' } }
 export const Small: Story = { args: { size: 'sm' } }
 export const Large: Story = { args: { size: 'lg' } }
 export const ExtraLarge: Story = { args: { size: 'xl' } }
+export const AllSizes: Story = {
+  render: () => ({
+    components: { PynAvatar },
+    setup: () => ({
+      sizes: ['xs', 'sm', 'md', 'lg', 'xl'],
+      names: ['Ida', 'Lunar Vagabond', 'Wim Wolf'],
+    }),
+    template: `<div v-for="n in names" :key="n" style="display: flex; align-items: center; gap: 1rem; margin-block-end: 1rem">
+      <PynAvatar v-for="s in sizes" :key="s" :size="s" :username="n" />
+    </div>`,
+  }),
+}

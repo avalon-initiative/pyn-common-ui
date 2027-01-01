@@ -24,3 +24,11 @@ export async function addPermission(w: Wrapper, label: string, level?: string) {
   await toggleOption(w, label)
   if (level) await w.find(`select[aria-label="Access level for ${label}"]`).setValue(level)
 }
+
+/** Picks an option of the filter menu with this control id. */
+export async function chooseFilter(w: Wrapper, id: string, option: string) {
+  const menu = w.find(`[data-filter="${id}"]`)
+  await menu.find('button[aria-haspopup]').trigger('click')
+  const items = menu.findAll('[role=menuitemradio]')
+  await items.find((o) => o.text().replace('✓', '').trim() === option)!.trigger('click')
+}

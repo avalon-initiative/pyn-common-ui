@@ -349,9 +349,19 @@ $icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
   }
 }
 
+// An icon before text would otherwise give the box its own baseline and drop it out of line with its neighbours.
+@mixin text-baseline {
+  align-items: baseline;
+
+  > svg {
+    flex: none;
+    align-self: center;
+  }
+}
+
 @mixin pill {
   display: inline-flex;
-  align-items: center;
+  @include text-baseline;
   padding: 0 var(--pyn-space-2);
   color: var(--pyn-text-muted);
   border: 1px solid var(--pyn-border);
@@ -989,6 +999,11 @@ $icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
     min-width: 0;
   }
 
+  // Outweighs the module's own rule for the milestone button.
+  .main > .milestone {
+    @include text-baseline;
+  }
+
   .title {
     color: var(--pyn-text);
     font-weight: 600;
@@ -1207,7 +1222,7 @@ $icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
 @mixin state-chip {
   .chip {
     display: inline-flex;
-    align-items: center;
+    @include text-baseline;
     gap: var(--pyn-space-1);
     padding: 0 var(--pyn-space-3);
     color: var(--pyn-on-accent);
