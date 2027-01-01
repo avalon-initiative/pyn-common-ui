@@ -72,10 +72,14 @@ watch(
       spellcheck="false"
     />
     <p v-if="searchable" :class="styles.count" role="status">
-      {{ t('changedFiles.count', { shown: n(shown.length), total: n(revisions.length) }) }}
-    </p>
-    <p v-if="capped" :class="styles.count">
-      {{ t('changedFiles.capped', { listed: n(revisions.length), total: n(total!) }) }}
+      {{
+        capped
+          ? t('changedFiles.countListed', { shown: n(shown.length), total: n(revisions.length) })
+          : t('changedFiles.count', { shown: n(shown.length), total: n(revisions.length) })
+      }}
+      <template v-if="capped">
+        {{ t('changedFiles.capped', { listed: n(revisions.length), total: n(total!) }) }}
+      </template>
     </p>
     <ul ref="list" :class="styles.list" :aria-label="t('changedFiles.list')">
       <li v-for="rev in shown" :key="`${rev.id}:${rev.path}`" :class="styles.change" tabindex="-1">
@@ -92,7 +96,9 @@ watch(
         <slot name="action" :rev="rev" />
       </li>
     </ul>
-    <p v-if="!matches.length" :class="styles.count">{{ t('changedFiles.none') }}</p>
+    <p v-if="!matches.length" :class="styles.count">
+      {{ capped || hasMore ? t('changedFiles.noneListed') : t('changedFiles.none') }}
+    </p>
     <button
       v-if="matches.length > shown.length"
       type="button"

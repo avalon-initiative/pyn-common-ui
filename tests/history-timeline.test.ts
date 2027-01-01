@@ -319,9 +319,16 @@ describe('commit rows', () => {
     expect(w.get('[data-file-summary]').text()).toBe('1,200 files changed')
     await w.get('[data-changed-files]').trigger('click')
     const dialog = document.querySelector<HTMLElement>('[role=dialog]')!
-    expect(dialog.textContent).toContain('Only the first 2 of 1,200 files are listed.')
-    expect(dialog.textContent).toContain('2 of 2 files shown')
+    const status = dialog.querySelector('input + [role=status]')!
+    expect(status.textContent).toContain('2 of 2 listed files shown')
+    expect(status.textContent).toContain('Only the first 2 of 1,200 files are listed.')
     expect(dialog.querySelector('[data-more-files]')).toBeNull()
+    const input = dialog.querySelector('input')!
+    input.value = 'nothing'
+    input.dispatchEvent(new Event('input'))
+    await flushPromises()
+    expect(dialog.textContent).toContain('No listed file matches.')
+    expect(dialog.textContent).not.toContain('No changed file matches.')
     w.unmount()
   })
 
