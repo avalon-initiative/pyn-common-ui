@@ -113,7 +113,7 @@
   border-top: 1px solid var(--pyn-border);
 }
 
-.collapse {
+.toggle {
   @include m.side-link;
   width: 100%;
   color: var(--pyn-text-muted);
@@ -121,4 +121,49 @@
   border: 0;
   font: inherit;
   cursor: pointer;
+}
+
+// The same column as icons; names stay for assistive technology.
+.icons {
+  align-items: center;
+  width: var(--pyn-rail-width);
+  padding-inline: 0;
+
+  .head {
+    padding-inline: 0;
+  }
+
+  .who,
+  .heading,
+  .text {
+    @include m.visually-hidden;
+  }
+
+  .group,
+  .list {
+    align-items: center;
+  }
+
+  .group {
+    align-self: stretch;
+  }
+
+  .group + .group {
+    margin-top: var(--pyn-space-1);
+    padding-top: var(--pyn-space-2);
+    border-top: 1px solid var(--pyn-border);
+  }
+
+  .back,
+  .toggle {
+    justify-content: center;
+    width: 2.25rem;
+    padding: 0;
+  }
+
+  .foot {
+    display: flex;
+    justify-content: center;
+    align-self: stretch;
+  }
 }

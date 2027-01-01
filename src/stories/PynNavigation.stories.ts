@@ -30,8 +30,8 @@ interface Page {
   back?: { href: string; label: string }
   collapsed?: boolean
   home?: boolean
-  /** The sidebar holds the global destinations, so the rail shows only when collapsed. */
-  alone?: boolean
+  /** A host that keeps the global rail beside the sidebar. */
+  withRail?: boolean
   /** The code page's content: the file list with its README, or a file beside the tree. */
   code?: 'root' | 'file'
 }
@@ -104,15 +104,15 @@ const page = (p: Page): Story => ({
       },
     }),
     template: `
-      <PynShell :wide="p.code === 'file'" :collapsed="collapsed" :rail-when-collapsed="p.alone">
+      <PynShell :wide="p.code === 'file'" :collapsed="collapsed">
         <template #top="{ openNav, navOpen }">
           <PynTopBar user="root" theme="system" :current-owner="p.home ? 'root' : 'avalon'" :repo="p.title === 'forge-game' ? 'forge-game' : undefined" :owners="owners" external-menu :menu-open="navOpen" @menu="openNav" />
         </template>
-        <template #rail="{ collapsed: folded }">
+        <template v-if="p.withRail" #rail="{ collapsed: folded }">
           <PynGlobalRail :items="globalItems" :current="p.rail" :collapsed="folded" :sections="p.home ? undefined : p.groups" :section-current="p.current" :sections-label="p.title" :back="p.back" @expand="collapsed = false" />
         </template>
-        <template #sidebar="{ drawer }">
-          <PynContextSidebar :title="p.title" :subtitle="p.subtitle" :groups="p.groups" :current="p.current" :back="p.back" :collapsible="!drawer" :inline="drawer" @collapse="collapsed = true" />
+        <template #sidebar="{ drawer, collapsed: icons }">
+          <PynContextSidebar :title="p.title" :subtitle="p.subtitle" :groups="p.groups" :current="p.current" :back="p.back" :collapsed="icons && !p.withRail" :collapsible="!drawer" :inline="drawer" @collapse="collapsed = true" @expand="collapsed = false" />
         </template>
         <PynRepoShell v-if="p.code" owner="avalon" name="forge-game" visibility="public" current="" :tabs="tabs" :locked-count="2" :pull-count="1" :facts="facts" :social="social" hide-lock-strip>
           <PynRepoLanding v-if="p.code === 'root'" v-bind="root" me="jamie" :now="now" />
@@ -123,9 +123,15 @@ const page = (p: Page): Story => ({
   }),
 })
 
-const repo = { title: 'forge-game', subtitle: 'avalon', groups: repoGroups, rail: 'repos' }
+/** The personal items that start the sidebar on every page. */
+const you = {
+  id: 'you',
+  items: globalItems.slice(0, 4).map((item) => ({ ...item, id: `you-${item.id}` })),
+}
 
-/** A code page: rail, contextual sidebar and the repository tabs. */
+const repo = { title: 'forge-game', subtitle: 'avalon', groups: [you, ...repoGroups] }
+
+/** A code page: one sidebar and the repository tabs. */
 export const RepositoryCode = page({ ...repo, current: 'code', code: 'root' })
 
 /** The file tree, breadcrumbs and Go to file beside the rail and sidebar. */
@@ -139,7 +145,7 @@ export const Collapsed = page({ ...repo, current: 'code', code: 'root', collapse
 export const RepositorySettings = page({
   ...repo,
   subtitle: 'Settings',
-  groups: settingsGroups,
+  groups: [you, ...settingsGroups],
   current: 'labels',
   back: { href: '/avalon/forge-game', label: 'Back to repository' },
 })
@@ -149,11 +155,8 @@ const org = {
   subtitle: 'Organization',
   groups: orgGroups,
   current: 'overview',
-  rail: 'orgs',
-  alone: true,
 }
 
-/** One sidebar, with no rail beside it. */
 export const Organization = page(org)
 
 export const OrganizationCollapsed = page({ ...org, collapsed: true })
@@ -162,27 +165,37 @@ export const OrganizationCollapsed = page({ ...org, collapsed: true })
 export const SettingsCollapsed = page({
   ...repo,
   subtitle: 'Settings',
-  groups: settingsGroups.map((g) => ({
+  groups: [you, ...settingsGroups].map((g) => ({
     ...g,
-    items: g.items.map((item) => ({ ...item, icon: undefined })),
+    items: g.id === 'you' ? g.items : g.items.map((item) => ({ ...item, icon: undefined })),
   })),
   current: 'labels',
   back: { href: '/avalon/forge-game', label: 'Back to repository' },
   collapsed: true,
 })
 
-/** Home needs no rail until the sidebar is collapsed. */
-export const Home = page({
+const home = {
   title: 'root',
   subtitle: 'Personal account',
   groups: homeGroups,
   current: 'home',
-  rail: 'home',
   home: true,
-  alone: true,
+}
+
+export const Home = page(home)
+
+export const HomeCollapsed = page({ ...home, collapsed: true })
+
+/** The global rail beside the sidebar, which collapsing folds into. */
+export const WithRail = page({
+  ...repo,
+  groups: repoGroups,
+  current: 'code',
+  rail: 'repos',
+  withRail: true,
 })
 
-/** Below 40rem the menu button opens the rail and sidebar together. */
+/** Below 40rem the menu button opens the sidebar in a drawer. */
 export const Phone: Story = {
   ...page({ ...repo, current: 'issues' }),
   globals: { viewport: { value: 'mobile1' } },

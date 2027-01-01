@@ -83,8 +83,6 @@ $lift: var(--pyn-shadow-floating);
   @include m.floating;
   position: fixed;
   z-index: 21;
-  display: flex;
-  flex-direction: column;
   box-sizing: border-box;
   width: 13.75rem;
   overflow-y: auto;
@@ -100,7 +98,6 @@ $lift: var(--pyn-shadow-floating);
 }
 
 .up {
-  flex-direction: column-reverse;
   padding: var(--pyn-space-1) 0 0;
   border-radius: var(--pyn-radius) var(--pyn-radius) var(--pyn-radius) 0;
 }
@@ -115,14 +112,25 @@ $lift: var(--pyn-shadow-floating);
   }
 }
 
+// A title, not a choice.
 .panelHead {
   display: flex;
-  flex: none;
   align-items: center;
+  justify-content: center;
   box-sizing: border-box;
+  min-height: var(--pyn-flyout-row);
   margin: 0;
   padding: 0 var(--pyn-space-4);
   font-weight: 600;
+  text-align: center;
+}
+
+.ruled {
+  border-bottom: 1px solid var(--pyn-border-strong);
+}
+
+.tip {
+  padding: 0;
 }
 
 .children {
@@ -135,6 +143,11 @@ $lift: var(--pyn-shadow-floating);
   @include m.side-link;
   border-radius: 0;
   padding-inline: var(--pyn-space-4);
+}
+
+// Inside its border, a panel row sits level with the item.
+.panel .child {
+  min-height: var(--pyn-flyout-row);
 }
 
 .inline .child {

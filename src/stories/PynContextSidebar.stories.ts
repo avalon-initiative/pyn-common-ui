@@ -33,3 +33,10 @@ export const Settings: Story = {
     back: { href: '/avalon/forge-game', label: 'Back to repository' },
   },
 }
+
+export const Collapsed: Story = { args: { ...Repository.args, collapsed: true } }
+
+/** The recent repositories and their search are left out. */
+export const HomeCollapsed: Story = { args: { ...Home.args, collapsed: true } }
+
+export const SettingsCollapsed: Story = { args: { ...Settings.args, collapsed: true } }

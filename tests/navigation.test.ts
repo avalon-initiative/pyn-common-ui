@@ -63,12 +63,21 @@ describe('PynGlobalRail', () => {
 
   it('pops the pages of an item out of it, only for an item with children', async () => {
     const w = collapsed()
-    await entry(w, '/milestones').trigger('mouseenter')
-    expect(w.find('[data-flyout]').exists()).toBe(false)
+    const plain = entry(w, '/milestones')
+    await plain.trigger('mouseenter')
+    expect(w.find('[data-flyout-head]').text()).toBe('Milestones')
+    expect(w.find('[data-flyout] a').exists()).toBe(false)
+    expect(plain.find('a').attributes('aria-expanded')).toBeUndefined()
+    await plain.trigger('mouseleave')
+    await new Promise((done) => setTimeout(done))
     const issues = entry(w, '/issues')
     await issues.trigger('mouseenter')
     const panel = w.find('[data-flyout]')
     expect(panel.attributes('aria-label')).toBe('Issues')
+    // Collapsed, the name heads the pages without being one of them.
+    const head = panel.find('[data-flyout-head]')
+    expect(head.text()).toBe('Issues')
+    expect(head.find('a, button, [tabindex]').exists()).toBe(false)
     expect(panel.findAll('a').map((a) => a.text())).toEqual([
       'All issues',
       'Assigned to you',
@@ -383,5 +392,78 @@ describe('flyoutPosition', () => {
     const at = flyoutPosition(item, 56, 0, 120, 160)
     expect(at.up).toBe(true)
     expect(at.panel.top).toBe('16px')
+  })
+})
+
+describe('PynContextSidebar collapsed', () => {
+  const groups = [...orgGroups, homeGroups[2]!]
+  const mountSide = (props: object = {}) =>
+    keep(
+      mount(PynContextSidebar, {
+        props: { title: 'avalon', groups, collapsible: true, current: 'overview', ...props },
+        attachTo: document.body,
+      }),
+    )
+  const names = (w: ReturnType<typeof mountSide>) =>
+    w.findAll('li > a, li > span').map((el) => el.text())
+
+  it('keeps the items and order, leaving searchable lists out', async () => {
+    const w = mountSide()
+    const recent = homeGroups[2]!.items.length
+    const open = names(w).slice(0, -recent)
+    await w.setProps({ collapsed: true })
+    const icons = names(w)
+    expect(w.find('input[type="search"]').exists()).toBe(false)
+    expect(icons).toHaveLength(open.length)
+    icons.forEach((text, i) => expect(text).toContain(orgGroups.flatMap((g) => g.items)[i]!.label))
+    expect(w.find('[aria-current="page"]').text()).toContain('Overview')
+    expect(w.find('a[href="/avalon/-/repos"]').text()).toContain('6')
+  })
+
+  it('keeps focus on the one button that collapses and expands', async () => {
+    const w = mountSide()
+    const button = w.get<HTMLButtonElement>('[data-collapse]')
+    button.element.focus()
+    await button.trigger('click')
+    expect(w.emitted('collapse')).toHaveLength(1)
+    await w.setProps({ collapsed: true })
+    const expand = w.get('[data-expand]')
+    expect(document.activeElement).toBe(expand.element)
+    expect(expand.attributes('title')).toBeTruthy()
+    await expand.trigger('click')
+    expect(w.emitted('expand')).toHaveLength(1)
+  })
+})
+
+describe('PynContextSidebar pop-out titles', () => {
+  it.each([
+    [false, false],
+    [true, true],
+  ])('with collapsed %s shows a header: %s', async (collapsed, header) => {
+    const w = keep(
+      mount(PynContextSidebar, { props: { title: 'forge-game', groups: repoGroups, collapsed } }),
+    )
+    await w.find('li:has(> a[href$="/issues"])').trigger('mouseenter')
+    expect(w.find('[data-flyout]').exists()).toBe(true)
+    expect(w.find('[data-flyout-head]').exists()).toBe(header)
+  })
+})
+
+describe('PynShell collapsing without a rail', () => {
+  const top = (p: { openNav: () => void }) => h('button', { 'data-open': '', onClick: p.openNav })
+  const sidebar = (p: { collapsed: boolean; drawer: boolean }) =>
+    h('div', { 'data-side': `${p.drawer}:${p.collapsed}` })
+
+  it('tells the sidebar to collapse, but not the drawer', async () => {
+    const w = keep(
+      mount(PynShell, {
+        props: { collapsed: true },
+        slots: { top, sidebar },
+        attachTo: document.body,
+      }),
+    )
+    expect(w.find('[data-nav] [data-side]').attributes('data-side')).toBe('false:true')
+    await w.get('[data-open]').trigger('click')
+    expect(w.get('[role="dialog"] [data-side]').attributes('data-side')).toBe('true:false')
   })
 })
