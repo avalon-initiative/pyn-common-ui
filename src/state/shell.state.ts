@@ -1,3 +1,8 @@
+import type { InjectionKey, Ref } from 'vue'
+
+/** Where `PynShell`'s drawer takes the links its top bar cannot show on a phone. */
+export const SHELL_DRAWER: InjectionKey<Ref<HTMLElement | null>> = Symbol('pyn-shell-drawer')
+
 export interface NavItem {
   id: string
   label: string
@@ -5,6 +10,12 @@ export interface NavItem {
   icon?: string
   /** A count shown beside the label; hidden when 0 or empty. */
   badge?: number | string
+  /** Read in place of the badge number; defaults to "<count> items". */
+  badgeLabel?: string
+  /** Not built yet: marked "Later"; with an empty `href` it is not a link. */
+  later?: boolean
+  /** Pages under this one; the rail and contextual sidebar pop them out of the item. */
+  children?: NavItem[]
 }
 
 export const mainNav: NavItem[] = [

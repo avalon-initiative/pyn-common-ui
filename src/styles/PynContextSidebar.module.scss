@@ -1,0 +1,124 @@
+@use 'mixins' as m;
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-half);
+  box-sizing: border-box;
+  width: var(--pyn-sidebar-width);
+  max-width: 100%;
+  min-height: 100%;
+  padding: var(--pyn-space-3) var(--pyn-space-3) 0;
+  color: var(--pyn-text);
+  font-size: var(--pyn-text-base);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-3);
+  padding: var(--pyn-space-1) var(--pyn-space-2) var(--pyn-space-3);
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
+  color: var(--pyn-accent);
+  background: var(--pyn-accent-bg);
+  border-radius: var(--pyn-radius);
+  font-weight: 700;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--pyn-leading-tight);
+}
+
+.title,
+.sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.sub {
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-xs);
+}
+
+.back {
+  @include m.side-link;
+}
+
+.icon {
+  flex: none;
+  color: var(--pyn-text-muted);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-half);
+}
+
+.heading {
+  @include m.side-heading;
+  padding-block: var(--pyn-space-3) var(--pyn-space-1);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-half);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search {
+  @include m.input;
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: var(--pyn-space-1);
+}
+
+.empty {
+  @include m.muted;
+  padding: 0 var(--pyn-space-3);
+}
+
+// Stays at the bottom while a long list scrolls under it.
+.foot {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding-block: var(--pyn-space-2);
+  background: var(--pyn-surface);
+  border-top: 1px solid var(--pyn-border);
+}
+
+.collapse {
+  @include m.side-link;
+  width: 100%;
+  color: var(--pyn-text-muted);
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}

@@ -1,0 +1,17 @@
+{
+  "count": "{count} item | {count} items",
+  "later": "Later",
+  "comingLater": "coming later",
+  "hasMore": "has more pages",
+  "main": "Main",
+  "sections": "Sections",
+  "navigation": "Navigation",
+  "collapse": "Collapse sidebar",
+  "expand": "Expand sidebar",
+  "back": "Back",
+  "noMatches": "No matches.",
+  "search": {
+    "label": "Find a repository",
+    "placeholder": "Find a repository…"
+  }
+}

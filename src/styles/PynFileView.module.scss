@@ -109,3 +109,19 @@
   @include m.touch-target($square: true);
   @include m.focus-ring;
 }
+
+@container pyn-main (max-width: 56rem) {
+  .layout[data-panel] > :first-child:not([data-collapsed]) {
+    width: min(var(--pyn-files-panel-width, 20rem), 14rem);
+  }
+}
+
+@container pyn-main (max-width: 40rem) {
+  .layout[data-panel] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layout[data-panel] > :first-child:not([data-collapsed]) {
+    width: auto;
+  }
+}

@@ -7,11 +7,14 @@ defineProps<{
   sections: SettingsSection[]
   current: string
   title?: string
+  /** Leaves out the section list, for a host that shows the sections in its own sidebar. */
+  hideNav?: boolean
 }>()
 </script>
 
 <template>
   <PynSettingsLayout
+    :hide-nav="hideNav"
     :sections="sections"
     :current="current"
     :title="title"

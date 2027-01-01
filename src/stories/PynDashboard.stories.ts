@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynAttention from '../components/PynAttention.vue'
+import PynContextSidebar from '../components/PynContextSidebar.vue'
 import PynDashboard from '../components/PynDashboard.vue'
 import PynDashboardActivity from '../components/PynDashboardActivity.vue'
 import PynDashboardCard from '../components/PynDashboardCard.vue'
@@ -23,6 +24,7 @@ import {
   recent,
   repoActivity,
 } from './dashboard-data'
+import { homeGroups } from './nav-data'
 
 const meta: Meta<typeof PynDashboard> = {
   title: 'Dashboard/PynDashboard',
@@ -66,6 +68,20 @@ const full = `
   </PynDashboard>`
 
 export const Default: Story = { render: () => ({ components: parts, setup, template: full }) }
+
+/** At 768px beside a sidebar the columns stack, though the viewport is not narrow. */
+export const BesideSidebar: Story = {
+  globals: { viewport: { value: 'tablet' } },
+  render: () => ({
+    components: { ...parts, PynShell, PynContextSidebar },
+    setup: () => ({ ...setup(), homeGroups }),
+    template: `
+      <PynShell>
+        <template #sidebar="{ drawer }"><PynContextSidebar title="root" :groups="homeGroups" current="home" :inline="drawer" /></template>
+        ${full}
+      </PynShell>`,
+  }),
+}
 
 export const FirstRun: Story = {
   render: () => ({

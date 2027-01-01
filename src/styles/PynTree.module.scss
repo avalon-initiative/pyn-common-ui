@@ -1,6 +1,7 @@
 @use 'mixins' as m;
 
 .box {
+  container-type: inline-size;
   overflow: hidden;
   background: var(--pyn-bg);
   border: 1px solid var(--pyn-border);
@@ -108,6 +109,21 @@
   padding: var(--pyn-space-6);
   color: var(--pyn-text-muted);
   text-align: center;
+}
+
+// A narrow box beside other columns leaves the message some room.
+@container (max-width: 48rem) {
+  .colName {
+    width: 35%;
+  }
+
+  .colTime {
+    width: 7rem;
+  }
+
+  .colLock {
+    width: 6.5rem;
+  }
 }
 
 @include m.narrow {

@@ -307,6 +307,12 @@
 }
 
 // Last so they win over the control rules above.
+.narrowOnly {
+  @media (min-width: 40.0625rem) {
+    display: none;
+  }
+}
+
 .wideOnly {
   @include m.narrow {
     display: none;

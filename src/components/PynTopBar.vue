@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /* eslint-disable pyn-texts/no-raw-text */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import PynAvatar from './PynAvatar.vue'
 import PynDrawer from './PynDrawer.vue'
+import PynDrawerLinks from './PynDrawerLinks.vue'
 import PynGlobalSearch from './PynGlobalSearch.vue'
 import type { SearchResult } from '../types/search.types'
 import PynIcon from './PynIcon.vue'
@@ -11,7 +12,7 @@ import PynMenu from './PynMenu.vue'
 import PynNotificationsBell from './PynNotificationsBell.vue'
 import styles from '../styles/PynTopBar.module.scss'
 import { useT } from '../state/i18n.state'
-import { matchRepos } from '../state/shell.state'
+import { SHELL_DRAWER, matchRepos } from '../state/shell.state'
 import { initials } from '../state/profile.state'
 import { themeChoices } from '../state/theme.state'
 import {
@@ -75,6 +76,10 @@ const props = withDefaults(
     showSearch?: boolean
     /** Id of the main content the skip link jumps to. */
     mainId?: string
+    /** The host shows the navigation (`PynShell`'s drawer): the menu button is for narrow screens only and emits `menu`. */
+    externalMenu?: boolean
+    /** With `externalMenu`, whether that navigation is open. Inside `PynShell` its drawer also gets the owners, `extraLinks` and `drawer` slot. */
+    menuOpen?: boolean
   }>(),
   { showSearch: true, mainId: MAIN_ID },
 )
@@ -88,6 +93,7 @@ const emit = defineEmits<{
   account: [id: string]
   create: [id: string]
   shortcuts: []
+  menu: []
   dismissNotification: [id: string]
   acceptNotification: [id: string]
   declineNotification: [id: string]
@@ -191,6 +197,22 @@ const drawerItems = computed<MenuItem[]>(() => {
   ]
 })
 
+// What the host's navigation does not list and a narrow bar drops.
+const hostedItems = computed<MenuItem[]>(() => {
+  if (props.signedOut) {
+    return [
+      ...signedOutLinks.value,
+      ...(props.signUpHref ? [{ id: 'sign-up', label: 'Sign up', href: props.signUpHref }] : []),
+      ...themeItems.value,
+    ]
+  }
+  return [
+    ...withoutNamed(props.extraLinks ?? [], [...directory.value, exploreItem.value]),
+    ...(props.owners?.length ? switcher.value : []),
+  ]
+})
+const shellDrawer = inject(SHELL_DRAWER, null)
+
 const drawer = ref(false)
 function drawerClick(e: MouseEvent) {
   if ((e.target as HTMLElement).closest('a')) drawer.value = false
@@ -249,12 +271,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
     <a :href="`#${mainId}`" :class="styles.skip" data-skip>Skip to content</a>
     <button
       type="button"
-      :class="[styles.iconButton, styles.menuButton]"
+      :class="[styles.iconButton, styles.menuButton, externalMenu && styles.narrowOnly]"
       :aria-label="expiring ? 'Open navigation, a lock expires soon' : 'Open navigation'"
       aria-haspopup="dialog"
-      :aria-expanded="drawer"
+      :aria-expanded="externalMenu ? !!menuOpen : drawer"
       data-menu-button
-      @click="drawer = true"
+      @click="externalMenu ? emit('menu') : (drawer = true)"
     >
       <PynIcon name="menu" />
       <span v-if="expiring" :class="styles.dot" aria-hidden="true" data-lock-dot />
@@ -400,43 +422,17 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
         <span v-else :class="styles.avatar" data-initials>{{ initials(user ?? '') }}</span>
       </PynMenu>
     </template>
+    <Teleport v-if="externalMenu && shellDrawer" :to="shellDrawer">
+      <PynDrawerLinks :items="hostedItems" :label="t('topBar.more')" @pick="pick" />
+      <div v-if="$slots.drawer" :class="styles.drawerExtra">
+        <slot name="drawer" />
+      </div>
+    </Teleport>
     <PynDrawer :open="drawer" title="PYN" side="start" width="20rem" @close="drawer = false">
       <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- delegated: closes the drawer after a link inside is activated -->
-      <nav :class="styles.drawerNav" aria-label="Main" @click="drawerClick">
-        <template v-for="item in drawerItems" :key="item.id">
-          <hr v-if="item.separator" :class="styles.drawerRule" />
-          <p v-else-if="item.heading" :class="styles.drawerHeading">{{ item.label }}</p>
-          <p v-else-if="item.note" :class="styles.drawerNote" data-note>{{ item.label }}</p>
-          <a v-else-if="item.href" :href="item.href" :class="styles.drawerItem">
-            <span
-              v-if="item.avatar || item.icon || item.checked !== undefined"
-              :class="styles.drawerCheck"
-              ><PynAvatar
-                v-if="item.avatar"
-                :username="item.avatar.name"
-                :src="item.avatar.src"
-                size="xs"
-              /><PynIcon v-else-if="item.icon" :name="item.icon" /><template v-else>{{
-                item.checked ? '✓' : ''
-              }}</template></span
-            >{{ item.label }}
-          </a>
-          <button v-else type="button" :class="styles.drawerItem" @click.stop="drawerPick(item.id)">
-            <span
-              v-if="item.avatar || item.icon || item.checked !== undefined"
-              :class="styles.drawerCheck"
-              ><PynAvatar
-                v-if="item.avatar"
-                :username="item.avatar.name"
-                :src="item.avatar.src"
-                size="xs"
-              /><PynIcon v-else-if="item.icon" :name="item.icon" /><template v-else>{{
-                item.checked ? '✓' : ''
-              }}</template></span
-            >{{ item.label }}
-          </button>
-        </template>
-      </nav>
+      <div @click="drawerClick">
+        <PynDrawerLinks :items="drawerItems" label="Main" @pick="drawerPick" />
+      </div>
       <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- delegated: closes the drawer after a link inside is activated -->
       <div v-if="$slots.drawer" :class="styles.drawerExtra" @click="drawerClick">
         <slot name="drawer" />

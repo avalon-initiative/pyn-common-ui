@@ -90,6 +90,7 @@
   --pyn-font-mono: 'Geist Mono Variable', var(--pyn-font-mono-system);
   --pyn-topbar-height: 3.5rem;
   --pyn-sidebar-width: 15rem;
+  --pyn-rail-width: 3.5rem;
   --pyn-space-half: 0.125rem;
   --pyn-space-1: 0.25rem;
   --pyn-space-2: 0.5rem;
