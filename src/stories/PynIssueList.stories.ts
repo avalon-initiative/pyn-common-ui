@@ -50,6 +50,12 @@ export const Empty: Story = {
 }
 export const Loading: Story = { args: { loading: true } }
 export const Failed: Story = { args: { error: 'Could not load issues.' } }
+export const Epics: Story = {
+  args: { kind: 'epic', issues: open.map((i) => ({ ...i, type: 'epic' })) },
+}
+export const NoEpics: Story = {
+  args: { kind: 'epic', issues: [], count: 0, counts: { open: 0, closed: 0 }, labels: [] },
+}
 export const Paged: Story = { args: { count: 75, page: 2, pageSize: 30 } }
 export const Narrow: Story = {
   decorators: [() => ({ template: '<div style="width: 22rem"><story /></div>' })],

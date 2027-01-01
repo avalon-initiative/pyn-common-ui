@@ -976,6 +976,7 @@ export type {
   IssueRef,
   IssueState,
   IssueStateReason,
+  IssueListKind,
   IssueSummary,
   IssueTimelineEntry,
   IssueType,

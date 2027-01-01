@@ -7,12 +7,20 @@ import styles from '../styles/PynIssueList.module.scss'
 import { useT } from '../state/i18n.state'
 import { issueTypeName } from '../state/issue.state'
 import type { FilterListControl } from '../types/filter-list.types'
-import type { IssueLabel, IssueState, IssueSummary, MilestoneRef } from '../types/issue.types'
+import type {
+  IssueLabel,
+  IssueListKind,
+  IssueState,
+  IssueSummary,
+  MilestoneRef,
+} from '../types/issue.types'
 
 const props = withDefaults(
   defineProps<{
     /** The rows of the current page. */
     issues: IssueSummary[]
+    /** What the rows are called. */
+    kind?: IssueListKind
     /** Rows across every page for the shown status, label and search. */
     count: number
     counts: { open: number; closed: number }
@@ -41,6 +49,7 @@ const props = withDefaults(
     newHref?: string
   }>(),
   {
+    kind: 'issue',
     status: 'open',
     filtered: undefined,
     selectedLabel: null,
@@ -59,6 +68,26 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useT()
+
+const words = computed(() =>
+  props.kind === 'epic'
+    ? {
+        noun: t('issueList.epic.noun'),
+        searchLabel: t('issueList.epic.searchLabel'),
+        label: t('issueList.epic.label'),
+        emptyTitle: t('issueList.epic.empty.title'),
+        emptyDescription: t('issueList.epic.empty.description'),
+        new: t('issueList.epic.new'),
+      }
+    : {
+        noun: t('issueList.noun'),
+        searchLabel: t('issueList.searchLabel'),
+        label: t('issueList.label'),
+        emptyTitle: t('issueList.empty.title'),
+        emptyDescription: t('issueList.empty.description'),
+        new: t('issueList.new'),
+      },
+)
 
 const allControls = computed<FilterListControl[]>(() => {
   const own: FilterListControl[] = []
@@ -118,9 +147,9 @@ function control(id: string, value: string) {
     <PynFilterList
       v-model:query="query"
       bar="inside"
-      :noun="t('issueList.noun')"
-      :search-label="t('issueList.searchLabel')"
-      :label="t('issueList.label')"
+      :noun="words.noun"
+      :search-label="words.searchLabel"
+      :label="words.label"
       :count="count"
       :controls="allControls"
       :page="page"
@@ -128,8 +157,8 @@ function control(id: string, value: string) {
       :loading="loading"
       :error="error"
       :filtered="isFiltered"
-      :empty-title="t('issueList.empty.title')"
-      :empty-description="t('issueList.empty.description')"
+      :empty-title="words.emptyTitle"
+      :empty-description="words.emptyDescription"
       @control="control"
       @update:page="emit('update:page', $event)"
     >
@@ -152,13 +181,14 @@ function control(id: string, value: string) {
         </div>
       </template>
       <template v-if="newHref" #actions>
-        <a :href="newHref" :class="styles.new">{{ t('issueList.new') }}</a>
+        <a :href="newHref" :class="styles.new">{{ words.new }}</a>
       </template>
       <PynIssueRow
         v-for="i in issues"
         :key="i.number"
         :issue="i"
         :now="now"
+        :kind="kind"
         @select-label="emit('selectLabel', $event)"
         @select-milestone="emit('selectMilestone', $event)"
       />
