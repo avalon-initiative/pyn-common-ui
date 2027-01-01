@@ -32,6 +32,13 @@
   @include m.touch-target($display: inline-flex);
 }
 
+.empty {
+  @include m.muted;
+  margin: 0;
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+  font-size: var(--pyn-text-sm);
+}
+
 .rows {
   margin: 0;
   padding: 0;

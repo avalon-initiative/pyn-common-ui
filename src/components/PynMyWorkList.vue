@@ -60,22 +60,18 @@ const text = computed(() =>
     </div>
     <template v-else-if="items.length">
       <ul :class="styles.rows">
-        <template v-for="item in items">
+        <template
+          v-for="item in items"
+          :key="`${repoSlug(item)}${'issue' in item ? `#${item.issue.number}` : `!${item.pull.number}`}`"
+        >
           <PynIssueRow
             v-if="'issue' in item"
-            :key="`${repoSlug(item)}#${item.issue.number}`"
             :issue="item.issue"
             :repo="repo(item)"
             :filterable="false"
             :now="now"
           />
-          <PynPullRequestRow
-            v-else
-            :key="`${repoSlug(item)}!${item.pull.number}`"
-            :pull="item.pull"
-            :repo="repo(item)"
-            :now="now"
-          />
+          <PynPullRequestRow v-else :pull="item.pull" :repo="repo(item)" :now="now" />
         </template>
       </ul>
       <PynLoadMore v-if="hasMore" :busy="busy" @more="emit('more')" />

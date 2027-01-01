@@ -6,8 +6,6 @@
   "viewAll": "View all",
   "viewAllOf": "View all: {group}",
   "timeLeft": "{time} left",
-  "empty": {
-    "title": "Nothing assigned to you",
-    "description": "Your issues, review requests and locks show up here."
-  }
+  "noIssues": "No issues assigned to you.",
+  "noPulls": "No pull requests waiting for your review."
 }
