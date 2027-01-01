@@ -15,6 +15,9 @@ export interface IssueLabel {
 /** The built-in work item types. */
 export type IssueType = 'epic' | 'issue' | 'task' | 'bug'
 
+/** What a list of issues calls its rows. */
+export type IssueListKind = 'issue' | 'epic'
+
 /** What the label form reports. */
 export interface NewLabel {
   name: string

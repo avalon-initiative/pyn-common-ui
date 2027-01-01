@@ -37,5 +37,19 @@
   "milestoneFilter": "Milestone",
   "allMilestones": "All milestones",
   "withoutMilestone": "No milestone",
-  "filterByMilestone": "Filter by milestone {title}"
+  "filterByMilestone": "Filter by milestone {title}",
+  "epic": {
+    "noun": "epic",
+    "searchLabel": "Search epics",
+    "label": "Epics",
+    "new": "New epic",
+    "empty": {
+      "title": "No epics",
+      "description": "Epics opened in this repository show up here."
+    },
+    "tone": {
+      "open": "Open epic",
+      "closed": "Closed epic"
+    }
+  }
 }

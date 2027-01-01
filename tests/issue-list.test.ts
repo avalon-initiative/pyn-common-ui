@@ -75,4 +75,19 @@ describe('PynIssueList', () => {
     const filtered = mount(PynIssueList, { props: { ...empty, selectedLabel: 1 } })
     expect(filtered.text()).toContain('No matches')
   })
+
+  it('takes the wording for epics', () => {
+    const w = mount(PynIssueList, { props: { ...props, kind: 'epic', newHref: '/new' } })
+    expect(w.text()).toContain('5 epics')
+    expect(w.text()).toContain('New epic')
+    expect(w.find('input').attributes('aria-label')).toBe('Search epics')
+    expect(w.find('ul').attributes('aria-label')).toBe('Epics')
+    expect(w.find('[data-issue]').text()).toContain('Open epic')
+    const empty = mount(PynIssueList, {
+      props: { ...props, kind: 'epic', issues: [], count: 0 },
+    })
+    expect(empty.text()).toContain('No epics')
+    expect(empty.text()).toContain('Epics opened in this repository')
+    expect(empty.text().toLowerCase()).not.toContain('issue')
+  })
 })
