@@ -8,10 +8,16 @@ import PynLabelChip from './PynLabelChip.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynIssueRow.module.scss'
 import { useT } from '../state/i18n.state'
-import { isInternal, issueTone, issueToneLabel, issueWhen } from '../state/issue.state'
+import {
+  epicToneLabel,
+  isInternal,
+  issueTone,
+  issueToneLabel,
+  issueWhen,
+} from '../state/issue.state'
 import { formatAgo } from '../utils/ago'
 import type { WorkRepo } from '../types/dashboard.types'
-import type { IssueSummary } from '../types/issue.types'
+import type { IssueListKind, IssueSummary } from '../types/issue.types'
 
 const props = withDefaults(
   defineProps<{
@@ -20,9 +26,11 @@ const props = withDefaults(
     repo?: WorkRepo
     /** Labels and the milestone are buttons that filter the list. */
     filterable?: boolean
+    /** Wording of the state read to screen readers. */
+    kind?: IssueListKind
     now?: Date
   }>(),
-  { filterable: true },
+  { filterable: true, kind: 'issue' },
 )
 const emit = defineEmits<{ selectLabel: [id: number]; selectMilestone: [number: number] }>()
 
@@ -44,7 +52,9 @@ const assigned = computed(() =>
 <template>
   <li :class="styles.row" :data-state="issueTone(issue)" data-issue>
     <PynIcon :name="ICON[issueTone(issue)]" :class="[styles.icon, styles[issueTone(issue)]]" />
-    <span :class="styles.hidden">{{ issueToneLabel(issueTone(issue), t) }}</span>
+    <span :class="styles.hidden">{{
+      (kind === 'epic' ? epicToneLabel : issueToneLabel)(issueTone(issue), t)
+    }}</span>
     <div :class="styles.main">
       <a v-if="issue.href" :href="issue.href" :class="styles.title">{{ issue.title }}</a>
       <span v-else :class="styles.title">{{ issue.title }}</span>

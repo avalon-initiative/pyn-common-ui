@@ -54,6 +54,12 @@ export function issueToneLabel(tone: IssueTone, t: Translate = translate): strin
   return t('issueList.tone.open')
 }
 
+export function epicToneLabel(tone: IssueTone, t: Translate = translate): string {
+  if (tone === 'open') return t('issueList.epic.tone.open')
+  if (tone === 'closed') return t('issueList.epic.tone.closed')
+  return issueToneLabel(tone, t)
+}
+
 export function issueWhen(tone: IssueTone, ago: string, t: Translate = translate): string {
   if (tone === 'completed') return t('issueList.when.completed', { ago })
   if (tone === 'not_planned') return t('issueList.when.notPlanned', { ago })
