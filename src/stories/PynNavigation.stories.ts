@@ -67,6 +67,16 @@ const page = (p: Page): Story => ({
       collapsed: ref(!!p.collapsed),
       tabs,
       now,
+      facts: [
+        { value: '8h leases' },
+        { label: 'your role', value: 'admin' },
+        { value: 'organization' },
+      ],
+      social: {
+        watch: { active: true, count: 1, menu: [{ id: 'all', label: 'All activity' }] },
+        fork: { count: 0, menu: [{ id: 'new', label: 'Create a fork' }] },
+        star: { count: 0 },
+      },
       root: {
         repo: landingRepo,
         path: '',
@@ -76,6 +86,11 @@ const page = (p: Page): Story => ({
         commits: insightCommits,
         readme: { name: 'README.md', path: 'README.md', text: readmeText },
         branches: [{ name: 'main', isDefault: true }],
+        branchesHref: '/avalon/forge-game/branches',
+        tagsHref: '/avalon/forge-game/tags',
+        tagCount: 0,
+        goToFile: true,
+        httpsUrl: 'https://pyn.example.com/avalon/forge-game',
       },
       file: {
         owner: 'avalon',
@@ -99,7 +114,7 @@ const page = (p: Page): Story => ({
         <template #sidebar="{ drawer }">
           <PynContextSidebar :title="p.title" :subtitle="p.subtitle" :groups="p.groups" :current="p.current" :back="p.back" :collapsible="!drawer" :inline="drawer" @collapse="collapsed = true" />
         </template>
-        <PynRepoShell v-if="p.code" owner="avalon" name="forge-game" visibility="public" current="" :tabs="tabs" :locked-count="2" :pull-count="1" :facts="[{ value: '8h leases' }]" :social="{ watch: {}, fork: {}, star: {} }" hide-lock-strip>
+        <PynRepoShell v-if="p.code" owner="avalon" name="forge-game" visibility="public" current="" :tabs="tabs" :locked-count="2" :pull-count="1" :facts="facts" :social="social" hide-lock-strip>
           <PynRepoLanding v-if="p.code === 'root'" v-bind="root" me="jamie" :now="now" />
           <PynFileView v-else v-bind="file" me="jamie" :now="now" />
         </PynRepoShell>

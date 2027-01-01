@@ -115,8 +115,15 @@
     overflow-y: auto;
   }
 
+  // Without a rail the sidebar takes the whole panel.
+  .navSidebar {
+    flex: 1;
+    border-right: 0;
+  }
+
   // The top bar's links follow the sidebar, not a screen below it.
   .navSidebar > * {
+    width: 100%;
     min-height: 0;
   }
 }

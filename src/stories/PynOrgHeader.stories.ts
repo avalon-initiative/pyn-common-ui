@@ -13,6 +13,8 @@ export const Owner: Story = { args: { role: 'owner', current: '' } }
 export const OwnerUsage: Story = { args: { role: 'owner', current: 'usage' } }
 export const Member: Story = { args: { role: 'member', current: 'members' } }
 export const Visitor: Story = {}
+/** Beside a sidebar that lists the sections. */
+export const WithoutTabs: Story = { args: { role: 'owner', hideTabs: true } }
 export const Full: Story = {
   args: {
     role: 'owner',

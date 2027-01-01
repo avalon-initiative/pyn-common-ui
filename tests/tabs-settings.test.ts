@@ -346,3 +346,15 @@ describe('no confirmation email note', () => {
     expect(shown('account_disabled', false)).toBe(false)
   })
 })
+
+describe('PynOrgHeader tabs', () => {
+  it('draws them unless the page hides them', () => {
+    const shown = (hideTabs?: boolean) =>
+      mount(PynOrgHeader, {
+        props: { name: 'studio', createdAt: '2026-09-02T08:00:00Z', hideTabs },
+      })
+    expect(shown().find('nav').exists()).toBe(true)
+    expect(shown(true).find('nav').exists()).toBe(false)
+    expect(shown(true).find('h1').text()).toContain('studio')
+  })
+})

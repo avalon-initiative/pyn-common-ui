@@ -68,6 +68,7 @@
 
 .spacer {
   flex: 1 1 0;
+  margin-left: calc(-1 * var(--pyn-space-3));
 }
 
 .meta {
@@ -111,6 +112,7 @@
   border-radius: var(--pyn-radius);
   font: inherit;
   font-size: var(--pyn-text-base);
+  white-space: nowrap;
   cursor: pointer;
 
   &:hover {
@@ -123,5 +125,25 @@
     order: 3;
     flex: 1 1 100%;
     max-width: none;
+  }
+}
+
+// Beside a shell's navigation at laptop width, the toolbar tightens to stay on one row.
+@container pyn-main (min-width: 56rem) and (max-width: 64rem) {
+  .bar {
+    gap: var(--pyn-space-2);
+  }
+
+  .spacer {
+    margin-left: calc(-1 * var(--pyn-space-2));
+  }
+
+  .picker {
+    --pyn-branch-picker-width: 9rem;
+  }
+
+  .branches,
+  .goto {
+    padding-inline: var(--pyn-space-1);
   }
 }
