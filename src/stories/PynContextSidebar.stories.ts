@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynContextSidebar from '../components/PynContextSidebar.vue'
-import { homeGroups, orgGroups, repoGroups, settingsGroups } from './nav-data'
+import { homeGroups, orgGroups, repoGroups, pinnedItems, settingsGroups } from './nav-data'
 
 const meta: Meta<typeof PynContextSidebar> = {
   title: 'Shell/PynContextSidebar',
@@ -33,6 +33,11 @@ export const Settings: Story = {
     back: { href: '/avalon/forge-game', label: 'Back to repository' },
   },
 }
+
+/** In a repository the person's pages are pinned as a row of icons. */
+export const Pinned: Story = { args: { ...Repository.args, pinned: pinnedItems } }
+
+export const PinnedCollapsed: Story = { args: { ...Pinned.args, collapsed: true } }
 
 export const Collapsed: Story = { args: { ...Repository.args, collapsed: true } }
 

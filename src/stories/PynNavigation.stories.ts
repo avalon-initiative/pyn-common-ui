@@ -11,7 +11,14 @@ import type { RepoShellTab } from '../state/repo.state'
 import { fileEntry, readmeText, treeEntries } from './file-data'
 import { about, insightCommits } from './insights-data'
 import { now, repo as landingRepo, rootListing, summary } from './landing-data'
-import { globalItems, homeGroups, orgGroups, repoGroups, settingsGroups } from './nav-data'
+import {
+  globalItems,
+  homeGroups,
+  orgGroups,
+  pinnedItems,
+  repoGroups,
+  settingsGroups,
+} from './nav-data'
 
 const meta: Meta<typeof PynShell> = {
   title: 'Shell/Navigation',
@@ -29,6 +36,7 @@ interface Page {
   rail?: string
   back?: { href: string; label: string }
   collapsed?: boolean
+  pinned?: typeof pinnedItems
   home?: boolean
   /** A host that keeps the global rail beside the sidebar. */
   withRail?: boolean
@@ -112,7 +120,7 @@ const page = (p: Page): Story => ({
           <PynGlobalRail :items="globalItems" :current="p.rail" :collapsed="folded" :sections="p.home ? undefined : p.groups" :section-current="p.current" :sections-label="p.title" :back="p.back" @expand="collapsed = false" />
         </template>
         <template #sidebar="{ drawer, collapsed: icons }">
-          <PynContextSidebar :title="p.title" :subtitle="p.subtitle" :groups="p.groups" :current="p.current" :back="p.back" :collapsed="icons && !p.withRail" :collapsible="!drawer" :inline="drawer" @collapse="collapsed = true" @expand="collapsed = false" />
+          <PynContextSidebar :title="p.title" :subtitle="p.subtitle" :groups="p.groups" :current="p.current" :pinned="p.pinned" :back="p.back" :collapsed="icons && !p.withRail" :collapsible="!drawer" :inline="drawer" @collapse="collapsed = true" @expand="collapsed = false" />
         </template>
         <PynRepoShell v-if="p.code" owner="avalon" name="forge-game" visibility="public" current="" :tabs="tabs" :locked-count="2" :pull-count="1" :facts="facts" :social="social" hide-lock-strip>
           <PynRepoLanding v-if="p.code === 'root'" v-bind="root" me="jamie" :now="now" />
@@ -123,13 +131,7 @@ const page = (p: Page): Story => ({
   }),
 })
 
-/** The personal items that start the sidebar on every page. */
-const you = {
-  id: 'you',
-  items: globalItems.slice(0, 4).map((item) => ({ ...item, id: `you-${item.id}` })),
-}
-
-const repo = { title: 'forge-game', subtitle: 'avalon', groups: [you, ...repoGroups] }
+const repo = { title: 'forge-game', subtitle: 'avalon', groups: repoGroups, pinned: pinnedItems }
 
 /** A code page: one sidebar and the repository tabs. */
 export const RepositoryCode = page({ ...repo, current: 'code', code: 'root' })
@@ -145,7 +147,7 @@ export const Collapsed = page({ ...repo, current: 'code', code: 'root', collapse
 export const RepositorySettings = page({
   ...repo,
   subtitle: 'Settings',
-  groups: [you, ...settingsGroups],
+  groups: settingsGroups,
   current: 'labels',
   back: { href: '/avalon/forge-game', label: 'Back to repository' },
 })
@@ -153,7 +155,8 @@ export const RepositorySettings = page({
 const org = {
   title: 'avalon',
   subtitle: 'Organization',
-  groups: orgGroups,
+  groups: orgGroups.slice(1),
+  pinned: pinnedItems,
   current: 'overview',
 }
 
@@ -165,9 +168,9 @@ export const OrganizationCollapsed = page({ ...org, collapsed: true })
 export const SettingsCollapsed = page({
   ...repo,
   subtitle: 'Settings',
-  groups: [you, ...settingsGroups].map((g) => ({
+  groups: settingsGroups.map((g) => ({
     ...g,
-    items: g.id === 'you' ? g.items : g.items.map((item) => ({ ...item, icon: undefined })),
+    items: g.items.map((item) => ({ ...item, icon: undefined })),
   })),
   current: 'labels',
   back: { href: '/avalon/forge-game', label: 'Back to repository' },
@@ -189,7 +192,7 @@ export const HomeCollapsed = page({ ...home, collapsed: true })
 /** The global rail beside the sidebar, which collapsing folds into. */
 export const WithRail = page({
   ...repo,
-  groups: repoGroups,
+  pinned: undefined,
   current: 'code',
   rail: 'repos',
   withRail: true,
