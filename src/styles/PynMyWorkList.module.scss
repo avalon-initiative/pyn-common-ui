@@ -1,0 +1,32 @@
+@use 'mixins' as m;
+
+.box {
+  @include m.flat-box;
+  min-width: 0;
+}
+
+.header {
+  @include m.muted;
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+  border-bottom: 1px solid var(--pyn-border);
+  font-size: var(--pyn-text-sm);
+  font-weight: 600;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.errorBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-3);
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+}
+
+.error {
+  @include m.error;
+}

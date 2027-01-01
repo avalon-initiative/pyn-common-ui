@@ -1,0 +1,19 @@
+{
+  "issues": {
+    "count": "{count} issue | {count} issues",
+    "label": "Your issues",
+    "empty": {
+      "title": "No open issues",
+      "description": "Issues assigned to you show up here."
+    }
+  },
+  "pulls": {
+    "count": "{count} pull request | {count} pull requests",
+    "label": "Your pull requests",
+    "empty": {
+      "title": "No pull requests waiting",
+      "description": "Pull requests waiting for your review show up here."
+    }
+  },
+  "retry": "Try again"
+}

@@ -1,22 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import I18nT from './PynI18nT.vue'
-import PynAvatar from './PynAvatar.vue'
 import PynFilterList from './PynFilterList.vue'
 import PynIcon from './PynIcon.vue'
-import PynIssueTypeChip from './PynIssueTypeChip.vue'
-import PynLabelChip from './PynLabelChip.vue'
-import PynPerson from './PynPerson.vue'
+import PynIssueRow from './PynIssueRow.vue'
 import styles from '../styles/PynIssueList.module.scss'
 import { useT } from '../state/i18n.state'
-import {
-  isInternal,
-  issueTone,
-  issueToneLabel,
-  issueTypeName,
-  issueWhen,
-} from '../state/issue.state'
-import { formatAgo } from '../utils/ago'
+import { issueTypeName } from '../state/issue.state'
 import type { FilterListControl } from '../types/filter-list.types'
 import type { IssueLabel, IssueState, IssueSummary, MilestoneRef } from '../types/issue.types'
 
@@ -69,18 +58,7 @@ const emit = defineEmits<{
   'update:page': [page: number]
 }>()
 
-const MAX_ASSIGNEES = 3
-const ICON = {
-  open: 'issue',
-  completed: 'check-circle',
-  not_planned: 'issue-skipped',
-  duplicate: 'issue-skipped',
-  closed: 'check-circle',
-} as const
 const { t } = useT()
-const comments = (n: number) => t('issueList.comments', n)
-const assigned = (issue: IssueSummary) =>
-  t('issueList.assignedTo', { names: (issue.assignees ?? []).map((a) => a.user).join(', ') })
 
 const allControls = computed<FilterListControl[]>(() => {
   const own: FilterListControl[] = []
@@ -176,87 +154,14 @@ function control(id: string, value: string) {
       <template v-if="newHref" #actions>
         <a :href="newHref" :class="styles.new">{{ t('issueList.new') }}</a>
       </template>
-      <li
+      <PynIssueRow
         v-for="i in issues"
         :key="i.number"
-        :class="styles.row"
-        :data-state="issueTone(i)"
-        data-issue
-      >
-        <PynIcon :name="ICON[issueTone(i)]" :class="[styles.icon, styles[issueTone(i)]]" />
-        <span :class="styles.hidden">{{ issueToneLabel(issueTone(i), t) }}</span>
-        <div :class="styles.main">
-          <a v-if="i.href" :href="i.href" :class="styles.title">{{ i.title }}</a>
-          <span v-else :class="styles.title">{{ i.title }}</span>
-          <PynIssueTypeChip v-if="i.type" :type="i.type" />
-          <span
-            v-if="isInternal(i)"
-            :class="styles.internal"
-            :title="t('issueList.internalHint')"
-            data-internal
-            >{{ t('issueList.internal') }}</span
-          >
-          <button
-            v-for="l in i.labels"
-            :key="l.id"
-            type="button"
-            :class="styles.labelButton"
-            :aria-label="t('issueList.filterByLabel', { name: l.name })"
-            @click="emit('selectLabel', l.id)"
-          >
-            <PynLabelChip :name="l.name" :color="l.color" :description="l.description" />
-          </button>
-          <button
-            v-if="i.milestone"
-            type="button"
-            :class="styles.milestone"
-            :aria-label="t('issueList.filterByMilestone', { title: i.milestone.title })"
-            data-milestone
-            @click="emit('selectMilestone', i.milestone.number)"
-          >
-            <PynIcon name="milestone" />{{ i.milestone.title }}
-          </button>
-          <p :class="styles.meta">
-            <I18nT keypath="issueList.meta">
-              <template #number>#{{ i.number }}</template>
-              <template #when>{{
-                issueWhen(
-                  issueTone(i),
-                  formatAgo((i.state === 'closed' && i.closedAt) || i.createdAt, now ?? new Date()),
-                  t,
-                )
-              }}</template>
-              <template #author>
-                <PynPerson :name="i.author.user" :identity="i.author" :avatar="false" />
-              </template>
-            </I18nT>
-          </p>
-        </div>
-        <span
-          v-if="i.assignees?.length"
-          :class="styles.assignees"
-          :title="assigned(i)"
-          data-assignees
-        >
-          <PynAvatar
-            v-for="a in i.assignees.slice(0, MAX_ASSIGNEES)"
-            :key="a.user"
-            :username="a.user"
-            :name="a.display_name"
-            :src="a.avatar_url"
-            size="sm"
-            aria-hidden="true"
-          />
-          <span v-if="i.assignees.length > MAX_ASSIGNEES" :class="styles.more" aria-hidden="true"
-            >+{{ i.assignees.length - MAX_ASSIGNEES }}</span
-          >
-          <span :class="styles.hidden">{{ assigned(i) }}</span>
-        </span>
-        <span v-if="i.commentCount" :class="styles.comments" :title="comments(i.commentCount)">
-          <PynIcon name="comment" />{{ i.commentCount }}
-          <span :class="styles.hidden">{{ comments(i.commentCount) }}</span>
-        </span>
-      </li>
+        :issue="i"
+        :now="now"
+        @select-label="emit('selectLabel', $event)"
+        @select-milestone="emit('selectMilestone', $event)"
+      />
     </PynFilterList>
   </div>
 </template>

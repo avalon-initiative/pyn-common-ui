@@ -1,0 +1,11 @@
+{
+  "heading": "Assigned to You",
+  "issues": "Issues",
+  "pulls": "Pull Requests",
+  "locks": "Locks",
+  "viewAll": "View all",
+  "viewAllOf": "View all: {group}",
+  "timeLeft": "{time} left",
+  "noIssues": "No issues assigned to you.",
+  "noPulls": "No pull requests waiting for your review."
+}

@@ -720,6 +720,8 @@ export { default as PynDashboardOrganizations } from './components/PynDashboardO
 export { default as PynDashboardFirstRun } from './components/PynDashboardFirstRun.vue'
 export { default as PynDashboardPanel } from './components/PynDashboardPanel.vue'
 export { default as PynDashboardLocks } from './components/PynDashboardLocks.vue'
+export { default as PynDashboardAssigned } from './components/PynDashboardAssigned.vue'
+export { default as PynMyWorkList } from './components/PynMyWorkList.vue'
 export { default as PynDashboardActivity } from './components/PynDashboardActivity.vue'
 export { default as PynDashboardNotices } from './components/PynDashboardNotices.vue'
 export { default as PynAttention } from './components/PynAttention.vue'
@@ -727,6 +729,9 @@ export { default as PynRecentItems } from './components/PynRecentItems.vue'
 export { MAIN_ID, countText, defaultHrefs, ownerItems } from './state/top-bar.state'
 export type { OwnerOption, TopBarHrefs } from './types/top-bar.types'
 export type {
+  MyIssueItem,
+  MyPullItem,
+  WorkRepo,
   ActivityKind,
   Announcement,
   AttentionNotice,
@@ -940,10 +945,12 @@ export type {
   PullThreadComment,
 } from './types/pull-request.types'
 export { default as PynPullRequestList } from './components/PynPullRequestList.vue'
+export { default as PynPullRequestRow } from './components/PynPullRequestRow.vue'
 export { matchesPullQuery, parsePullQuery } from './state/pull-request.state'
 export type { PullQuery } from './state/pull-request.state'
 export { default as PynLabelChip } from './components/PynLabelChip.vue'
 export { default as PynIssueList } from './components/PynIssueList.vue'
+export { default as PynIssueRow } from './components/PynIssueRow.vue'
 export { default as PynEditableTitle } from './components/PynEditableTitle.vue'
 export { default as PynIssueForm } from './components/PynIssueForm.vue'
 export { default as PynIssuePage } from './components/PynIssuePage.vue'

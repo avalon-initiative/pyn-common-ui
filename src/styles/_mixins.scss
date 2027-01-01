@@ -944,6 +944,21 @@ $icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
   }
 }
 
+// A link inside a muted meta line.
+@mixin meta-link {
+  color: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--pyn-accent);
+    text-decoration: underline;
+  }
+
+  @include focus-ring;
+}
+
 // A pull request or issue row: state icon, title with labels, meta line and comment count.
 @mixin summary-row {
   .row {
@@ -1015,6 +1030,11 @@ $icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
   @include narrow {
     .row {
       flex-wrap: wrap;
+    }
+
+    // A basis, so chips and counts wrap below instead of squeezing the text.
+    .main {
+      flex-basis: 12rem;
     }
   }
 }
