@@ -21,7 +21,7 @@ withDefaults(
     wide?: boolean
     /** Drops the page column and padding, for full-bleed public page sections. */
     flush?: boolean
-    /** Hides the `sidebar` slot, if there is a `rail` slot to take its place. */
+    /** With a `rail` slot, hides the `sidebar` slot; without one, the slot gets it to show icons. */
     collapsed?: boolean
     /** Shows the `rail` slot only when collapsed, for a page whose sidebar holds the same destinations. */
     railWhenCollapsed?: boolean
@@ -71,7 +71,7 @@ onBeforeUnmount(() => wideScreen?.removeEventListener('change', onWiden))
           :drawer="false"
         />
         <div v-if="$slots.sidebar && (!collapsed || !$slots.rail)" :class="styles.navSidebar">
-          <slot name="sidebar" :drawer="false" />
+          <slot name="sidebar" :drawer="false" :collapsed="!!collapsed" />
         </div>
       </div>
     </div>
@@ -101,7 +101,7 @@ onBeforeUnmount(() => wideScreen?.removeEventListener('change', onWiden))
       <div :class="styles.drawerColumns" @click="onNavClick">
         <slot v-if="!railWhenCollapsed" name="rail" :collapsed="false" :drawer="true" />
         <div :class="styles.navSidebar">
-          <slot name="sidebar" :drawer="true" />
+          <slot name="sidebar" :drawer="true" :collapsed="false" />
           <div ref="drawerExtra" data-drawer-extra />
         </div>
       </div>

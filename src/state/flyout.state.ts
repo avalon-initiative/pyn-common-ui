@@ -1,6 +1,8 @@
 /** Where an item and the panel growing out of it sit; the panel overlaps the item by its 1px border. */
 export interface FlyoutPosition {
   height: number
+  /** The row keeps this while its link is lifted out. */
+  width: number
   padding: number
   /** The panel is bottom-aligned with the item, for one near the foot of the window. */
   up: boolean
@@ -19,6 +21,7 @@ export function flyoutPosition(
   const up = item.top + panelHeight > windowHeight && item.top + item.height >= panelHeight
   return {
     height: item.height,
+    width: item.width,
     padding,
     up,
     link: {

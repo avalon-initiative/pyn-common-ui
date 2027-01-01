@@ -62,15 +62,6 @@
   font-size: var(--pyn-text-xs);
 }
 
-.back {
-  @include m.side-link;
-}
-
-.icon {
-  flex: none;
-  color: var(--pyn-text-muted);
-}
-
 .group {
   display: flex;
   flex-direction: column;
@@ -113,12 +104,50 @@
   border-top: 1px solid var(--pyn-border);
 }
 
-.collapse {
-  @include m.side-link;
-  width: 100%;
+// Quieter than the pages above it.
+.side .toggle {
   color: var(--pyn-text-muted);
-  background: none;
-  border: 0;
-  font: inherit;
-  cursor: pointer;
+}
+
+// The same column as icons; names stay for assistive technology.
+.icons {
+  align-items: center;
+  width: var(--pyn-rail-width);
+  padding-inline: 0;
+
+  .head {
+    padding-inline: 0;
+  }
+
+  .who,
+  .heading {
+    @include m.visually-hidden;
+  }
+
+  .group,
+  .list {
+    align-items: center;
+  }
+
+  .group {
+    align-self: stretch;
+  }
+
+  .group + .group {
+    margin-top: var(--pyn-space-1);
+    padding-top: var(--pyn-space-2);
+    border-top: 1px solid var(--pyn-border);
+  }
+
+  .foot {
+    display: flex;
+    justify-content: center;
+    align-self: stretch;
+
+    // The sticky foot layers its own pop-out, so it rises over the page while in use.
+    &:hover,
+    &:focus-within {
+      z-index: 22;
+    }
+  }
 }

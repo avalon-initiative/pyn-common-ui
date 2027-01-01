@@ -8,6 +8,9 @@ import { hasBadge } from '../state/nav.state'
 import type { FlyoutPosition } from '../state/flyout.state'
 import type { NavItem } from '../state/shell.state'
 
+// Attributes belong to the control, not the list item around it.
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps<{
   item: NavItem
   /** `id` of the open page, among the items and their children. */
@@ -18,6 +21,8 @@ const props = defineProps<{
   marks?: 'page' | 'true'
   /** Lists the children under the item instead of popping them out, for a drawer. */
   inline?: boolean
+  /** A button that acts on select, for an item that is not a link. */
+  button?: boolean
 }>()
 const emit = defineEmits<{ select: [id: string, event: MouseEvent] }>()
 
@@ -27,7 +32,9 @@ const root = ref<HTMLElement>()
 const panel = ref<HTMLElement>()
 const at = ref<FlyoutPosition | null>(null)
 
-const pops = computed(() => !!props.item.children?.length && !props.inline)
+const hasPages = computed(() => !!props.item.children?.length && !props.inline)
+// An icon pops out its name, above its pages if it has any.
+const pops = computed(() => hasPages.value || !!props.rail)
 const open = computed(() => !!at.value)
 const childCurrent = computed(() => !!props.item.children?.some((c) => c.id === props.current))
 const ariaCurrent = computed(() => {
@@ -35,7 +42,8 @@ const ariaCurrent = computed(() => {
   return childCurrent.value ? 'true' : undefined
 })
 
-const link = () => root.value?.querySelector<HTMLElement>(':scope > a, :scope > span')
+const link = () =>
+  root.value?.querySelector<HTMLElement>(':scope > a, :scope > button, :scope > span')
 
 // Focus opens it for the keyboard only; a click's focus does not.
 let pressed = false
@@ -51,7 +59,7 @@ function release() {
 }
 function onPointerDown(e: PointerEvent) {
   pressed = true
-  tapOpens = e.pointerType === 'touch' && pops.value && !open.value
+  tapOpens = e.pointerType === 'touch' && hasPages.value && !open.value
   window.addEventListener('pointerup', release)
   window.addEventListener('pointercancel', release)
 }
@@ -123,7 +131,7 @@ function onScroll(e: Event) {
   else hide()
 }
 function onLeave() {
-  if (!held && open.value) leaving = setTimeout(hide, LEAVE_MS)
+  if (!held && open.value) leaving = setTimeout(hide, hasPages.value ? LEAVE_MS : 0)
 }
 function onFocusIn(e: FocusEvent) {
   const from = e.relatedTarget as Node | null
@@ -135,7 +143,7 @@ function onFocusOut(e: FocusEvent) {
   if (!root.value?.contains(e.relatedTarget as Node | null)) hide()
 }
 async function onKey(e: KeyboardEvent) {
-  if (!pops.value) return
+  if (!hasPages.value) return
   if (e.key === 'ArrowRight') {
     e.preventDefault()
     held = true
@@ -154,7 +162,7 @@ function onClick(event: MouseEvent) {
     event.stopPropagation()
     held = true
     void show()
-  } else if (props.item.href) pick(props.item.id, event)
+  } else if (props.item.href || props.button) pick(props.item.id, event)
 }
 function pick(id: string, event: MouseEvent) {
   emit('select', id, event)
@@ -167,7 +175,7 @@ function pick(id: string, event: MouseEvent) {
   <li
     ref="root"
     :class="styles.item"
-    :style="at ? { height: `${at.height}px` } : undefined"
+    :style="at ? { height: `${at.height}px`, minWidth: `${at.width}px` } : undefined"
     @mouseenter="show"
     @mouseleave="onLeave"
     @pointerdown="onPointerDown"
@@ -176,19 +184,21 @@ function pick(id: string, event: MouseEvent) {
     @keydown="onKey"
   >
     <component
-      :is="item.href ? 'a' : 'span'"
+      :is="button ? 'button' : item.href ? 'a' : 'span'"
+      v-bind="$attrs"
+      :type="button ? 'button' : undefined"
       :href="item.href || undefined"
       :class="[
         rail ? styles.railLink : styles.link,
         item.later && styles.later,
-        !item.href && styles.inert,
+        !item.href && !button && styles.inert,
+        button && styles.button,
         open && styles.grown,
       ]"
       :style="at?.link"
-      :title="rail && !pops ? item.label : undefined"
       :aria-current="ariaCurrent"
-      :aria-expanded="pops ? open : undefined"
-      :aria-controls="open ? panelId : undefined"
+      :aria-expanded="hasPages ? open : undefined"
+      :aria-controls="open && hasPages ? panelId : undefined"
       @click="onClick"
     >
       <PynIcon v-if="item.icon" :name="item.icon" :class="rail ? undefined : styles.icon" />
@@ -197,7 +207,9 @@ function pick(id: string, event: MouseEvent) {
       }}</span>
       <span :class="rail ? styles.hidden : styles.label">{{ item.label }}</span>
       <template v-if="item.later">
-        <span :class="styles.pill" aria-hidden="true" data-later>{{ t('nav.later') }}</span>
+        <span v-if="!rail" :class="styles.pill" aria-hidden="true" data-later>{{
+          t('nav.later')
+        }}</span>
         <span :class="styles.hidden">{{ t('nav.comingLater') }}</span>
       </template>
       <template v-else-if="hasBadge(item)">
@@ -211,7 +223,7 @@ function pick(id: string, event: MouseEvent) {
           }}</span
         >
       </template>
-      <template v-if="pops">
+      <template v-if="hasPages">
         <span v-if="!rail" :class="styles.arrow" aria-hidden="true" data-arrow />
         <span :class="styles.hidden">, {{ t('nav.hasMore') }}</span>
       </template>
@@ -220,16 +232,23 @@ function pick(id: string, event: MouseEvent) {
       v-if="at"
       :id="panelId"
       ref="panel"
-      :class="[styles.panel, at.up && styles.up]"
-      :style="at.panel"
-      role="group"
-      :aria-label="item.label"
+      :class="[styles.panel, at.up && styles.up, !hasPages && styles.tip]"
+      :style="{ ...at.panel, '--pyn-flyout-row': `${at.height - 2}px` }"
+      :role="hasPages ? 'group' : undefined"
+      :aria-label="hasPages ? item.label : undefined"
+      :aria-hidden="hasPages ? undefined : 'true'"
       data-flyout
     >
-      <p :class="styles.panelHead" :style="{ height: `${at.height}px` }" aria-hidden="true">
+      <p
+        v-if="rail"
+        :class="[styles.panelHead, hasPages && styles.ruled]"
+        aria-hidden="true"
+        data-flyout-head
+      >
         {{ item.label }}
+        <span v-if="item.later" :class="styles.pill">{{ t('nav.later') }}</span>
       </p>
-      <ul :class="styles.children">
+      <ul v-if="hasPages" :class="styles.children">
         <li v-for="child in item.children" :key="child.id">
           <a
             :href="child.href"

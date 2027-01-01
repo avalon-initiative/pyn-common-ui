@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
-import PynIcon from './PynIcon.vue'
 import PynNavItem from './PynNavItem.vue'
 import styles from '../styles/PynContextSidebar.module.scss'
 import { useT } from '../state/i18n.state'
@@ -21,11 +20,14 @@ const props = defineProps<{
   back?: { href: string; label?: string }
   /** Adds the "Collapse sidebar" button. */
   collapsible?: boolean
+  /** Shows the same items as icons with an expand button; searchable lists are left out. */
+  collapsed?: boolean
   /** Lists an item's children under it instead of popping them out, for the drawer. */
   inline?: boolean
 }>()
 const emit = defineEmits<{
   collapse: []
+  expand: []
   select: [id: string, event: MouseEvent]
   back: [event: MouseEvent]
   search: [groupId: string, query: string]
@@ -38,17 +40,19 @@ function setQuery(group: string, query: string) {
   emit('search', group, query)
 }
 const shown = computed(() =>
-  props.groups.map((group) => ({
-    group,
-    query: queries[group.id] ?? '',
-    items: group.searchable ? filterNavItems(group.items, queries[group.id] ?? '') : group.items,
-  })),
+  props.groups
+    .filter((group) => !(props.collapsed && group.searchable))
+    .map((group) => ({
+      group,
+      query: queries[group.id] ?? '',
+      items: group.searchable ? filterNavItems(group.items, queries[group.id] ?? '') : group.items,
+    })),
 )
 </script>
 
 <template>
-  <nav :class="styles.side" :aria-label="title" data-flyout-edge>
-    <div :class="styles.head">
+  <nav :class="[styles.side, collapsed && styles.icons]" :aria-label="title" data-flyout-edge>
+    <div :class="styles.head" :title="collapsed ? title : undefined">
       <span :class="styles.mark" aria-hidden="true">
         <img v-if="avatarUrl" :src="avatarUrl" alt="" :class="styles.image" />
         <template v-else>{{ title.charAt(0).toUpperCase() }}</template>
@@ -58,9 +62,19 @@ const shown = computed(() =>
         <span v-if="subtitle" :class="styles.sub" :title="subtitle">{{ subtitle }}</span>
       </span>
     </div>
-    <a v-if="back" :href="back.href" :class="styles.back" data-back @click="emit('back', $event)">
-      <PynIcon name="arrow-left" :class="styles.icon" />{{ back.label ?? t('nav.back') }}
-    </a>
+    <ul v-if="back" :class="styles.list">
+      <PynNavItem
+        :item="{
+          id: 'back',
+          label: back.label ?? t('nav.back'),
+          href: back.href,
+          icon: 'arrow-left',
+        }"
+        :rail="collapsed"
+        data-back
+        @select="(_, e) => emit('back', e)"
+      />
+    </ul>
     <section v-for="{ group, query, items } in shown" :key="group.id" :class="styles.group">
       <h2 v-if="group.heading" :class="styles.heading">{{ group.heading }}</h2>
       <slot
@@ -85,17 +99,32 @@ const shown = computed(() =>
           :key="item.id"
           :item="item"
           :current="current"
-          :inline="inline"
+          :inline="inline && !collapsed"
+          :rail="collapsed"
           @select="(id, e) => emit('select', id, e)"
         />
       </ul>
       <p v-else-if="query" :class="styles.empty">{{ t('nav.noMatches') }}</p>
     </section>
-    <slot />
-    <div v-if="collapsible" :class="styles.foot">
-      <button type="button" :class="styles.collapse" data-collapse @click="emit('collapse')">
-        <PynIcon name="sidebar" />{{ t('nav.collapse') }}
-      </button>
+    <slot v-if="!collapsed" />
+    <div v-if="collapsible || collapsed" :class="styles.foot">
+      <!-- One button for both states, so keyboard focus stays on it. -->
+      <ul :class="styles.list">
+        <PynNavItem
+          :item="{
+            id: 'toggle',
+            label: collapsed ? t('nav.expand') : t('nav.collapse'),
+            href: '',
+            icon: 'sidebar',
+          }"
+          button
+          :class="styles.toggle"
+          :rail="collapsed"
+          :data-collapse="collapsed ? undefined : ''"
+          :data-expand="collapsed ? '' : undefined"
+          @select="collapsed ? emit('expand') : emit('collapse')"
+        />
+      </ul>
     </div>
   </nav>
 </template>
