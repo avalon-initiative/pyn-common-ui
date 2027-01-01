@@ -1,8 +1,8 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, reactive, ref, useId } from 'vue'
 import PynSettingsSection from './PynSettingsSection.vue'
 import styles from '../styles/PynTeamForm.module.scss'
+import { useT } from '../state/i18n.state'
 import { useReveal } from '../state/reveal.state'
 import { teamSlug } from '../state/team.state'
 import type { TeamFormValue } from '../types/team.types'
@@ -17,6 +17,7 @@ const emit = defineEmits<{ submit: [TeamFormValue]; cancel: [] }>()
 /** Create form open; New team shows while closed. The app closes it after a success. */
 const adding = defineModel<boolean>('adding', { default: false })
 
+const { t } = useT()
 const id = useId()
 const form = reactive({
   name: props.team?.name ?? '',
@@ -34,8 +35,8 @@ const wrap = computed(() => (props.team ? PynSettingsSection : 'div'))
 const wrapProps = computed(() =>
   props.team
     ? {
-        title: 'Edit Team',
-        description: 'Rename the team or change what it is about.',
+        title: t('teamForm.editTitle'),
+        description: t('teamForm.editDescription'),
         plain: true,
       }
     : {},
@@ -58,13 +59,13 @@ function cancel() {
     :class="styles.primary"
     @click="adding = true"
   >
-    New team
+    {{ t('teamForm.newTeam') }}
   </button>
   <component :is="wrap" v-else v-bind="wrapProps">
     <form :class="[styles.form, team && styles.boxed]" @submit.prevent="submit">
-      <h3 v-if="!team" :class="styles.subheading">Create a Team</h3>
+      <h3 v-if="!team" :class="styles.subheading">{{ t('teamForm.createHeading') }}</h3>
       <label :class="styles.field"
-        >Team name
+        >{{ t('teamForm.name') }}
         <input
           ref="field"
           v-model="form.name"
@@ -74,19 +75,21 @@ function cancel() {
           :aria-describedby="!team && slug ? `${id}-slug` : undefined"
         />
         <span v-if="!team && slug" :id="`${id}-slug`" :class="styles.hint" data-slug
-          >Will be created as: <code>{{ slug }}</code></span
+          >{{ t('teamForm.slugHint') }} <code>{{ slug }}</code></span
         >
       </label>
       <label :class="styles.field"
-        >Description
+        >{{ t('teamForm.description') }}
         <textarea v-model="form.description" :class="styles.input" maxlength="500" rows="3" />
       </label>
       <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
       <div :class="styles.actions">
         <button type="submit" :class="styles.primary" :disabled="busy">
-          {{ team ? 'Save' : 'Create team' }}
+          {{ team ? t('teamForm.save') : t('teamForm.create') }}
         </button>
-        <button v-if="!team" type="button" :class="styles.cancel" @click="cancel">Cancel</button>
+        <button v-if="!team" type="button" :class="styles.cancel" @click="cancel">
+          {{ t('teamForm.cancel') }}
+        </button>
       </div>
     </form>
   </component>

@@ -53,7 +53,7 @@ describe('PynTeamForm create', () => {
   it('shows New team until pressed, then the name form with a slug preview', async () => {
     const w = mount(PynTeamForm, { attachTo: document.body })
     expect(w.find('form').exists()).toBe(false)
-    await byText(w, 'New team')!.trigger('click')
+    await byText(w, 'New Team')!.trigger('click')
     await flushPromises()
     const input = w.find('input')
     expect(document.activeElement).toBe(input.element)
@@ -75,7 +75,7 @@ describe('PynTeamForm create', () => {
     await w.setProps({ adding: false })
     await flushPromises()
     expect(w.find('form').exists()).toBe(false)
-    expect(document.activeElement).toBe(byText(w, 'New team')!.element)
+    expect(document.activeElement).toBe(byText(w, 'New Team')!.element)
     await w.setProps({ adding: true })
     expect((w.find('input').element as HTMLInputElement).value).toBe('')
     w.unmount()
@@ -85,13 +85,13 @@ describe('PynTeamForm create', () => {
     const w = mount(PynTeamForm, { props: { adding: true } })
     await w.setProps({ adding: false })
     expect(w.find('form').exists()).toBe(false)
-    expect(byText(w, 'New team')).toBeDefined()
+    expect(byText(w, 'New Team')).toBeDefined()
   })
 
   it('edit mode is always open and has no New team or Cancel', () => {
     const w = mount(PynTeamForm, { props: { team: teams[0] } })
     expect(w.find('form').exists()).toBe(true)
-    expect(byText(w, 'New team')).toBeUndefined()
+    expect(byText(w, 'New Team')).toBeUndefined()
     expect(byText(w, 'Cancel')).toBeUndefined()
     expect(w.find('[data-slug]').exists()).toBe(false)
   })

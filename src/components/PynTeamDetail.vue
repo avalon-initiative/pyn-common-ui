@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { computed, ref } from 'vue'
 import PynAvatar from './PynAvatar.vue'
 import PynFilterList from './PynFilterList.vue'
@@ -7,16 +6,17 @@ import PynIcon from './PynIcon.vue'
 import PynSettingsSection from './PynSettingsSection.vue'
 import PynPerson from './PynPerson.vue'
 import styles from '../styles/PynTeamDetail.module.scss'
+import { useT } from '../state/i18n.state'
 import { formatDate } from '../utils/datetime'
 import { repoPath } from '../state/repo.state'
-import { matchingMembers, splitRepo, toggleMember } from '../state/team.state'
-import type { TeamInfo } from '../types/team.types'
+import { matchingMembers, splitRepo, teamRows, toggleMember } from '../state/team.state'
+import type { TeamInfo, TeamMemberRole } from '../types/team.types'
 
 const props = defineProps<{
   team: TeamInfo
   /** Organization members who could be added. */
   candidates: string[]
-  /** Owners add and remove members. */
+  /** Whether the viewer may add and remove members and set their roles. */
   owner: boolean
   busy?: boolean
   error?: string
@@ -25,14 +25,24 @@ const emit = defineEmits<{
   add: [user: string]
   remove: [user: string]
   removeMany: [users: string[]]
+  setRole: [user: string, role: TeamMemberRole]
 }>()
+const { t } = useT()
 
 const query = ref('')
 const adding = defineModel<boolean>('adding', { default: false })
 const picked = ref('')
 const chosen = ref<string[]>([])
 
-const shown = computed(() => matchingMembers(props.team.members, query.value))
+const rows = computed(() => teamRows(props.team))
+const shown = computed(() =>
+  matchingMembers(
+    rows.value.map((r) => r.user),
+    query.value,
+  ),
+)
+const roles = computed(() => new Map(rows.value.map((r) => [r.user, r.role])))
+const hasRoles = computed(() => props.team.member_roles !== undefined)
 const allChosen = computed(
   () => shown.value.length > 0 && shown.value.every((u) => chosen.value.includes(u)),
 )
@@ -57,47 +67,60 @@ function removeChosen() {
 
 <template>
   <section :class="styles.page">
-    <aside :class="styles.about" data-about aria-label="About this team">
+    <aside :class="styles.about" data-about :aria-label="t('teamDetail.aboutLabel')">
       <PynAvatar :username="team.slug" :name="team.name" size="xl" :class="styles.avatar" />
       <h2 :class="styles.title">{{ team.name }}</h2>
       <p :class="styles.meta">
-        <code>{{ team.slug }}</code> · created {{ formatDate(team.created_at) }}
+        <code>{{ team.slug }}</code> ·
+        {{ t('teamDetail.created', { date: formatDate(team.created_at) }) }}
       </p>
-      <h3 :class="styles.aboutHeading">About</h3>
+      <h3 :class="styles.aboutHeading">{{ t('teamDetail.about') }}</h3>
       <p :class="team.description ? styles.description : styles.muted" data-description>
-        {{ team.description || 'No description.' }}
+        {{ team.description || t('teamDetail.noDescription') }}
       </p>
     </aside>
 
     <div :class="styles.main">
-      <PynSettingsSection title="Members" plain>
+      <PynSettingsSection
+        :title="t('teamDetail.members')"
+        :description="hasRoles ? t('teamDetail.leadsHelp') : undefined"
+        plain
+      >
         <div v-if="owner && adding" :class="styles.panel" data-add>
           <p v-if="!candidates.length" :class="styles.muted">
-            Every member of the organization is in this team.
+            {{ t('teamDetail.allAdded') }}
           </p>
           <form v-else :class="styles.form" @submit.prevent="add">
             <label :class="styles.field"
-              >Add an organization member
+              >{{ t('teamDetail.addLabel') }}
               <select v-model="picked" :class="styles.input" required>
-                <option value="" disabled>Choose a member</option>
+                <option value="" disabled>{{ t('teamDetail.choose') }}</option>
                 <option v-for="c in candidates" :key="c" :value="c">{{ c }}</option>
               </select>
             </label>
-            <button type="submit" :class="styles.primary" :disabled="busy">Add</button>
-            <button type="button" :class="styles.cancel" @click="adding = false">Cancel</button>
+            <button type="submit" :class="styles.primary" :disabled="busy">
+              {{ t('teamDetail.add') }}
+            </button>
+            <button type="button" :class="styles.cancel" @click="adding = false">
+              {{ t('teamDetail.cancel') }}
+            </button>
           </form>
+          <p v-if="candidates.length && team.repos.length" :class="styles.muted" data-grants>
+            {{ t('teamDetail.grantsAccess') }}
+          </p>
         </div>
         <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
         <PynFilterList
           v-model:query="query"
-          noun="member"
-          search-label="Find a member"
-          placeholder="Find a member…"
-          label="Team members"
+          :noun="t('teamDetail.noun')"
+          :plural="t('teamDetail.nounPlural')"
+          :search-label="t('teamDetail.find')"
+          :placeholder="t('teamDetail.findPlaceholder')"
+          :label="t('teamDetail.listLabel')"
           :count="shown.length"
           :filtered="query.trim() !== ''"
-          empty-title="No members"
-          empty-description="Add an organization member to give them this team's access."
+          :empty-title="t('teamDetail.empty')"
+          :empty-description="owner ? t('teamDetail.emptyManage') : t('teamDetail.emptyView')"
           :page-size="Math.max(shown.length, 1)"
         >
           <template v-if="owner" #actions>
@@ -107,7 +130,7 @@ function removeChosen() {
               :aria-expanded="adding"
               @click="adding = !adding"
             >
-              Add a member
+              {{ t('teamDetail.addMember') }}
             </button>
           </template>
           <template v-if="owner && shown.length" #lead>
@@ -115,7 +138,7 @@ function removeChosen() {
               type="checkbox"
               :class="styles.check"
               :checked="allChosen"
-              aria-label="Select all members"
+              :aria-label="t('teamDetail.selectAll')"
               data-select-all
               @change="selectAll"
             />
@@ -128,40 +151,63 @@ function removeChosen() {
               data-remove-selected
               @click="removeChosen"
             >
-              Remove {{ chosen.length }} selected
+              {{ t('teamDetail.removeSelected', { count: chosen.length }) }}
             </button>
           </template>
           <li v-for="u in shown" :key="u" :class="styles.item" data-member>
-            <span v-if="owner" :class="styles.who">
+            <span :class="styles.who">
               <input
+                v-if="owner"
                 type="checkbox"
                 :class="styles.check"
                 :checked="chosen.includes(u)"
-                :aria-label="`Select ${u}`"
+                :aria-label="t('teamDetail.select', { user: u })"
                 @change="chosen = toggleMember(chosen, u)"
               />
               <PynAvatar :username="u" size="sm" />
               <strong><PynPerson :name="u" account /></strong>
             </span>
-            <span v-else :class="styles.who">
-              <PynAvatar :username="u" size="sm" />
-              <strong><PynPerson :name="u" account /></strong>
+            <span v-if="hasRoles || owner" :class="styles.aside">
+              <span
+                v-if="roles.get(u)"
+                :class="[styles.role, roles.get(u) === 'lead' && styles.lead]"
+                data-member-role
+                >{{ roles.get(u) === 'lead' ? t('teamDetail.lead') : t('teamDetail.member') }}</span
+              >
+              <button
+                v-if="owner && roles.get(u)"
+                type="button"
+                :class="styles.roleButton"
+                :disabled="busy"
+                :aria-label="
+                  roles.get(u) === 'lead'
+                    ? t('teamDetail.makeMemberUser', { user: u })
+                    : t('teamDetail.makeLeadUser', { user: u })
+                "
+                data-set-role
+                @click="emit('setRole', u, roles.get(u) === 'lead' ? 'member' : 'lead')"
+              >
+                {{
+                  roles.get(u) === 'lead' ? t('teamDetail.makeMember') : t('teamDetail.makeLead')
+                }}
+              </button>
+              <button
+                v-if="owner"
+                type="button"
+                :class="styles.danger"
+                :disabled="busy"
+                :aria-label="t('teamDetail.removeUser', { user: u })"
+                data-remove
+                @click="emit('remove', u)"
+              >
+                {{ t('teamDetail.remove') }}
+              </button>
             </span>
-            <button
-              v-if="owner"
-              type="button"
-              :class="styles.danger"
-              :disabled="busy"
-              :aria-label="`Remove ${u}`"
-              @click="emit('remove', u)"
-            >
-              Remove
-            </button>
           </li>
         </PynFilterList>
       </PynSettingsSection>
 
-      <PynSettingsSection title="Repositories" plain>
+      <PynSettingsSection :title="t('teamDetail.repositories')" plain>
         <ul v-if="team.repos.length" :class="styles.list" data-repos>
           <li v-for="r in team.repos" :key="r.repo" :class="styles.item">
             <a :href="repoPath(splitRepo(r.repo))" :class="styles.link">
@@ -170,7 +216,7 @@ function removeChosen() {
             <span :class="styles.pill" data-role>{{ r.role }}</span>
           </li>
         </ul>
-        <p v-else :class="styles.muted">This team has no role on any repository.</p>
+        <p v-else :class="styles.muted">{{ t('teamDetail.noRepositories') }}</p>
       </PynSettingsSection>
     </div>
   </section>

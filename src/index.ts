@@ -609,6 +609,8 @@ export type {
   RepoTeam,
   TeamFormValue,
   TeamInfo,
+  TeamMember,
+  TeamMemberRole,
   TeamRepo,
 } from './types/team.types'
 export type {

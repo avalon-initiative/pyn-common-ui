@@ -10,12 +10,24 @@ export interface TeamRepo {
   role: string
 }
 
+export type TeamMemberRole = 'lead' | 'member'
+
+export interface TeamMember {
+  user: string
+  role: TeamMemberRole
+}
+
 export interface TeamInfo {
   id: string
   /** ISO 8601 timestamp. */
   created_at: string
   description: string
   members: string[]
+  /** The members with their team roles, leads first; absent on an older server. */
+  member_roles?: TeamMember[]
+  can_edit?: boolean
+  can_delete?: boolean
+  can_manage_members?: boolean
   name: string
   repos: TeamRepo[]
   slug: string

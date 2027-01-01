@@ -86,6 +86,45 @@
   min-width: 0;
 }
 
+.aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--pyn-space-2);
+  margin-left: auto;
+
+  @include m.narrow {
+    gap: var(--pyn-space-1);
+  }
+}
+
+.role {
+  @include m.pill;
+  justify-content: center;
+  min-width: 5.5rem;
+
+  @include m.narrow {
+    min-width: 4.5rem;
+  }
+}
+
+.lead {
+  color: var(--pyn-text);
+  border-color: var(--pyn-accent);
+}
+
+.roleButton {
+  @include m.button;
+
+  // Both labels take one width, so the role pills line up.
+  min-width: 10rem;
+
+  @include m.narrow {
+    min-width: 8.5rem;
+  }
+}
+
 .check {
   width: 1rem;
   height: 1rem;
