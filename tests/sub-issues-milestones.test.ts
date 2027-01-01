@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { PynIssueList, PynIssuePage, PynMilestoneList, PynSubIssues, parseIssueRef } from '../src'
 import { issue, issueList, milestones, subIssues } from '../src/stories/issue-data'
 import { now } from '../src/stories/landing-data'
+import { chooseFilter } from './pick-helpers'
 
 const repo = { owner: 'acme', name: 'castle-quest' }
 
@@ -211,10 +212,9 @@ describe('PynIssueList milestones', () => {
     const w = mount(PynIssueList, {
       props: { issues: issueList, count: 5, counts: { open: 3, closed: 2 }, milestones, now },
     })
-    const select = w.find('select[aria-label="Milestone"]')
-    await select.setValue('none')
-    await select.setValue('2')
-    await select.setValue('')
+    await chooseFilter(w, 'milestone', 'No Milestone')
+    await chooseFilter(w, 'milestone', milestones.find((m) => m.number === 2)!.title)
+    await chooseFilter(w, 'milestone', 'All Milestones')
     await w.find('button[aria-label="Filter by milestone Vertical slice"]').trigger('click')
     expect(w.emitted('selectMilestone')).toEqual([['none'], [2], [null], [3]])
   })

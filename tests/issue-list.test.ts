@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { PynIssueList, PynLabelChip } from '../src'
+import { chooseFilter } from './pick-helpers'
 import { labelColors } from '../src/state/issue.state'
 import { issueLabels, issueList } from '../src/stories/issue-data'
 import { now } from '../src/stories/landing-data'
@@ -61,9 +62,9 @@ describe('PynIssueList', () => {
     const w = mount(PynIssueList, { props: { ...props, labels: issueLabels, controls: [sort] } })
     await w.find('[data-status-tab="closed"]').trigger('click')
     await w.find('button[aria-label="Filter by label bug"]').trigger('click')
-    await w.find('select[aria-label="Label"]').setValue('2')
-    await w.find('select[aria-label="Label"]').setValue('')
-    await w.find('select[aria-label="Sort"]').setValue('new')
+    await chooseFilter(w, 'label', issueLabels.find((l) => l.id === 2)!.name)
+    await chooseFilter(w, 'label', 'All Labels')
+    await chooseFilter(w, 'sort', 'N')
     expect(w.emitted('update:status')).toEqual([['closed']])
     expect(w.emitted('selectLabel')).toEqual([[1], [2], [null]])
     expect(w.emitted('control')).toEqual([['sort', 'new']])

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { PynAccessPage, PynSettingsSection, accessControls, accessCounts } from '../src'
 import { accessRoles, directRows } from '../src/stories/access-page-data'
+import { chooseFilter } from './pick-helpers'
 
 const make = (props: Record<string, unknown> = {}, slots: Record<string, string> = {}) =>
   mount(PynAccessPage, {
@@ -37,7 +38,7 @@ describe('PynAccessPage', () => {
     const w = make()
     const list = w.find('section[role=tabpanel]')
     expect(list.find('[role=tablist]').exists()).toBe(true)
-    expect(list.find('[data-count] select').exists()).toBe(true)
+    expect(list.find('[data-count] [data-filter]').exists()).toBe(true)
     expect(list.find('[data-count] input[type=search]').exists()).toBe(true)
   })
   it('shows the visibility row and the three cards', () => {
@@ -70,9 +71,11 @@ describe('PynAccessPage', () => {
     expect(w.findComponent(PynSettingsSection).exists()).toBe(true)
     expect(w.findAll('li[class*="row"]')).toHaveLength(4)
     expect(w.find('[data-count]').text()).toContain('4')
-    expect(w.findAll('select').map((s) => s.attributes('aria-label'))).toEqual(
-      expect.arrayContaining(['Type', 'Role', 'Role of alice']),
-    )
+    expect(w.findAll('[data-filter]').map((f) => f.attributes('data-filter'))).toEqual([
+      'type',
+      'role',
+    ])
+    expect(w.find('select[aria-label="Role of alice"]').exists()).toBe(true)
   })
 
   it('switches tabs with the arrow keys', async () => {
@@ -85,7 +88,7 @@ describe('PynAccessPage', () => {
 
   it('emits filters, role changes and revokes', async () => {
     const w = make()
-    await w.find('select[aria-label="Role"]').setValue('writer')
+    await chooseFilter(w, 'role', 'Role: writer')
     expect(w.emitted('filter')![0]).toEqual(['role', 'writer'])
     await w.find('select[aria-label="Role of bob"]').setValue('reader')
     expect(w.emitted('setRole')![0]).toEqual([{ name: 'bob', role: 'reader' }])

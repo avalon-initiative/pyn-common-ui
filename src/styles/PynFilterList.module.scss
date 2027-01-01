@@ -35,14 +35,32 @@
 }
 
 .control {
-  @include m.input;
-  background-color: var(--pyn-control-bg);
-  font-weight: 500;
-  cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+
+  > button {
+    @include m.button;
+    gap: var(--pyn-space-2);
+    width: 100%;
+    min-width: 0;
+  }
 
   @include m.narrow {
     flex: 1 1 8rem;
   }
+}
+
+// A long value ends in an ellipsis before the arrow; the full text is in the menu and the button's name.
+.value {
+  overflow: hidden;
+  max-width: 14rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  flex: none;
+  color: var(--pyn-text-muted);
 }
 
 .actions {
@@ -181,18 +199,6 @@
 
     @include m.narrow {
       flex: 1 1 100%;
-    }
-  }
-
-  .control {
-    flex: none;
-    padding-inline: var(--pyn-space-2);
-    background-color: transparent;
-    border-color: transparent;
-    color: var(--pyn-text-muted);
-
-    &:hover {
-      color: var(--pyn-text);
     }
   }
 

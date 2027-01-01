@@ -34,7 +34,7 @@ export const typeControl = (value = 'all'): FilterListControl => ({
   label: 'Type',
   value,
   options: [
-    { value: 'all', label: 'Type: all' },
+    { value: 'all', label: 'Type: All' },
     ...kinds.map((k) => ({ value: k, label: `Type: ${k}` })),
   ],
 })
@@ -44,7 +44,7 @@ export const sortControl = (value = 'updated'): FilterListControl => ({
   label: 'Sort',
   value,
   options: [
-    { value: 'updated', label: 'Last updated' },
+    { value: 'updated', label: 'Last Updated' },
     { value: 'name', label: 'Name' },
   ],
 })

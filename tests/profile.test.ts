@@ -15,6 +15,7 @@ import {
   profileTabs,
 } from '../src'
 import { activity, orgs, people, profile, repos, starred } from '../src/stories/profile-data'
+import { chooseFilter } from './pick-helpers'
 
 describe('initials', () => {
   it('takes the first and last word, or ? when empty', () => {
@@ -264,11 +265,14 @@ describe('PynRepoList boxed', () => {
 
   it('has Type and Sort selects and no Language select', async () => {
     const w = mountList()
-    expect(w.findAll('select').map((s) => s.attributes('aria-label'))).toEqual(['Type', 'Sort'])
-    await w.find('select[aria-label=Type]').setValue('private')
+    expect(w.findAll('[data-filter]').map((s) => s.attributes('data-filter'))).toEqual([
+      'type',
+      'sort',
+    ])
+    await chooseFilter(w, 'type', 'Private')
     expect(w.findAll('[data-visibility]').map((v) => v.text())).toEqual(['private'])
-    await w.find('select[aria-label=Type]').setValue('all')
-    await w.find('select[aria-label=Sort]').setValue('name')
+    await chooseFilter(w, 'type', 'Type: All')
+    await chooseFilter(w, 'sort', 'Name')
     expect(w.findAll('a').map((a) => a.text())).toEqual([
       'alice/maps',
       'alice/notes',

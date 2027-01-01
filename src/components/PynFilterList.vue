@@ -6,6 +6,7 @@ import type { PynEmptyStateKind } from './PynEmptyState.vue'
 import PynIcon from './PynIcon.vue'
 import PynLoadMore from './PynLoadMore.vue'
 import PynLoading from './PynLoading.vue'
+import PynMenu from './PynMenu.vue'
 import styles from '../styles/PynFilterList.module.scss'
 import { rowCountText, pageCount, pageWindow, rangeText } from '../state/filter-list.state'
 import type { FilterListControl } from '../types/filter-list.types'
@@ -19,7 +20,7 @@ const props = withDefaults(
     /** Singular and plural of the row name, for the count header. */
     noun?: string
     plural?: string
-    /** Selects beside the search field; each emits `control`. */
+    /** Dropdown filters beside the search field; each emits `control`. */
     controls?: FilterListControl[]
     searchLabel?: string
     placeholder?: string
@@ -71,6 +72,10 @@ const heading = computed(() =>
     props.plural,
   ),
 )
+const chosen = (c: FilterListControl) =>
+  c.options.find((o) => o.value === c.value)?.label ?? c.label
+const choices = (c: FilterListControl) =>
+  c.options.map((o) => ({ id: o.value, label: o.label, checked: o.value === c.value }))
 const go = (p: number) => {
   if (p >= 1 && p <= pages.value && p !== props.page) emit('update:page', p)
 }
@@ -91,16 +96,20 @@ const go = (p: number) => {
           :aria-label="searchLabel"
         />
       </div>
-      <select
+      <PynMenu
         v-for="c in controls"
         :key="c.id"
         :class="styles.control"
-        :aria-label="c.label"
-        :value="c.value"
-        @change="emit('control', c.id, ($event.target as HTMLSelectElement).value)"
+        :data-filter="c.id"
+        :label="`${c.label}: ${chosen(c)}`"
+        :items="choices(c)"
+        align="start"
+        fixed
+        @select="emit('control', c.id, $event)"
       >
-        <option v-for="o in c.options" :key="o.value" :value="o.value">{{ o.label }}</option>
-      </select>
+        <span :class="styles.value">{{ chosen(c) }}</span>
+        <PynIcon name="chevron" :class="styles.chevron" />
+      </PynMenu>
       <div v-if="$slots.actions" :class="styles.actions"><slot name="actions" /></div>
     </div>
     <div :class="styles.box">
