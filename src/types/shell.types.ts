@@ -16,6 +16,8 @@ export interface MenuItem {
   icon?: string
   /** `PynIcon` name shown between the check mark and the label. */
   mark?: string
+  /** `#rrggbb`; a dot before the label. */
+  color?: string
   /** A small avatar shown before the label in place of `icon`; initials of `name` stand in without `src`. */
   avatar?: { name: string; src?: string | null }
 }

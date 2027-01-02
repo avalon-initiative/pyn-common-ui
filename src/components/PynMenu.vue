@@ -212,7 +212,12 @@ function choose(id: string) {
               /><PynIcon v-else-if="item.icon" :name="item.icon" /><template v-else>{{
                 item.checked ? '✓' : ''
               }}</template></span
-            ><PynIcon v-if="item.mark" :name="item.mark" :class="styles.mark" />{{ item.label }}</a
+            ><span
+              v-if="item.color"
+              :class="styles.dot"
+              :style="{ backgroundColor: item.color }"
+              aria-hidden="true"
+            /><PynIcon v-if="item.mark" :name="item.mark" :class="styles.mark" />{{ item.label }}</a
           >
           <button
             v-else
@@ -234,7 +239,12 @@ function choose(id: string) {
               /><PynIcon v-else-if="item.icon" :name="item.icon" /><template v-else>{{
                 item.checked ? '✓' : ''
               }}</template></span
-            ><PynIcon v-if="item.mark" :name="item.mark" :class="styles.mark" />{{ item.label }}
+            ><span
+              v-if="item.color"
+              :class="styles.dot"
+              :style="{ backgroundColor: item.color }"
+              aria-hidden="true"
+            /><PynIcon v-if="item.mark" :name="item.mark" :class="styles.mark" />{{ item.label }}
           </button>
         </template>
       </div>
