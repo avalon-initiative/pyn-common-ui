@@ -1,4 +1,5 @@
 import type { BoardField, BoardTableRow } from '../types/board-table.types'
+import type { RoadmapSprint } from '../types/board-roadmap.types'
 
 export const tableFields: BoardField[] = [
   { key: 'repo', name: 'Repository', type: 'readonly' },
@@ -92,4 +93,10 @@ export const tableRows: BoardTableRow[] = [
     { state: 'closed', stateReason: 'completed' },
   ),
   row(23, 'Saved searches', {}, { canEdit: false }),
+]
+
+export const roadmapSprints: RoadmapSprint[] = [
+  { number: 1, title: 'Sprint 1', startsOn: '2027-01-02', endsOn: '2027-01-15' },
+  { number: 2, title: 'Sprint 2', startsOn: '2027-01-16', endsOn: '2027-01-29' },
+  { number: 3, title: 'Sprint 3', startsOn: '2027-01-30', endsOn: '2027-02-12' },
 ]

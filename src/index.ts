@@ -1096,6 +1096,8 @@ export type {
   BoardTableSort,
   BoardTableView,
 } from './types/board-table.types'
+export { default as PynBoardRoadmap } from './components/PynBoardRoadmap.vue'
+export type { RoadmapSprint } from './types/board-roadmap.types'
 export { default as PynSprintBar } from './components/PynSprintBar.vue'
 export { default as PynSprintDialog } from './components/PynSprintDialog.vue'
 export { default as PynSprintEndDialog } from './components/PynSprintEndDialog.vue'
