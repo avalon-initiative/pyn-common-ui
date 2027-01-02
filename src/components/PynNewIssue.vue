@@ -76,6 +76,8 @@ const offered = computed(() => props.types ?? ISSUE_TYPES)
 
 // Template defaults replace what the previous template filled in, never what was typed.
 let applied: IssueTemplate | null = null
+// Form answers of the templates switched away from, by template id.
+const answers = new Map<string, IssueFormValues>()
 watch(
   () => props.template?.id,
   () => {
@@ -84,10 +86,13 @@ watch(
     if (!body.value || body.value === applied?.body) body.value = next?.body ?? ''
     if (next?.type) type.value = next.type
     else if (type.value === applied?.type) type.value = 'issue'
-    const kept = { ...values.value }
-    values.value = initialValues(next?.fields ?? [])
-    // A draft the app restored keeps its answers.
-    if (!applied) Object.assign(values.value, kept)
+    if (applied) answers.set(applied.id, values.value)
+    // A draft the app restored keeps its answers. Assigned once: a bound model reads back late.
+    const kept = next && answers.get(next.id)
+    values.value = {
+      ...initialValues(next?.fields ?? []),
+      ...(kept ?? (applied ? {} : values.value)),
+    }
     applied = next
   },
   { immediate: true },
@@ -193,6 +198,7 @@ defineExpose({
   /** Clears the text for the next issue; the side column's picks stay. */
   reset: async () => {
     tried.value = false
+    answers.clear()
     title.value = props.template?.title ?? ''
     body.value = props.template?.body ?? ''
     values.value = initialValues(fields.value ?? [])

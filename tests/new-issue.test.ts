@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
+import { defineComponent, h, ref } from 'vue'
 import { composeIssueBody, PynIssueTemplateChooser, PynMarkdownEditor, PynNewIssue } from '../src'
 import { formatEdit, type MarkdownFormat } from '../src/state/markdown-editor.state'
 import { issueLabels, milestones } from '../src/stories/issue-data'
@@ -57,6 +58,16 @@ describe('PynMarkdownEditor', () => {
     expect(w.find('[data-preview] strong').text()).toBe('hi')
     expect(w.find('[data-write-tab]').attributes('aria-selected')).toBe('false')
   })
+
+  it('refuses a toolbar edit that would pass maxlength', async () => {
+    const props = { label: 'Body', modelValue: 'hello', maxlength: 8 }
+    const w = make(PynMarkdownEditor, { props })
+    const area = w.find('textarea').element as HTMLTextAreaElement
+    area.setSelectionRange(0, 5)
+    await w.find('[data-format=bold]').trigger('click')
+    expect(w.emitted('update:modelValue')).toBeUndefined()
+    expect(area.value).toBe('hello')
+  })
 })
 
 describe('form body', () => {
@@ -106,6 +117,48 @@ describe('PynNewIssue', () => {
     await w.find('[data-field=problem] textarea').setValue('p')
     await w.find('form').trigger('submit')
     expect(w.emitted('submit')![0]![0]).toMatchObject({ title: 'Mine', labels: [2] })
+  })
+
+  it('keeps a restored draft of a controlled parent, also with a late template', async () => {
+    const draft = { version: 'v1', what: 'It broke' }
+    for (const first of [bug, null]) {
+      const values = ref<object>({ ...draft })
+      const template = ref(first)
+      const parent = defineComponent(
+        () => () =>
+          h(PynNewIssue, {
+            ...props,
+            template: template.value,
+            values: values.value as never,
+            'onUpdate:values': (v: object) => (values.value = v),
+          }),
+      )
+      make(parent, {})
+      template.value = bug
+      await flushPromises()
+      expect(values.value).toMatchObject(draft)
+    }
+  })
+
+  it('keeps the answers of each template across switches', async () => {
+    const w = make(PynNewIssue, { props: { ...props, template: bug } })
+    await w.find('[data-field=version] input').setValue('v1')
+    await w.setProps({ template: feature })
+    await w.find('[data-field=problem] textarea').setValue('p')
+    await w.setProps({ template: null })
+    await w.setProps({ template: bug })
+    expect((w.find('[data-field=version] input').element as HTMLInputElement).value).toBe('v1')
+    await w.setProps({ template: feature })
+    expect((w.find('[data-field=problem] textarea').element as HTMLTextAreaElement).value).toBe('p')
+  })
+
+  it('goes back to Write to focus a missing textarea', async () => {
+    const w = make(PynNewIssue, { props: { ...props, template: bug } })
+    await w.find('[data-field=version] input').setValue('v1')
+    await w.find('[data-field=what] [data-preview-tab]').trigger('click')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(document.activeElement).toBe(w.find('[data-field=what] textarea').element)
   })
 
   it('clears the text on reset and cancels', async () => {

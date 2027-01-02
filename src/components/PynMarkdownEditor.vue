@@ -62,6 +62,9 @@ function apply(format: MarkdownFormat) {
   if (!el || props.disabled) return
   el.focus()
   const edit = formatEdit(format, el.value, el.selectionStart, el.selectionEnd)
+  // insertText truncates at `maxlength`, which would drop the end of the selection.
+  const length = el.value.length - (edit.to - edit.from) + edit.insert.length
+  if (props.maxlength !== undefined && length > props.maxlength) return
   el.setSelectionRange(edit.from, edit.to)
   // execCommand keeps the browser's undo stack.
   const command = edit.insert ? 'insertText' : 'delete'

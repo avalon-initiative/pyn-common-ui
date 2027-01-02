@@ -23,8 +23,14 @@ const { t } = useT()
 const uid = useId()
 
 const root = ref<HTMLElement | null>(null)
+const editors = ref<InstanceType<typeof PynMarkdownEditor>[]>([])
 defineExpose({
-  focusInvalid: () => root.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
+  focusInvalid: () => {
+    const invalid = root.value?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    // An editor on Preview hides its textarea; its own focus goes back to Write.
+    const editor = editors.value.find((e) => e.$el.contains(invalid))
+    return editor ? editor.focus() : invalid?.focus()
+  },
 })
 
 const text = (id: string) => [values.value[id] ?? ''].flat()[0] ?? ''
@@ -57,6 +63,7 @@ const choices = (f: IssueFormField) => [
       />
       <PynMarkdownEditor
         v-else-if="f.type === 'textarea'"
+        ref="editors"
         :model-value="text(f.id)"
         :label="f.label"
         :help="f.description"
