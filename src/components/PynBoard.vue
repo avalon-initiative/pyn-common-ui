@@ -96,6 +96,16 @@ function move(card: BoardCard, status: number | null) {
   pending.value = { key: cardKey(card), label: `${card.name}#${card.issue.number}`, status }
   emit('move', { ...cardRef(card), from: card.status, status })
 }
+/** Moves the focus unless the user has taken it outside the board. */
+async function refocus(selector: string) {
+  await nextTick()
+  const active = document.activeElement
+  if (active && active !== document.body && !root.value?.contains(active)) return
+  root.value?.querySelector<HTMLElement>(selector)?.focus()
+}
+const menuOf = (key: string) => `[data-card="${key}"] button`
+const addTo = (status: number | null) => `[data-column="${status ?? 'none'}"] [data-add-to]`
+const isShown = (key: string) => shown.value.some((c) => c.items.some((i) => cardKey(i) === key))
 /** The card being removed, to give the focus to its column once it is gone. */
 const removing = ref<{ key: string; status: number | null } | null>(null)
 function remove(card: BoardCard) {
@@ -103,19 +113,15 @@ function remove(card: BoardCard) {
   emit('remove', cardRef(card))
 }
 watch(
-  () => [props.columns, props.removeError] as const,
+  () => [props.columns, props.removeError, props.busy] as const,
   async () => {
     const last = removing.value
     if (!last) return
-    const there = shown.value.some((c) => c.items.some((i) => cardKey(i) === last.key))
-    if (there && !props.removeError) return
+    const there = isShown(last.key)
+    // A refused removal waits for the card's menu to be enabled again.
+    if (there && (!props.removeError || props.busy)) return
     removing.value = null
-    if (there) return
-    await nextTick()
-    const active = document.activeElement
-    if (active && active !== document.body && !root.value?.contains(active)) return
-    const column = `[data-column="${last.status ?? 'none'}"]`
-    root.value?.querySelector<HTMLElement>(`${column} [data-add-to]`)?.focus()
+    await refocus(there ? menuOf(last.key) : addTo(last.status))
   },
   { deep: true },
 )
@@ -140,22 +146,24 @@ function dragEnd() {
 }
 watch(
   () => [props.columns, props.moveError, props.busy] as const,
-  async () => {
+  async ([, , busy], [, , wasBusy]) => {
+    if (dragged.value && !isShown(cardKey(dragged.value))) dragEnd()
     const last = pending.value
-    if (!last) return
+    // The card's menu is disabled while busy.
+    if (!last || busy) return
     if (props.moveError) {
       pending.value = null
+      await refocus(menuOf(last.key))
       return
     }
     const column = shown.value.find((c) => c.status === last.status)
-    // The card's menu is disabled while busy.
-    if (props.busy || !column?.items.some((c) => cardKey(c) === last.key)) return
+    const arrived = !!column?.items.some((c) => cardKey(c) === last.key)
+    // A finished move may leave the card on a page that is not loaded.
+    if (!arrived && !wasBusy) return
     pending.value = null
+    if (!column) return
     announcement.value = t('board.moved', { issue: last.label, column: column.name })
-    await nextTick()
-    const active = document.activeElement
-    if (active && active !== document.body && !root.value?.contains(active)) return
-    root.value?.querySelector<HTMLElement>(`[data-card="${last.key}"] button`)?.focus()
+    await refocus(arrived ? menuOf(last.key) : addTo(last.status))
   },
   { deep: true },
 )

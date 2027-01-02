@@ -64,6 +64,50 @@ describe('PynBoard', () => {
     expect(w.emitted('move')![0]![0]).toMatchObject({ status: 2 })
   })
 
+  const pick = async (w: ReturnType<typeof board$>, role: string, text: string) => {
+    const card = w.find('[data-column="none"] [data-card]')
+    await card.find('button[aria-haspopup]').trigger('click')
+    await flushPromises()
+    await card
+      .findAll(`[role="${role}"]`)
+      .find((i) => i.text().includes(text))!
+      .trigger('click')
+    // A browser drops the focus of a button that gets disabled.
+    await w.setProps({ busy: true })
+    ;(document.activeElement as HTMLElement).blur()
+  }
+
+  it('announces a finished move whose card is not in the loaded page', async () => {
+    const w = board$()
+    await pick(w, 'menuitemradio', 'To Do')
+    const rest = { status: null, items: [], count: 0 }
+    await w.setProps({ busy: false, columns: [rest, ...columns.slice(1)] })
+    await flushPromises()
+    expect(w.find('[data-announcement]').text()).toContain('to To Do')
+    expect(document.activeElement).toBe(w.find('[data-column="1"] [data-add-to]').element)
+  })
+
+  it.each([
+    ['move', 'menuitemradio', 'Done', { moveError: 'Refused.' }],
+    ['removal', 'menuitem', 'Remove', { removeError: 'Refused.' }],
+  ])('returns the focus to the menu after a refused %s', async (_, role, text, refusal) => {
+    const w = board$()
+    await pick(w, role, text)
+    await w.setProps(refusal)
+    await w.setProps({ busy: false })
+    await flushPromises()
+    const menu = w.find('[data-column="none"] [data-card] button[aria-haspopup]')
+    expect(document.activeElement).toBe(menu.element)
+  })
+
+  it('drops no card that left the board while it was dragged', async () => {
+    const w = board$()
+    await w.find('[data-column="none"] [data-card]').trigger('dragstart')
+    await w.setProps({ columns: columns.slice(1) })
+    await w.find('[data-column="2"]').trigger('drop')
+    expect(w.emitted('move')).toBeUndefined()
+  })
+
   it('asks for the next page of a column', async () => {
     const w = board$()
     await w.find('[data-column="1"] [data-load-more] button').trigger('click')
