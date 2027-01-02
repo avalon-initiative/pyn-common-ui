@@ -1,0 +1,75 @@
+{
+  "label": "Sprint",
+  "region": "Sprints",
+  "all": "All Issues",
+  "current": "Current Sprint",
+  "currentNamed": "Current Sprint: {title}",
+  "backlog": "Backlog",
+  "option": "{title} ({state})",
+  "state": {
+    "planned": "Planned",
+    "running": "Running",
+    "completed": "Completed"
+  },
+  "dates": "{start} – {end}",
+  "daysLeft": "{count} day left | {count} days left",
+  "endsToday": "Ends today",
+  "daysOver": "{count} day overdue | {count} days overdue",
+  "totals": {
+    "none": "No issues yet. Use Add Issue, or a card's menu, to fill this sprint.",
+    "issues": "{count} issue | {count} issues",
+    "open": "{count} open",
+    "closed": "{count} closed",
+    "carried": "{count} carried over",
+    "hidden": "{count} you cannot see"
+  },
+  "create": "Create Sprint",
+  "edit": "Edit Sprint",
+  "start": "Start Sprint",
+  "complete": "Complete Sprint",
+  "delete": "Delete Sprint",
+  "cancel": "Cancel",
+  "creating": "Creating…",
+  "saving": "Saving…",
+  "starting": "Starting…",
+  "completing": "Completing…",
+  "deleting": "Deleting…",
+  "startBlocked": "Complete {title} before starting another sprint.",
+  "empty": {
+    "title": "No sprint yet",
+    "manage": "Create a sprint, add issues to it, then start it.",
+    "read": "Someone who manages this board can create one."
+  },
+  "idle": {
+    "title": "No sprint is running",
+    "manage": "Choose a planned sprint and start it, or view all issues.",
+    "read": "View all issues, or choose another sprint.",
+    "action": "View All Issues"
+  },
+  "form": {
+    "createTitle": "Create sprint",
+    "editTitle": "Edit sprint",
+    "name": "Sprint name",
+    "start": "Start date",
+    "end": "End date",
+    "defaultName": "Sprint {number}",
+    "nameProblem": "Give the sprint a name.",
+    "dateProblem": "Choose a date.",
+    "orderProblem": "The end date cannot be before the start date.",
+    "save": "Save"
+  },
+  "startDialog": {
+    "title": "Start sprint",
+    "body": "Start {title}? It is planned for {dates}."
+  },
+  "end": {
+    "completeTitle": "Complete {title}",
+    "deleteTitle": "Delete {title}",
+    "closed": "{count} closed issue | {count} closed issues",
+    "open": "{count} open issue | {count} open issues",
+    "hidden": "{count} issue you cannot see. If it is open, it moves with the rest. | {count} issues you cannot see. Any that are open move with the rest.",
+    "destination": "Move open issues to",
+    "deleteKept": "The issues stay on the board. Only the sprint is deleted.",
+    "deleteCompleted": "The sprint is removed from the board. Its issues are kept, and so is the history of what it held."
+  }
+}

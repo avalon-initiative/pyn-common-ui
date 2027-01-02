@@ -1072,6 +1072,19 @@ export { default as PynBoardStatuses } from './components/PynBoardStatuses.vue'
 export { default as PynBoardEditDialog } from './components/PynBoardEditDialog.vue'
 export { default as PynBoardSettings } from './components/PynBoardSettings.vue'
 export { parseBoardIssue } from './state/board.state'
+export { default as PynSprintBar } from './components/PynSprintBar.vue'
+export { default as PynSprintDialog } from './components/PynSprintDialog.vue'
+export { default as PynSprintEndDialog } from './components/PynSprintEndDialog.vue'
+export type {
+  Sprint,
+  SprintAction,
+  SprintDraft,
+  SprintEdit,
+  SprintEnd,
+  SprintFilter,
+  SprintIssues,
+  SprintState,
+} from './types/sprint.types'
 export type {
   Board,
   BoardAdd,

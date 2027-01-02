@@ -1,0 +1,138 @@
+@use 'mixins' as m;
+
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+  min-width: 0;
+
+  @include m.focus-ring;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--pyn-space-3);
+}
+
+.picker {
+  flex: 0 1 22rem;
+  min-width: min(100%, 14rem);
+}
+
+.box {
+  @include m.flat-box;
+}
+
+.summary {
+  @include m.card;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--pyn-space-3);
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+}
+
+.about {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--pyn-space-2);
+}
+
+.title {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--pyn-text-base);
+}
+
+.state {
+  @include m.label;
+}
+
+.planned,
+.completed {
+  color: var(--pyn-text-muted);
+}
+
+.running {
+  color: var(--pyn-text);
+  border-color: var(--pyn-accent);
+}
+
+.muted {
+  @include m.muted;
+}
+
+.dates {
+  @include m.muted;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-1);
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-1) var(--pyn-space-4);
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--pyn-space-2);
+
+  @include m.narrow {
+    justify-content: flex-start;
+  }
+}
+
+.button {
+  @include m.button;
+  gap: var(--pyn-space-1);
+}
+
+.primary {
+  @include m.button-primary;
+  align-self: auto;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.danger {
+  @include m.button-danger;
+}
+
+.blocked {
+  @include m.muted;
+  flex-basis: 100%;
+  text-align: end;
+
+  @include m.narrow {
+    text-align: start;
+  }
+}
+
+.error {
+  @include m.error;
+}

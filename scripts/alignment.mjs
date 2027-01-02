@@ -17,7 +17,8 @@ const STORIES = [
   {
     id: 'boards-pynboardcard--chips-together',
     ready: '[data-card] [data-label-chip]',
-    chips: '[data-card] :is([data-label-chip], [data-team] > span:last-child)',
+    chips:
+      '[data-card] :is([data-label-chip], [data-team] > span:last-child, [data-sprint], [data-carried])',
     min: 2,
   },
 ]

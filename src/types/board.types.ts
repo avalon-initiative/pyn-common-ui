@@ -55,6 +55,10 @@ export interface BoardCard {
   issue: IssueSummary
   /** A status id of the board; null for none. */
   status: number | null
+  /** The number of the planned or running sprint it is in on this board. */
+  sprint?: number | null
+  /** Only in a completed sprint: it was open then and carried over. */
+  carriedOver?: boolean
 }
 
 export interface BoardColumnData {
@@ -76,4 +80,6 @@ export interface BoardMove extends BoardIssueRef {
 
 export interface BoardAdd extends BoardIssueRef {
   status: number | null
+  /** Present only when a sprint could be chosen; null for the backlog. */
+  sprint?: number | null
 }

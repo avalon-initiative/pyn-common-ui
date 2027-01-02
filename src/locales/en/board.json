@@ -22,7 +22,9 @@
     "status": "Status",
     "submit": "Add",
     "submitting": "Adding…",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "sprint": "Sprint",
+    "backlog": "Backlog (no sprint)"
   },
   "edit": "Edit Board",
   "settings": "Board Settings",
@@ -30,5 +32,7 @@
     "completed": "Closes as Completed",
     "notPlanned": "Closes as Not Planned",
     "duplicate": "Closes as Duplicate"
-  }
+  },
+  "addedToSprint": "Added {issue} to {sprint}.",
+  "removedFromSprint": "Removed {issue} from {sprint}."
 }

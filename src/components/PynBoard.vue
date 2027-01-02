@@ -9,6 +9,7 @@ import PynEmptyState from './PynEmptyState.vue'
 import PynIcon from './PynIcon.vue'
 import PynLoading from './PynLoading.vue'
 import PynLoadMore from './PynLoadMore.vue'
+import PynSprintBar from './PynSprintBar.vue'
 import PynTeamChip from './PynTeamChip.vue'
 import styles from '../styles/PynBoard.module.scss'
 import { useT } from '../state/i18n.state'
@@ -25,6 +26,14 @@ import type {
   BoardStatus,
 } from '../types/board.types'
 import type { IssueStateReason } from '../types/issue.types'
+import type {
+  Sprint,
+  SprintAction,
+  SprintDraft,
+  SprintEdit,
+  SprintEnd,
+  SprintFilter,
+} from '../types/sprint.types'
 
 const props = defineProps<{
   board: Board
@@ -56,7 +65,24 @@ const props = defineProps<{
   /** Absent while they load. */
   settings?: BoardSettings
   settingsError?: string
+  /** Without them the board shows nothing about sprints. `canManage` also manages them. */
+  sprints?: Sprint[]
+  sprintsLoading?: boolean
+  sprintsError?: string
+  /** The sprint write that is running. */
+  sprintBusy?: SprintAction | null
+  sprintCreateError?: string
+  sprintEditError?: string
+  sprintStartError?: string
+  sprintCompleteError?: string
+  sprintDeleteError?: string
+  addToSprintError?: string
+  removeFromSprintError?: string
+  /** For the days left and suggested dates; defaults to the current time. */
+  now?: Date
 }>()
+/** What the board shows; the app loads the columns to match. */
+const view = defineModel<SprintFilter>('sprint', { default: 'all' })
 /** Whether the status dialog is open. */
 const managing = defineModel<boolean>('managing', { default: false })
 /** Whether the edit and the settings dialogs are open. */
@@ -75,6 +101,13 @@ const emit = defineEmits<{
   renameStatus: [status: BoardStatus]
   reorderStatuses: [ids: number[]]
   deleteStatus: [removal: { id: number; moveTo: number | null }]
+  createSprint: [sprint: SprintDraft]
+  editSprint: [edit: SprintEdit]
+  startSprint: [number: number]
+  completeSprint: [end: SprintEnd]
+  deleteSprint: [end: SprintEnd]
+  addToSprint: [issue: BoardIssueRef & { sprint: number }]
+  removeFromSprint: [issue: BoardIssueRef & { sprint: number }]
 }>()
 const { t } = useT()
 
@@ -87,6 +120,14 @@ const shown = computed<(BoardColumnData & Pick<BoardStatus, 'name' | 'closesAs'>
   })),
 )
 const root = ref<HTMLElement | null>(null)
+
+const running = computed(() => props.sprints?.find((s) => s.state === 'running'))
+/** The sprint in view, if the view is of one. */
+const viewed = computed(() =>
+  view.value === 'current' ? running.value : props.sprints?.find((s) => s.number === view.value),
+)
+const idle = computed(() => view.value === 'current' && !!props.sprints?.length && !running.value)
+const showSprint = computed(() => view.value === 'all' || viewed.value?.state === 'completed')
 
 const addingTo = ref<number | null>(null)
 const adding = ref(false)
@@ -108,11 +149,41 @@ watch(
   },
 )
 
+const announcement = ref('')
+/** The sprint change waiting for its write, to announce it and keep the focus. */
+const sprinting = ref<{ key: string; status: number | null; message: string } | null>(null)
+function changeSprint(card: BoardCard, number: number, add: boolean) {
+  if (props.busy) return
+  const sprint = props.sprints?.find((s) => s.number === number)?.title ?? ''
+  const issue = `${card.name}#${card.issue.number}`
+  announcement.value = ''
+  sprinting.value = {
+    key: cardKey(card),
+    status: card.status,
+    message: add
+      ? t('board.addedToSprint', { issue, sprint })
+      : t('board.removedFromSprint', { issue, sprint }),
+  }
+  const change = { ...cardRef(card), sprint: number }
+  if (add) emit('addToSprint', change)
+  else emit('removeFromSprint', change)
+}
+watch(
+  () => props.busy,
+  async (busy, wasBusy) => {
+    const last = sprinting.value
+    if (!last || busy || !wasBusy) return
+    sprinting.value = null
+    if (!props.addToSprintError && !props.removeFromSprintError) announcement.value = last.message
+    await nextTick()
+    await refocus(isShown(last.key) ? menuOf(last.key) : addTo(last.status))
+  },
+)
+
 const dragged = ref<BoardCard | null>(null)
 const over = ref<number | null | undefined>(undefined)
 /** The card last moved, to announce it and give it the focus back once it arrives. */
 const pending = ref<{ key: string; label: string; status: number | null } | null>(null)
-const announcement = ref('')
 function move(card: BoardCard, status: number | null) {
   if (props.busy || status === card.status) return
   announcement.value = ''
@@ -233,6 +304,30 @@ watch(
         </button>
       </div>
     </header>
+    <PynSprintBar
+      v-if="sprints && !loading && !error"
+      v-model:view="view"
+      :sprints="sprints"
+      :can-manage="canManage"
+      :loading="sprintsLoading"
+      :error="sprintsError"
+      :busy="sprintBusy"
+      :create-error="sprintCreateError"
+      :edit-error="sprintEditError"
+      :start-error="sprintStartError"
+      :complete-error="sprintCompleteError"
+      :delete-error="sprintDeleteError"
+      :now="now"
+      @create="emit('createSprint', $event)"
+      @edit="emit('editSprint', $event)"
+      @start="emit('startSprint', $event)"
+      @complete="emit('completeSprint', $event)"
+      @delete="emit('deleteSprint', $event)"
+    />
+    <p v-if="addToSprintError" :class="styles.error" role="alert">{{ addToSprintError }}</p>
+    <p v-if="removeFromSprintError" :class="styles.error" role="alert">
+      {{ removeFromSprintError }}
+    </p>
     <p v-if="moveError" :class="styles.error" role="alert">{{ moveError }}</p>
     <p v-if="removeError" :class="styles.error" role="alert">{{ removeError }}</p>
     <PynLoading v-if="loading" variant="block" />
@@ -248,7 +343,13 @@ watch(
           @primary="managing = true"
         />
       </div>
-      <div :class="styles.columns" role="region" :aria-label="t('board.columns')" tabindex="0">
+      <div
+        v-if="!idle"
+        :class="styles.columns"
+        role="region"
+        :aria-label="t('board.columns')"
+        tabindex="0"
+      >
         <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- pointer drop target; the card menu moves from the keyboard -->
         <section
           v-for="c in shown"
@@ -277,6 +378,10 @@ watch(
               :card="card"
               :statuses="board.statuses"
               :busy="busy"
+              :sprints="sprints"
+              :show-sprint="showSprint"
+              @add-to-sprint="changeSprint(card, $event, true)"
+              @remove-from-sprint="changeSprint(card, $event, false)"
               @move="move(card, $event)"
               @remove="remove(card)"
               @dragstart="dragged = card"
@@ -311,6 +416,8 @@ watch(
       :status="addingTo"
       :busy="busy"
       :error="submitted ? addError : undefined"
+      :sprints="sprints"
+      :sprint="viewed?.number"
       @add="add"
       @close="adding = false"
     />
