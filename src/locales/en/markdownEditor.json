@@ -1,0 +1,16 @@
+{
+  "write": "Write",
+  "preview": "Preview",
+  "tabs": "{label}: write or preview",
+  "toolbar": "{label}: formatting",
+  "nothing": "Nothing to preview.",
+  "heading": "Heading",
+  "bold": "Bold (Ctrl+B)",
+  "italic": "Italic (Ctrl+I)",
+  "quote": "Quote",
+  "code": "Code",
+  "link": "Link (Ctrl+K)",
+  "bulleted": "Bulleted list",
+  "numbered": "Numbered list",
+  "task": "Task list"
+}

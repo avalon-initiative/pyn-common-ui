@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
 import PynIcon from './PynIcon.vue'
+import PynMarkdownEditor from './PynMarkdownEditor.vue'
 import PynSwitch from './PynSwitch.vue'
-import PynTextArea from './PynTextArea.vue'
 import styles from '../styles/PynCommentForm.module.scss'
 import { useT } from '../state/i18n.state'
 
@@ -32,6 +32,9 @@ const props = defineProps<{
   card?: boolean
   /** Adds the team-only switch, bound to `v-model:internal`. */
   internalToggle?: boolean
+  /** With `name`, the repository the preview resolves links in. */
+  owner?: string
+  name?: string
 }>()
 const { t } = useT()
 const body = defineModel<string>({ default: '' })
@@ -50,7 +53,7 @@ const canSubmit = computed(
 )
 const headingId = useId()
 const noteId = useId()
-const area = ref<InstanceType<typeof PynTextArea> | null>(null)
+const area = ref<InstanceType<typeof PynMarkdownEditor> | null>(null)
 defineExpose({ focus: () => area.value?.focus() })
 
 function submit() {
@@ -76,7 +79,7 @@ function onEnter() {
       :class="[card ? styles.card : styles.plain, team && styles.team]"
       :data-card="card || undefined"
     >
-      <PynTextArea
+      <PynMarkdownEditor
         ref="area"
         v-model="body"
         :label="label ?? t('commentForm.label')"
@@ -86,6 +89,8 @@ function onEnter() {
         :rows="rows ?? 5"
         :maxlength="maxlength"
         :disabled="disabled || busy"
+        :owner="owner"
+        :name="name"
         @submit="onEnter"
       />
     </div>

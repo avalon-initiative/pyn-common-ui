@@ -1,0 +1,55 @@
+@use 'mixins' as m;
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item + .item {
+  border-top: 1px solid var(--pyn-border);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pyn-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--pyn-space-3) 0;
+  color: var(--pyn-text);
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--pyn-hover);
+  }
+
+  @include m.focus-ring;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--pyn-space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-size: var(--pyn-text-md);
+}
+
+.description {
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-xs);
+}
+
+.arrow {
+  flex: none;
+  color: var(--pyn-text-muted);
+}

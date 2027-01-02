@@ -958,6 +958,17 @@ export { default as PynIssueList } from './components/PynIssueList.vue'
 export { default as PynIssueRow } from './components/PynIssueRow.vue'
 export { default as PynEditableTitle } from './components/PynEditableTitle.vue'
 export { default as PynIssueForm } from './components/PynIssueForm.vue'
+export { default as PynNewIssue } from './components/PynNewIssue.vue'
+export { default as PynIssueFields } from './components/PynIssueFields.vue'
+export { default as PynIssueTemplateChooser } from './components/PynIssueTemplateChooser.vue'
+export { default as PynMarkdownEditor } from './components/PynMarkdownEditor.vue'
+export { composeIssueBody, initialValues, missingFields } from './state/issue-form.state'
+export type {
+  IssueFormField,
+  IssueFormValues,
+  IssueTemplate,
+  NewIssueDraft,
+} from './types/issue-form.types'
 export { default as PynIssuePage } from './components/PynIssuePage.vue'
 export { default as PynIssueSide } from './components/PynIssueSide.vue'
 export { default as PynIssueStateButton } from './components/PynIssueStateButton.vue'

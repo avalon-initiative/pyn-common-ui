@@ -1,0 +1,22 @@
+{
+  "heading": "Create new issue",
+  "blank": "Blank issue",
+  "choose": "Choose a different template",
+  "title": "Add a title",
+  "titlePlaceholder": "Title",
+  "titleProblem": "Enter a title.",
+  "description": "Add a description",
+  "descriptionPlaceholder": "Type your description here…",
+  "internal": "Team only: only people with a role in this repository will see this issue.",
+  "teamOnly": "Team only",
+  "createMore": "Create more",
+  "cancel": "Cancel",
+  "create": "Create",
+  "createInternal": "Create team-only issue",
+  "creating": "Creating…",
+  "side": "Issue details",
+  "fieldRequired": "This field is required.",
+  "chooseOption": "Choose an option",
+  "none": "None",
+  "shortcut": "Ctrl ⏎"
+}

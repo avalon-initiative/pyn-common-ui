@@ -10,6 +10,7 @@ import styles from '../styles/PynIssueSide.module.scss'
 import { useT } from '../state/i18n.state'
 import {
   isInternal,
+  issueTypeName,
   milestoneEntry,
   milestoneKey,
   milestonePick,
@@ -48,6 +49,10 @@ const props = defineProps<{
   milestones?: Milestone[]
   milestoneBusy?: boolean
   milestoneError?: string
+  /** Types offered in a type section, which emits `setType`; omitted hides it. */
+  types?: readonly string[]
+  /** The signed-in account; offers "Assign yourself" while no one is assigned. */
+  viewer?: string
 }>()
 const emit = defineEmits<{
   assign: [user: string]
@@ -61,6 +66,7 @@ const emit = defineEmits<{
   /** The trimmed text, after a pause in typing; empty restores the unfiltered list. */
   searchAssignees: [query: string]
   setInternal: [internal: boolean]
+  setType: [type: string]
 }>()
 
 const { t } = useT()
@@ -215,6 +221,13 @@ function toggleMilestone(id: string) {
     else emit('setMilestone', number)
   }
 }
+const typeChoices = computed(() =>
+  (props.types ?? []).map((v) => ({
+    id: v,
+    label: issueTypeName(v, t),
+    checked: v === props.issue.type,
+  })),
+)
 function toggleAssignee(user: string) {
   if (!user) return
   if (user.startsWith(TEAM)) {
@@ -296,7 +309,19 @@ function toggleLabel(id: string) {
         </li>
       </ul>
       <p v-if="!issue.assignees?.length && !issue.teamAssignees?.length" :class="styles.none">
-        {{ t('issueSide.noAssignees') }}
+        <template v-if="canAssign && viewer">
+          {{ t('issueSide.noOne') }} ·
+          <button
+            type="button"
+            :class="styles.link"
+            :disabled="assigneesBusy"
+            data-assign-yourself
+            @click="emit('assign', viewer)"
+          >
+            {{ t('issueSide.assignYourself') }}
+          </button>
+        </template>
+        <template v-else>{{ t('issueSide.noAssignees') }}</template>
       </p>
       <p v-if="assigneesBusy" :class="styles.none" aria-live="polite">
         {{ t('issueSide.updating') }}
@@ -328,6 +353,22 @@ function toggleLabel(id: string) {
       <p v-else :class="styles.none">{{ t('issueSide.noLabels') }}</p>
       <p v-if="labelsBusy" :class="styles.none" aria-live="polite">{{ t('issueSide.updating') }}</p>
       <p v-if="labelsError" :class="styles.error" role="alert">{{ labelsError }}</p>
+    </section>
+    <section v-if="types?.length" :class="styles.section" data-section="type">
+      <div :class="styles.headingRow">
+        <h2 :class="styles.heading">{{ t('issueSide.type') }}</h2>
+        <PynMenu
+          :class="styles.gear"
+          :label="t('issueSide.editType')"
+          :items="typeChoices"
+          align="end"
+          fixed
+          @select="emit('setType', $event)"
+        >
+          <PynIcon name="settings" />
+        </PynMenu>
+      </div>
+      <p :class="styles.current">{{ issueTypeName(issue.type ?? 'issue', t) }}</p>
     </section>
     <section
       v-if="current || canMilestone || milestones"
@@ -404,5 +445,6 @@ function toggleLabel(id: string) {
         {{ t('issueSide.confirm.body') }}
       </PynConfirmDialog>
     </section>
+    <slot name="boards" />
   </div>
 </template>
