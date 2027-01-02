@@ -97,6 +97,18 @@ closes when `busy` ends without an error.
   `settings` (`BoardSettings`, absent while loading), `settingsError` and `updateSettings` with the one switch changed.
 - `PynBoardForm`, `PynBoardCard`, `PynBoardAddDialog`, `PynBoardStatuses`, `PynBoardEditDialog` and `PynBoardSettings` are the parts of the two above, also exported.
 - `parseBoardIssue(text, org)` reads `repository#12`.
+- `PynBoardTable`: a board as a dense table, one row per issue. `fields` (`BoardField`: `key`, `name`, `type` of `single`,
+  `multi`, `text`, `number` or `readonly`, `options` with `value`, `label`, `color`, `avatar`, `team`, and `width`,
+  `required`, `searchable`) are the columns after the built-in title; `rows` (`BoardTableRow`: `id`, `number`, `repo`,
+  `title`, `state`, `stateReason`, `canEdit`, `values` by field key, `options` of its own, and the field keys or `title` in
+  `pending` and `errors`). Also `loading`, `error`, `hasMore`, `loadingMore`, `canAdd`, `adding`, `addError` and
+  `addPlaceholder`. `v-model:view` (`order`, `hidden`, `sort`, `group`) is the columns, sort and grouping, applied to the
+  rows passed; `v-model:openId` is the row in the side panel, whose `panel` slot (`{ row }`) takes the description and
+  comments; `v-model:draft` is the add row's text, cleared by the app. Emits `edit` (`id`, `field`, `value`: a string or
+  null, an array for `multi`, a number or null for `number`), `rename` (`id`, `title`), `add` (text), `openField` (`id`,
+  `field`: load choices then), `searchOptions` (`id`, `field`, `query`, for `searchable` fields) and `loadMore`.
+  Columns are dragged sideways with a mouse or pen, or moved from their menu (touch scrolls). Rows keep
+  their places while one of them has focus, and the side panel keeps its row after it leaves `rows`.
 - `PynFilterBar`: the query box of a board. `v-model` (the query), `keys` (`FilterKey`: `key`, `label`, `no?`, `has?`),
   `values` (`FilterValue[]` by key: `value`, `description?`, `color?`; rolling words such as `@current` and `@me` are
   ordinary values) and `count`. A key typed with no entry in `values` emits `requestValues(key)`. It only reads the query

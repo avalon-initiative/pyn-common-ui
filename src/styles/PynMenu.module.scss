@@ -117,6 +117,11 @@
   overflow-wrap: anywhere;
   cursor: pointer;
 
+  &[aria-disabled='true'] {
+    color: var(--pyn-text-muted);
+    cursor: default;
+  }
+
   &:focus-visible {
     outline: none;
     box-shadow: inset 2px 0 0 var(--pyn-accent);
@@ -143,6 +148,13 @@
   margin: var(--pyn-space-2) 0;
   border: 0;
   border-top: 1px solid var(--pyn-border);
+}
+
+.dot {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--pyn-radius-pill);
 }
 
 .mark {
