@@ -98,7 +98,8 @@ closes when `busy` ends without an error.
 - `parseBoardIssue(text, org)` reads `repository#12`.
 - `PynBoard` sprints: pass `sprints` (`Sprint`: `number`, `title`, `startsOn`, `endsOn`, `state`, `issues` with `open`, `closed`,
   `hidden`) to show them; without it the board is unchanged. `v-model:sprint` (`all`, `current`, `backlog` or a number) is what
-  the board shows, and the app loads `columns` to match. Also `sprintsLoading`, `sprintsError`, `sprintBusy` (`create`, `edit`,
+  the board shows, and the app loads `columns` to match. The picker lists
+  each sprint once; the running one is marked Current and picks `current`. Also `sprintsLoading`, `sprintsError`, `sprintBusy` (`create`, `edit`,
   `start`, `complete` or `delete`), `sprintCreateError`, `sprintEditError`, `sprintStartError`, `sprintCompleteError`,
   `sprintDeleteError`, `addToSprintError`, `removeFromSprintError` and `now`. `canManage` offers creating, editing, starting,
   completing and deleting. Emits `createSprint` (`title`, `startsOn`, `endsOn`), `editSprint` (`number` and changed fields),
