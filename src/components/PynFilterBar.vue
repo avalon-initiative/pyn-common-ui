@@ -4,6 +4,7 @@ import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynFilterBar.module.scss'
 import {
   applyFilterSuggestion,
+  awaitsValue,
   filterContext,
   filterSegments,
   filterSuggestions,
@@ -32,6 +33,7 @@ const typing = ref(false)
 const caret = ref(0)
 const active = ref(0)
 const scroll = ref(0)
+const arrowed = ref(false)
 let sent: string | undefined
 
 const segments = computed(() => filterSegments(props.modelValue, props.keys))
@@ -56,7 +58,9 @@ watch(wanted, (key) => key && emit('requestValues', key))
 watch(
   () => props.modelValue,
   (query) => {
-    if (query !== sent) typing.value = false
+    if (query === sent) return
+    typing.value = false
+    void nextTick(syncScroll)
   },
 )
 
@@ -64,13 +68,21 @@ function syncScroll() {
   scroll.value = input.value?.scrollLeft ?? 0
 }
 
+function reveal() {
+  document.getElementById(`${id}-${current.value}`)?.scrollIntoView?.({ block: 'nearest' })
+}
+
 function change(query: string, at: number, suggest: boolean) {
   sent = query
   caret.value = at
   active.value = 0
+  arrowed.value = false
   typing.value = suggest
   emit('update:modelValue', query)
-  void nextTick(syncScroll)
+  void nextTick(() => {
+    syncScroll()
+    reveal()
+  })
 }
 
 function onInput(event: Event) {
@@ -100,19 +112,24 @@ function dismiss() {
 function move(step: number) {
   const size = suggestions.value.length
   active.value = (current.value + step + size) % size
-  void nextTick(() =>
-    document.getElementById(`${id}-${current.value}`)?.scrollIntoView?.({ block: 'nearest' }),
-  )
+  arrowed.value = true
+  void nextTick(reveal)
+}
+
+// Tab keeps moving focus until a value is typed or an option is arrowed to.
+function tabPicks() {
+  return arrowed.value || !awaitsValue(props.modelValue, caret.value, props.keys)
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.isComposing) return
+  // Safari reports the key that ends an IME composition only as 229.
+  if (event.isComposing || event.keyCode === 229) return
   if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return dismiss()
   if (!open.value) return
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault()
     move(event.key === 'ArrowDown' ? 1 : -1)
-  } else if (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey)) {
+  } else if (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey && tabPicks())) {
     event.preventDefault()
     pick(suggestions.value[current.value]!)
   } else if (event.key === 'Escape') {
@@ -177,6 +194,7 @@ function name(choice: FilterSuggestion) {
           :class="styles.list"
           role="listbox"
           :aria-label="t('filterBar.suggestions')"
+          @mousedown.prevent
         >
           <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/interactive-supports-focus -- the combobox keeps focus and handles the keys -->
           <li
@@ -186,7 +204,6 @@ function name(choice: FilterSuggestion) {
             :class="[styles.option, i === current && styles.active]"
             role="option"
             :aria-selected="i === current"
-            @mousedown.prevent
             @click="pick(choice)"
           >
             <span

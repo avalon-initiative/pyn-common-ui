@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import PynFilterBar from '../src/components/PynFilterBar.vue'
 import {
   applyFilterSuggestion,
@@ -41,6 +41,12 @@ describe('filter suggestions', () => {
     ])
     expect(inserts('label:bug,good')).toEqual(['label:bug,"good first issue"'])
     expect(inserts('-status:"In Pr')).toEqual(['-status:"In Progress"'])
+  })
+
+  it('ranks an exact value first, then prefixes, then the rest', () => {
+    const values = { status: ['Not Done', 'Done late', 'Done'].map((value) => ({ value })) }
+    const found = filterSuggestions('status:done', 11, filterKeys, values).map((s) => s.label)
+    expect(found).toEqual(['Done', 'Done late', 'Not Done'])
   })
 
   it('replaces only the token at the caret', () => {
@@ -93,6 +99,65 @@ describe('PynFilterBar', () => {
     await flushPromises()
     expect(input.element.value).toBe('status:Done ')
     expect(options(wrapper)).toHaveLength(0)
+    wrapper.unmount()
+  })
+
+  it('leaves Tab alone until a value is typed or an option arrowed to', async () => {
+    const wrapper = bar()
+    const input = wrapper.get('input')
+    for (const query of ['status:', 'status:Done,']) {
+      await input.setValue(query)
+      const tab = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true })
+      input.element.dispatchEvent(tab)
+      await flushPromises()
+      expect(tab.defaultPrevented).toBe(false)
+      expect(input.element.value).toBe(query)
+    }
+    await input.setValue('status:don')
+    await input.trigger('keydown', { key: 'Tab' })
+    expect(input.element.value).toBe('status:Done ')
+    wrapper.unmount()
+  })
+
+  it('ignores the keys of an IME composition', async () => {
+    const wrapper = bar()
+    const input = wrapper.get('input')
+    await input.setValue('stat')
+    await input.trigger('keydown', { key: 'Enter', keyCode: 229 })
+    expect(input.element.value).toBe('stat')
+    wrapper.unmount()
+  })
+
+  it('scrolls the active option into view when typing resets it', async () => {
+    const seen: string[] = []
+    Element.prototype.scrollIntoView = function () {
+      seen.push(this.id)
+    }
+    const wrapper = bar()
+    await wrapper.get('input').setValue('status:')
+    await flushPromises()
+    expect(seen).toEqual([options(wrapper)[0]!.attributes('id')])
+    wrapper.unmount()
+    delete (Element.prototype as Partial<Element>).scrollIntoView
+  })
+
+  it('follows the input scroll when the query is set from outside', async () => {
+    const wrapper = bar({ modelValue: 'is:open' })
+    const input = wrapper.get('input').element
+    const scrolled = vi.spyOn(input, 'scrollLeft', 'get').mockReturnValue(12)
+    await wrapper.setProps({ modelValue: 'is:closed' })
+    await flushPromises()
+    expect(wrapper.html()).toContain('translateX(-12px)')
+    scrolled.mockRestore()
+    wrapper.unmount()
+  })
+
+  it('keeps focus on a press anywhere in the list', async () => {
+    const wrapper = bar()
+    await wrapper.get('input').setValue('status:')
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    wrapper.get('[role="listbox"]').element.dispatchEvent(press)
+    expect(press.defaultPrevented).toBe(true)
     wrapper.unmount()
   })
 

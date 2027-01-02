@@ -62,6 +62,18 @@ function splitValues(text: string): string[] {
   return parts
 }
 
+/** Whether the caret ends a `key:` or a comma with no value typed after it. */
+export function awaitsValue(query: string, caret: number, keys: FilterKey[]) {
+  const value = filterContext(query, caret, keys)?.value
+  return typeof value === 'string' && !splitValues(value).pop()
+}
+
+// Exact matches first, then prefixes, then the rest.
+function rank(value: string, typed: string) {
+  if (value === typed) return 0
+  return value.startsWith(typed) ? 1 : 2
+}
+
 const quote = (value: string) => (/[\s,]/.test(value) ? `"${value}"` : value)
 
 export function filterSuggestions(
@@ -103,9 +115,11 @@ export function filterSuggestions(
   }
 
   const head = `${negation}${known?.key ?? key}:${prefix}`
-  for (const option of list) {
-    const lower = option.value.toLowerCase()
-    if (!lower.includes(typed) || taken.has(lower)) continue
+  const matches = list
+    .map((option) => ({ option, lower: option.value.toLowerCase() }))
+    .filter(({ lower }) => lower.includes(typed) && !taken.has(lower))
+    .sort((a, b) => rank(a.lower, typed) - rank(b.lower, typed))
+  for (const { option } of matches) {
     out.push({
       kind: 'value',
       insert: head + quote(option.value),
