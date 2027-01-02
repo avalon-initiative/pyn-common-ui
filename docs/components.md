@@ -142,10 +142,17 @@ closes when `busy` ends without an error.
   completed sprint is deleted). With `completeIntoNew`, completing also offers a new sprint and `moveTo` is then
   `{ new: { title, startsOn, endsOn } }`: the app creates it and completes into it, keeping `sprintBusy` at `complete`
   and reporting either refusal as `sprintCompleteError`. Also emits `addToSprint` and `removeFromSprint` (`owner`, `name`, `number`, `sprint`; `busy` covers them).
+  Opening the completion dialog emits `completeSprintOpen` (sprint number); `sprintCompleteWarning` (`SprintWarning`: `{ sprint, counts }` with
+  `{ status, count }` per status name, zero counts left out, or `{ sprint, text }`) then warns about open issues in a
+  finished column, only while completing the sprint it names.
+  `readonly` is for a completed sprint: no drag, no card menu (so no moving or removing) and no adding; cards still open,
+  and what `canManage` offers for the board and its sprints stays. A `PynBoardTable` is read-only with `canAdd` off and rows
+  without `canEdit`.
   `BoardCard.sprint` and `carriedOver` mark cards, and `add` carries `sprint` (number or null) when one could be chosen.
 - `PynSprintBar`, `PynSprintDialog` and `PynSprintEndDialog` are the parts of it, also exported, as is
   `PynSprintFields` (`v-model:title`, `v-model:starts-on`, `v-model:ends-on`, `problems`, `now`), the fields both dialogs share. The bar takes
-  `completeIntoNew` and the end dialog `allowNew` and `now`.
+  `completeIntoNew` and `completeWarning` and emits `completeOpen`; the end dialog takes `allowNew`, `now` and `warning`
+  and emits `opened`.
 - `PynBoardViewTabs`: the saved views as tabs. `views` (`BoardViewTab`: `id`, `name`, `layout`), `v-model:active`, `dirty`
   (marks the active tab unsaved), `canManage`, `panelId` (what the tabs control); emits `rename` (`id`, `name`), `reorder`
   (every id in the new order), `duplicate` and `delete` (id) and `create`. A manager drags tabs along the strip or moves them

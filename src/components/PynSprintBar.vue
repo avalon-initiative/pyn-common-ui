@@ -23,6 +23,7 @@ import type {
   SprintEdit,
   SprintEnd,
   SprintFilter,
+  SprintWarning,
 } from '../types/sprint.types'
 
 const props = defineProps<{
@@ -31,6 +32,8 @@ const props = defineProps<{
   canManage?: boolean
   /** Completing also offers a new sprint; `complete` then carries `moveTo: { new }`. */
   completeIntoNew?: boolean
+  /** Warns in the completion dialog; load it on `completeOpen`. */
+  completeWarning?: SprintWarning
   loading?: boolean
   /** Why the sprints could not be loaded. */
   error?: string
@@ -50,6 +53,7 @@ const emit = defineEmits<{
   start: [number: number]
   complete: [end: SprintEnd]
   delete: [end: SprintEnd]
+  completeOpen: [number: number]
 }>()
 const { t } = useT()
 const blockedId = useId()
@@ -331,6 +335,8 @@ watch(
       :sprint="held"
       :sprints="sprints"
       :allow-new="completeIntoNew"
+      :warning="completeWarning"
+      @opened="emit('completeOpen', $event)"
       :now="now"
       :busy="working"
       :error="sent ? refused : undefined"

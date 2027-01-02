@@ -62,3 +62,6 @@ export const SprintsLoading: Story = { args: { sprints: [], sprintsLoading: true
 export const SprintsFailed: Story = {
   args: { sprints: [], sprintsError: 'The sprints could not be loaded.' },
 }
+export const ReadOnly: Story = {
+  args: { ...CompletedSprint.args, readonly: true, openable: true },
+}

@@ -1126,6 +1126,7 @@ export type {
   SprintFilter,
   SprintIssues,
   SprintState,
+  SprintWarning,
 } from './types/sprint.types'
 export type {
   Board,
