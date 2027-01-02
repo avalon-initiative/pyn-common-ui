@@ -69,6 +69,7 @@
     "open": "{count} open issue | {count} open issues",
     "hidden": "{count} issue you cannot see. If it is open, it moves with the rest. | {count} issues you cannot see. Any that are open move with the rest.",
     "destination": "Move open issues to",
+    "newSprint": "A new sprint",
     "deleteKept": "The issues stay on the board. Only the sprint is deleted.",
     "deleteCompleted": "The sprint is removed from the board. Its issues are kept, and so is the history of what it held."
   }

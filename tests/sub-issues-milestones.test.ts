@@ -184,7 +184,7 @@ describe('PynMilestoneList', () => {
     await w.find('form').trigger('submit')
     expect(w.emitted('create')).toBeUndefined()
     await w.find('input').setValue(' Beta ')
-    await w.find('input[type="date"]').setValue('2026-10-01')
+    await w.find('input[placeholder="YYYY-MM-DD"]').setValue('2026-10-01')
     await w.find('form').trigger('submit')
     expect(w.emitted('create')).toEqual([[{ title: 'Beta', description: '', dueOn: '2026-10-01' }]])
     await w.setProps({ counts: { open: 3, closed: 1 } })

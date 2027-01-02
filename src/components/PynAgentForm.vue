@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /* eslint-disable pyn-texts/no-raw-text */
 import { computed, onMounted, reactive, ref, useId } from 'vue'
+import PynDateField from './PynDateField.vue'
 import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynPermissionFields from './PynPermissionFields.vue'
 import PynRepoPicker from './PynRepoPicker.vue'
@@ -254,12 +255,12 @@ function submit() {
           }}{{ c.value === DEFAULT_EXPIRY ? ' (default)' : '' }}
         </option>
       </select>
-      <input
+      <PynDateField
         v-if="form.expiry === 'custom'"
         v-model="form.customDate"
-        type="date"
-        :class="styles.input"
-        aria-label="Expiration date"
+        label="Expiration date"
+        hide-label
+        :now="clock"
       />
       <span v-if="fieldErrors.expiry" :class="styles.message" role="alert">{{
         fieldErrors.expiry

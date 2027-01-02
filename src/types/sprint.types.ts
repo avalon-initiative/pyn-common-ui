@@ -31,10 +31,11 @@ export interface SprintDraft {
 /** The sprint's number and only the fields that changed. */
 export type SprintEdit = { number: number } & Partial<SprintDraft>
 
-/** A sprint being completed or deleted; `moveTo` takes its open issues, null only for a completed one. */
+/** A sprint being completed or deleted; `moveTo` takes its open issues, null only for a completed one.
+ * `{ new }` is a sprint to create first, offered only where that is enabled. */
 export interface SprintEnd {
   number: number
-  moveTo: number | 'backlog' | null
+  moveTo: number | 'backlog' | { new: SprintDraft } | null
 }
 
 export type SprintAction = 'create' | 'edit' | 'start' | 'complete' | 'delete'

@@ -69,6 +69,8 @@ const props = defineProps<{
   /** Without them the board shows nothing about sprints. `canManage` also manages them. */
   sprints?: Sprint[]
   sprintsLoading?: boolean
+  /** Completing a sprint can create the next one; `completeSprint` then carries `moveTo: { new }`. */
+  completeIntoNew?: boolean
   sprintsError?: string
   /** The sprint write that is running. */
   sprintBusy?: SprintAction | null
@@ -385,6 +387,7 @@ watch(
       :sprints="sprints"
       :can-manage="canManage"
       :loading="sprintsLoading"
+      :complete-into-new="completeIntoNew"
       :error="sprintsError"
       :busy="sprintBusy"
       :create-error="sprintCreateError"
