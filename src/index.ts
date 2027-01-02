@@ -964,6 +964,8 @@ export { default as PynIssueTemplateChooser } from './components/PynIssueTemplat
 export { default as PynMarkdownEditor } from './components/PynMarkdownEditor.vue'
 export { composeIssueBody, initialValues, missingFields } from './state/issue-form.state'
 export type {
+  IssueContactLink,
+  IssueFieldOption,
   IssueFormField,
   IssueFormValues,
   IssueTemplate,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, ref, useId, watch, type Ref } from 'vue'
 import PynAvatar from './PynAvatar.vue'
 import PynIcon from './PynIcon.vue'
 import PynIssueFields from './PynIssueFields.vue'
@@ -97,20 +97,25 @@ watch(
   },
   { immediate: true },
 )
-const labelIds = (names: readonly string[]) =>
-  (props.labels ?? []).filter((l) => names.includes(l.name)).map((l) => l.id)
-let defaulted: number[] = []
-// The repository's labels may arrive after the template.
-watch(
-  () => labelIds(props.template?.labels ?? []).join(),
-  () => {
-    const next = labelIds(props.template?.labels ?? [])
-    const own = picked.value.filter((id) => !defaulted.includes(id) && !next.includes(id))
-    if (next.length || defaulted.length) picked.value = [...own, ...next]
-    defaulted = next
-  },
-  { immediate: true },
-)
+// Keeps the template's picks beside the person's own; the lists and rights may arrive late.
+function followTemplate<T>(model: Ref<T[]>, wanted: () => T[]) {
+  let defaulted: T[] = []
+  watch(
+    () => JSON.stringify(wanted()),
+    () => {
+      const next = wanted()
+      const own = model.value.filter((v) => !defaulted.includes(v) && !next.includes(v))
+      if (next.length || defaulted.length) model.value = [...own, ...next]
+      defaulted = next
+    },
+    { immediate: true },
+  )
+}
+followTemplate(picked, () => {
+  const names = (props.canLabel && props.template?.labels) || []
+  return (props.labels ?? []).filter((l) => names.includes(l.name)).map((l) => l.id)
+})
+followTemplate(assignees, () => [...((props.canAssign && props.template?.assignees) || [])])
 
 const fixed = computed(() => !!props.visibility && isInternal({ visibility: props.visibility }))
 // A switch that is on stays, and its flag is sent, without `canSetInternal`: the server may refuse.
@@ -184,8 +189,8 @@ async function submit() {
   }
   if (chosenType.value) issue.type = chosenType.value
   if (toggle.value && internal.value) issue.internal = true
-  if (picked.value.length) issue.labels = [...picked.value]
-  if (assignees.value.length) issue.assignees = [...assignees.value]
+  if (props.canLabel && picked.value.length) issue.labels = [...picked.value]
+  if (props.canAssign && assignees.value.length) issue.assignees = [...assignees.value]
   if (teams.value.length) issue.teamAssignees = [...teams.value]
   if (milestoneFound.value) {
     issue.milestone = milestoneFound.value.number

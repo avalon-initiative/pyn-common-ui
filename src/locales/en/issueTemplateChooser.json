@@ -1,5 +1,6 @@
 {
   "title": "Create new issue",
+  "newTab": "(opens in a new tab)",
   "blank": {
     "name": "Blank issue",
     "description": "Create a new issue from scratch"
