@@ -19,9 +19,10 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>()
 const { t } = useT()
 
-const identity = computed(() => props.card?.identity)
+// The card may still be the last person's while the next one loads or fails.
+const shown = computed(() => (props.loading || props.error ? null : props.card))
 const title = computed(
-  () => identity.value?.display_name || identity.value?.user || t('contactCard.title'),
+  () => shown.value?.identity.display_name || shown.value?.identity.user || t('contactCard.title'),
 )
 const rows = computed(() => {
   const c = props.card?.contact ?? {}
@@ -39,7 +40,7 @@ const rows = computed(() => {
   <PynDialog :open="open" :title="title" @close="emit('close')">
     <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <PynLoading v-if="loading" variant="block" :label="t('contactCard.loading')" />
-    <div v-else-if="card" :class="styles.card">
+    <div v-else-if="card && shown" :class="styles.card">
       <div :class="styles.who">
         <PynAvatar
           :username="card.identity.user"

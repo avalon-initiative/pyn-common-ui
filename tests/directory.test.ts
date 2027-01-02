@@ -87,6 +87,15 @@ describe('PynContactCard', () => {
     const w = mount(PynContactCard, { props: { open: true, teamHref, card: card({}) } })
     expect(w.text()).toContain('No contact details added.')
   })
+  it('shows nothing of the last person while the next loads or fails', async () => {
+    const w = mount(PynContactCard, { props: { open: true, teamHref, card: card({}) } })
+    const name = card({}).identity.user
+    await w.setProps({ loading: true })
+    expect(w.text()).not.toContain(name)
+    await w.setProps({ loading: false, error: 'Not found.' })
+    expect(w.text()).not.toContain(name)
+    expect(w.text()).toContain('Not found.')
+  })
 })
 
 describe('PynContactForm', () => {
