@@ -20,10 +20,7 @@ const emit = defineEmits<{ close: []; confirm: [end: SprintEnd] }>()
 const { t } = useT()
 
 const picked = ref('backlog')
-watch(
-  () => [props.open, props.sprint.number] as const,
-  () => (picked.value = 'backlog'),
-)
+watch([() => props.open, () => props.sprint.number], () => (picked.value = 'backlog'))
 const completed = computed(() => props.sprint.state === 'completed')
 /** A sprint completed by this dialog keeps its choice shown until it closes. */
 const ended = computed(() => props.kind === 'delete' && completed.value)
@@ -31,6 +28,9 @@ const hidden = computed(() => props.sprint.issues.hidden ?? 0)
 const others = computed(() =>
   openSprints(props.sprints).filter((s) => s.number !== props.sprint.number),
 )
+watch(others, (list) => {
+  if (!list.some((s) => String(s.number) === picked.value)) picked.value = 'backlog'
+})
 const options = computed(() => [
   { value: 'backlog', label: t('sprint.backlog') },
   ...others.value.map((s) => ({

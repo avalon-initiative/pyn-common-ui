@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, useId, watch } from 'vue'
 import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynIcon from './PynIcon.vue'
@@ -100,11 +100,18 @@ const dialog = ref<{ kind: SprintAction; number?: number } | null>(null)
 const sent = ref(false)
 const target = computed(() => props.sprints.find((s) => s.number === dialog.value?.number))
 const working = computed(() => !!props.busy && props.busy === dialog.value?.kind)
+/** Keeps the confirm dialogs mounted after closing, so they can restore focus. */
+const held = shallowRef<Sprint>()
+watch(target, (s) => {
+  if (s) held.value = s
+})
 function open(kind: SprintAction) {
   sent.value = false
   dialog.value = { kind, number: kind === 'create' ? undefined : shown.value?.number }
 }
 function close() {
+  // Closing during the write cancels it, so the next new sprint is someone else's.
+  if (working.value && dialog.value?.kind === 'create') creating = false
   dialog.value = null
 }
 // The button that opened a dialog may be gone after the write.
@@ -143,7 +150,23 @@ closeWhenDone(
 let creating = false
 function create(draft: SprintDraft) {
   creating = true
+  sent.value = true
   emit('create', draft)
+}
+function edit(change: SprintEdit) {
+  sent.value = true
+  emit('edit', change)
+}
+watch(
+  () => [props.busy === 'create', props.createError] as const,
+  ([busy, refusal]) => {
+    if (!busy && refusal) creating = false
+  },
+)
+async function viewAll() {
+  view.value = 'all'
+  await nextTick()
+  picker.value?.focus()
 }
 /** A new sprint is shown, and a deleted one gives way to all issues. */
 watch(
@@ -267,7 +290,7 @@ watch(
           :title="t('sprint.idle.title')"
           :description="canManage ? t('sprint.idle.manage') : t('sprint.idle.read')"
           :primary-label="t('sprint.idle.action')"
-          @primary="view = 'all'"
+          @primary="viewAll"
         />
       </div>
     </template>
@@ -276,15 +299,15 @@ watch(
       :sprint="dialog?.kind === 'edit' ? target : undefined"
       :sprints="sprints"
       :busy="working"
-      :error="dialog?.kind === 'edit' ? editError : createError"
+      :error="sent ? (dialog?.kind === 'edit' ? editError : createError) : undefined"
       :now="now"
       @close="close"
       @create="create"
-      @edit="emit('edit', $event)"
+      @edit="edit"
     />
     <PynConfirmDialog
-      v-if="target"
-      :open="!!canManage && dialog?.kind === 'start'"
+      v-if="held"
+      :open="!!canManage && dialog?.kind === 'start' && !!target"
       :title="t('sprint.startDialog.title')"
       :confirm-label="working ? t('sprint.starting') : t('sprint.start')"
       :cancel-label="t('sprint.cancel')"
@@ -294,14 +317,14 @@ watch(
       @close="close"
     >
       <p>
-        {{ t('sprint.startDialog.body', { title: target.title, dates: sprintDates(target, t) }) }}
+        {{ t('sprint.startDialog.body', { title: held.title, dates: sprintDates(held, t) }) }}
       </p>
     </PynConfirmDialog>
     <PynSprintEndDialog
-      v-if="target"
-      :open="!!canManage && (dialog?.kind === 'complete' || dialog?.kind === 'delete')"
+      v-if="held"
+      :open="!!canManage && (dialog?.kind === 'complete' || dialog?.kind === 'delete') && !!target"
       :kind="dialog?.kind === 'delete' ? 'delete' : 'complete'"
-      :sprint="target"
+      :sprint="held"
       :sprints="sprints"
       :busy="working"
       :error="sent ? refused : undefined"

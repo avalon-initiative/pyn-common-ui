@@ -29,7 +29,7 @@ const tried = ref(false)
 const sent = ref(false)
 let known: number[] = []
 watch(
-  () => [props.open, props.sprint?.number] as const,
+  [() => props.open, () => props.sprint?.number],
   ([open]) => {
     if (!open) return
     const from = props.sprint ?? nextSprint(props.sprints, props.now ?? new Date(), t)

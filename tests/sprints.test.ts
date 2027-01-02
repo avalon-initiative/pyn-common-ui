@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PynBoard } from '../src'
+import PynSprintBar from '../src/components/PynSprintBar.vue'
 import { board, sprintColumns, sprintNow, sprints } from '../src/stories/board-data'
 
 const wrappers: { unmount: () => void }[] = []
@@ -149,5 +150,108 @@ describe('PynBoard sprints', () => {
     await fill(dialog()!.querySelector('input')!, 'web#12')
     await press('Add', dialog()!)
     expect(w.emitted('add')![0]![0]).toMatchObject({ number: 12, sprint: 2 })
+  })
+})
+
+const bar$ = (props = {}) => {
+  const w = mount(PynSprintBar, {
+    attachTo: document.body,
+    props: { sprints, now: sprintNow, canManage: true, ...props },
+  })
+  wrappers.push(w)
+  return w
+}
+const open$ = async (w: ReturnType<typeof bar$>, selector: string) => {
+  const button = w.find<HTMLButtonElement>(selector).element
+  button.focus()
+  button.click()
+  await flushPromises()
+  return button
+}
+const refetched = () => sprints.map((s) => ({ ...s }))
+const added = [...sprints, { ...sprints[2]!, number: 4, title: 'Sprint 4' }]
+
+describe('PynSprintBar dialogs', () => {
+  it('keeps typed edits over a refetch and closes once the edit shows', async () => {
+    const w = bar$({ view: 3 })
+    await open$(w, '[data-edit-sprint]')
+    const name = dialog()!.querySelector('input')!
+    await fill(name, 'Renamed')
+    await w.setProps({ sprints: refetched() })
+    expect(name.value).toBe('Renamed')
+    await press('Save', dialog()!)
+    await w.setProps({ busy: 'edit' })
+    await w.setProps({
+      busy: null,
+      sprints: sprints.map((s) => (s.number === 3 ? { ...s, title: 'Renamed' } : s)),
+    })
+    await flushPromises()
+    expect(dialog()).toBeNull()
+  })
+
+  it('keeps the chosen destination over a refetch, until that sprint is gone', async () => {
+    const w = bar$({ view: 2 })
+    await open$(w, '[data-complete]')
+    const select = dialog()!.querySelector('select')!
+    await fill(select, '3')
+    await w.setProps({ sprints: refetched() })
+    expect(select.value).toBe('3')
+    await w.setProps({ sprints: sprints.filter((s) => s.number !== 3) })
+    expect(select.value).toBe('backlog')
+    await press('Complete Sprint', dialog()!)
+    expect(w.emitted('complete')![0]).toEqual([{ number: 2, moveTo: 'backlog' }])
+  })
+
+  it.each([
+    { opener: '[data-create-sprint]', prop: 'createError', submit: 'Create Sprint' },
+    { opener: '[data-edit-sprint]', prop: 'editError', submit: 'Save' },
+  ])('forgets $prop when the dialog is reopened', async ({ opener, prop, submit }) => {
+    const w = bar$({ view: 3 })
+    await open$(w, opener)
+    if (prop === 'editError') await fill(dialog()!.querySelector('input')!, 'Renamed')
+    await press(submit, dialog()!)
+    await w.setProps({ [prop]: 'No.' })
+    expect(dialog()!.textContent).toContain('No.')
+    await press('Cancel', dialog()!)
+    await open$(w, opener)
+    expect(dialog()!.textContent).not.toContain('No.')
+  })
+
+  it.each(['refused', 'cancelled'])(
+    'stays in view when a sprint appears after a %s create',
+    async (how) => {
+      const w = bar$()
+      await open$(w, '[data-create-sprint]')
+      await press('Create Sprint', dialog()!)
+      await w.setProps({ busy: 'create' })
+      if (how === 'refused') await w.setProps({ busy: null, createError: 'No.' })
+      await press('Cancel', dialog()!)
+      await w.setProps({ busy: null, sprints: added })
+      expect(w.emitted('update:view')).toBeUndefined()
+    },
+  )
+
+  it.each([
+    { view: 3, opener: '[data-delete-sprint]' },
+    { view: 2, opener: '[data-complete]' },
+    { view: 1, opener: '[data-delete-sprint]' },
+  ])('returns focus from $opener of sprint $view', async ({ view, opener }) => {
+    const w = bar$({ view })
+    const button = await open$(w, opener)
+    await press('Cancel', dialog()!)
+    expect(document.activeElement).toBe(button)
+  })
+
+  it('returns focus from the start dialog', async () => {
+    const w = bar$({ view: 3, sprints: [sprints[2]] })
+    const button = await open$(w, '[data-start]')
+    await press('Cancel', dialog()!)
+    expect(document.activeElement).toBe(button)
+  })
+
+  it('moves focus to the picker when viewing all issues', async () => {
+    const w = bar$({ view: 'current', sprints: [sprints[2]] })
+    await press('View All Issues', w.element)
+    expect(document.activeElement).toBe(w.find('select').element)
   })
 })
