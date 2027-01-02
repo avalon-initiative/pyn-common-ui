@@ -1,0 +1,32 @@
+@use 'mixins' as m;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+  max-width: 40rem;
+}
+
+.heading {
+  @include m.settings-title;
+}
+
+.note {
+  @include m.muted;
+}
+
+.form {
+  @include m.form;
+}
+
+.actions {
+  display: flex;
+}
+
+.error {
+  @include m.error;
+}
+
+.success {
+  @include m.success;
+}

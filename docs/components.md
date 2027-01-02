@@ -101,6 +101,16 @@ closes when `busy` ends without an error.
 
 `PynLoading` (`label` default "Loading", `variant` `inline`, `block` or `compact`) is a polite `role="status"` with a visually hidden label, skeleton lines for `block`, and no motion under `prefers-reduced-motion`. `PynPolicyView` is the read-only path policy: `mode` (the default mode), `rules` (`{ pattern, mode, comment? }[]`), `file` (default `.pyn/pyn.toml`), `path` with `matched` (a zero-based rule index or a rule's pattern) to highlight the rule and say "Matches rule N", `editHref` (the edit link shows only when given), `loading`, `error`, `headingLevel`; with no rules it reads "No rules: every path is <mode>". `PynBranchList` takes `branches` (`{ name, isDefault?, ahead?, behind?, updatedAt?, href?, compareHref? }[]`), `defaultBranch`, `loading`, `error` and `now`, and shows the default marker as text, "N ahead, M behind" when given, the updated time and a compare link; an empty list uses `PynEmptyState`. `PynSignInPrompt` (`message`, `signInHref`, `registerHref?`, `headingLevel`; event `signIn(MouseEvent)`) is a non-modal region for signed-out visitors. Small screens (40rem and below): buttons, inputs, tabs, settings links, tree links and compare links are at least 44px tall; tables in `PynOrgPendingInvitations`, `PynPolicyPreview` and `PynUsageBreakdown` scroll in their own box; a page side column sits below the content with a top rule; long names in the owner switcher, branch picker and side navigation truncate and carry a `title`.
 
+## Organization directory
+
+`PynDirectory` is the People and Teams search. Props: `people`, `teams`, `teamHref(slug)`, `loading`, `busy`, `hasMore`, `error`, and `v-model:tab` (`people` or `teams`). Events: `search(q, tab)`, `more(tab)`, `person(user)`.
+
+`PynDirectoryTeam` is a team's page, leads first. Props: `team`, `loading`, `error`. Event: `person(user)`.
+
+`PynContactCard` is the dialog both open through `person`. Props: `open`, `card`, `teamHref(slug)`, `loading`, `error`. Event: `close`. An email and a plain phone number become `mailto:` and `tel:` links; chat is a link only when it is an `http(s)` address.
+
+`PynContactForm` edits one's own details and says who sees them. Props: `contact`, `busy`, `error`, `success`. Event: `save(contact)` with all three fields, blank ones `null`.
+
 ## Repository insights
 
 The repository home (`PynRepoLanding`) is the files and README with a side column; the Insights tab is a dashboard of the repository. `repoShellTabs(permissions, isOwner, { insights: true })` adds the tab (section `insights`) before Settings; an app that inserts Policy after History gets Insights after Policy.

@@ -1,0 +1,13 @@
+{
+  "heading": "Contact Details",
+  "audience": "Only members of the organizations you belong to can see these. They are not part of your public profile.",
+  "allOptional": "Every field is optional. Leave one empty to remove it.",
+  "email": "Email",
+  "emailHelp": "Your sign-in email is not shown unless you type it here.",
+  "phone": "Phone",
+  "chat": "Chat",
+  "chatHelp": "A chat handle or a link.",
+  "emailInvalid": "Enter an email address, such as name{'@'}example.com.",
+  "save": "Save Contact Details",
+  "saving": "Saving…"
+}

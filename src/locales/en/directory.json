@@ -1,0 +1,15 @@
+{
+  "section": "Directory section",
+  "people": "People",
+  "teams": "Teams",
+  "searchPeople": "Search people",
+  "searchPeoplePlaceholder": "Search by name or user name…",
+  "searchTeams": "Search teams",
+  "searchTeamsPlaceholder": "Search by team name or description…",
+  "emptyPeople": "No people found.",
+  "emptyTeams": "No teams found.",
+  "loading": "Loading the directory",
+  "loadMore": "Load More",
+  "members": "{count} member | {count} members",
+  "leads": "Team leads:"
+}

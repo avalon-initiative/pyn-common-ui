@@ -1084,3 +1084,24 @@ export type {
   BoardStatus,
   NewBoard,
 } from './types/board.types'
+export { default as PynDirectory } from './components/PynDirectory.vue'
+export { default as PynDirectoryTeam } from './components/PynDirectoryTeam.vue'
+export { default as PynContactCard } from './components/PynContactCard.vue'
+export { default as PynContactForm } from './components/PynContactForm.vue'
+export {
+  CONTACT_LIMITS,
+  chatHref,
+  cleanContact,
+  isContactEmail,
+  mailtoHref,
+  telHref,
+} from './state/contact.state'
+export type {
+  ContactDetails,
+  DirectoryCard,
+  DirectoryCardTeam,
+  DirectoryTab,
+  DirectoryTeam,
+  DirectoryTeamEntry,
+  DirectoryTeamMember,
+} from './types/directory.types'
