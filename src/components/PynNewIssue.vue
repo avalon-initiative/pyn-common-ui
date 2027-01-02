@@ -191,7 +191,7 @@ async function submit() {
   if (toggle.value && internal.value) issue.internal = true
   if (props.canLabel && picked.value.length) issue.labels = [...picked.value]
   if (props.canAssign && assignees.value.length) issue.assignees = [...assignees.value]
-  if (teams.value.length) issue.teamAssignees = [...teams.value]
+  if (props.canAssign && teams.value.length) issue.teamAssignees = [...teams.value]
   if (milestoneFound.value) {
     issue.milestone = milestoneFound.value.number
     if (milestoneFound.value.scope === 'organization') issue.milestoneScope = 'organization'
