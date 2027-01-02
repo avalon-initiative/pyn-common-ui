@@ -48,8 +48,19 @@ async function show(last = false) {
   await nextTick()
   if (props.fixed && box) place(box)
   const input = props.dialog ? field() : null
+  waiting = !input && !entries().length
   if (input) input.focus()
+  else if (waiting) trigger.value?.focus()
   else focusAt(last ? -1 : 0)
+}
+/** Open with nothing to focus yet, such as options still loading. */
+let waiting = false
+function arrived() {
+  if (!waiting || !open.value) return
+  const target = (props.dialog ? field() : null) ?? entries()[0]
+  if (!target) return
+  waiting = false
+  if (document.activeElement === trigger.value) target.focus()
 }
 /** Aligns the panel to its trigger, then flips or clamps it inside the viewport. */
 function place(box: DOMRect) {
@@ -69,6 +80,7 @@ function place(box: DOMRect) {
 }
 // A dialog panel changes size while open (results, more pages).
 onUpdated(() => {
+  arrived()
   if (props.dialog && open.value && fixedAt.value && trigger.value)
     place(trigger.value.getBoundingClientRect())
 })
@@ -107,6 +119,10 @@ watch(
 )
 
 function onTriggerKey(e: KeyboardEvent) {
+  if (e.key === 'Escape' && open.value) {
+    e.preventDefault()
+    return close(true)
+  }
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
   e.preventDefault()
   void show(e.key === 'ArrowUp')
@@ -146,6 +162,7 @@ function onPanelKey(e: KeyboardEvent) {
 }
 
 function choose(id: string) {
+  if (props.items.find((i) => i.id === id)?.disabled) return
   if (!props.multi) close(true)
   emit('select', id)
 }
@@ -227,6 +244,7 @@ function choose(id: string) {
               item.checked === undefined ? 'menuitem' : multi ? 'menuitemcheckbox' : 'menuitemradio'
             "
             :aria-checked="item.checked"
+            :aria-disabled="item.disabled || undefined"
             tabindex="-1"
             @click="choose(item.id)"
           >

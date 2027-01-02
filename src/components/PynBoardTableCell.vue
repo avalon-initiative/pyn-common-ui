@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, inject, ref, useId, watch } from 'vue'
 import PynIcon from './PynIcon.vue'
 import PynLabelChip from './PynLabelChip.vue'
 import PynMenu from './PynMenu.vue'
 import styles from '../styles/PynBoardTableCell.module.scss'
 import { useT } from '../state/i18n.state'
-import { cellText, chosenOptions, optionsOf, valuesOf } from '../state/board-table.state'
+import { chosenOptions, optionsOf, seenOptions, valuesOf } from '../state/board-table.state'
 import type { MenuItem } from '../types/shell.types'
 import type { BoardField, BoardFieldValue, BoardTableRow } from '../types/board-table.types'
 
@@ -28,8 +28,18 @@ const editable = computed(() => !!props.row.canEdit && props.field.type !== 'rea
 const choice = computed(() => props.field.type === 'single' || props.field.type === 'multi')
 const pending = computed(() => !!props.row.pending?.includes(props.field.key))
 const error = computed(() => props.row.errors?.[props.field.key])
-const chosen = computed(() => chosenOptions(props.field, props.row))
-const text = computed(() => cellText(props.field, props.row))
+const seen = inject(seenOptions, () => new Map(), true)
+const chosen = computed(() => chosenOptions(props.field, props.row, seen))
+const text = computed(() => chosen.value.map((o) => o.label).join(', '))
+/** A multi choice sent and not yet shown by the row; the next pick builds on it. */
+const latest = ref<string[] | null>(null)
+const picked = computed(() => latest.value ?? valuesOf(props.field, props.row))
+watch(
+  [() => JSON.stringify(valuesOf(props.field, props.row)), pending, error],
+  ([values, busy, failed], [before, wasBusy, hadFailed]) => {
+    if (values !== before || (wasBusy && !busy) || failed !== hadFailed) latest.value = null
+  },
+)
 
 const query = ref('')
 const options = computed(() => optionsOf(props.field, props.row))
@@ -37,8 +47,10 @@ const dialog = computed(() => props.field.searchable || (options.value?.length ?
 const items = computed<MenuItem[]>(() => {
   if (!options.value) return [{ id: 'loading', label: t('boardTable.loadingOptions'), note: true }]
   const q = query.value.trim().toLowerCase()
-  const values = valuesOf(props.field, props.row)
-  const matches = options.value.filter(
+  const values = picked.value
+  const listed = new Set(options.value.map((o) => o.value))
+  // Chosen values the options no longer list stay, so they can be unchecked.
+  const matches = [...chosen.value.filter((o) => !listed.has(o.value)), ...options.value].filter(
     (o) => props.field.searchable || !q || o.label.toLowerCase().includes(q),
   )
   if (!matches.length) return [{ id: 'none', label: t('boardTable.noMatches'), note: true }]
@@ -49,26 +61,35 @@ const items = computed<MenuItem[]>(() => {
     color: o.color,
     avatar: o.avatar,
     mark: o.team ? 'users' : undefined,
+    disabled: pending.value,
   }))
   if (props.field.type === 'single' && !props.field.required && values.length)
     list.push({ id: 'separator', label: '', separator: true }, clearItem())
   return list
 })
-const clearItem = (): MenuItem => ({ id: 'clear', label: t('boardTable.clear') })
+const clearItem = (): MenuItem => ({
+  id: 'clear',
+  label: t('boardTable.clear'),
+  disabled: pending.value,
+})
 
 function pick(id: string) {
   if (pending.value) return
   if (id === 'clear') return emit('edit', null)
   const value = id.slice(2)
-  const values = valuesOf(props.field, props.row)
+  const values = picked.value
   if (props.field.type === 'single') {
     if (values[0] !== value) emit('edit', value)
-  } else
-    emit('edit', values.includes(value) ? values.filter((v) => v !== value) : [...values, value])
+    return
+  }
+  const next = values.includes(value) ? values.filter((v) => v !== value) : [...values, value]
+  latest.value = next
+  emit('edit', next)
 }
 
 function toggled(open: boolean) {
   if (!open) return
+  latest.value = null
   query.value = ''
   emit('open')
 }
@@ -81,9 +102,11 @@ const current = computed(() => String(props.row.values[props.field.key] ?? ''))
 const draft = ref<string | null>(null)
 const invalid = ref(false)
 let sent: string | null = null
-watch(current, () => {
-  draft.value = null
-  sent = null
+watch(current, (_, before) => {
+  const typing = draft.value?.trim()
+  // Text not yet sent survives a change from outside.
+  if (typing !== undefined && typing !== sent && typing !== before) return
+  revert()
 })
 
 function typed(e: Event) {

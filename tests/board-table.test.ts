@@ -4,7 +4,7 @@ import { PynBoardTable } from '../src'
 import { moveColumn, sortRows } from '../src/state/board-table.state'
 import { dragTarget, slideBy } from '../src/state/column-drag.state'
 import { tableFields, tableRows } from '../src/stories/board-table-data'
-import type { BoardTableView } from '../src'
+import type { BoardTableRow, BoardTableView } from '../src'
 
 const wrappers: { unmount: () => void }[] = []
 afterEach(() => {
@@ -36,7 +36,7 @@ async function choose(trigger: ReturnType<Table['find']>, label: string) {
   await trigger.trigger('click')
   await flushPromises()
   const item = [...document.querySelectorAll<HTMLElement>('[role^="menuitem"]')].find(
-    (el) => el.textContent?.trim() === label,
+    (el) => el.textContent?.replace('✓', '').trim() === label,
   )!
   item.click()
   await flushPromises()
@@ -170,5 +170,168 @@ describe('PynBoardTable', () => {
     await w.find('form').trigger('submit')
     expect(w.emitted('add')).toEqual([['Webhook retries']])
     expect((input.element as HTMLInputElement).value).toBe('  Webhook retries  ')
+  })
+})
+
+const later = async () => {
+  await new Promise((done) => setTimeout(done))
+  await flushPromises()
+}
+const panel = () => document.querySelector<HTMLElement>('[data-test="panel"]')!
+const items = () => [...document.querySelectorAll<HTMLElement>('[role^="menuitem"]')]
+const named = (label: string) =>
+  items().find((el) => el.textContent?.replace('✓', '').trim() === label)!
+const key = (name: string) =>
+  document.activeElement!.dispatchEvent(
+    new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }),
+  )
+const order = (w: Table) => w.findAll('tr[data-row]').map((tr) => tr.attributes('data-row'))
+const changed = (id: string, values: BoardTableRow['values']) =>
+  tableRows.map((r) => (r.id === id ? { ...r, values: { ...r.values, ...values } } : r))
+
+// Browsers blur a focused control as it is removed; jsdom does not.
+function blurOnRemoval(input: HTMLInputElement) {
+  const holder = input.closest('[data-test="panel"]')!
+  const remove = holder.parentNode!.removeChild.bind(holder.parentNode)
+  holder.parentNode!.removeChild = <T extends Node>(node: T) => {
+    if ((node as Node) === holder) input.dispatchEvent(new FocusEvent('blur'))
+    return remove(node) as T
+  }
+}
+
+describe('PynBoardTable while it changes', () => {
+  it('sends text left in the panel to the row it was typed on', async () => {
+    const w = table({ openId: 'web#12' })
+    await flushPromises()
+    const input = panel().querySelector<HTMLInputElement>('[data-field="notes"] input')!
+    input.value = 'For twelve'
+    input.dispatchEvent(new Event('input'))
+    blurOnRemoval(input)
+    await w.setProps({ openId: 'web#14' })
+    expect(w.emitted('edit')).toEqual([[{ id: 'web#12', field: 'notes', value: 'For twelve' }]])
+  })
+
+  it('does not put back a title that changed while the editor was untouched', async () => {
+    const w = table()
+    const th = () => w.find('tr[data-row="web#12"] th')
+    await th().find('[aria-label="Edit title of #12"]').trigger('click')
+    await w.setProps({ rows: [{ ...tableRows[0]!, title: 'Renamed elsewhere' }] })
+    await th().find('input').trigger('blur')
+    expect(w.emitted('rename')).toBeUndefined()
+  })
+
+  it('keeps rows in place while one has focus, then sorts them', async () => {
+    const w = table({ view: view({ sort: { key: 'estimate', direction: 'asc' } }) })
+    const before = order(w)
+    const input = cell(w, 'web#14', 'notes').find('input').element as HTMLInputElement
+    input.focus()
+    await w.find('tr[data-row="web#14"]').trigger('focusin')
+    await w.setProps({ rows: changed('web#14', { estimate: 9 }) })
+    expect(order(w)).toEqual(before)
+    expect(document.activeElement).toBe(input)
+    input.blur()
+    await later()
+    expect(order(w)).not.toEqual(before)
+  })
+
+  it('keeps a focused row in its group, even after it leaves the rows', async () => {
+    const w = table({ view: view({ group: 'status' }) })
+    const before = order(w)
+    const input = cell(w, 'web#12', 'notes').find('input').element as HTMLInputElement
+    input.focus()
+    await input.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await w.setProps({ rows: changed('web#12', { status: '3' }) })
+    expect(order(w)).toEqual(before)
+    await w.setProps({ rows: tableRows.slice(1) })
+    expect(order(w)).toEqual(before)
+    expect(document.activeElement).toBe(input)
+  })
+
+  it('keeps the panel on a row that has left the rows', async () => {
+    const w = table({ openId: 'web#12' })
+    await flushPromises()
+    await w.setProps({ rows: tableRows.slice(1) })
+    expect(panel().textContent).toContain('Rate limit sign-in attempts')
+  })
+
+  it('scrolls on touch and follows only the pointer that started a drag', () => {
+    const w = table()
+    const head = w.find('th[data-col="0"]').element as HTMLElement
+    const at = (type: string, x: number, pointerId: number, pointerType = 'mouse') =>
+      new PointerEvent(type, { bubbles: true, clientX: x, button: 0, pointerId, pointerType })
+    head.dispatchEvent(at('pointerdown', 0, 1, 'touch'))
+    window.dispatchEvent(at('pointermove', 50, 1, 'touch'))
+    window.dispatchEvent(at('pointerup', 50, 1, 'touch'))
+    head.dispatchEvent(at('pointerdown', 0, 2))
+    window.dispatchEvent(at('pointermove', 50, 3))
+    window.dispatchEvent(at('pointerup', 50, 3))
+    expect(head.getAttribute('style')).toBeNull()
+    window.dispatchEvent(at('pointermove', 50, 2))
+    window.dispatchEvent(at('pointerup', 50, 2))
+    expect(w.emitted('update:view')).toBeUndefined()
+  })
+
+  it('keeps a chosen value named and removable when results do not list it', async () => {
+    const fields = tableFields.map((f) => (f.key === 'labels' ? { ...f, searchable: true } : f))
+    const w = table({ fields })
+    const results = fields.map((f) =>
+      f.key === 'labels' ? { ...f, options: [{ value: 'ui', label: 'ui' }] } : f,
+    )
+    await w.setProps({ fields: results })
+    expect(cell(w, 'web#12', 'labels').text()).toContain('bug')
+    await choose(cell(w, 'web#12', 'labels').find('button'), 'bug')
+    expect(w.emitted('edit')).toEqual([[{ id: 'web#12', field: 'labels', value: [] }]])
+  })
+
+  it('builds a second pick on the first, and takes none while one is saving', async () => {
+    const w = table()
+    await choose(cell(w, 'web#12', 'labels').find('button'), 'ui')
+    named('docs').click()
+    await flushPromises()
+    expect(w.emitted('edit')![1]).toEqual([
+      { id: 'web#12', field: 'labels', value: ['bug', 'ui', 'docs'] },
+    ])
+    await w.setProps({ rows: [{ ...tableRows[0]!, pending: ['labels'] }] })
+    expect(named('ui').getAttribute('aria-disabled')).toBe('true')
+    named('ui').click()
+    expect(w.emitted('edit')).toHaveLength(2)
+  })
+
+  it('keeps Escape in a loading cell from closing the panel, then focuses the search', async () => {
+    const bare = tableFields.map((f) => (f.key === 'labels' ? { ...f, options: undefined } : f))
+    const w = table({ fields: bare, openId: 'web#12' })
+    await flushPromises()
+    const trigger = () => panel().querySelector<HTMLElement>('[data-field="labels"] button')!
+    trigger().click()
+    await flushPromises()
+    expect(document.activeElement).toBe(trigger())
+    key('Escape')
+    await flushPromises()
+    expect(items()).toEqual([])
+    expect(w.emitted('update:openId')).toBeUndefined()
+    trigger().click()
+    await flushPromises()
+    const options = Array.from({ length: 9 }, (_, i) => ({ value: `${i}`, label: `label ${i}` }))
+    await w.setProps({
+      fields: bare.map((f) => (f.key === 'labels' ? { ...f, options } : f)),
+    })
+    await flushPromises()
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Search Labels')
+  })
+
+  it('keeps typed text over an outside change and drops a stale error', async () => {
+    const w = table()
+    const input = () => cell(w, 'web#12', 'estimate').find('input')
+    await input().setValue('eight')
+    await input().trigger('keydown.enter')
+    await w.setProps({ rows: changed('web#12', { estimate: 5 }) })
+    expect((input().element as HTMLInputElement).value).toBe('eight')
+    await input().setValue('8')
+    await input().trigger('keydown.enter')
+    await w.setProps({ rows: changed('web#12', { estimate: 8 }) })
+    expect((input().element as HTMLInputElement).value).toBe('8')
+    await w.setProps({ rows: changed('web#12', { estimate: 2 }) })
+    expect((input().element as HTMLInputElement).value).toBe('2')
+    expect(cell(w, 'web#12', 'estimate').find('[role="alert"]').exists()).toBe(false)
   })
 })

@@ -7,6 +7,8 @@ export interface MenuItem {
   href?: string
   /** Marks the current option of a choice item. */
   checked?: boolean
+  /** Stays focusable and does nothing when picked; not for links. */
+  disabled?: boolean
   separator?: boolean
   /** A non-interactive group label inside the menu. */
   heading?: boolean

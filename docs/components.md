@@ -107,7 +107,8 @@ closes when `busy` ends without an error.
   comments; `v-model:draft` is the add row's text, cleared by the app. Emits `edit` (`id`, `field`, `value`: a string or
   null, an array for `multi`, a number or null for `number`), `rename` (`id`, `title`), `add` (text), `openField` (`id`,
   `field`: load choices then), `searchOptions` (`id`, `field`, `query`, for `searchable` fields) and `loadMore`.
-  Columns are dragged sideways, or moved from their menu.
+  Columns are dragged sideways with a mouse or pen, or moved from their menu (touch scrolls). Rows keep
+  their places while one of them has focus, and the side panel keeps its row after it leaves `rows`.
 - `PynBoard` sprints: pass `sprints` (`Sprint`: `number`, `title`, `startsOn`, `endsOn`, `state`, `issues` with `open`, `closed`,
   `hidden`) to show them; without it the board is unchanged. `v-model:sprint` (`all`, `current`, `backlog` or a number) is what
   the board shows, and the app loads `columns` to match. The picker lists

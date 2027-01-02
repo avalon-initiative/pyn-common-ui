@@ -19,6 +19,8 @@ const pending = computed(() => !!props.row.pending?.includes('title'))
 const error = computed(() => props.row.errors?.title)
 const editing = ref(false)
 const draft = ref('')
+/** The title when the editor opened. */
+let original = ''
 const input = ref<HTMLInputElement | null>(null)
 const pencil = ref<HTMLButtonElement | null>(null)
 
@@ -26,6 +28,7 @@ async function edit() {
   if (pending.value) return
   // A refused title is offered again.
   if (!error.value || !draft.value) draft.value = props.row.title
+  original = props.row.title
   editing.value = true
   await nextTick()
   input.value?.select()
@@ -34,7 +37,7 @@ async function done(save: boolean, refocus: boolean) {
   if (!editing.value) return
   editing.value = false
   const title = draft.value.trim()
-  if (save && title && title !== props.row.title) emit('rename', title)
+  if (save && title && title !== original && title !== props.row.title) emit('rename', title)
   else draft.value = ''
   if (!refocus) return
   await nextTick()

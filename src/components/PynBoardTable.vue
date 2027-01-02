@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, provide, ref } from 'vue'
 import PynBoardTableCell from './PynBoardTableCell.vue'
 import PynBoardTableTitle from './PynBoardTableTitle.vue'
 import PynDrawer from './PynDrawer.vue'
@@ -12,8 +12,10 @@ import { useT } from '../state/i18n.state'
 import {
   emptyView,
   groupRows,
+  holdLayout,
   moveColumn,
   orderedFields,
+  seenOptions,
   shownFields,
   sortRows,
 } from '../state/board-table.state'
@@ -21,9 +23,11 @@ import { slideBy, useColumnDrag } from '../state/column-drag.state'
 import type { MenuItem } from '../types/shell.types'
 import type {
   BoardField,
+  BoardFieldOption,
   BoardFieldValue,
   BoardTableCellRef,
   BoardTableEdit,
+  BoardTableGroup,
   BoardTableRow,
   BoardTableSort,
   BoardTableView,
@@ -61,16 +65,41 @@ const { t } = useT()
 const root = ref<HTMLElement | null>(null)
 const announcement = ref('')
 const columns = computed(() => shownFields(props.fields, view.value))
-const groups = computed(() => {
-  let index = 0
+/** The row with focus; rows keep their places while there is one. */
+const held = ref<string | null>(null)
+const layout = computed<{ key: string; groups: BoardTableGroup[] }>((before) => {
+  const key = JSON.stringify([view.value.sort, view.value.group])
   const rows = sortRows(props.rows, props.fields, view.value.sort)
   const field = props.fields.find((f) => f.key === view.value.group)
-  return groupRows(rows, field, t('boardTable.noGroup', { field: field?.name ?? '' })).map((g) => ({
+  const live = groupRows(rows, field, t('boardTable.noGroup', { field: field?.name ?? '' }))
+  const hold = held.value && before?.key === key
+  return { key, groups: hold ? holdLayout(before.groups, live, held.value!) : live }
+})
+const groups = computed(() => {
+  let index = 0
+  return layout.value.groups.map((g) => ({
     ...g,
     rows: g.rows.map((row) => ({ row, index: ++index })),
   }))
 })
-const opened = computed(() => props.rows.find((r) => r.id === openId.value))
+let releasing: ReturnType<typeof setTimeout> | undefined
+// Deferred: focus is briefly nowhere when a control replaces itself, such as the title editor.
+function release() {
+  clearTimeout(releasing)
+  releasing = setTimeout(() => {
+    const at = document.activeElement?.closest<HTMLElement>('tr[data-row]')
+    held.value = at && root.value?.contains(at) ? at.dataset.row! : null
+  })
+}
+onBeforeUnmount(() => clearTimeout(releasing))
+
+/** The open row, or what it last was once it has left `rows`. */
+const opened = computed<BoardTableRow | undefined>(
+  (before) =>
+    props.rows.find((r) => r.id === openId.value) ??
+    (before?.id === openId.value ? before : undefined),
+)
+provide(seenOptions, new Map<string, BoardFieldOption>())
 const panelFields = computed(() => orderedFields(props.fields, view.value.order))
 
 const width = (f: BoardField) => f.width ?? '9rem'
@@ -264,7 +293,13 @@ function add() {
                 <span :class="styles.count">{{ t('boardTable.groupCount', g.rows.length) }}</span>
               </th>
             </tr>
-            <tr v-for="{ row, index } in g.rows" :key="row.id" :data-row="row.id">
+            <tr
+              v-for="{ row, index } in g.rows"
+              :key="row.id"
+              :data-row="row.id"
+              @focusin="held = row.id"
+              @focusout="release"
+            >
               <td :class="styles.number">{{ index }}</td>
               <th scope="row">
                 <PynBoardTableTitle
@@ -287,7 +322,9 @@ function add() {
           </tbody>
         </table>
       </div>
-      <p v-if="!rows.length" :class="styles.empty">{{ t('boardTable.empty') }}</p>
+      <p v-if="!groups.some((g) => g.rows.length)" :class="styles.empty">
+        {{ t('boardTable.empty') }}
+      </p>
       <PynLoadMore v-if="hasMore" :busy="loadingMore" @more="emit('loadMore')" />
       <form
         v-if="canAdd"
@@ -320,11 +357,17 @@ function add() {
       width="28.75rem"
       @close="openId = null"
     >
-      <div v-if="opened" :key="opened.id" :class="styles.panel">
+      <!-- A list of one: handlers of a replaced panel keep their own row. -->
+      <div
+        v-for="row in opened ? [opened] : []"
+        :key="row.id"
+        :class="styles.panel"
+        data-test="panel"
+      >
         <PynBoardTableTitle
-          :row="opened"
+          :row="row"
           panel
-          @rename="emit('rename', { id: opened.id, title: $event })"
+          @rename="emit('rename', { id: row.id, title: $event })"
         />
         <dl :class="styles.fields">
           <template v-for="f in panelFields" :key="f.key">
@@ -332,17 +375,17 @@ function add() {
             <dd>
               <PynBoardTableCell
                 :field="f"
-                :row="opened"
+                :row="row"
                 wrap
-                @edit="edit(opened, f.key, $event)"
-                @open="openField(opened, f.key)"
-                @search="search(opened, f.key, $event)"
+                @edit="edit(row, f.key, $event)"
+                @open="openField(row, f.key)"
+                @search="search(row, f.key, $event)"
               />
             </dd>
           </template>
         </dl>
         <!-- Description, comments and timeline of the open issue. -->
-        <slot name="panel" :row="opened" />
+        <slot name="panel" :row="row" />
       </div>
     </PynDrawer>
   </div>

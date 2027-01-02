@@ -1,3 +1,4 @@
+import type { InjectionKey } from 'vue'
 import type {
   BoardField,
   BoardFieldOption,
@@ -23,12 +24,18 @@ export function valuesOf(field: BoardField, row: BoardTableRow): string[] {
   return Array.isArray(value) ? value : [String(value)]
 }
 
-/** The chosen options; a value without an option stands for itself. */
-export function chosenOptions(field: BoardField, row: BoardTableRow): BoardFieldOption[] {
-  const options = optionsOf(field, row) ?? []
-  return valuesOf(field, row).map(
-    (v) => options.find((o) => o.value === v) ?? { value: v, label: v },
-  )
+/** Options met so far, so a chosen one keeps its name when search results replace the options. */
+export const seenOptions: InjectionKey<Map<string, BoardFieldOption>> = Symbol('seenOptions')
+
+/** The chosen options; a value without an option, now or seen, stands for itself. */
+export function chosenOptions(
+  field: BoardField,
+  row: BoardTableRow,
+  seen = new Map<string, BoardFieldOption>(),
+): BoardFieldOption[] {
+  const key = (value: string) => JSON.stringify([field.key, value])
+  for (const o of optionsOf(field, row) ?? []) seen.set(key(o.value), o)
+  return valuesOf(field, row).map((v) => seen.get(key(v)) ?? { value: v, label: v })
 }
 
 export const cellText = (field: BoardField, row: BoardTableRow) =>
@@ -120,4 +127,31 @@ export function groupRows(
     groups.set(value, group)
   }
   return [...groups.values(), empty].filter((g) => g.rows.length)
+}
+
+/** The previous places with the new rows' data; newcomers go last, and `keep` stays even if gone. */
+export function holdLayout(
+  before: BoardTableGroup[],
+  live: BoardTableGroup[],
+  keep: string,
+): BoardTableGroup[] {
+  const fresh = new Map(live.flatMap((g) => g.rows).map((r) => [r.id, r]))
+  const placed = new Set<string>()
+  const groups = before.map((g) => ({
+    ...g,
+    name: live.find((l) => l.id === g.id)?.name ?? g.name,
+    rows: g.rows.flatMap((old) => {
+      const row = fresh.get(old.id) ?? (old.id === keep ? old : undefined)
+      if (row) placed.add(row.id)
+      return row ? [row] : []
+    }),
+  }))
+  for (const g of live) {
+    const added = g.rows.filter((r) => !placed.has(r.id))
+    if (!added.length) continue
+    const into = groups.find((k) => k.id === g.id)
+    if (into) into.rows.push(...added)
+    else groups.push({ ...g, rows: added })
+  }
+  return groups.filter((g) => g.rows.length)
 }
