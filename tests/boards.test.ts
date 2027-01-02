@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
-import { PynBoard, PynBoardList, PynBoardStatuses, parseBoardIssue } from '../src'
+import { PynBoard, PynBoardList, PynBoardStatuses, PynTeamBoards, parseBoardIssue } from '../src'
 import { board, boardSettings, boards, columns } from '../src/stories/board-data'
 
 const wrappers: { unmount: () => void }[] = []
@@ -239,5 +239,31 @@ describe('PynBoardList', () => {
     await w.find('select').setValue('web')
     await w.find('form').trigger('submit')
     expect(w.emitted('create')).toEqual([[{ title: 'Sprint', description: '', team: 'web' }]])
+  })
+})
+
+describe('PynTeamBoards', () => {
+  it('links each board and shows only a running sprint', () => {
+    const w = mount(PynTeamBoards, {
+      props: {
+        boards: [
+          { ...boards[0]!, href: '/b/1', runningSprint: { number: 2, title: 'Sprint two' } },
+          { ...boards[0]!, number: 9, href: '/b/9', runningSprint: null },
+        ],
+      },
+    })
+    const rows = w.findAll('[data-board]')
+    expect(rows.map((r) => r.find('a').attributes('href'))).toEqual(['/b/1', '/b/9'])
+    expect(rows[0]!.text()).toContain('Running sprint: Sprint two')
+    expect(rows[1]!.text()).not.toContain('Running sprint')
+  })
+
+  it('says when the team has no boards, and why a list did not load', async () => {
+    const w = mount(PynTeamBoards, { props: { boards: [] } })
+    expect(w.find('h2').text()).toBe('Boards')
+    expect(w.text()).toContain('This team has no boards')
+    await w.setProps({ error: 'Could not load boards.' })
+    expect(w.find('[role="alert"]').text()).toBe('Could not load boards.')
+    expect(w.text()).not.toContain('This team has no boards')
   })
 })

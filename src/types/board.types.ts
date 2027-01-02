@@ -34,6 +34,11 @@ export interface Board {
   href?: string
 }
 
+/** A board as a team's page lists it. */
+export interface TeamBoard extends Board {
+  runningSprint?: { number: number; title: string } | null
+}
+
 export interface NewBoard {
   title: string
   description: string
