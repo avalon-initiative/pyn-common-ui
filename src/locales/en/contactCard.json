@@ -1,0 +1,12 @@
+{
+  "title": "Contact card",
+  "loading": "Loading the contact card",
+  "teams": "Teams",
+  "noTeams": "Not in any team.",
+  "lead": "Team Lead",
+  "contact": "Contact Details",
+  "email": "Email",
+  "phone": "Phone",
+  "chat": "Chat",
+  "empty": "No contact details added."
+}

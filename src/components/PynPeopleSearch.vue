@@ -1,11 +1,17 @@
 <script setup lang="ts">
-/* eslint-disable pyn-texts/no-raw-text */
 import { ref } from 'vue'
 import PynIcon from './PynIcon.vue'
 import styles from '../styles/PynPeopleSearch.module.scss'
+import { useT } from '../state/i18n.state'
 
-defineProps<{ busy?: boolean; placeholder?: string }>()
+defineProps<{
+  busy?: boolean
+  placeholder?: string
+  /** The field's accessible name, for searching something other than people. */
+  label?: string
+}>()
 const emit = defineEmits<{ search: [q: string] }>()
+const { t } = useT()
 
 const query = ref('')
 
@@ -26,15 +32,15 @@ function clear() {
       type="search"
       maxlength="64"
       :class="styles.input"
-      :placeholder="placeholder ?? 'Search people…'"
-      aria-label="Search people"
+      :placeholder="placeholder ?? t('peopleSearch.placeholder')"
+      :aria-label="label ?? t('peopleSearch.label')"
       :aria-busy="busy"
     />
     <button
       v-if="query"
       type="button"
       :class="styles.clear"
-      aria-label="Clear search"
+      :aria-label="t('peopleSearch.clear')"
       @click="clear"
     >
       ×

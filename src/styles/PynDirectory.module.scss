@@ -1,0 +1,109 @@
+@use 'mixins' as m;
+
+.directory {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--pyn-space-3);
+
+  > fieldset {
+    align-self: flex-start;
+  }
+
+  > form {
+    margin-block-end: 0;
+  }
+}
+
+.list {
+  @include m.flat-list;
+}
+
+.item,
+.team {
+  & + & {
+    border-top: 1px solid var(--pyn-border);
+  }
+}
+
+.person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-1) var(--pyn-space-3);
+  width: 100%;
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+  color: var(--pyn-text);
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  @include m.row-hover;
+
+  &:focus-visible {
+    outline: 2px solid var(--pyn-accent);
+    outline-offset: -2px;
+  }
+}
+
+.display {
+  font-weight: 600;
+}
+
+.username,
+.meta {
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-sm);
+}
+
+.team {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-1);
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+  overflow-wrap: anywhere;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--pyn-space-1) var(--pyn-space-3);
+}
+
+.link {
+  @include m.accent-link;
+  font-weight: 600;
+}
+
+.description {
+  margin: 0;
+}
+
+.leads {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-1) var(--pyn-space-3);
+}
+
+.lead {
+  @include m.link-button;
+  min-height: 1.5rem;
+  font-size: var(--pyn-text-sm);
+
+  @include m.touch-target;
+}
+
+.error {
+  @include m.error;
+}
+
+.empty {
+  @include m.muted;
+  padding: var(--pyn-space-6);
+  text-align: center;
+}
