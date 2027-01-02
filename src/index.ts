@@ -1063,3 +1063,20 @@ export {
   parseCount,
 } from './state/owner-admin.state'
 export type { AdminOwner, LimitKey, SetOwnerLimitsRequest } from './types/owner-admin.types'
+export { default as PynBoardList } from './components/PynBoardList.vue'
+export { default as PynBoardForm } from './components/PynBoardForm.vue'
+export { default as PynBoard } from './components/PynBoard.vue'
+export { default as PynBoardCard } from './components/PynBoardCard.vue'
+export { default as PynBoardAddDialog } from './components/PynBoardAddDialog.vue'
+export { default as PynBoardStatuses } from './components/PynBoardStatuses.vue'
+export { parseBoardIssue } from './state/board.state'
+export type {
+  Board,
+  BoardAdd,
+  BoardCard,
+  BoardColumnData,
+  BoardIssueRef,
+  BoardMove,
+  BoardStatus,
+  NewBoard,
+} from './types/board.types'

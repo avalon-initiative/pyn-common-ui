@@ -1,0 +1,65 @@
+import type { IssueSummary, IssueTeam } from './issue.types'
+
+/** A status a board's team defined. */
+export interface BoardStatus {
+  id: number
+  name: string
+}
+
+export interface Board {
+  /** Unique within the organization. */
+  number: number
+  title: string
+  description: string
+  /** `teams` for a team's board, even once the team is deleted. */
+  scope: 'organization' | 'teams'
+  team?: IssueTeam | null
+  /** In the board's order. */
+  statuses: BoardStatus[]
+  /** Opens the board; the list rows link here. */
+  href?: string
+}
+
+export interface NewBoard {
+  title: string
+  description: string
+  /** The slug of the owning team; null for an organization board. */
+  team: string | null
+}
+
+/** An issue of one of the organization's repositories. */
+export interface BoardIssueRef {
+  owner: string
+  /** Repository name. */
+  name: string
+  number: number
+}
+
+export interface BoardCard {
+  owner: string
+  name: string
+  issue: IssueSummary
+  /** A status id of the board; null for none. */
+  status: number | null
+}
+
+export interface BoardColumnData {
+  /** A status id; null for "No status". */
+  status: number | null
+  items: BoardCard[]
+  /** Every issue with this status, across pages. */
+  count: number
+  hasMore?: boolean
+  loading?: boolean
+  loadingMore?: boolean
+  error?: string
+}
+
+export interface BoardMove extends BoardIssueRef {
+  from: number | null
+  status: number | null
+}
+
+export interface BoardAdd extends BoardIssueRef {
+  status: number | null
+}

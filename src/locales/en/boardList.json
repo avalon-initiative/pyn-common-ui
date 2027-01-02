@@ -1,0 +1,24 @@
+{
+  "heading": "Boards",
+  "label": "Boards",
+  "new": "Create Board",
+  "create": "Create",
+  "creating": "Creating…",
+  "cancel": "Cancel",
+  "organization": "Organization board",
+  "teamGone": "Team board",
+  "statuses": "No statuses | {count} status | {count} statuses",
+  "form": {
+    "title": "Name",
+    "description": "Description",
+    "owner": "Owned by",
+    "organization": "The organization",
+    "team": "Team {name}",
+    "titleProblem": "Give the board a name."
+  },
+  "empty": {
+    "title": "No boards yet",
+    "create": "Create a board, then add statuses and issues to it.",
+    "read": "Boards created in this organization show up here."
+  }
+}

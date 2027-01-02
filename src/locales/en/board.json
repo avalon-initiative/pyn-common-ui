@@ -1,0 +1,27 @@
+{
+  "addIssue": "Add Issue",
+  "addTo": "Add Issue to {column}",
+  "manage": "Manage Statuses",
+  "noStatus": "No status",
+  "columns": "Board columns",
+  "count": "{count} issue | {count} issues",
+  "emptyColumn": "Drag an issue here, or use Add Issue.",
+  "moved": "Moved {issue} to {column}.",
+  "noStatuses": {
+    "title": "This board has no statuses yet",
+    "manage": "Add statuses such as To Do, In Progress and Done to give the board its columns.",
+    "read": "Ask someone who manages this board to add statuses.",
+    "action": "Add Statuses"
+  },
+  "add": {
+    "title": "Add an issue",
+    "reference": "Issue",
+    "placeholder": "repository#12",
+    "help": "The repository name and issue number.",
+    "problem": "Write an issue of this organization as repository#12.",
+    "status": "Status",
+    "submit": "Add",
+    "submitting": "Adding…",
+    "cancel": "Cancel"
+  }
+}

@@ -1,0 +1,136 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
+import { PynBoard, PynBoardList, PynBoardStatuses, parseBoardIssue } from '../src'
+import { board, boards, columns } from '../src/stories/board-data'
+
+const wrappers: { unmount: () => void }[] = []
+const keep = <T extends { unmount: () => void }>(w: T) => (wrappers.push(w), w)
+afterEach(() => wrappers.splice(0).forEach((w) => w.unmount()))
+
+const button = (root: ParentNode, text: string) =>
+  [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!
+const board$ = (props = {}) =>
+  keep(
+    mount(PynBoard, { attachTo: document.body, props: { board, columns, org: 'acme', ...props } }),
+  )
+
+describe('parseBoardIssue', () => {
+  it('takes only issues of the organization', () => {
+    expect(parseBoardIssue('web#12', 'acme')).toEqual({ owner: 'acme', name: 'web', number: 12 })
+    expect(parseBoardIssue('Acme/web#12', 'acme')?.number).toBe(12)
+    expect(parseBoardIssue('other/web#12', 'acme')).toBeNull()
+    expect(parseBoardIssue('#12', 'acme')).toBeNull()
+  })
+})
+
+describe('PynBoard', () => {
+  it('shows No status first, then the statuses in order with their counts', () => {
+    const names = board$()
+      .findAll('h2')
+      .map((h) => h.text())
+    expect(names[0]).toContain('No status')
+    expect(names[1]).toMatch(/To Do\s*31/)
+    expect(names.slice(2).map((n) => n.replace(/\d.*/, '').trim())).toEqual(['In Progress', 'Done'])
+  })
+
+  it('moves a card from its menu and announces it once it arrives', async () => {
+    const w = board$()
+    const card = w.find('[data-column="none"] [data-card]')
+    await card.find('button[aria-haspopup]').trigger('click')
+    await flushPromises()
+    await card
+      .findAll('[role="menuitemradio"]')
+      .find((i) => i.text().includes('Done'))!
+      .trigger('click')
+    expect(w.emitted('move')![0]![0]).toMatchObject({ name: 'web', from: null, status: 3 })
+
+    const moved = { ...columns[0]!.items[0]!, status: 3 }
+    await w.setProps({
+      columns: [columns[1]!, { status: 3, items: [moved], count: 1 }],
+    })
+    await flushPromises()
+    expect(w.find('[data-announcement]').text()).toContain('to Done')
+    expect(document.activeElement?.closest('[data-column="3"]')).not.toBeNull()
+  })
+
+  it('moves a card by drag and drop, and not onto its own column', async () => {
+    const w = board$()
+    const card = w.find('[data-column="none"] [data-card]')
+    await card.trigger('dragstart')
+    await w.find('[data-column="none"]').trigger('drop')
+    expect(w.emitted('move')).toBeUndefined()
+    await card.trigger('dragstart')
+    await w.find('[data-column="2"]').trigger('drop')
+    expect(w.emitted('move')![0]![0]).toMatchObject({ status: 2 })
+  })
+
+  it('asks for the next page of a column', async () => {
+    const w = board$()
+    await w.find('[data-column="1"] [data-load-more] button').trigger('click')
+    expect(w.emitted('loadMore')).toEqual([[1]])
+  })
+
+  it('adds an issue to the column it was asked from', async () => {
+    const w = board$()
+    await w.find('[data-column="2"] [data-add-to]').trigger('click')
+    const dialog = w.find('[role="dialog"]')
+    await dialog.find('input').setValue('web#7')
+    await dialog.find('form').trigger('submit')
+    expect(w.emitted('add')![0]![0]).toEqual({ owner: 'acme', name: 'web', number: 7, status: 2 })
+    await w.setProps({ busy: true })
+    await w.setProps({ busy: false, addError: 'You may not add issues.' })
+    expect(w.find('[role="dialog"]').text()).toContain('You may not add issues.')
+    await w.setProps({ busy: true, addError: undefined })
+    await w.setProps({ busy: false })
+    expect(w.find('[role="dialog"]').exists()).toBe(false)
+  })
+
+  it('tells a new board what to do next', () => {
+    const empty = { board: { ...board, statuses: [] }, columns: [] }
+    expect(board$(empty).text()).toContain('Ask someone who manages this board')
+    const managed = board$({ ...empty, canManage: true })
+    expect(button(managed.element, 'Add Statuses')).toBeTruthy()
+    expect(button(managed.element, 'Manage Statuses')).toBeTruthy()
+  })
+})
+
+describe('PynBoardStatuses', () => {
+  const statuses$ = () =>
+    keep(
+      mount(PynBoardStatuses, {
+        attachTo: document.body,
+        props: { open: true, statuses: board.statuses },
+      }),
+    )
+
+  it('reorders with every id once', async () => {
+    const w = statuses$()
+    await w.find('button[aria-label="Move Done up"]').trigger('click')
+    expect(w.emitted('reorder')).toEqual([[[1, 3, 2]]])
+  })
+
+  it('deletes only after a destination is chosen', async () => {
+    const w = statuses$()
+    await w.find('button[aria-label="Delete To Do"]').trigger('click')
+    const confirm = () => button(w.element.parentElement!, 'Delete Status')
+    expect(confirm().disabled).toBe(true)
+    await w.find('select').setValue('none')
+    confirm().click()
+    expect(w.emitted('delete')).toEqual([[{ id: 1, moveTo: null }]])
+  })
+})
+
+describe('PynBoardList', () => {
+  it('creates a board for the organization or a team', async () => {
+    const w = keep(
+      mount(PynBoardList, {
+        attachTo: document.body,
+        props: { boards, canCreate: true, creating: true, teams: [{ slug: 'web', name: 'Web' }] },
+      }),
+    )
+    await w.find('input').setValue('Sprint')
+    await w.find('select').setValue('web')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('create')).toEqual([[{ title: 'Sprint', description: '', team: 'web' }]])
+  })
+})
