@@ -109,6 +109,10 @@ closes when `busy` ends without an error.
   `field`: load choices then), `searchOptions` (`id`, `field`, `query`, for `searchable` fields) and `loadMore`.
   Columns are dragged sideways with a mouse or pen, or moved from their menu (touch scrolls). Rows keep
   their places while one of them has focus, and the side panel keeps its row after it leaves `rows`.
+- `PynFilterBar`: the query box of a board. `v-model` (the query), `keys` (`FilterKey`: `key`, `label`, `no?`, `has?`),
+  `values` (`FilterValue[]` by key: `value`, `description?`, `color?`; rolling words such as `@current` and `@me` are
+  ordinary values) and `count`. A key typed with no entry in `values` emits `requestValues(key)`. It only reads the query
+  to highlight and suggest (`key:value`, `-key:value`, `no:key`, `a,b`, quoted values); the server filters.
 - `PynBoard` sprints: pass `sprints` (`Sprint`: `number`, `title`, `startsOn`, `endsOn`, `state`, `issues` with `open`, `closed`,
   `hidden`) to show them; without it the board is unchanged. `v-model:sprint` (`all`, `current`, `backlog` or a number) is what
   the board shows, and the app loads `columns` to match. The picker lists
