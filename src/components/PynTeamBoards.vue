@@ -22,7 +22,13 @@ const headingId = useId()
     <PynLoading v-if="loading" variant="block" />
     <p v-else-if="error" :class="styles.error" role="alert">{{ error }}</p>
     <div v-else-if="!boards.length" :class="styles.box">
-      <PynEmptyState compact kind="empty" :title="t('teamBoards.empty')" description="" />
+      <PynEmptyState
+        compact
+        :heading-level="3"
+        kind="empty"
+        :title="t('teamBoards.empty')"
+        description=""
+      />
     </div>
     <ul v-else :class="[styles.box, styles.rows]">
       <li v-for="b in boards" :key="b.number" :class="styles.row" data-board>
