@@ -1,5 +1,5 @@
 import { issueList, issueTeams } from './issue-data'
-import type { Board, BoardCard, BoardColumnData } from '../types/board.types'
+import type { Board, BoardCard, BoardColumnData, BoardSettings } from '../types/board.types'
 
 export const board: Board = {
   number: 1,
@@ -11,7 +11,7 @@ export const board: Board = {
   statuses: [
     { id: 1, name: 'To Do' },
     { id: 2, name: 'In Progress' },
-    { id: 3, name: 'Done' },
+    { id: 3, name: 'Done', closesAs: 'completed' },
   ],
 }
 
@@ -40,3 +40,8 @@ export const columns: BoardColumnData[] = [
   { status: 1, items: [card(1, 1)], count: 31, hasMore: true },
   { status: 2, items: [], count: 0 },
 ]
+
+export const boardSettings: BoardSettings = {
+  moveChangesState: true,
+  reopenRestoresStatus: false,
+}

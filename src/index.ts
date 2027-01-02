@@ -1069,12 +1069,16 @@ export { default as PynBoard } from './components/PynBoard.vue'
 export { default as PynBoardCard } from './components/PynBoardCard.vue'
 export { default as PynBoardAddDialog } from './components/PynBoardAddDialog.vue'
 export { default as PynBoardStatuses } from './components/PynBoardStatuses.vue'
+export { default as PynBoardEditDialog } from './components/PynBoardEditDialog.vue'
+export { default as PynBoardSettings } from './components/PynBoardSettings.vue'
 export { parseBoardIssue } from './state/board.state'
 export type {
   Board,
   BoardAdd,
   BoardCard,
   BoardColumnData,
+  BoardEdit,
+  BoardSettings,
   BoardIssueRef,
   BoardMove,
   BoardStatus,

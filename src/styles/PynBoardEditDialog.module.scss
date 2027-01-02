@@ -1,0 +1,26 @@
+@use 'mixins' as m;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+  min-width: 0;
+}
+
+.error {
+  @include m.error;
+}
+
+.delete {
+  @include m.button-danger;
+  margin-inline-end: auto;
+}
+
+.cancel {
+  @include m.button;
+}
+
+.submit {
+  @include m.button-primary;
+  align-self: auto;
+}

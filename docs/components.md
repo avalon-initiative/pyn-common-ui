@@ -88,7 +88,13 @@ closes when `busy` ends without an error.
   `statusReorderError`, `statusDeleteError`, `v-model:managing`; emits `add`, `move` (`owner`, `name`, `number`, `from`,
   `status`), `remove`, `loadMore` (status id or null), `addStatus`, `renameStatus`, `reorderStatuses` (every id in the new
   order) and `deleteStatus` (`id`, `moveTo`: a status id or null for none).
-- `PynBoardForm`, `PynBoardCard`, `PynBoardAddDialog` and `PynBoardStatuses` are the parts of the two above, also exported.
+- `PynBoard` management: `canManage` also offers Edit Board (title, description and, behind a confirmation, Delete Board),
+  with `v-model:editing`, the errors `editError`, `titleError`, `descriptionError`, `deleteError` and the events
+  `editBoard` (`BoardEdit`, changed fields only) and `deleteBoard` (the app leaves the page once it is gone). A status with
+  `closesAs` marks its column; Manage Statuses sets it and emits `setStatusCloses({ id, closesAs })`, refused through
+  `statusCloseError`. `canManageSettings` offers Board Settings (`v-model:configuring`), the organization's
+  `settings` (`BoardSettings`, absent while loading), `settingsError` and `updateSettings` with the one switch changed.
+- `PynBoardForm`, `PynBoardCard`, `PynBoardAddDialog`, `PynBoardStatuses`, `PynBoardEditDialog` and `PynBoardSettings` are the parts of the two above, also exported.
 - `parseBoardIssue(text, org)` reads `repository#12`.
 
 ## Loading, policy, branches and sign-in prompt

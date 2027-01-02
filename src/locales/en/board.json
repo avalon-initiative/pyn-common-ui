@@ -23,5 +23,12 @@
     "submit": "Add",
     "submitting": "Adding…",
     "cancel": "Cancel"
+  },
+  "edit": "Edit Board",
+  "settings": "Board Settings",
+  "closes": {
+    "completed": "Closes as Completed",
+    "notPlanned": "Closes as Not Planned",
+    "duplicate": "Closes as Duplicate"
   }
 }

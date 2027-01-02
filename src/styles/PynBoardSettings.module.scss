@@ -1,0 +1,24 @@
+@use 'mixins' as m;
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+  min-width: 0;
+}
+
+.scope {
+  @include m.muted;
+}
+
+.rows {
+  @include m.flat-box;
+}
+
+.error {
+  @include m.error;
+}
+
+.button {
+  @include m.button;
+}

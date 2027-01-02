@@ -1,9 +1,23 @@
-import type { IssueSummary, IssueTeam } from './issue.types'
+import type { IssueStateReason, IssueSummary, IssueTeam } from './issue.types'
 
 /** A status a board's team defined. */
 export interface BoardStatus {
   id: number
   name: string
+  /** Moving an issue here closes it with this reason; absent or null closes nothing. */
+  closesAs?: IssueStateReason | null
+}
+
+/** Only the fields that changed. */
+export interface BoardEdit {
+  title?: string
+  description?: string
+}
+
+/** The organization's board automations. */
+export interface BoardSettings {
+  moveChangesState: boolean
+  reopenRestoresStatus: boolean
 }
 
 export interface Board {

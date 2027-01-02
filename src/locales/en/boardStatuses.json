@@ -22,5 +22,7 @@
     "choose": "Choose a status",
     "action": "Delete Status",
     "cancel": "Cancel"
-  }
+  },
+  "closesLabel": "Closing behavior of {name}",
+  "keepsOpen": "Keeps Issues Open"
 }
