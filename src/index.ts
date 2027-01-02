@@ -1070,6 +1070,8 @@ export { default as PynBoard } from './components/PynBoard.vue'
 export { default as PynBoardCard } from './components/PynBoardCard.vue'
 export { default as PynBoardAddDialog } from './components/PynBoardAddDialog.vue'
 export { default as PynBoardStatuses } from './components/PynBoardStatuses.vue'
+export { default as PynFilterBar } from './components/PynFilterBar.vue'
+export * from './types/filter-bar.types'
 export { default as PynBoardEditDialog } from './components/PynBoardEditDialog.vue'
 export { default as PynBoardSettings } from './components/PynBoardSettings.vue'
 export { parseBoardIssue } from './state/board.state'
@@ -1082,6 +1084,18 @@ export type {
   BoardViewSort,
   BoardViewTab,
 } from './types/board-view.types'
+export { default as PynBoardTable } from './components/PynBoardTable.vue'
+export type {
+  BoardField,
+  BoardFieldOption,
+  BoardFieldType,
+  BoardFieldValue,
+  BoardTableCellRef,
+  BoardTableEdit,
+  BoardTableRow,
+  BoardTableSort,
+  BoardTableView,
+} from './types/board-table.types'
 export { default as PynSprintBar } from './components/PynSprintBar.vue'
 export { default as PynSprintDialog } from './components/PynSprintDialog.vue'
 export { default as PynSprintEndDialog } from './components/PynSprintEndDialog.vue'

@@ -1,0 +1,9 @@
+{
+  "label": "Filter by keyword or by field",
+  "clear": "Clear filters",
+  "suggestions": "Filter suggestions",
+  "matches": "{count} matching item | {count} matching items",
+  "none": "No {field}",
+  "has": "Has {field}",
+  "exclude": "Exclude {field}"
+}

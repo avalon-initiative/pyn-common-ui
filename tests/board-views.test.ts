@@ -1,7 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PynBoardViewMenu, PynBoardViewTabs } from '../src'
-import { tabDragTarget, tabSlide } from '../src/state/tab-drag.state'
+import { dragTarget, slideBy } from '../src/state/drag.state'
 import { boardViews, viewFields, viewSettings } from '../src/stories/board-views-data'
 
 let wrapper: VueWrapper
@@ -96,12 +96,11 @@ describe('PynBoardViewTabs', () => {
 
   it('leaves a touch swipe to scroll the strip', async () => {
     tabs()
-    const down = Object.assign(new MouseEvent('pointerdown', { button: 0, clientX: 50 }), {
-      pointerType: 'touch',
-    })
-    tab(0).element.dispatchEvent(down)
-    window.dispatchEvent(new MouseEvent('pointermove', { clientX: 200 }))
-    window.dispatchEvent(new MouseEvent('pointerup', { clientX: 200 }))
+    const at = (type: string, x: number) =>
+      new PointerEvent(type, { button: 0, clientX: x, pointerType: 'touch' })
+    tab(0).element.dispatchEvent(at('pointerdown', 50))
+    window.dispatchEvent(at('pointermove', 200))
+    window.dispatchEvent(at('pointerup', 200))
     await flushPromises()
     expect(tab(0).attributes('style')).not.toContain('translateX')
     expect(wrapper.emitted('reorder')).toBeUndefined()
@@ -136,7 +135,7 @@ describe('PynBoardViewTabs', () => {
       el.element.getBoundingClientRect = () => ({ left, right: left + 100 }) as DOMRect
     })
     const at = (type: string, x: number, y = 0) =>
-      window.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y }))
+      window.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y }))
     await tab(0).trigger('pointerdown', { button: 0, clientX: 50 })
     at('pointermove', 200, 90)
     await flushPromises()
@@ -152,9 +151,9 @@ describe('PynBoardViewTabs', () => {
 
   it('keeps a dragged tab within the strip and slides the neighbours', () => {
     const spans = [0, 100, 200].map((left) => ({ left, right: left + 100 }))
-    const drag = tabDragTarget(spans, 0, 900)
+    const drag = dragTarget(spans, 0, 900)
     expect(drag).toEqual({ from: 0, to: 2, dx: 200, width: 100 })
-    expect([1, 2].map((i) => tabSlide(drag, i))).toEqual([-100, -100])
+    expect([1, 2].map((i) => slideBy(drag, i))).toEqual([-100, -100])
   })
 })
 

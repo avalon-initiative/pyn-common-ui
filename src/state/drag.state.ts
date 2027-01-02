@@ -1,21 +1,21 @@
 import { onBeforeUnmount, ref } from 'vue'
 
-export interface TabDrag {
+export interface Drag {
   from: number
   to: number
   dx: number
   width: number
 }
 
-export interface TabSpan {
+export interface DragSpan {
   left: number
   right: number
 }
 
 const THRESHOLD = 5
 
-/** Keeps the dragged tab within the strip and finds the place its leading edge has passed. */
-export function tabDragTarget(spans: TabSpan[], from: number, moved: number): TabDrag {
+/** Keeps the dragged item within the row and finds the place its leading edge has passed. */
+export function dragTarget(spans: DragSpan[], from: number, moved: number): Drag {
   const me = spans[from]!
   const dx = Math.max(
     spans[0]!.left - me.left,
@@ -31,8 +31,8 @@ export function tabDragTarget(spans: TabSpan[], from: number, moved: number): Ta
   return { from, to, dx, width: me.right - me.left }
 }
 
-/** How far the tab at `index` is drawn from its place during a drag. */
-export function tabSlide(drag: TabDrag, index: number): number {
+/** How far the item at `index` is drawn from its place during a drag. */
+export function slideBy(drag: Drag, index: number): number {
   if (index === drag.from) return drag.dx
   if (index > drag.from && index <= drag.to) return -drag.width
   if (index < drag.from && index >= drag.to) return drag.width
@@ -40,33 +40,37 @@ export function tabSlide(drag: TabDrag, index: number): number {
 }
 
 /** Mouse or pen dragging along the x axis only; Escape cancels. Touch scrolls. */
-export function useTabDrag(spans: () => TabSpan[], drop: (from: number, to: number) => void) {
-  const drag = ref<TabDrag | null>(null)
+export function useRowDrag(drop: (from: number, to: number) => void) {
+  const drag = ref<Drag | null>(null)
   /** True for the click that ends a drag, which must not select. */
   let dragged = false
   let stop: (() => void) | undefined
 
-  function start(e: PointerEvent, from: number) {
+  function start(e: PointerEvent, from: number, spans: () => DragSpan[]) {
     dragged = false
     if (e.pointerType === 'touch' || e.button !== 0) return
     stop?.()
     const at = spans()
     const startX = e.clientX
     const move = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return
       const dx = ev.clientX - startX
       if (!drag.value && Math.abs(dx) < THRESHOLD) return
       ev.preventDefault()
       dragged = true
-      drag.value = tabDragTarget(at, from, dx)
+      drag.value = dragTarget(at, from, dx)
     }
-    const up = () => {
+    const up = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return
       const done = drag.value
       stop?.()
       if (done && done.from !== done.to) drop(done.from, done.to)
     }
-    const cancel = () => stop?.()
+    const cancel = (ev: PointerEvent) => {
+      if (ev.pointerId === e.pointerId) stop?.()
+    }
     const key = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') cancel()
+      if (ev.key === 'Escape') stop?.()
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)

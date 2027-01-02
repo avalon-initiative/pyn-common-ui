@@ -57,7 +57,8 @@ watch(
 onBeforeUnmount(unlockScroll)
 
 function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') {
+  // A menu or field inside that used the key keeps the drawer open.
+  if (e.key === 'Escape' && !e.defaultPrevented) {
     e.stopPropagation()
     emit('close')
   } else if (e.key === 'Tab' && panel.value) {

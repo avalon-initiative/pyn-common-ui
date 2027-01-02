@@ -5,7 +5,7 @@ import PynMenu from './PynMenu.vue'
 import styles from '../styles/PynBoardViewTabs.module.scss'
 import { useT } from '../state/i18n.state'
 import { movedIds } from '../state/board-view.state'
-import { tabSlide, useTabDrag } from '../state/tab-drag.state'
+import { slideBy, useRowDrag } from '../state/drag.state'
 import type { MenuItem } from '../types/shell.types'
 import type { BoardViewTab } from '../types/board-view.types'
 
@@ -68,10 +68,10 @@ const spans = () =>
       right: Math.max(...boxes.map((b) => b.right)),
     }
   })
-const { drag, start, cancel, wasDragged } = useTabDrag(spans, move)
+const { drag, start, cancel, wasDragged } = useRowDrag(move)
 
 function place(index: number, column: number) {
-  const dx = drag.value ? tabSlide(drag.value, index) : 0
+  const dx = drag.value ? slideBy(drag.value, index) : 0
   return { gridColumn: column, transform: dx ? `translateX(${dx}px)` : undefined }
 }
 const slideClass = (index: number) =>
@@ -181,7 +181,7 @@ watch(
         :aria-selected="view.id === active"
         :aria-controls="panelId"
         :tabindex="i === stop ? 0 : -1"
-        @pointerdown="canManage && start($event, i)"
+        @pointerdown="canManage && start($event, i, spans)"
         @click="select($event, view.id)"
         @keydown="onTabKey($event, i)"
       >

@@ -1,0 +1,140 @@
+@use 'mixins' as m;
+
+.title {
+  min-width: 0;
+  padding: 0 var(--pyn-space-2);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+}
+
+.panel {
+  padding: 0;
+  font-size: var(--pyn-text-lg);
+  font-weight: 600;
+
+  .name {
+    flex: 0 1 auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.state {
+  display: inline-flex;
+  flex: none;
+}
+
+.open {
+  color: var(--pyn-success);
+}
+
+.closed {
+  color: var(--pyn-done);
+}
+
+.name,
+.link {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link {
+  padding: 0;
+  color: var(--pyn-text);
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--pyn-accent);
+    text-decoration: underline;
+  }
+
+  @include m.focus-ring;
+}
+
+.number {
+  flex: none;
+  color: var(--pyn-text-muted);
+  font-weight: 400;
+}
+
+.pencil {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--pyn-control-sm);
+  height: var(--pyn-control-sm);
+  margin-left: auto;
+  padding: 0;
+  color: var(--pyn-text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--pyn-radius);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--pyn-text);
+    background: var(--pyn-hover);
+  }
+
+  @include m.touch-target($square: true);
+  @include m.focus-ring;
+}
+
+.input {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 8rem;
+  min-height: var(--pyn-control-md);
+  padding: 0 var(--pyn-space-2);
+  color: var(--pyn-text);
+  background: var(--pyn-bg);
+  border: 1px solid var(--pyn-accent);
+  border-radius: var(--pyn-radius);
+  font: inherit;
+
+  @include m.focus-ring;
+}
+
+.spinner {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--pyn-border);
+  border-top-color: var(--pyn-accent);
+  border-radius: var(--pyn-radius-pill);
+  animation: turn 0.8s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.hidden {
+  @include m.visually-hidden;
+}
+
+.error {
+  margin: 0;
+  color: var(--pyn-danger);
+  font-size: var(--pyn-text-xs);
+  font-weight: 400;
+}

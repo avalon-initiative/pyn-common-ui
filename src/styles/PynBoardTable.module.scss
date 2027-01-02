@@ -1,0 +1,175 @@
+@use 'mixins' as m;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+  font-size: var(--pyn-text-base);
+}
+
+.scroll {
+  overflow-x: auto;
+  border-block: 1px solid var(--pyn-border);
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  th,
+  td {
+    position: relative;
+    height: 2.3125rem;
+    padding: 0;
+    border-right: 1px solid var(--pyn-border);
+    border-bottom: 1px solid var(--pyn-border);
+    font-weight: 400;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  thead th {
+    color: var(--pyn-text-muted);
+    background: var(--pyn-bg-subtle);
+    font-size: var(--pyn-text-xs);
+    font-weight: 600;
+  }
+
+  tbody:last-child tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  tbody tr:hover > * {
+    background: var(--pyn-bg-subtle);
+  }
+}
+
+.index {
+  width: 3rem;
+}
+
+.table td.number {
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-xs);
+  text-align: center;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-1);
+  padding: 0 var(--pyn-space-1) 0 var(--pyn-space-2);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.more {
+  margin-left: auto;
+}
+
+.movable {
+  cursor: grab;
+  user-select: none;
+}
+
+.table .dragged {
+  z-index: 2;
+  background: var(--pyn-control-bg-hover);
+  box-shadow: 0 0 0 1px var(--pyn-accent);
+  cursor: grabbing;
+}
+
+.sliding {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.15s;
+  }
+}
+
+.group th {
+  padding: 0 var(--pyn-space-4);
+  background: var(--pyn-bg-subtle);
+  font-weight: 600;
+}
+
+.table .group th {
+  font-weight: 600;
+}
+
+.count {
+  margin-left: var(--pyn-space-2);
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-xs);
+  font-weight: 400;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--pyn-space-4);
+  color: var(--pyn-text-muted);
+  text-align: center;
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-3);
+  padding: var(--pyn-space-1) var(--pyn-space-3);
+  color: var(--pyn-text-muted);
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius);
+}
+
+.draft {
+  flex: 1 1 10rem;
+  min-width: 0;
+  min-height: var(--pyn-control-md);
+  color: var(--pyn-text);
+  background: transparent;
+  border: 0;
+  font: inherit;
+
+  @include m.touch-target;
+  @include m.focus-ring;
+}
+
+.failed {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--pyn-danger);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--pyn-space-2) var(--pyn-space-3);
+  margin: 0;
+
+  dt {
+    color: var(--pyn-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    border: 1px solid var(--pyn-border);
+    border-radius: var(--pyn-radius);
+  }
+}
+
+.hidden {
+  @include m.visually-hidden;
+}

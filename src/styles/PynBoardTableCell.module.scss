@@ -1,0 +1,126 @@
+@use 'mixins' as m;
+
+.cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-1);
+  min-width: 0;
+  min-height: 2.25rem;
+}
+
+.menu {
+  flex: 1;
+  min-width: 0;
+
+  > button {
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 2.25rem;
+    font-weight: 400;
+    text-align: left;
+  }
+}
+
+.values {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--pyn-space-1);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.wrap .values {
+  flex-wrap: wrap;
+}
+
+.fixed {
+  padding: var(--pyn-space-1) var(--pyn-space-2);
+}
+
+.value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pyn-space-1);
+  min-width: 0;
+}
+
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caret {
+  flex: none;
+  color: var(--pyn-text-muted);
+}
+
+.input {
+  flex: 1;
+  box-sizing: border-box;
+  width: 0;
+  min-height: var(--pyn-control-md);
+  padding: 0 var(--pyn-space-2);
+  color: var(--pyn-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--pyn-radius);
+  font: inherit;
+
+  &:hover {
+    border-color: var(--pyn-border);
+  }
+
+  @include m.touch-target;
+  @include m.focus-ring;
+}
+
+.search {
+  box-sizing: border-box;
+  margin: 0 var(--pyn-space-2) var(--pyn-space-2);
+  min-height: var(--pyn-control-md);
+  padding: 0 var(--pyn-space-2);
+  color: var(--pyn-text);
+  background: var(--pyn-bg);
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius);
+  font: inherit;
+
+  @include m.focus-ring;
+}
+
+.spinner {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--pyn-border);
+  border-top-color: var(--pyn-accent);
+  border-radius: var(--pyn-radius-pill);
+  animation: turn 0.8s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.hidden {
+  @include m.visually-hidden;
+}
+
+.error {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0 var(--pyn-space-2) var(--pyn-space-1);
+  color: var(--pyn-danger);
+  font-size: var(--pyn-text-xs);
+  white-space: normal;
+}
