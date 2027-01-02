@@ -1073,6 +1073,15 @@ export { default as PynBoardStatuses } from './components/PynBoardStatuses.vue'
 export { default as PynBoardEditDialog } from './components/PynBoardEditDialog.vue'
 export { default as PynBoardSettings } from './components/PynBoardSettings.vue'
 export { parseBoardIssue } from './state/board.state'
+export { default as PynBoardViewTabs } from './components/PynBoardViewTabs.vue'
+export { default as PynBoardViewMenu } from './components/PynBoardViewMenu.vue'
+export type {
+  BoardViewFieldChoice,
+  BoardViewLayout,
+  BoardViewSettings,
+  BoardViewSort,
+  BoardViewTab,
+} from './types/board-view.types'
 export { default as PynSprintBar } from './components/PynSprintBar.vue'
 export { default as PynSprintDialog } from './components/PynSprintDialog.vue'
 export { default as PynSprintEndDialog } from './components/PynSprintEndDialog.vue'

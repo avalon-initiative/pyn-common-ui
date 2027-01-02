@@ -108,6 +108,13 @@ closes when `busy` ends without an error.
   completed sprint is deleted), `addToSprint` and `removeFromSprint` (`owner`, `name`, `number`, `sprint`; `busy` covers them).
   `BoardCard.sprint` and `carriedOver` mark cards, and `add` carries `sprint` (number or null) when one could be chosen.
 - `PynSprintBar`, `PynSprintDialog` and `PynSprintEndDialog` are the parts of it, also exported.
+- `PynBoardViewTabs`: the saved views as tabs. `views` (`BoardViewTab`: `id`, `name`, `layout`), `v-model:active`, `dirty`
+  (marks the active tab unsaved), `canManage`, `panelId` (what the tabs control); emits `rename` (`id`, `name`), `reorder`
+  (every id in the new order), `duplicate` and `delete` (id) and `create`. A manager drags tabs along the strip or moves them
+  from the tab's menu; without `canManage` there is no menu, New View or dragging.
+- `PynBoardViewMenu`: Discard, Save View (manager only) and the View menu. `v-model:view` (`BoardViewSettings`: `layout`,
+  `group`, `sort`, `slice`, `hidden`), `fields` (`BoardViewFieldChoice`: `key`, `name`, `groupable`, `sliceable`,
+  `sortable`), `dirty`, `canManage`, `saving`; emits `save` and `discard`. The app owns the views and decides `dirty`.
 
 ## Loading, policy, branches and sign-in prompt
 
