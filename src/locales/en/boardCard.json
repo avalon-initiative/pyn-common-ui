@@ -1,0 +1,7 @@
+{
+  "actions": "Actions for {issue}",
+  "moveTo": "Move To",
+  "remove": "Remove From Board",
+  "assignedTo": "Assigned to {names}",
+  "closed": "Closed"
+}

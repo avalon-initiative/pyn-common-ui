@@ -1,0 +1,26 @@
+{
+  "title": "Manage statuses",
+  "list": "Statuses, in column order",
+  "none": "No statuses yet. Add the first one below.",
+  "name": "New status",
+  "add": "Add Status",
+  "rename": "Rename",
+  "renameNamed": "Rename {name}",
+  "renameLabel": "New name for {name}",
+  "save": "Save",
+  "cancel": "Cancel",
+  "done": "Done",
+  "delete": "Delete",
+  "deleteNamed": "Delete {name}",
+  "moveUp": "Move {name} up",
+  "moveDown": "Move {name} down",
+  "problem": "Give the status a name.",
+  "confirm": {
+    "title": "Delete status",
+    "body": "Delete {name}? Choose where its issues go.",
+    "destination": "Move its issues to",
+    "choose": "Choose a status",
+    "action": "Delete Status",
+    "cancel": "Cancel"
+  }
+}

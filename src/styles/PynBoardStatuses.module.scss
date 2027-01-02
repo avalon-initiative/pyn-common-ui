@@ -1,0 +1,79 @@
+@use 'mixins' as m;
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+  min-width: 0;
+}
+
+.rows {
+  @include m.flat-box;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  padding: var(--pyn-space-2) var(--pyn-space-3);
+  border-bottom: 1px solid var(--pyn-border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.name {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-1);
+}
+
+.form {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--pyn-space-2);
+}
+
+.field {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.button {
+  @include m.button;
+}
+
+.icon {
+  @include m.button;
+  padding-inline: var(--pyn-space-2);
+}
+
+.danger {
+  @include m.button-danger;
+}
+
+.submit {
+  @include m.button-primary;
+  align-self: flex-end;
+}
+
+.none {
+  @include m.muted;
+}
+
+.error {
+  @include m.error;
+}

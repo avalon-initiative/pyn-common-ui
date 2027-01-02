@@ -1,0 +1,135 @@
+@use 'mixins' as m;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--pyn-space-3);
+}
+
+.about {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--pyn-text-xl);
+}
+
+.description {
+  @include m.muted;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pyn-space-2);
+}
+
+.button {
+  @include m.button;
+}
+
+.primary {
+  @include m.button-primary;
+  align-self: auto;
+}
+
+.box {
+  @include m.flat-box;
+}
+
+.error {
+  @include m.error;
+}
+
+.columns {
+  display: flex;
+  align-items: stretch;
+  gap: var(--pyn-space-3);
+  min-width: 0;
+  padding-bottom: var(--pyn-space-2);
+  overflow-x: auto;
+
+  @include m.focus-ring;
+}
+
+.column {
+  display: flex;
+  flex: 0 0 17rem;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  box-sizing: border-box;
+  max-width: 85vw;
+  min-height: 12rem;
+  padding: var(--pyn-space-2);
+  background: var(--pyn-surface-raised);
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius);
+}
+
+.over {
+  border-color: var(--pyn-accent);
+  box-shadow: inset 0 0 0 1px var(--pyn-accent);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  margin: 0;
+  padding: var(--pyn-space-1);
+  font-size: var(--pyn-text-base);
+  font-weight: 600;
+}
+
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.count {
+  @include m.pill;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empty {
+  @include m.muted;
+  padding: var(--pyn-space-2);
+  text-align: center;
+}
+
+.add {
+  @include m.button;
+  gap: var(--pyn-space-1);
+  justify-content: flex-start;
+  color: var(--pyn-text-muted);
+  background: transparent;
+  border-color: transparent;
+}
+
+.hidden {
+  @include m.visually-hidden;
+}

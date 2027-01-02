@@ -1,0 +1,75 @@
+@use 'mixins' as m;
+
+.card {
+  @include m.card;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--pyn-space-2);
+  padding: var(--pyn-space-3);
+  cursor: grab;
+  font-size: var(--pyn-text-base);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  min-width: 0;
+}
+
+.ref {
+  flex: 1 1 0%;
+  min-width: 0;
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-xs);
+  overflow-wrap: anywhere;
+}
+
+.closed {
+  @include m.label;
+}
+
+.menu {
+  flex: none;
+}
+
+.title {
+  color: var(--pyn-text);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+
+  @include m.focus-ring;
+}
+
+a.title:hover {
+  color: var(--pyn-accent);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pyn-space-1);
+  min-width: 0;
+}
+
+.assignees {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  > [role='img'] + [role='img'] {
+    margin-left: calc(-1 * var(--pyn-space-1));
+  }
+}
+
+.more {
+  margin-left: var(--pyn-space-1);
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-xs);
+}
+
+.hidden {
+  @include m.visually-hidden;
+}

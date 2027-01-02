@@ -75,6 +75,22 @@ An issue's `teamAssignees` show in rows and the sidebar as `PynTeamChip` (`name`
 
 `PynIssueForm` opens an issue: `v-model:title`, `v-model:body`, `busy`, `error`, `heading`, `titleMax`, `visibility` (says when the issue will be team-only), `v-model:type` (default `issue`) with `types` (default `ISSUE_TYPES`; empty hides the select), `cancelHref` or `cancelable` (`cancel`), `canSetInternal` with `v-model:internal` (a Team only switch), `milestones` with `v-model:milestone` and `v-model:milestoneScope` (a select of the open ones), and `submit` with `{ title, body, type, internal, milestone, milestoneScope }` (no `type` when the select is hidden; `internal` and `milestone` only when chosen).
 
+## Boards
+
+Organization boards. Nothing here checks permissions: the app passes `canCreate` and `canManage` and the server's refusals as
+the error props, sets `busy` while a write runs, and updates `boards` and `columns` from the answers. A create form or dialog
+closes when `busy` ends without an error.
+
+- `PynBoardList`: `boards`, `canCreate`, `teams`, `allowOrganization`, `loading`, `error`, `busy`, `createError`, `titleError`,
+  `descriptionError`, `teamError`, `v-model:creating`; emits `create` (`title`, `description`, `team` slug or null) and `dirty`.
+- `PynBoard`: `board`, `org`, `columns` (`status` id or null, `items`, `count`, `hasMore`, `loading`, `loadingMore`, `error`),
+  `canManage`, `loading`, `error`, `busy`, `moveError`, `removeError`, `addError`, `statusAddError`, `statusRenameError`,
+  `statusReorderError`, `statusDeleteError`, `v-model:managing`; emits `add`, `move` (`owner`, `name`, `number`, `from`,
+  `status`), `remove`, `loadMore` (status id or null), `addStatus`, `renameStatus`, `reorderStatuses` (every id in the new
+  order) and `deleteStatus` (`id`, `moveTo`: a status id or null for none).
+- `PynBoardForm`, `PynBoardCard`, `PynBoardAddDialog` and `PynBoardStatuses` are the parts of the two above, also exported.
+- `parseBoardIssue(text, org)` reads `repository#12`.
+
 ## Loading, policy, branches and sign-in prompt
 
 `PynLoading` (`label` default "Loading", `variant` `inline`, `block` or `compact`) is a polite `role="status"` with a visually hidden label, skeleton lines for `block`, and no motion under `prefers-reduced-motion`. `PynPolicyView` is the read-only path policy: `mode` (the default mode), `rules` (`{ pattern, mode, comment? }[]`), `file` (default `.pyn/pyn.toml`), `path` with `matched` (a zero-based rule index or a rule's pattern) to highlight the rule and say "Matches rule N", `editHref` (the edit link shows only when given), `loading`, `error`, `headingLevel`; with no rules it reads "No rules: every path is <mode>". `PynBranchList` takes `branches` (`{ name, isDefault?, ahead?, behind?, updatedAt?, href?, compareHref? }[]`), `defaultBranch`, `loading`, `error` and `now`, and shows the default marker as text, "N ahead, M behind" when given, the updated time and a compare link; an empty list uses `PynEmptyState`. `PynSignInPrompt` (`message`, `signInHref`, `registerHref?`, `headingLevel`; event `signIn(MouseEvent)`) is a non-modal region for signed-out visitors. Small screens (40rem and below): buttons, inputs, tabs, settings links, tree links and compare links are at least 44px tall; tables in `PynOrgPendingInvitations`, `PynPolicyPreview` and `PynUsageBreakdown` scroll in their own box; a page side column sits below the content with a top rule; long names in the owner switcher, branch picker and side navigation truncate and carry a `title`.
