@@ -279,23 +279,42 @@ describe('sprint completion warning', () => {
     expect(w.emitted('completeSprintOpen')).toEqual([[2]])
     expect(dialog()!.querySelector('[data-warning]')).toBeNull()
     await w.setProps({
-      sprintCompleteWarning: [
-        { status: 'Done', count: 2 },
-        { status: 'Released', count: 1 },
-        { status: 'Dropped', count: 0 },
-      ],
+      sprintCompleteWarning: {
+        sprint: 2,
+        counts: [
+          { status: 'Done', count: 2 },
+          { status: 'Released', count: 1 },
+          { status: 'Dropped', count: 0 },
+        ],
+      },
     })
     const shown = dialog()!.querySelector('[role="status"] [data-warning]')!
     expect([...shown.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual([
       'Done: 2 open issues',
       'Released: 1 open issue',
     ])
-    await w.setProps({ sprintCompleteWarning: 'Done still has open issues.' })
+    await w.setProps({ sprintCompleteWarning: { sprint: 2, text: 'Done still has open issues.' } })
     expect(dialog()!.textContent).toContain('Done still has open issues.')
   })
 
+  it('leaves out a warning loaded for another sprint', async () => {
+    const w = board$({ canManage: true, sprint: 2 })
+    await w.find('[data-complete]').trigger('click')
+    await flushPromises()
+    await w.setProps({ sprintCompleteWarning: { sprint: 1, text: 'Open in Done.' } })
+    expect(dialog()!.querySelector('[data-warning]')).toBeNull()
+    await w.setProps({
+      sprintCompleteWarning: { sprint: 1, counts: [{ status: 'Done', count: 2 }] },
+    })
+    expect(dialog()!.querySelector('[data-warning]')).toBeNull()
+  })
+
   it('neither asks nor warns when deleting', async () => {
-    const w = board$({ canManage: true, sprint: 2, sprintCompleteWarning: 'Open in Done.' })
+    const w = board$({
+      canManage: true,
+      sprint: 2,
+      sprintCompleteWarning: { sprint: 2, text: 'Open in Done.' },
+    })
     await w.find('[data-delete-sprint]').trigger('click')
     await flushPromises()
     expect(w.emitted('completeSprintOpen')).toBeUndefined()
@@ -311,6 +330,13 @@ describe('read-only board', () => {
     expect(card.find('button[aria-haspopup]').exists()).toBe(false)
     expect(w.find('[data-add-to]').exists()).toBe(false)
     expect(w.find('[data-add-issue]').exists()).toBe(false)
+    // A drop ends the drag, so each column gets its own.
+    for (const column of w.findAll('[data-column]')) {
+      await card.find('span').trigger('dragstart')
+      await column.trigger('drop', { clientY: 999 })
+    }
+    expect(w.emitted('move')).toBeUndefined()
+    expect(w.emitted('reorder')).toBeUndefined()
     const title = card.find('a, button')
     await title.trigger('click')
     expect(w.emitted('open')).toHaveLength(1)

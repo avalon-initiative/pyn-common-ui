@@ -142,8 +142,9 @@ closes when `busy` ends without an error.
   completed sprint is deleted). With `completeIntoNew`, completing also offers a new sprint and `moveTo` is then
   `{ new: { title, startsOn, endsOn } }`: the app creates it and completes into it, keeping `sprintBusy` at `complete`
   and reporting either refusal as `sprintCompleteError`. Also emits `addToSprint` and `removeFromSprint` (`owner`, `name`, `number`, `sprint`; `busy` covers them).
-  Opening the completion dialog emits `completeSprintOpen` (sprint number); `sprintCompleteWarning` (`SprintWarning`: a sentence,
-  or `{ status, count }` per status name, zero counts left out) then warns about open issues in a finished column.
+  Opening the completion dialog emits `completeSprintOpen` (sprint number); `sprintCompleteWarning` (`SprintWarning`: `{ sprint, counts }` with
+  `{ status, count }` per status name, zero counts left out, or `{ sprint, text }`) then warns about open issues in a
+  finished column, only while completing the sprint it names.
   `readonly` is for a completed sprint: no drag, no card menu (so no moving or removing) and no adding; cards still open,
   and what `canManage` offers for the board and its sprints stays. A `PynBoardTable` is read-only with `canAdd` off and rows
   without `canEdit`.

@@ -19,7 +19,7 @@ const props = defineProps<{
   allowNew?: boolean
   /** Used for the new sprint's suggested dates; defaults to the current time. */
   now?: Date
-  /** Shown when completing; the app loads it for the sprint `opened` names. */
+  /** Shown when completing the sprint it names; load it on `opened`. */
   warning?: SprintWarning
   busy?: boolean
   error?: string
@@ -54,9 +54,10 @@ watch(
   },
   { immediate: true },
 )
-const warned = computed(() =>
-  typeof props.warning === 'string' ? [] : (props.warning ?? []).filter((w) => w.count > 0),
+const current = computed(() =>
+  props.warning?.sprint === props.sprint.number ? props.warning : undefined,
 )
+const warned = computed(() => current.value?.counts?.filter((w) => w.count > 0) ?? [])
 const completed = computed(() => props.sprint.state === 'completed')
 /** A sprint completed by this dialog keeps its choice shown until it closes. */
 const ended = computed(() => props.kind === 'delete' && completed.value)
@@ -133,13 +134,9 @@ const label = computed(() => {
       </ul>
       <!-- Always there when completing, so a warning loaded later is announced. -->
       <div v-if="kind === 'complete'" role="status">
-        <div
-          v-if="typeof warning === 'string' ? warning : warned.length"
-          :class="styles.warning"
-          data-warning
-        >
+        <div v-if="current?.text || warned.length" :class="styles.warning" data-warning>
           <PynIcon name="alert" />
-          <p v-if="typeof warning === 'string'">{{ warning }}</p>
+          <p v-if="current?.text">{{ current.text }}</p>
           <div v-else>
             <p>{{ t('sprint.end.warning') }}</p>
             <ul>

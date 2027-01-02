@@ -218,13 +218,13 @@ function remember(card: BoardCard, status: number | null, behind?: string | null
   pending.value = { key: cardKey(card), label, status, behind }
 }
 function move(card: BoardCard, status: number | null, after?: BoardCard | null) {
-  if (props.busy || status === card.status) return
+  if (props.readonly || props.busy || status === card.status) return
   remember(card, status)
   const place = after === undefined ? {} : { after: after && cardRef(after) }
   emit('move', { ...cardRef(card), from: card.status, status, ...place })
 }
 function reorder(card: BoardCard, after: BoardCard | null) {
-  if (props.busy) return
+  if (props.readonly || props.busy) return
   remember(card, card.status, after && cardKey(after))
   emit('reorder', { ...cardRef(card), status: card.status, after: after && cardRef(after) })
 }
@@ -294,7 +294,7 @@ function dragLeave(e: DragEvent) {
   dropAt.value = null
 }
 function drop(e: DragEvent, status: number | null) {
-  if (!dragged.value) return
+  if (props.readonly || !dragged.value) return
   e.preventDefault()
   place(dragged.value, status, e)
   dragEnd()

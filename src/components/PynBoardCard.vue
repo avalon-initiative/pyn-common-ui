@@ -108,6 +108,8 @@ function openTitle(e: MouseEvent) {
   emit('open')
 }
 function start(e: DragEvent) {
+  // An image or selected text inside drags even when the card does not.
+  if (props.readonly) return
   // Firefox starts no drag without data.
   e.dataTransfer?.setData('text/plain', key.value)
   emit('dragstart')

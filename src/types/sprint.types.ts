@@ -40,5 +40,7 @@ export interface SprintEnd {
 
 export type SprintAction = 'create' | 'edit' | 'start' | 'complete' | 'delete'
 
-/** Open issues in a finished column, as counts by status name or a ready sentence. */
-export type SprintWarning = string | { status: string; count: number }[]
+/** Open issues in a sprint's finished columns, as counts by status name or a ready sentence. */
+export type SprintWarning = { sprint: number } & (
+  { counts: { status: string; count: number }[]; text?: never } | { text: string; counts?: never }
+)
