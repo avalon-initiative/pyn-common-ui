@@ -33,6 +33,11 @@
   overflow-wrap: anywhere;
 }
 
+.closes {
+  flex: 0 1 14rem;
+  min-width: 0;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

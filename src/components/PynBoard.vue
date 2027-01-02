@@ -2,6 +2,8 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import PynBoardAddDialog from './PynBoardAddDialog.vue'
 import PynBoardCard from './PynBoardCard.vue'
+import PynBoardEditDialog from './PynBoardEditDialog.vue'
+import PynBoardSettings from './PynBoardSettings.vue'
 import PynBoardStatuses from './PynBoardStatuses.vue'
 import PynEmptyState from './PynEmptyState.vue'
 import PynIcon from './PynIcon.vue'
@@ -10,16 +12,19 @@ import PynLoadMore from './PynLoadMore.vue'
 import PynTeamChip from './PynTeamChip.vue'
 import styles from '../styles/PynBoard.module.scss'
 import { useT } from '../state/i18n.state'
-import { cardKey, cardRef } from '../state/board.state'
+import { cardKey, cardRef, closesLabel } from '../state/board.state'
 import type {
   Board,
   BoardAdd,
   BoardCard,
   BoardColumnData,
+  BoardEdit,
   BoardIssueRef,
   BoardMove,
+  BoardSettings,
   BoardStatus,
 } from '../types/board.types'
+import type { IssueStateReason } from '../types/issue.types'
 
 const props = defineProps<{
   board: Board
@@ -27,7 +32,7 @@ const props = defineProps<{
   org: string
   /** Matched to the board's statuses by id; a missing one is an empty column. */
   columns: BoardColumnData[]
-  /** Offers Manage Statuses. */
+  /** Offers Edit Board, with deleting it, and Manage Statuses. */
   canManage?: boolean
   loading?: boolean
   /** Why the board could not be loaded. */
@@ -41,10 +46,27 @@ const props = defineProps<{
   statusRenameError?: string
   statusReorderError?: string
   statusDeleteError?: string
+  statusCloseError?: string
+  editError?: string
+  titleError?: string
+  descriptionError?: string
+  deleteError?: string
+  /** Offers Board Settings. */
+  canManageSettings?: boolean
+  /** Absent while they load. */
+  settings?: BoardSettings
+  settingsError?: string
 }>()
 /** Whether the status dialog is open. */
 const managing = defineModel<boolean>('managing', { default: false })
+/** Whether the edit and the settings dialogs are open. */
+const editing = defineModel<boolean>('editing', { default: false })
+const configuring = defineModel<boolean>('configuring', { default: false })
 const emit = defineEmits<{
+  editBoard: [edit: BoardEdit]
+  deleteBoard: []
+  updateSettings: [change: Partial<BoardSettings>]
+  setStatusCloses: [change: { id: number; closesAs: IssueStateReason | null }]
   add: [issue: BoardAdd]
   move: [move: BoardMove]
   remove: [issue: BoardIssueRef]
@@ -56,11 +78,12 @@ const emit = defineEmits<{
 }>()
 const { t } = useT()
 
-const shown = computed<(BoardColumnData & { name: string })[]>(() =>
-  [{ id: null, name: t('board.noStatus') }, ...props.board.statuses].map((s) => ({
+const shown = computed<(BoardColumnData & Pick<BoardStatus, 'name' | 'closesAs'>)[]>(() =>
+  [{ id: null, name: t('board.noStatus') } as const, ...props.board.statuses].map((s) => ({
     ...(props.columns.find((c) => c.status === s.id) ?? { items: [], count: 0 }),
     status: s.id,
     name: s.name,
+    closesAs: 'closesAs' in s ? s.closesAs : null,
   })),
 )
 const root = ref<HTMLElement | null>(null)
@@ -182,10 +205,28 @@ watch(
           v-if="canManage"
           type="button"
           :class="styles.button"
+          data-edit
+          @click="editing = true"
+        >
+          {{ t('board.edit') }}
+        </button>
+        <button
+          v-if="canManage"
+          type="button"
+          :class="styles.button"
           data-manage
           @click="managing = true"
         >
           {{ t('board.manage') }}
+        </button>
+        <button
+          v-if="canManageSettings"
+          type="button"
+          :class="styles.button"
+          data-settings
+          @click="configuring = true"
+        >
+          {{ t('board.settings') }}
         </button>
         <button type="button" :class="styles.primary" data-add-issue @click="openAdd(null)">
           {{ t('board.addIssue') }}
@@ -223,6 +264,10 @@ watch(
             <span :class="styles.count" aria-hidden="true">{{ c.count }}</span>
             <span :class="styles.hidden">{{ t('board.count', c.count) }}</span>
           </h2>
+          <p v-if="c.closesAs" :class="styles.closes" data-closes>
+            <PynIcon :name="c.closesAs === 'completed' ? 'check-circle' : 'issue-skipped'" />
+            {{ closesLabel(c.closesAs, t) }}
+          </p>
           <PynLoading v-if="c.loading" variant="block" />
           <p v-else-if="c.error" :class="styles.error" role="alert">{{ c.error }}</p>
           <ul v-if="c.items.length" :class="styles.cards" :aria-label="c.name">
@@ -277,11 +322,33 @@ watch(
       :rename-error="statusRenameError"
       :reorder-error="statusReorderError"
       :delete-error="statusDeleteError"
+      :close-error="statusCloseError"
       @close="managing = false"
       @add="emit('addStatus', $event)"
       @rename="emit('renameStatus', $event)"
       @reorder="emit('reorderStatuses', $event)"
       @delete="emit('deleteStatus', $event)"
+      @set-closes="emit('setStatusCloses', $event)"
+    />
+    <PynBoardEditDialog
+      :open="!!canManage && editing"
+      :board="board"
+      :busy="busy"
+      :error="editError"
+      :title-error="titleError"
+      :description-error="descriptionError"
+      :delete-error="deleteError"
+      @close="editing = false"
+      @save="emit('editBoard', $event)"
+      @delete="emit('deleteBoard')"
+    />
+    <PynBoardSettings
+      :open="!!canManageSettings && configuring"
+      :settings="settings"
+      :busy="busy"
+      :error="settingsError"
+      @close="configuring = false"
+      @change="emit('updateSettings', $event)"
     />
   </div>
 </template>

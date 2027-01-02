@@ -7,8 +7,9 @@ import PynSelect from './PynSelect.vue'
 import PynTextField from './PynTextField.vue'
 import styles from '../styles/PynBoardStatuses.module.scss'
 import { useT } from '../state/i18n.state'
-import { MAX_STATUS_NAME, reordered } from '../state/board.state'
+import { closesLabel, MAX_STATUS_NAME, reordered } from '../state/board.state'
 import type { BoardStatus } from '../types/board.types'
+import type { IssueStateReason } from '../types/issue.types'
 
 const props = defineProps<{
   open: boolean
@@ -18,6 +19,7 @@ const props = defineProps<{
   renameError?: string
   reorderError?: string
   deleteError?: string
+  closeError?: string
 }>()
 const emit = defineEmits<{
   close: []
@@ -25,6 +27,7 @@ const emit = defineEmits<{
   rename: [status: BoardStatus]
   reorder: [ids: number[]]
   delete: [removal: { id: number; moveTo: number | null }]
+  setCloses: [change: { id: number; closesAs: IssueStateReason | null }]
 }>()
 const { t } = useT()
 const root = ref<HTMLElement | null>(null)
@@ -104,6 +107,32 @@ watch(
   },
 )
 
+const REASONS: IssueStateReason[] = ['completed', 'not_planned', 'duplicate']
+const closings = computed(() => [
+  { value: '', label: t('boardStatuses.keepsOpen') },
+  ...REASONS.map((r) => ({ value: r, label: closesLabel(r, t) })),
+])
+/** A choice shown until the app answers it; a refusal drops it. */
+const chosen = ref<{ id: number; value: string } | null>(null)
+const closing = (s: BoardStatus) =>
+  chosen.value?.id === s.id ? chosen.value.value : (s.closesAs ?? '')
+function setCloses(id: number, value: string) {
+  if (props.busy) return
+  chosen.value = { id, value }
+  emit('setCloses', { id, closesAs: (value || null) as IssueStateReason | null })
+}
+watch(
+  () => [props.busy, props.closeError, props.statuses.map((s) => s.closesAs).join()] as const,
+  async ([busy], [wasBusy]) => {
+    const last = chosen.value
+    if (!last || busy) return
+    chosen.value = null
+    // A browser drops the focus of a control that gets disabled.
+    if (wasBusy && document.activeElement === document.body)
+      await focus(`[data-status="${last.id}"] select`)
+  },
+)
+
 const deletingId = ref<number | null>(null)
 const deleting = computed(() => props.statuses.find((s) => s.id === deletingId.value))
 const destination = ref('')
@@ -170,6 +199,15 @@ watch(
           </form>
           <template v-else>
             <span :class="styles.name">{{ s.name }}</span>
+            <PynSelect
+              :model-value="closing(s)"
+              :class="styles.closes"
+              :label="t('boardStatuses.closesLabel', { name: s.name })"
+              :options="closings"
+              :disabled="busy"
+              hide-label
+              @update:model-value="setCloses(s.id, $event ?? '')"
+            />
             <span :class="styles.actions">
               <button
                 type="button"
@@ -215,6 +253,7 @@ watch(
       </ol>
       <p v-else :class="styles.none">{{ t('boardStatuses.none') }}</p>
       <p v-if="reorderError" :class="styles.error" role="alert">{{ reorderError }}</p>
+      <p v-if="closeError" :class="styles.error" role="alert">{{ closeError }}</p>
       <form :class="styles.form" novalidate data-add-status @submit.prevent="add">
         <PynTextField
           v-model="name"

@@ -106,6 +106,15 @@
   @include m.pill;
 }
 
+.closes {
+  @include m.muted;
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-1);
+  margin: 0;
+  padding-inline: var(--pyn-space-1);
+}
+
 .cards {
   display: flex;
   flex-direction: column;

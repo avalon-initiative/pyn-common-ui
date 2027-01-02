@@ -1,3 +1,5 @@
+import { translate } from './i18n.state'
+import type { IssueStateReason } from '../types/issue.types'
 import { parseIssueRef } from './issue.state'
 import type { BoardCard, BoardIssueRef } from '../types/board.types'
 
@@ -28,4 +30,11 @@ export function reordered(ids: number[], id: number, by: -1 | 1): number[] {
   next.splice(at, 1)
   next.splice(to, 0, id)
   return next
+}
+
+/** What a closing status does, as shown on its column and in the status dialog. */
+export function closesLabel(reason: IssueStateReason, t = translate): string {
+  if (reason === 'not_planned') return t('board.closes.notPlanned')
+  if (reason === 'duplicate') return t('board.closes.duplicate')
+  return t('board.closes.completed')
 }

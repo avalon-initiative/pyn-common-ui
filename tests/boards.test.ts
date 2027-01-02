@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PynBoard, PynBoardList, PynBoardStatuses, parseBoardIssue } from '../src'
-import { board, boards, columns } from '../src/stories/board-data'
+import { board, boardSettings, boards, columns } from '../src/stories/board-data'
 
 const wrappers: { unmount: () => void }[] = []
 const keep = <T extends { unmount: () => void }>(w: T) => (wrappers.push(w), w)
@@ -158,9 +158,58 @@ describe('PynBoardStatuses', () => {
     await w.find('button[aria-label="Delete To Do"]').trigger('click')
     const confirm = () => button(w.element.parentElement!, 'Delete Status')
     expect(confirm().disabled).toBe(true)
-    await w.find('select').setValue('none')
+    await w.findAll('select').at(-1)!.setValue('none')
     confirm().click()
     expect(w.emitted('delete')).toEqual([[{ id: 1, moveTo: null }]])
+  })
+})
+
+describe('PynBoard management', () => {
+  const dialog = (w: ReturnType<typeof board$>) => w.element.parentElement!
+
+  it('sends only what was edited and closes once it is saved', async () => {
+    const w = board$({ canManage: true, editing: true })
+    await w.find('[role="dialog"] input').setValue('Next release')
+    await w.find('[role="dialog"] form').trigger('submit')
+    expect(w.emitted('editBoard')).toEqual([[{ title: 'Next release' }]])
+    await w.setProps({ busy: true })
+    await w.setProps({ busy: false, editError: 'Refused.' })
+    expect(dialog(w).textContent).toContain('Refused.')
+    await w.setProps({ editError: undefined, board: { ...board, title: 'Next release' } })
+    expect(w.emitted('update:editing')).toEqual([[false]])
+  })
+
+  it('deletes only after a confirmation', async () => {
+    const w = board$({ canManage: true, editing: true })
+    button(dialog(w), 'Delete Board').click()
+    await flushPromises()
+    expect(w.emitted('deleteBoard')).toBeUndefined()
+    const confirm = [...dialog(w).querySelectorAll('[role="dialog"]')].at(-1)!
+    button(confirm, 'Delete Board').click()
+    expect(w.emitted('deleteBoard')).toHaveLength(1)
+  })
+
+  it('marks closing columns and changes what a status closes', async () => {
+    const w = board$({ canManage: true, managing: true })
+    expect(w.find('[data-column="3"] [data-closes]').text()).toBe('Closes as Completed')
+    expect(w.find('[data-column="1"] [data-closes]').exists()).toBe(false)
+    const select = w.find<HTMLSelectElement>('[data-status="1"] select')
+    await select.setValue('not_planned')
+    expect(w.emitted('setStatusCloses')).toEqual([[{ id: 1, closesAs: 'not_planned' }]])
+    await w.setProps({ busy: true })
+    await w.setProps({ busy: false, statusCloseError: 'Refused.' })
+    expect(select.element.value).toBe('')
+  })
+
+  it('offers settings only to who may change them, and reverts a refused change', async () => {
+    expect(board$({ canManage: true }).find('[data-settings]').exists()).toBe(false)
+    const w = board$({ canManageSettings: true, configuring: true, settings: boardSettings })
+    const box = w.find<HTMLInputElement>('[data-setting="moveChangesState"] input')
+    await box.setValue(false)
+    expect(w.emitted('updateSettings')).toEqual([[{ moveChangesState: false }]])
+    await w.setProps({ busy: true })
+    await w.setProps({ busy: false, settingsError: 'Refused.' })
+    expect(box.element.checked).toBe(true)
   })
 })
 

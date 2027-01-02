@@ -1,0 +1,16 @@
+{
+  "heading": "Edit board",
+  "name": "Name",
+  "description": "Description",
+  "nameProblem": "Give the board a name.",
+  "save": "Save",
+  "saving": "Saving…",
+  "cancel": "Cancel",
+  "delete": "Delete Board",
+  "confirm": {
+    "title": "Delete board",
+    "body": "Delete {name}? Its statuses are removed and its issues are taken off it. The issues themselves are kept.",
+    "action": "Delete Board",
+    "cancel": "Cancel"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Board settings",
+  "scope": "These apply to every board of the organization.",
+  "done": "Done",
+  "move": {
+    "title": "Moving an Issue Changes Its State",
+    "help": "Moving an issue into a closing status closes it, and moving it out reopens it."
+  },
+  "reopen": {
+    "title": "Reopening Restores the Earlier Status",
+    "help": "A reopened issue leaves closing statuses and returns to the status it had before."
+  }
+}
