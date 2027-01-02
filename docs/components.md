@@ -96,6 +96,16 @@ closes when `busy` ends without an error.
   `settings` (`BoardSettings`, absent while loading), `settingsError` and `updateSettings` with the one switch changed.
 - `PynBoardForm`, `PynBoardCard`, `PynBoardAddDialog`, `PynBoardStatuses`, `PynBoardEditDialog` and `PynBoardSettings` are the parts of the two above, also exported.
 - `parseBoardIssue(text, org)` reads `repository#12`.
+- `PynBoard` sprints: pass `sprints` (`Sprint`: `number`, `title`, `startsOn`, `endsOn`, `state`, `issues` with `open`, `closed`,
+  `hidden`) to show them; without it the board is unchanged. `v-model:sprint` (`all`, `current`, `backlog` or a number) is what
+  the board shows, and the app loads `columns` to match. Also `sprintsLoading`, `sprintsError`, `sprintBusy` (`create`, `edit`,
+  `start`, `complete` or `delete`), `sprintCreateError`, `sprintEditError`, `sprintStartError`, `sprintCompleteError`,
+  `sprintDeleteError`, `addToSprintError`, `removeFromSprintError` and `now`. `canManage` offers creating, editing, starting,
+  completing and deleting. Emits `createSprint` (`title`, `startsOn`, `endsOn`), `editSprint` (`number` and changed fields),
+  `startSprint` (number), `completeSprint` and `deleteSprint` (`number`, `moveTo`: a number or `backlog`, null only when a
+  completed sprint is deleted), `addToSprint` and `removeFromSprint` (`owner`, `name`, `number`, `sprint`; `busy` covers them).
+  `BoardCard.sprint` and `carriedOver` mark cards, and `add` carries `sprint` (number or null) when one could be chosen.
+- `PynSprintBar`, `PynSprintDialog` and `PynSprintEndDialog` are the parts of it, also exported.
 
 ## Loading, policy, branches and sign-in prompt
 

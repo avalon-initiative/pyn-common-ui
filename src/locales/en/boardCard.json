@@ -3,5 +3,10 @@
   "moveTo": "Move To",
   "remove": "Remove From Board",
   "assignedTo": "Assigned to {names}",
-  "closed": "Closed"
+  "closed": "Closed",
+  "addToSprint": "Add to Sprint",
+  "moveToSprint": "Move to Sprint",
+  "removeFromSprint": "Remove From Sprint",
+  "sprint": "Sprint:",
+  "carried": "Carried Over"
 }
