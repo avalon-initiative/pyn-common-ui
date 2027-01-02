@@ -97,6 +97,10 @@ closes when `busy` ends without an error.
   `settings` (`BoardSettings`, absent while loading), `settingsError` and `updateSettings` with the one switch changed.
 - `PynBoardForm`, `PynBoardCard`, `PynBoardAddDialog`, `PynBoardStatuses`, `PynBoardEditDialog` and `PynBoardSettings` are the parts of the two above, also exported.
 - `parseBoardIssue(text, org)` reads `repository#12`.
+- `PynFilterBar`: the query box of a board. `v-model` (the query), `keys` (`FilterKey`: `key`, `label`, `no?`, `has?`),
+  `values` (`FilterValue[]` by key: `value`, `description?`, `color?`; rolling words such as `@current` and `@me` are
+  ordinary values) and `count`. A key typed with no entry in `values` emits `requestValues(key)`. It only reads the query
+  to highlight and suggest (`key:value`, `-key:value`, `no:key`, `a,b`, quoted values); the server filters.
 - `PynBoard` sprints: pass `sprints` (`Sprint`: `number`, `title`, `startsOn`, `endsOn`, `state`, `issues` with `open`, `closed`,
   `hidden`) to show them; without it the board is unchanged. `v-model:sprint` (`all`, `current`, `backlog` or a number) is what
   the board shows, and the app loads `columns` to match. The picker lists

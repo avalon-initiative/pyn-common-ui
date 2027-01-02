@@ -1,0 +1,203 @@
+@use 'mixins' as m;
+
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--pyn-control-md);
+  padding-inline: var(--pyn-space-3) var(--pyn-space-1);
+  background: var(--pyn-bg);
+  border: 1px solid var(--pyn-border-strong);
+  border-radius: var(--pyn-radius);
+
+  &:focus-within {
+    border-color: var(--pyn-accent);
+    box-shadow: 0 0 0 1px var(--pyn-accent);
+  }
+
+  @include m.touch-target;
+}
+
+.icon {
+  flex: none;
+  color: var(--pyn-text-muted);
+}
+
+.field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 1.75rem;
+  font-family: var(--pyn-font-mono);
+  font-size: var(--pyn-text-sm);
+}
+
+// The input and its highlighted copy must set every glyph at the same place.
+.input,
+.mirror {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  font-variant-ligatures: none;
+  letter-spacing: normal;
+  line-height: 1.75rem;
+  white-space: pre;
+}
+
+.mirror {
+  overflow: hidden;
+  color: var(--pyn-text);
+  pointer-events: none;
+}
+
+.text {
+  width: max-content;
+}
+
+.chosen {
+  color: var(--pyn-accent);
+  background: var(--pyn-accent-bg);
+  border-radius: var(--pyn-radius-sm);
+  box-shadow: 0 0 0 2px var(--pyn-accent-bg);
+}
+
+.input {
+  width: 100%;
+  color: transparent;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  caret-color: var(--pyn-text);
+
+  &::placeholder {
+    color: var(--pyn-text-muted);
+    font-family: var(--pyn-font);
+  }
+
+  &::selection {
+    color: transparent;
+    background: color-mix(in srgb, var(--pyn-accent) 30%, transparent);
+  }
+}
+
+// Under the token being typed, kept inside the field.
+.anchor {
+  position: absolute;
+  top: 100%;
+  left: clamp(0px, calc(var(--start) - var(--scroll)), max(0px, 100% - 18rem));
+  z-index: 30;
+  width: min(18rem, 100%);
+  margin-top: var(--pyn-space-2);
+
+  @include m.narrow {
+    left: 0;
+    width: 100%;
+  }
+}
+
+.list {
+  @include m.floating;
+  max-height: 20rem;
+  margin: 0;
+  padding: var(--pyn-space-1);
+  overflow-y: auto;
+  list-style: none;
+  font-family: var(--pyn-font);
+  background: var(--pyn-surface-raised);
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pyn-space-2);
+  padding: var(--pyn-space-1) var(--pyn-space-2);
+  border-radius: var(--pyn-radius-sm);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--pyn-hover);
+  }
+
+  &:hover .description {
+    color: var(--pyn-text);
+  }
+
+  @include m.touch-target;
+}
+
+.active {
+  background: var(--pyn-hover);
+
+  .description {
+    color: var(--pyn-text);
+  }
+}
+
+.dot {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-top: 0.3rem;
+  border-radius: var(--pyn-radius-pill);
+}
+
+.coloured {
+  border: 1px solid color-mix(in srgb, var(--pyn-text) 30%, transparent);
+  forced-color-adjust: none;
+}
+
+.option_text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.description {
+  @include m.muted;
+  font-size: var(--pyn-text-sm);
+}
+
+.count {
+  @include m.pill;
+  flex: none;
+  color: var(--pyn-text);
+  background: var(--pyn-selected);
+}
+
+.clear {
+  @include m.button;
+  flex: none;
+  min-height: var(--pyn-control-sm);
+  padding-inline: var(--pyn-space-2);
+  color: var(--pyn-text-muted);
+  background: transparent;
+  border-color: transparent;
+
+  @include m.focus-ring;
+}
+
+.hidden {
+  @include m.visually-hidden;
+}
+
+@media (forced-colors: active) {
+  .mirror {
+    display: none;
+  }
+
+  .input {
+    color: FieldText;
+  }
+}
