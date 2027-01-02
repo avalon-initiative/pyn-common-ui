@@ -2,6 +2,7 @@ import type { InjectionKey, Ref } from 'vue'
 
 /** Where `PynShell`'s drawer takes the links its top bar cannot show on a phone. */
 export const SHELL_DRAWER: InjectionKey<Ref<HTMLElement | null>> = Symbol('pyn-shell-drawer')
+export const SHELL_DRAWER_CLOSE: InjectionKey<() => void> = Symbol('pyn-shell-drawer-close')
 
 export interface NavItem {
   id: string

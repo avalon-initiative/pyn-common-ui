@@ -590,3 +590,61 @@ describe('drawer items that emit', () => {
     expect(trigger(make(), 'Create').exists()).toBe(true)
   })
 })
+
+describe('top bar warning', () => {
+  const warning = { title: 'Server update available', body: 'Running 0.4.9, needs 0.5.0.' }
+  const sign = (w: ReturnType<typeof mount>) => w.find('button[data-warning]')
+  const tip = (w: ReturnType<typeof mount>) => w.find('[data-warning-tip]')
+
+  it('is absent without a message', () => {
+    expect(sign(make()).exists()).toBe(false)
+  })
+
+  it('names itself with the whole message and sits before the search', () => {
+    const w = make({ warning })
+    expect(sign(w).attributes('aria-label')).toBe(
+      'Server update available. Running 0.4.9, needs 0.5.0.',
+    )
+    const search = w.find('input').element
+    expect(sign(w).element.compareDocumentPosition(search)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('shows the message on focus, hover and tap, and Escape dismisses it', async () => {
+    const w = make({ warning })
+    for (const open of ['focus', 'click']) {
+      await sign(w).trigger(open)
+      expect(tip(w).text()).toContain('Running 0.4.9')
+      key(document.body, 'Escape')
+      await tick()
+      expect(tip(w).exists()).toBe(false)
+    }
+    await sign(w).element.parentElement!.dispatchEvent(new MouseEvent('mouseenter'))
+    await tick()
+    expect(tip(w).exists()).toBe(true)
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    await tick()
+    expect(tip(w).exists()).toBe(false)
+  })
+})
+
+describe('top bar warning on phones', () => {
+  const warning = { title: 'Server update available' }
+
+  it('keeps Create reachable from the drawer', async () => {
+    const createItems = [{ id: 'new-team', label: 'New team' }]
+    const w = make({ warning, createItems })
+    await w.find('[data-menu-button]').trigger('click')
+    const item = () => document.querySelector<HTMLElement>('[data-drawer-create] button')
+    expect(item()?.textContent).toContain('New team')
+    item()!.click()
+    await tick()
+    await tick()
+    expect(w.emitted('create')).toEqual([['new-team']])
+  })
+
+  it('offers nothing to create in the drawer without a warning', async () => {
+    const w = make()
+    await w.find('[data-menu-button]').trigger('click')
+    expect(document.querySelector('[data-drawer-create]')).toBeNull()
+  })
+})

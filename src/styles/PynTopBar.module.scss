@@ -306,6 +306,16 @@
   }
 }
 
+// The sign takes the free space, so it sits against the search.
+.warningSlot {
+  margin-left: auto;
+
+  & + .searchWrap,
+  & + .searchWrap + .searchButton {
+    margin-left: 0;
+  }
+}
+
 // Last so they win over the control rules above.
 .narrowOnly {
   @media (min-width: 40.0625rem) {
@@ -315,6 +325,18 @@
 
 .wideOnly {
   @include m.narrow {
+    display: none;
+  }
+}
+
+.movedCreate {
+  @media (max-width: 30rem) {
+    display: none;
+  }
+}
+
+.drawerCreate {
+  @media (min-width: 30.0625rem) {
     display: none;
   }
 }
