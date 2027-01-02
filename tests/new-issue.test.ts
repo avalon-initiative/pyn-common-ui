@@ -1,7 +1,13 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
-import { composeIssueBody, PynIssueTemplateChooser, PynMarkdownEditor, PynNewIssue } from '../src'
+import {
+  composeIssueBody,
+  PynIssueTemplateChooser,
+  PynMarkdownEditor,
+  PynNewIssue,
+  type IssueTemplate,
+} from '../src'
 import { formatEdit, type MarkdownFormat } from '../src/state/markdown-editor.state'
 import { issueLabels, milestones } from '../src/stories/issue-data'
 import { issueTemplates } from '../src/stories/issue-form-data'
@@ -78,27 +84,35 @@ describe('form body', () => {
         what: '',
         os: 'Linux',
         areas: ['Web'],
+        checks: ['I searched the existing issues'],
       }),
     ).toBe(
       '### Version\n\nv1\n\n### What happened?\n\n_No response_\n\n' +
         '### Operating system\n\nLinux\n\n' +
-        '### Affected areas\n\n- [ ] Command line\n- [X] Web\n- [ ] Server',
+        '### Affected areas\n\n- [ ] Command line\n- [X] Web\n- [ ] Server\n\n' +
+        '### Before submitting\n\n- [X] I searched the existing issues',
     )
   })
 })
 
 describe('PynNewIssue', () => {
-  const props = { labels: issueLabels, milestones, canAssign: true, viewer: { user: 'sam' } }
+  const props = {
+    labels: issueLabels,
+    milestones,
+    canAssign: true,
+    canLabel: true,
+    viewer: { user: 'sam' },
+  }
 
   it('refuses a missing required field, then reports the composed issue', async () => {
     const w = make(PynNewIssue, { props: { ...props, template: bug } })
     expect((w.find('input').element as HTMLInputElement).value).toBe('[Bug] ')
     await w.find('form').trigger('submit')
     expect(w.emitted('submit')).toBeUndefined()
-    expect(w.findAll('[role=alert]')).toHaveLength(2)
+    expect(w.findAll('[role=alert]')).toHaveLength(3)
+    await w.find('[data-field=checks] input').setValue(true)
     await w.find('[data-field=version] input').setValue('v1')
     await w.find('[data-field=what] textarea').setValue('It broke')
-    await w.find('[data-assign-yourself]').trigger('click')
     await w.find('[data-field=what] textarea').trigger('keydown', { key: 'Enter', ctrlKey: true })
     await flushPromises()
     expect(w.emitted('submit')).toHaveLength(1)
@@ -106,7 +120,7 @@ describe('PynNewIssue', () => {
       title: '[Bug]',
       type: 'bug',
       labels: [1],
-      assignees: ['sam'],
+      assignees: ['alex'],
       createMore: false,
     })
   })
@@ -117,6 +131,7 @@ describe('PynNewIssue', () => {
     await w.find('[data-field=problem] textarea').setValue('p')
     await w.find('form').trigger('submit')
     expect(w.emitted('submit')![0]![0]).toMatchObject({ title: 'Mine', labels: [2] })
+    expect(w.emitted('submit')![0]![0]).not.toHaveProperty('assignees')
   })
 
   it('keeps a restored draft of a controlled parent, also with a late template', async () => {
@@ -152,6 +167,49 @@ describe('PynNewIssue', () => {
     expect((w.find('[data-field=problem] textarea').element as HTMLTextAreaElement).value).toBe('p')
   })
 
+  it('blocks an unchecked required box with a message and focuses it', async () => {
+    const template: IssueTemplate = {
+      id: 'terms',
+      name: 'Terms',
+      fields: [
+        {
+          id: 'terms',
+          type: 'checkboxes',
+          label: 'Terms',
+          options: ['News', { label: 'I agree', required: true }],
+        },
+      ],
+    }
+    const w = make(PynNewIssue, { props: { ...props, template, title: 't' } })
+    const [news, agree] = w.findAll('[data-field=terms] input')
+    await news!.setValue(true)
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(w.emitted('submit')).toBeUndefined()
+    expect(w.find('[role=alert]').text()).toBe('Check every required box to continue.')
+    expect(news!.attributes('aria-invalid')).toBeUndefined()
+    expect(document.activeElement).toBe(agree!.element)
+    await agree!.setValue(true)
+    await w.find('form').trigger('submit')
+    expect(w.emitted('submit')![0]![0]).toMatchObject({
+      body: '### Terms\n\n- [X] News\n- [X] I agree',
+    })
+  })
+
+  it('leaves out template labels and assignees the person cannot set', async () => {
+    const template: IssueTemplate = { id: 'a', name: 'A', labels: ['bug'], assignees: ['alex'] }
+    const none = { ...props, canAssign: false, canLabel: false, template, title: 't' }
+    const w = make(PynNewIssue, { props: none })
+    expect(w.find('[data-section=assignees]').text()).not.toContain('alex')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('submit')![0]![0]).not.toHaveProperty('labels')
+    expect(w.emitted('submit')![0]![0]).not.toHaveProperty('assignees')
+    // The rights may arrive after the template.
+    await w.setProps({ canAssign: true, canLabel: true })
+    await w.find('form').trigger('submit')
+    expect(w.emitted('submit')![1]![0]).toMatchObject({ labels: [1], assignees: ['alex'] })
+  })
+
   it('goes back to Write to focus a missing textarea', async () => {
     const w = make(PynNewIssue, { props: { ...props, template: bug } })
     await w.find('[data-field=version] input').setValue('v1')
@@ -180,5 +238,18 @@ describe('PynIssueTemplateChooser', () => {
     ;(dialog.querySelector('[data-template=feature]') as HTMLElement).click()
     ;(dialog.querySelector('[data-blank]') as HTMLElement).click()
     expect(w.emitted('choose')).toEqual([[feature], [null]])
+  })
+
+  it('lists only web contact links, opening in a new tab', () => {
+    const contactLinks = [
+      { name: 'Chat', url: 'https://a.test/chat', about: 'Talk' },
+      { name: 'Bad', url: 'javascript:alert(1)' },
+    ]
+    const w = make(PynIssueTemplateChooser, { props: { open: true, templates: [], contactLinks } })
+    const links = w.element.parentElement!.querySelectorAll('[data-contact-link]')
+    expect(links).toHaveLength(1)
+    expect(links[0]!.getAttribute('href')).toBe('https://a.test/chat')
+    expect(links[0]!.getAttribute('target')).toBe('_blank')
+    expect(links[0]!.getAttribute('rel')).toBe('noopener noreferrer')
   })
 })

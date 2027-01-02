@@ -16,6 +16,7 @@
   "creating": "Creating…",
   "side": "Issue details",
   "fieldRequired": "This field is required.",
+  "boxesRequired": "Check every required box to continue.",
   "chooseOption": "Choose an option",
   "none": "None",
   "shortcut": "Ctrl ⏎"

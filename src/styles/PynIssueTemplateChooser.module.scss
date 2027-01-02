@@ -23,6 +23,7 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
+  text-decoration: none;
 
   &:hover {
     background: var(--pyn-hover);
@@ -47,6 +48,10 @@
 .description {
   color: var(--pyn-text-muted);
   font-size: var(--pyn-text-xs);
+}
+
+.hidden {
+  @include m.visually-hidden;
 }
 
 .arrow {

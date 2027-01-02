@@ -1,4 +1,9 @@
-import type { IssueTemplate } from '../types/issue-form.types'
+import type { IssueContactLink, IssueTemplate } from '../types/issue-form.types'
+
+export const contactLinks: IssueContactLink[] = [
+  { name: 'Questions', url: 'https://example.com/discussions', about: 'Ask the community' },
+  { name: 'Security report', url: 'https://example.com/security', about: 'Report it privately' },
+]
 
 export const issueTemplates: IssueTemplate[] = [
   {
@@ -8,6 +13,7 @@ export const issueTemplates: IssueTemplate[] = [
     title: '[Bug] ',
     labels: ['bug'],
     type: 'bug',
+    assignees: ['alex'],
     fields: [
       {
         id: 'intro',
@@ -35,6 +41,12 @@ export const issueTemplates: IssueTemplate[] = [
         label: 'Affected areas',
         description: 'Pick every one that applies.',
         options: ['Command line', 'Web', 'Server'],
+      },
+      {
+        id: 'checks',
+        type: 'checkboxes',
+        label: 'Before submitting',
+        options: [{ label: 'I searched the existing issues', required: true }],
       },
     ],
   },

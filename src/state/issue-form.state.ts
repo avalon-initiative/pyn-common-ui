@@ -1,8 +1,14 @@
-import type { IssueFormField, IssueFormValues } from '../types/issue-form.types'
+import type { IssueFieldOption, IssueFormField, IssueFormValues } from '../types/issue-form.types'
 
 /** Takes several choices: checkboxes, or a multiple dropdown. */
 export const isMultiField = (f: IssueFormField): boolean =>
   f.type === 'checkboxes' || (f.type === 'dropdown' && !!f.multiple)
+
+export const optionLabel = (o: string | IssueFieldOption): string =>
+  typeof o === 'string' ? o : o.label
+
+export const optionRequired = (o: string | IssueFieldOption): boolean =>
+  typeof o !== 'string' && !!o.required
 
 /** The values a form starts with. */
 export function initialValues(fields: readonly IssueFormField[]): IssueFormValues {
@@ -17,16 +23,19 @@ export function initialValues(fields: readonly IssueFormField[]): IssueFormValue
 
 const picked = (v: string | string[] | undefined): string[] => [v ?? []].flat()
 
-/** The ids of required fields left empty. */
+const filled = (f: IssueFormField, value: string | string[] | undefined): boolean => {
+  const chosen = picked(value)
+  if (f.required && !chosen.some((v) => v.trim())) return false
+  if (f.type !== 'checkboxes') return true
+  return !f.options?.some((o) => optionRequired(o) && !chosen.includes(optionLabel(o)))
+}
+
+/** The ids of required fields left empty, and of checkboxes missing a required box. */
 export function missingFields(
   fields: readonly IssueFormField[],
   values: IssueFormValues,
 ): string[] {
-  return fields
-    .filter(
-      (f) => f.type !== 'markdown' && f.required && !picked(values[f.id]).some((v) => v.trim()),
-    )
-    .map((f) => f.id)
+  return fields.filter((f) => f.type !== 'markdown' && !filled(f, values[f.id])).map((f) => f.id)
 }
 
 const NO_RESPONSE = '_No response_'
@@ -34,7 +43,10 @@ const NO_RESPONSE = '_No response_'
 function answer(f: IssueFormField, value: string | string[] | undefined): string {
   const chosen = picked(value)
   if (f.type === 'checkboxes' && f.options?.length)
-    return f.options.map((o) => `- [${chosen.includes(o) ? 'X' : ' '}] ${o}`).join('\n')
+    return f.options
+      .map(optionLabel)
+      .map((o) => `- [${chosen.includes(o) ? 'X' : ' '}] ${o}`)
+      .join('\n')
   // Leading spaces of a text area are Markdown (an indented block); only blank lines go.
   if (f.type === 'input') return chosen.join('').trim() || NO_RESPONSE
   const text = chosen

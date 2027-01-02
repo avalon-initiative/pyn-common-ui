@@ -82,6 +82,7 @@ import {
   TextQuote,
   ListOrdered,
   ListTodo,
+  ExternalLink,
 } from '@lucide/icons'
 import type { IconNode, IconPack, IconSource } from '../types/icon.types'
 
@@ -170,6 +171,7 @@ export const lucideIcons: IconPack = {
   quote: TextQuote,
   'list-ordered': ListOrdered,
   'list-todo': ListTodo,
+  'external-link': ExternalLink,
 }
 
 const escape = (v: unknown) =>
