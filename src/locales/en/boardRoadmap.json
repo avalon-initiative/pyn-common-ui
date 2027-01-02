@@ -1,0 +1,13 @@
+{
+  "region": "Roadmap",
+  "item": "Item",
+  "timeline": "Timeline",
+  "today": "Today",
+  "todayDate": "Today, {date}",
+  "sprint": "{title}, {start} to {end}",
+  "bar": "Scheduled in {title}, {start} to {end}",
+  "unscheduled": "No dated sprint",
+  "noSprints": "No dated sprints",
+  "empty": "No items to show.",
+  "loading": "Loading items"
+}

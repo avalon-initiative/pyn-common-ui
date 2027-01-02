@@ -109,6 +109,12 @@ closes when `busy` ends without an error.
   `field`: load choices then), `searchOptions` (`id`, `field`, `query`, for `searchable` fields) and `loadMore`.
   Columns are dragged sideways with a mouse or pen, or moved from their menu (touch scrolls). Rows keep
   their places while one of them has focus, and the side panel keeps its row after it leaves `rows`.
+- `PynBoardRoadmap`: a board on a timeline, one row per issue and a bar over the dates of its sprint. `rows`
+  (`BoardTableRow`), `sprints` (`RoadmapSprint`: `number`, `title`, `startsOn`, `endsOn`; a `Sprint` fits), `fields` and
+  `view` (the table's, for `sort` and `group` only), `sprintField` (the key in `values` holding the sprint number as
+  text, `sprint` by default), `today` (`YYYY-MM-DD`, the viewer's date by default), `loading`, `error`, `hasMore`,
+  `loadingMore`. Emits `open` (the row id; the app shows the panel) and `loadMore`. A row whose sprint is missing or
+  has no dates has no bar; the item column stays put while the timeline scrolls.
 - `PynFilterBar`: the query box of a board. `v-model` (the query), `keys` (`FilterKey`: `key`, `label`, `no?`, `has?`),
   `values` (`FilterValue[]` by key: `value`, `description?`, `color?`; rolling words such as `@current` and `@me` are
   ordinary values) and `count`. A key typed with no entry in `values` emits `requestValues(key)`. It only reads the query
