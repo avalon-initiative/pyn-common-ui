@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /* eslint-disable pyn-texts/no-raw-text */
 import { computed, reactive, ref, useId, watch } from 'vue'
+import PynDateField from './PynDateField.vue'
 import PynPermissionFields from './PynPermissionFields.vue'
 import PynRepoPicker from './PynRepoPicker.vue'
 import styles from '../styles/PynTokenForm.module.scss'
@@ -148,19 +149,20 @@ function submit() {
       </span>
     </label>
 
-    <label :class="styles.field"
-      >Expiration
-      <select v-model="form.expiry" :class="styles.input">
+    <div :class="styles.field">
+      <label :for="`${id}-expiry`">Expiration</label>
+      <select :id="`${id}-expiry`" v-model="form.expiry" :class="styles.input">
         <option v-for="c in TOKEN_EXPIRY_CHOICES" :key="c.value" :value="c.value">
           {{ c.label }}{{ expiryPreview(c, clock) ? ` (${expiryPreview(c, clock)})` : ''
           }}{{ c.value === DEFAULT_EXPIRY ? ' (default)' : '' }}
         </option>
       </select>
-      <input
+      <PynDateField
         v-if="form.expiry === 'custom'"
         v-model="form.customDate"
-        type="date"
-        :class="styles.input"
+        label="Expiration date"
+        hide-label
+        :now="clock"
       />
       <span v-if="form.expiry === 'never'" :class="styles.warning" role="note">
         A token that never expires stays valid until you revoke it. Prefer an expiry.
@@ -168,7 +170,7 @@ function submit() {
       <span v-else-if="expiryPreview(choice, clock)" :class="styles.hint">
         Expires {{ expiryPreview(choice, clock) }}.
       </span>
-    </label>
+    </div>
 
     <fieldset :class="styles.section">
       <legend :class="styles.title">{{ t('tokenForm.repositories.title') }}</legend>

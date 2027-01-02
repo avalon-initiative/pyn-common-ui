@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import PynDateField from './PynDateField.vue'
 import PynTextArea from './PynTextArea.vue'
 import PynTextField from './PynTextField.vue'
 import styles from '../styles/PynMilestoneForm.module.scss'
@@ -42,9 +43,13 @@ onBeforeUnmount(() => dirty.value && emit('dirty', false))
 const field = ref<InstanceType<typeof PynTextField> | null>(null)
 onMounted(() => field.value?.focus())
 
+const dueField = ref<InstanceType<typeof PynDateField> | null>(null)
+
 function save() {
   tried.value = true
   if (!title.value.trim() || props.busy) return
+  // Unreadable text has an empty value, which would clear the date.
+  if (dueField.value?.invalid) return dueField.value.focus()
   emit('save', {
     title: title.value.trim(),
     description: description.value.trim(),
@@ -62,9 +67,9 @@ function save() {
       :error="titleProblem ?? titleError"
       required
     />
-    <PynTextField
+    <PynDateField
+      ref="dueField"
       v-model="due"
-      type="date"
       :label="t('milestoneForm.due')"
       :error="dueError"
       optional

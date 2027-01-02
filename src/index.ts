@@ -891,6 +891,8 @@ export { default as PynPullRequestHeader } from './components/PynPullRequestHead
 export { default as PynPullRequestPage } from './components/PynPullRequestPage.vue'
 export { default as PynPullRequestForm } from './components/PynPullRequestForm.vue'
 export { default as PynCommentForm } from './components/PynCommentForm.vue'
+export { default as PynDateField } from './components/PynDateField.vue'
+export type { DateFieldProps } from './types/date-field.types'
 export { default as PynTextField } from './components/PynTextField.vue'
 export { default as PynTextArea } from './components/PynTextArea.vue'
 export { default as PynSelect } from './components/PynSelect.vue'
@@ -1099,6 +1101,7 @@ export type {
 export { default as PynBoardRoadmap } from './components/PynBoardRoadmap.vue'
 export type { RoadmapSprint } from './types/board-roadmap.types'
 export { default as PynSprintBar } from './components/PynSprintBar.vue'
+export { default as PynSprintFields } from './components/PynSprintFields.vue'
 export { default as PynSprintDialog } from './components/PynSprintDialog.vue'
 export { default as PynSprintEndDialog } from './components/PynSprintEndDialog.vue'
 export type {

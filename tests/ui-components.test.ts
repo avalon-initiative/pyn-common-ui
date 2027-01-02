@@ -291,6 +291,7 @@ const legacyIconNames = [
   'trash',
   'more',
   'sidebar',
+  'chevron-left',
   'chevron-right',
   'calendar',
   'commit',
@@ -3890,7 +3891,7 @@ describe('PynTokenForm', () => {
     await w.find('input').setValue('ci')
     await addPermission(w, 'SSH keys')
     await w.findAll('select')[1].setValue('custom')
-    await w.find('input[type=date]').setValue('2027-01-01')
+    await w.find('input[placeholder=YYYY-MM-DD]').setValue('2027-01-01')
     await w.find('form').trigger('submit')
     expect(w.emitted('submit')?.[0][0]).toMatchObject({ expires_at: '2027-01-01T23:59:59Z' })
     await w.findAll('select')[1].setValue('never')
@@ -3916,11 +3917,11 @@ describe('PynTokenForm', () => {
     await w.find('input').setValue('ci')
     await addPermission(w, 'SSH keys')
     await w.findAll('select')[1].setValue('custom')
-    await w.find('input[type=date]').setValue('2020-01-01')
+    await w.find('input[placeholder=YYYY-MM-DD]').setValue('2020-01-01')
     await w.find('form').trigger('submit')
     expect(w.find('[role=alert]').text()).toContain('future')
     expect(w.emitted('submit')).toBeUndefined()
-    await w.find('input[type=date]').setValue('2027-01-01')
+    await w.find('input[placeholder=YYYY-MM-DD]').setValue('2027-01-01')
     expect(w.find('[role=alert]').text()).toBe('nope')
   })
 })
