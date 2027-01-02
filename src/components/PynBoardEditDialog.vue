@@ -72,6 +72,8 @@ function askDelete() {
   asking.value = true
 }
 function confirmDelete() {
+  // A refused delete must not be read as the earlier save finishing.
+  sent.value = false
   confirmed.value = true
   emit('delete')
 }

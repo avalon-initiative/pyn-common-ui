@@ -189,6 +189,20 @@ describe('PynBoard management', () => {
     expect(w.emitted('deleteBoard')).toHaveLength(1)
   })
 
+  it('stays open when a delete is refused after a refused save', async () => {
+    const w = board$({ canManage: true, editing: true })
+    await w.find('[role="dialog"] input').setValue('Next release')
+    await w.find('[role="dialog"] form').trigger('submit')
+    await w.setProps({ busy: true })
+    await w.setProps({ busy: false, editError: 'Refused.' })
+    button(dialog(w), 'Delete Board').click()
+    await flushPromises()
+    button([...dialog(w).querySelectorAll('[role="dialog"]')].at(-1)!, 'Delete Board').click()
+    await w.setProps({ editError: undefined, busy: true })
+    await w.setProps({ busy: false, deleteError: 'No.' })
+    expect(w.emitted('update:editing')).toBeUndefined()
+  })
+
   it('marks closing columns and changes what a status closes', async () => {
     const w = board$({ canManage: true, managing: true })
     expect(w.find('[data-column="3"] [data-closes]').text()).toBe('Closes as Completed')
