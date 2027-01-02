@@ -3,7 +3,7 @@
   "region": "Sprints",
   "all": "All Issues",
   "current": "Current Sprint",
-  "currentNamed": "Current Sprint: {title}",
+  "currentOption": "{title} (Current)",
   "backlog": "Backlog",
   "option": "{title} ({state})",
   "state": {

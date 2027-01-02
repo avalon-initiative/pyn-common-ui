@@ -59,6 +59,21 @@ describe('PynBoard sprints', () => {
     expect(summary).toContain('5 days left')
   })
 
+  it('lists the running sprint once, marked current', async () => {
+    const w = board$({ sprint: 2 })
+    const select = w.find('select')
+    const labels = () => select.findAll('option').map((o) => o.text())
+    expect(labels().filter((l) => l.includes('Sprint 2'))).toEqual(['Sprint 2 (Current)'])
+    expect(labels()).not.toContain('Current Sprint')
+    expect(select.element.value).toBe('current')
+    await select.setValue('3')
+    await select.setValue('current')
+    expect(w.emitted('update:sprint')!.at(-1)).toEqual(['current'])
+    await w.setProps({ sprint: 'current', sprints: [sprints[2]] })
+    expect(select.element.value).toBe('current')
+    expect(labels()).toContain('Current Sprint')
+  })
+
   it('hides the columns when the current sprint is asked for and none runs', () => {
     const w = board$({ sprint: 'current', sprints: [sprints[2]] })
     expect(w.text()).toContain('No sprint is running')

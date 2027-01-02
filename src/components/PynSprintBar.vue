@@ -57,23 +57,25 @@ const running = computed(() => props.sprints.find((s) => s.state === 'running'))
 const shown = computed(() =>
   view.value === 'current' ? running.value : props.sprints.find((s) => s.number === view.value),
 )
+// The running sprint's entry is `current`, so a saved view follows whichever runs.
 const picked = computed({
-  get: () => String(view.value),
+  get: () => (view.value === running.value?.number ? 'current' : String(view.value)),
   set: (v) => (view.value = /^\d+$/.test(v) ? Number(v) : (v as SprintFilter)),
 })
 const options = computed(() => [
   { value: 'all', label: t('sprint.all') },
-  {
-    value: 'current',
-    label: running.value
-      ? t('sprint.currentNamed', { title: running.value.title })
-      : t('sprint.current'),
-  },
+  ...(!running.value && view.value === 'current'
+    ? [{ value: 'current', label: t('sprint.current') }]
+    : []),
   { value: 'backlog', label: t('sprint.backlog') },
-  ...sorted.value.map((s) => ({
-    value: String(s.number),
-    label: t('sprint.option', { title: s.title, state: stateLabel(s.state, t) }),
-  })),
+  ...sorted.value.map((s) =>
+    s === running.value
+      ? { value: 'current', label: t('sprint.currentOption', { title: s.title }) }
+      : {
+          value: String(s.number),
+          label: t('sprint.option', { title: s.title, state: stateLabel(s.state, t) }),
+        },
+  ),
 ])
 const totals = computed(() => {
   const s = shown.value
