@@ -124,6 +124,15 @@
   list-style: none;
 }
 
+// Where a dragged card will land.
+.cards > .before {
+  box-shadow: 0 calc(-1 * var(--pyn-space-1)) 0 var(--pyn-accent);
+}
+
+.cards > .after {
+  box-shadow: 0 var(--pyn-space-1) 0 var(--pyn-accent);
+}
+
 .empty {
   @include m.muted;
   padding: var(--pyn-space-2);

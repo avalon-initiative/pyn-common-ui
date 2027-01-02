@@ -89,6 +89,12 @@ closes when `busy` ends without an error.
   `statusReorderError`, `statusDeleteError`, `v-model:managing`; emits `add`, `move` (`owner`, `name`, `number`, `from`,
   `status`), `remove`, `loadMore` (status id or null), `addStatus`, `renameStatus`, `reorderStatuses` (every id in the new
   order) and `deleteStatus` (`id`, `moveTo`: a status id or null for none).
+- `PynBoard` for a page with its own toolbar: `hideHeader` leaves out the title and its buttons (bind `v-model:managing`,
+  `editing` and `configuring` to your own), and `hideNoStatus` the "No status" column. `openable` makes card titles emit
+  `open` (`owner`, `name`, `number`); a title with `href` still opens in a new tab with a modified click. `reorderable`
+  (off while the cards are sorted) lets cards be dragged to a place in a column, or moved with Move Up and Move Down in
+  their menu: within a column it emits `reorder` (`owner`, `name`, `number`, `status`, `after`: the card it now follows,
+  null for the start), and a drag to another column adds `after` to `move`. `moveError` reports a refused reorder too.
 - `PynBoard` management: `canManage` also offers Edit Board (title, description and, behind a confirmation, Delete Board),
   with `v-model:editing`, the errors `editError`, `titleError`, `descriptionError`, `deleteError` and the events
   `editBoard` (`BoardEdit`, changed fields only) and `deleteBoard` (the app leaves the page once it is gone). A status with
@@ -102,7 +108,8 @@ closes when `busy` ends without an error.
   `required`, `searchable`) are the columns after the built-in title; `rows` (`BoardTableRow`: `id`, `number`, `repo`,
   `title`, `state`, `stateReason`, `canEdit`, `values` by field key, `options` of its own, and the field keys or `title` in
   `pending` and `errors`). Also `loading`, `error`, `hasMore`, `loadingMore`, `canAdd`, `adding`, `addError` and
-  `addPlaceholder`. `v-model:view` (`order`, `hidden`, `sort`, `group`) is the columns, sort and grouping, applied to the
+  `addPlaceholder`. `groupCounts` (by the grouped field's value, `''` for rows without one) is each group's count across
+  pages; without it the header counts the rows shown. `v-model:view` (`order`, `hidden`, `sort`, `group`) is the columns, sort and grouping, applied to the
   rows passed; `v-model:openId` is the row in the side panel, whose `panel` slot (`{ row }`) takes the description and
   comments; `v-model:draft` is the add row's text, cleared by the app. Emits `edit` (`id`, `field`, `value`: a string or
   null, an array for `multi`, a number or null for `number`), `rename` (`id`, `title`), `add` (text), `openField` (`id`,
@@ -137,7 +144,7 @@ closes when `busy` ends without an error.
   from the tab's menu; without `canManage` there is no menu, New View or dragging.
 - `PynBoardViewMenu`: Discard, Save View (manager only) and the View menu. `v-model:view` (`BoardViewSettings`: `layout`,
   `group`, `sort`, `slice`, `hidden`), `fields` (`BoardViewFieldChoice`: `key`, `name`, `groupable`, `sliceable`,
-  `sortable`), `dirty`, `canManage`, `saving`; emits `save` and `discard`. The app owns the views and decides `dirty`.
+  `sortable`; Slice by shows only with a sliceable field), `dirty`, `canManage`, `saving`; emits `save` and `discard`. The app owns the views and decides `dirty`.
 
 ## Loading, policy, branches and sign-in prompt
 

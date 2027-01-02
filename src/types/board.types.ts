@@ -81,6 +81,14 @@ export interface BoardColumnData {
 export interface BoardMove extends BoardIssueRef {
   from: number | null
   status: number | null
+  /** Where it was dropped on a reorderable board: behind this card, or null for the start. */
+  after?: BoardIssueRef | null
+}
+
+/** A new place within its column: behind `after`, or null for the start. */
+export interface BoardReorder extends BoardIssueRef {
+  status: number | null
+  after: BoardIssueRef | null
 }
 
 export interface BoardAdd extends BoardIssueRef {

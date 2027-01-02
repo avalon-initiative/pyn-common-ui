@@ -24,6 +24,10 @@ export const NewBoard: Story = {
 export const MoveRefused: Story = {
   args: { moveError: 'You may not move issues of this repository.' },
 }
+export const BoardPage: Story = {
+  args: { hideHeader: true, reorderable: true, openable: true },
+}
+export const WithoutNoStatus: Story = { args: { hideNoStatus: true } }
 export const Loading: Story = { args: { loading: true } }
 
 const withSprints = { columns: sprintColumns, sprints, now: sprintNow, canManage: true }

@@ -7,6 +7,7 @@
   "count": "{count} issue | {count} issues",
   "emptyColumn": "Drag an issue here, or use Add Issue.",
   "moved": "Moved {issue} to {column}.",
+  "reordered": "Moved {issue} to position {position} of {count} in {column}.",
   "noStatuses": {
     "title": "This board has no statuses yet",
     "manage": "Add statuses such as To Do, In Progress and Done to give the board its columns.",

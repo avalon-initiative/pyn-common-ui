@@ -183,6 +183,12 @@ describe('PynBoardViewMenu', () => {
     expect(last()).toMatchObject({ hidden: [] })
   })
 
+  it('offers Slice by only with a sliceable field', async () => {
+    menu({ fields: viewFields.map((f) => ({ ...f, sliceable: false })) })
+    await button('View')!.trigger('click')
+    expect(wrapper.find('[role="dialog"]').text()).not.toContain('Slice by')
+  })
+
   it('closes on Escape and on a click elsewhere, restoring focus for Escape', async () => {
     menu()
     const open = async () => {

@@ -50,3 +50,10 @@ export const Empty: Story = { args: { rows: [] } }
 export const Loading: Story = { args: { loading: true } }
 export const Failed: Story = { args: { error: 'The items could not be loaded.' } }
 export const MorePages: Story = { args: { hasMore: true } }
+export const CountsAcrossPages: Story = {
+  args: {
+    view: { order: [], hidden: ['notes'], sort: null, group: 'status' },
+    groupCounts: { todo: 31, progress: 4, done: 118, '': 7 },
+    hasMore: true,
+  },
+}

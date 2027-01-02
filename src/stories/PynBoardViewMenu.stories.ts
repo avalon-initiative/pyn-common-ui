@@ -29,3 +29,6 @@ export const Open: Story = {
     canvasElement.querySelector<HTMLButtonElement>('[data-view]')?.click()
   },
 }
+export const NothingToSlice: Story = {
+  args: { fields: viewFields.map((f) => ({ ...f, sliceable: false })) },
+}

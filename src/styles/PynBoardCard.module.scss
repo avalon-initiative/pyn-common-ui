@@ -48,7 +48,17 @@
   @include m.focus-ring;
 }
 
-a.title:hover {
+.open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+a.title:hover,
+.open:hover {
   color: var(--pyn-accent);
 }
 
