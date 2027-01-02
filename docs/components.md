@@ -115,6 +115,7 @@ closes when `busy` ends without an error.
   text, `sprint` by default), `today` (`YYYY-MM-DD`, the viewer's date by default), `loading`, `error`, `hasMore`,
   `loadingMore`. Emits `open` (the row id; the app shows the panel) and `loadMore`. A row whose sprint is missing or
   has no dates has no bar; the item column stays put while the timeline scrolls.
+  Sprints that start too close together share a heading. It first opens scrolled to today.
 - `PynFilterBar`: the query box of a board. `v-model` (the query), `keys` (`FilterKey`: `key`, `label`, `no?`, `has?`),
   `values` (`FilterValue[]` by key: `value`, `description?`, `color?`; rolling words such as `@current` and `@me` are
   ordinary values) and `count`. A key typed with no entry in `values` emits `requestValues(key)`. It only reads the query

@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import PynBoardTableTitle from './PynBoardTableTitle.vue'
 import PynLoading from './PynLoading.vue'
 import PynLoadMore from './PynLoadMore.vue'
 import styles from '../styles/PynBoardRoadmap.module.scss'
-import { localDay, timeline } from '../state/board-roadmap.state'
+import { timeline } from '../state/board-roadmap.state'
 import { emptyView, groupRows, sortRows, valuesOf } from '../state/board-table.state'
 import { useT } from '../state/i18n.state'
 import { pynLocale } from '../state/locale.state'
+import { localDay } from '../state/sprint.state'
 import { formatDate } from '../utils/datetime'
 import type { BoardField, BoardTableRow, BoardTableView } from '../types/board-table.types'
 import type { RoadmapSprint } from '../types/board-roadmap.types'
@@ -32,7 +33,7 @@ const props = defineProps<{
 const emit = defineEmits<{ open: [id: string]; loadMore: [] }>()
 const { t } = useT()
 
-const now = computed(() => props.today ?? localDay())
+const now = computed(() => props.today ?? localDay(new Date()))
 const line = computed(() => timeline(props.sprints, now.value))
 const groups = computed(() => {
   const view = props.view ?? emptyView()
@@ -49,6 +50,21 @@ const lanes = computed(() => {
     rows: g.rows.map((row) => ({ row, bar: columns.get(valuesOf(key, row)[0] ?? '') })),
   }))
 })
+
+const scroller = ref<HTMLElement>()
+let placed: HTMLElement | undefined
+// Once per table, so later pages and sprint edits leave the reader's position alone.
+watch(
+  [scroller, () => line.value.columns.length],
+  ([el, columns]) => {
+    if (!el || !columns || el === placed) return
+    placed = el
+    const items = el.querySelector('th')?.offsetWidth ?? 0
+    const at = (line.value.focus / 100) * (el.scrollWidth - items)
+    el.scrollLeft = Math.max(0, at - (el.clientWidth - items) / 3)
+  },
+  { flush: 'post' },
+)
 
 const dates = (s: { title: string; startsOn: string; endsOn: string }) => ({
   title: s.title,
@@ -72,7 +88,13 @@ const place = (left: number, width?: number) => ({
     <p v-if="error" :class="styles.failed" role="alert">{{ error }}</p>
     <PynLoading v-else-if="loading" :label="t('boardRoadmap.loading')" variant="block" />
     <template v-else>
-      <div :class="styles.scroll" role="region" :aria-label="t('boardRoadmap.region')" tabindex="0">
+      <div
+        ref="scroller"
+        :class="styles.scroll"
+        role="region"
+        :aria-label="t('boardRoadmap.region')"
+        tabindex="0"
+      >
         <table
           :class="styles.table"
           :style="{ '--timeline': `${line.rem}rem` }"
@@ -84,20 +106,28 @@ const place = (left: number, width?: number) => ({
           </colgroup>
           <thead>
             <tr>
-              <th scope="col" :class="styles.item">{{ t('boardRoadmap.item') }}</th>
-              <th scope="col">
+              <th scope="col" rowspan="2" :class="styles.item">{{ t('boardRoadmap.item') }}</th>
+              <th scope="col" :class="styles.name">
                 <span :class="styles.hidden">{{ t('boardRoadmap.timeline') }}</span>
+              </th>
+            </tr>
+            <tr>
+              <td>
                 <div :class="styles.track">
                   <span
-                    v-for="c in line.columns"
-                    :key="c.number"
+                    v-for="h in line.headings"
+                    :key="h.sprints[0]!.number"
                     :class="styles.sprint"
-                    :style="place(c.left, c.headWidth)"
-                    :title="t('boardRoadmap.sprint', dates(c))"
+                    :style="place(h.left, h.width)"
+                    :title="h.sprints.map((s) => t('boardRoadmap.sprint', dates(s))).join('\n')"
                     data-test="sprint"
                   >
-                    <span aria-hidden="true">{{ c.title }} · {{ short(c.startsOn) }}</span>
-                    <span :class="styles.hidden">{{ t('boardRoadmap.sprint', dates(c)) }}</span>
+                    <span aria-hidden="true">{{
+                      h.sprints.map((s) => `${s.title} · ${short(s.startsOn)}`).join(', ')
+                    }}</span>
+                    <span v-for="s in h.sprints" :key="s.number" :class="styles.hidden">
+                      {{ t('boardRoadmap.sprint', dates(s)) }}
+                    </span>
                   </span>
                   <span v-if="!line.columns.length" :class="styles.none">
                     {{ t('boardRoadmap.noSprints') }}
@@ -116,7 +146,7 @@ const place = (left: number, width?: number) => ({
                     }}</span>
                   </span>
                 </div>
-              </th>
+              </td>
             </tr>
           </thead>
           <tbody v-for="g in lanes" :key="g.id">

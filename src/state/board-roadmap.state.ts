@@ -14,17 +14,26 @@ export interface RoadmapColumn extends RoadmapSpan {
   title: string
   startsOn: string
   endsOn: string
-  /** Up to the next sprint's start, so headings of overlapping sprints stay apart. */
-  headWidth: number
+}
+
+/** One heading, shared by sprints that start too close together for their own. */
+export interface RoadmapHeading extends RoadmapSpan {
+  sprints: RoadmapColumn[]
 }
 
 export interface RoadmapTimeline {
   columns: RoadmapColumn[]
+  headings: RoadmapHeading[]
   /** The timeline's least width. */
   rem: number
   /** The middle of today, or null when it is outside the sprints. */
   today: number | null
+  /** Where the view starts: today, or the end of the timeline nearest to it. */
+  focus: number
 }
+
+// The least width a sprint's heading can be read in.
+const HEADING_REM = 6
 
 // The shortest sprint stays readable, without a short one stretching the whole timeline.
 const remPerDay = (shortest: number) => Math.min(Math.max(9 / shortest, 0.75), 2)
@@ -38,32 +47,39 @@ export function timeline(sprints: RoadmapSprint[], today: string): RoadmapTimeli
       return to > from ? [{ sprint: s, startsOn: s.startsOn, endsOn: s.endsOn, from, to }] : []
     })
     .sort((a, b) => a.from - b.from || a.sprint.number - b.sprint.number)
-  if (!dated.length) return { columns: [], rem: 0, today: null }
+  if (!dated.length) return { columns: [], headings: [], rem: 0, today: null, focus: 0 }
   const first = dated[0]!.from
   const days = Math.max(...dated.map((d) => d.to)) - first
   const percent = (n: number) => (n / days) * 100
-  const columns = dated.map(({ sprint, startsOn, endsOn, from, to }, i) => {
-    const next = dated[i + 1]?.from ?? to
-    return {
-      number: sprint.number,
-      title: sprint.title,
-      startsOn,
-      endsOn,
-      left: percent(from - first),
-      width: percent(to - from),
-      headWidth: percent(Math.min(to, next) - from),
-    }
+  const perDay = remPerDay(Math.min(...dated.map((d) => d.to - d.from)))
+  const columns = dated.map(({ sprint, startsOn, endsOn, from, to }) => ({
+    number: sprint.number,
+    title: sprint.title,
+    startsOn,
+    endsOn,
+    left: percent(from - first),
+    width: percent(to - from),
+  }))
+  const groups: { from: number; to: number; sprints: RoadmapColumn[] }[] = []
+  dated.forEach(({ from, to }, i) => {
+    const group = groups.at(-1)
+    if (group && (from - group.from) * perDay < HEADING_REM) {
+      group.to = Math.max(group.to, to)
+      group.sprints.push(columns[i]!)
+    } else groups.push({ from, to, sprints: [columns[i]!] })
   })
+  const headings = groups.map((g, i) => ({
+    sprints: g.sprints,
+    left: percent(g.from - first),
+    width: percent(Math.min(g.to, groups[i + 1]?.from ?? g.to) - g.from),
+  }))
   const now = dayOf(today) - first
+  const inside = now >= 0 && now < days
   return {
     columns,
-    rem: days * remPerDay(Math.min(...dated.map((d) => d.to - d.from))),
-    today: now >= 0 && now < days ? percent(now + 0.5) : null,
+    headings,
+    rem: days * perDay,
+    today: inside ? percent(now + 0.5) : null,
+    focus: Math.min(Math.max(percent(now + 0.5), 0), 100),
   }
-}
-
-/** The viewer's own date, `YYYY-MM-DD`. */
-export function localDay(now = new Date()): string {
-  const two = (n: number) => String(n).padStart(2, '0')
-  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
 }

@@ -16,14 +16,14 @@ function roadmap(props: Record<string, unknown> = {}) {
 }
 const row = (w: ReturnType<typeof roadmap>, id: string) => w.find(`tr[data-row="${id}"]`)
 
-describe('roadmap timeline', () => {
-  const sprint = (number: number, startsOn: string | null, endsOn: string | null) => ({
-    number,
-    title: `S${number}`,
-    startsOn,
-    endsOn,
-  })
+const sprint = (number: number, startsOn: string | null, endsOn: string | null) => ({
+  number,
+  title: `S${number}`,
+  startsOn,
+  endsOn,
+})
 
+describe('roadmap timeline', () => {
   it('places sprints by their dates, leaving gaps and dropping undated ones', () => {
     const line = timeline(
       [
@@ -40,12 +40,33 @@ describe('roadmap timeline', () => {
     expect(line.today).toBeNull()
   })
 
+  it('shares one heading between sprints that start together or a day apart', () => {
+    const line = timeline(
+      [
+        sprint(1, '2027-01-01', '2027-01-14'),
+        sprint(2, '2027-01-01', '2027-01-14'),
+        sprint(3, '2027-01-02', '2027-01-14'),
+        sprint(4, '2027-01-15', '2027-01-28'),
+      ],
+      '2027-01-01',
+    )
+    expect(line.headings.map((h) => h.sprints.map((s) => s.number))).toEqual([[1, 2, 3], [4]])
+    expect(line.headings.map((h) => h.width)).toEqual([50, 50])
+  })
+
+  it('starts the view at today, or the nearest end outside the sprints', () => {
+    const at = (today: string) => timeline([sprint(1, '2027-01-01', '2027-01-10')], today).focus
+    expect(at('2026-01-01')).toBe(0)
+    expect(at('2027-01-06')).toBeCloseTo(55)
+    expect(at('2028-01-01')).toBe(100)
+  })
+
   it('keeps headings of overlapping sprints apart', () => {
     const line = timeline(
       [sprint(1, '2027-01-01', '2027-01-10'), sprint(2, '2027-01-06', '2027-01-10')],
       '2027-01-01',
     )
-    expect(line.columns[0]).toMatchObject({ width: 100, headWidth: 50 })
+    expect(line.headings.map((h) => h.width)).toEqual([50, 50])
     expect(line.today).toBe(5)
   })
 })
@@ -63,6 +84,31 @@ describe('PynBoardRoadmap', () => {
   it('marks today only inside the sprints', () => {
     expect(roadmap().find('[data-test="today"]').text()).toContain('Today, Jan 08 2027')
     expect(roadmap({ today: '2026-01-01' }).find('[data-test="today"]').exists()).toBe(false)
+  })
+
+  it('names the timeline column "Timeline" and no more', () => {
+    const header = roadmap().findAll('thead th[scope="col"]')[1]!
+    expect(header.text()).toBe('Timeline')
+  })
+
+  it('scrolls to today once the sprints arrive, and only once', async () => {
+    const size = (key: string, value: number) =>
+      Object.defineProperty(HTMLElement.prototype, key, { configurable: true, get: () => value })
+    size('scrollWidth', 1200)
+    size('clientWidth', 500)
+    size('offsetWidth', 200)
+    try {
+      const w = roadmap({ sprints: [], today: '2027-01-16' })
+      const el = w.find('[role="region"]').element
+      await w.setProps({ sprints: [sprint(1, '2027-01-01', '2027-01-20')] })
+      expect(el.scrollLeft).toBe(675)
+      el.scrollLeft = 10
+      await w.setProps({ sprints: [sprint(1, '2027-01-01', '2027-01-30')] })
+      expect(el.scrollLeft).toBe(10)
+    } finally {
+      for (const key of ['scrollWidth', 'clientWidth', 'offsetWidth'])
+        delete (HTMLElement.prototype as unknown as Record<string, unknown>)[key]
+    }
   })
 
   it('asks to open an item, with no title editor', async () => {

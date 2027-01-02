@@ -38,7 +38,8 @@
     vertical-align: middle;
   }
 
-  thead th {
+  thead th,
+  thead td {
     color: var(--pyn-text-muted);
     background: var(--pyn-bg-subtle);
     font-size: var(--pyn-text-xs);
@@ -48,6 +49,12 @@
   tbody:last-child tr:last-child > * {
     border-bottom: 0;
   }
+}
+
+// Names the column for assistive technology and takes no room.
+.table thead .name {
+  height: 0;
+  border: 0;
 }
 
 .items {
