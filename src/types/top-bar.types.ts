@@ -43,3 +43,8 @@ export interface BellEntry {
   /** Disables the entry's actions while a request runs. */
   busy?: boolean
 }
+
+export interface TopBarWarning {
+  title: string
+  body?: string
+}

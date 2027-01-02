@@ -795,7 +795,7 @@ export { BRANCH_COUNT_CAP, branchCount, branchCounts } from './state/branch-list
 export { matchedIndex } from './state/policy.state'
 export type { BranchListItem } from './types/branch.types'
 export type { PolicyRule } from './types/policy.types'
-export type { BellEntry, TopBarLink } from './types/top-bar.types'
+export type { BellEntry, TopBarLink, TopBarWarning } from './types/top-bar.types'
 export { default as PynCommandPalette } from './components/PynCommandPalette.vue'
 export { default as PynShortcutsHelp } from './components/PynShortcutsHelp.vue'
 export {

@@ -10,6 +10,7 @@ import PynIcon from './PynIcon.vue'
 import PynLogo from './PynLogo.vue'
 import PynMenu from './PynMenu.vue'
 import PynNotificationsBell from './PynNotificationsBell.vue'
+import PynTopBarWarning from './PynTopBarWarning.vue'
 import styles from '../styles/PynTopBar.module.scss'
 import { useT } from '../state/i18n.state'
 import { SHELL_DRAWER, matchRepos } from '../state/shell.state'
@@ -26,7 +27,13 @@ import {
 } from '../state/top-bar.state'
 import type { ThemeChoice } from '../state/theme.state'
 import type { MenuItem } from '../types/shell.types'
-import type { BellEntry, OwnerOption, TopBarHrefs, TopBarLink } from '../types/top-bar.types'
+import type {
+  BellEntry,
+  OwnerOption,
+  TopBarHrefs,
+  TopBarLink,
+  TopBarWarning,
+} from '../types/top-bar.types'
 
 const props = withDefaults(
   defineProps<{
@@ -74,6 +81,8 @@ const props = withDefaults(
     hrefs?: Partial<TopBarHrefs>
     /** Set false to leave the search box off (signed-out pages without public browsing). */
     showSearch?: boolean
+    /** Shows a warning sign left of the search, with this message on hover, focus or tap. */
+    warning?: TopBarWarning
     /** Id of the main content the skip link jumps to. */
     mainId?: string
     /** The host shows the navigation (`PynShell`'s drawer): the menu button is for narrow screens only and emits `menu`. */
@@ -318,6 +327,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
         </a>
       </template>
     </div>
+    <span v-if="!showSearch" :class="styles.spacer" />
+    <PynTopBarWarning v-if="warning" :warning="warning" :class="styles.warningSlot" />
     <div
       v-if="showSearch"
       :class="[styles.searchWrap, searching && styles.searching]"
@@ -345,7 +356,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
     >
       <PynIcon name="search" />
     </button>
-    <span v-if="!showSearch" :class="styles.spacer" />
     <a
       v-for="link in signedOutLinks"
       :key="link.id"

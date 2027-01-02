@@ -208,3 +208,13 @@ export const NarrowCreateMenu: Story = {
   parameters: narrow,
   play: openMenu('Create'),
 }
+const warning = {
+  title: 'Server update available',
+  body: 'This server runs 0.4.9; the web app needs 0.5.0 or newer.',
+}
+const showWarning = async (ctx: { canvasElement: HTMLElement }) => {
+  ctx.canvasElement.querySelector<HTMLElement>('button[data-warning]')!.click()
+  await tick()
+}
+export const Warning: Story = { args: { admin: true, warning }, play: showWarning }
+export const NarrowWarning: Story = { ...Warning, parameters: narrow }
