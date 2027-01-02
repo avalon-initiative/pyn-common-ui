@@ -39,3 +39,6 @@ export interface SprintEnd {
 }
 
 export type SprintAction = 'create' | 'edit' | 'start' | 'complete' | 'delete'
+
+/** Open issues in a finished column, as counts by status name or a ready sentence. */
+export type SprintWarning = string | { status: string; count: number }[]

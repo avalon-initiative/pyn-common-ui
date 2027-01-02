@@ -15,3 +15,34 @@
   min-width: 0;
   margin-top: var(--pyn-space-3);
 }
+
+.warning {
+  display: flex;
+  gap: var(--pyn-space-2);
+  margin: 0 0 var(--pyn-space-3);
+  padding: var(--pyn-space-2) var(--pyn-space-3);
+  color: var(--pyn-text);
+  background: var(--pyn-attention-bg);
+  border: 1px solid var(--pyn-attention);
+  border-radius: var(--pyn-radius);
+  overflow-wrap: anywhere;
+
+  > svg {
+    flex: none;
+    margin-top: 0.2em;
+    color: var(--pyn-attention);
+  }
+
+  > div {
+    min-width: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    margin: var(--pyn-space-1) 0 0;
+    padding-inline-start: var(--pyn-space-4);
+  }
+}

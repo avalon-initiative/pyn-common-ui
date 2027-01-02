@@ -17,6 +17,8 @@ const props = defineProps<{
   card: BoardCard
   statuses: BoardStatus[]
   busy?: boolean
+  /** No drag and no menu. */
+  readonly?: boolean
   /** The board's sprints; without them the menu and card show none. */
   sprints?: Sprint[]
   /** Names the card's sprint on it. */
@@ -116,7 +118,7 @@ function start(e: DragEvent) {
   <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- pointer drag; the menu moves the card from the keyboard -->
   <li
     :class="styles.card"
-    :draggable="!busy"
+    :draggable="!busy && !readonly"
     :data-card="key"
     @dragstart="start"
     @dragend="emit('dragend')"
@@ -127,6 +129,7 @@ function start(e: DragEvent) {
         t('boardCard.closed')
       }}</span>
       <PynMenu
+        v-if="!readonly"
         :class="styles.menu"
         :label="t('boardCard.actions', { issue: label })"
         :items="items"

@@ -11,6 +11,14 @@ export default meta
 type Story = StoryObj<typeof PynSprintEndDialog>
 
 export const Complete: Story = {}
+export const OpenInFinishedColumn: Story = {
+  args: {
+    warning: [
+      { status: 'Done', count: 2 },
+      { status: 'Released', count: 1 },
+    ],
+  },
+}
 export const IntoNewSprint: Story = {
   args: { allowNew: true, now: sprintNow },
   play: async ({ canvasElement }) => {

@@ -34,6 +34,7 @@ import type {
   SprintEdit,
   SprintEnd,
   SprintFilter,
+  SprintWarning,
 } from '../types/sprint.types'
 
 const props = defineProps<{
@@ -71,6 +72,8 @@ const props = defineProps<{
   sprintsLoading?: boolean
   /** Completing a sprint can create the next one; `completeSprint` then carries `moveTo: { new }`. */
   completeIntoNew?: boolean
+  /** Warns in the completion dialog; load it on `completeSprintOpen`. */
+  sprintCompleteWarning?: SprintWarning
   sprintsError?: string
   /** The sprint write that is running. */
   sprintBusy?: SprintAction | null
@@ -90,6 +93,8 @@ const props = defineProps<{
   hideNoStatus?: boolean
   /** Leaves out the title and its buttons, for an app with its own above. */
   hideHeader?: boolean
+  /** No dragging, card menus or adding, as for a completed sprint; cards still open. */
+  readonly?: boolean
 }>()
 /** What the board shows; the app loads the columns to match. */
 const view = defineModel<SprintFilter>('sprint', { default: 'all' })
@@ -117,6 +122,7 @@ const emit = defineEmits<{
   editSprint: [edit: SprintEdit]
   startSprint: [number: number]
   completeSprint: [end: SprintEnd]
+  completeSprintOpen: [number: number]
   deleteSprint: [end: SprintEnd]
   addToSprint: [issue: BoardIssueRef & { sprint: number }]
   removeFromSprint: [issue: BoardIssueRef & { sprint: number }]
@@ -257,6 +263,14 @@ watch(
   },
   { deep: true },
 )
+watch(
+  () => props.readonly,
+  (readonly) => {
+    if (!readonly) return
+    adding.value = false
+    dragEnd()
+  },
+)
 function dragOver(e: DragEvent, status: number | null) {
   if (!dragged.value) return
   e.preventDefault()
@@ -376,7 +390,13 @@ watch(
         >
           {{ t('board.settings') }}
         </button>
-        <button type="button" :class="styles.primary" data-add-issue @click="openAdd(null)">
+        <button
+          v-if="!readonly"
+          type="button"
+          :class="styles.primary"
+          data-add-issue
+          @click="openAdd(null)"
+        >
           {{ t('board.addIssue') }}
         </button>
       </div>
@@ -388,6 +408,8 @@ watch(
       :can-manage="canManage"
       :loading="sprintsLoading"
       :complete-into-new="completeIntoNew"
+      :complete-warning="sprintCompleteWarning"
+      @complete-open="emit('completeSprintOpen', $event)"
       :error="sprintsError"
       :busy="sprintBusy"
       :create-error="sprintCreateError"
@@ -463,6 +485,7 @@ watch(
               :card="card"
               :statuses="board.statuses"
               :busy="busy"
+              :readonly="readonly"
               :sprints="sprints"
               :show-sprint="showSprint"
               @add-to-sprint="changeSprint(card, $event, true)"
@@ -482,6 +505,7 @@ watch(
             @more="emit('loadMore', c.status)"
           />
           <button
+            v-if="!readonly"
             type="button"
             :class="styles.add"
             data-add-to
@@ -495,7 +519,7 @@ watch(
     </template>
     <p :class="styles.hidden" role="status" data-announcement>{{ announcement }}</p>
     <PynBoardAddDialog
-      :open="adding"
+      :open="adding && !readonly"
       :org="org"
       :statuses="board.statuses"
       :status="addingTo"

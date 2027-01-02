@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import PynConfirmDialog from './PynConfirmDialog.vue'
+import PynIcon from './PynIcon.vue'
 import PynSelect from './PynSelect.vue'
 import PynSprintFields from './PynSprintFields.vue'
 import styles from '../styles/PynSprintEndDialog.module.scss'
 import { useT } from '../state/i18n.state'
 import { followingSprint, openSprints, sprintProblems, stateLabel } from '../state/sprint.state'
-import type { Sprint, SprintEnd } from '../types/sprint.types'
+import type { Sprint, SprintEnd, SprintWarning } from '../types/sprint.types'
 
 const props = defineProps<{
   open: boolean
@@ -18,10 +19,12 @@ const props = defineProps<{
   allowNew?: boolean
   /** Used for the new sprint's suggested dates; defaults to the current time. */
   now?: Date
+  /** Shown when completing; the app loads it for the sprint `opened` names. */
+  warning?: SprintWarning
   busy?: boolean
   error?: string
 }>()
-const emit = defineEmits<{ close: []; confirm: [end: SprintEnd] }>()
+const emit = defineEmits<{ close: []; confirm: [end: SprintEnd]; opened: [number: number] }>()
 const { t } = useT()
 
 const picked = ref('backlog')
@@ -43,6 +46,16 @@ watch(
     suggest()
   },
   { immediate: true },
+)
+watch(
+  [() => props.open && props.kind === 'complete', () => props.sprint.number],
+  ([completing, number]) => {
+    if (completing) emit('opened', number)
+  },
+  { immediate: true },
+)
+const warned = computed(() =>
+  typeof props.warning === 'string' ? [] : (props.warning ?? []).filter((w) => w.count > 0),
 )
 const completed = computed(() => props.sprint.state === 'completed')
 /** A sprint completed by this dialog keeps its choice shown until it closes. */
@@ -118,6 +131,25 @@ const label = computed(() => {
         <li>{{ t('sprint.end.open', sprint.issues.open) }}</li>
         <li v-if="hidden">{{ t('sprint.end.hidden', hidden) }}</li>
       </ul>
+      <!-- Always there when completing, so a warning loaded later is announced. -->
+      <div v-if="kind === 'complete'" role="status">
+        <div
+          v-if="typeof warning === 'string' ? warning : warned.length"
+          :class="styles.warning"
+          data-warning
+        >
+          <PynIcon name="alert" />
+          <p v-if="typeof warning === 'string'">{{ warning }}</p>
+          <div v-else>
+            <p>{{ t('sprint.end.warning') }}</p>
+            <ul>
+              <li v-for="w in warned" :key="w.status">
+                {{ t('sprint.end.warningCount', { status: w.status, count: w.count }, w.count) }}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
       <p v-if="kind === 'delete'" :class="styles.text">{{ t('sprint.end.deleteKept') }}</p>
       <PynSelect v-model="picked" :label="t('sprint.end.destination')" :options="options" />
       <form v-if="creating" :class="styles.fresh" novalidate @submit.prevent="confirm">

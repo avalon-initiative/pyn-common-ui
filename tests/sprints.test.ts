@@ -270,3 +270,49 @@ describe('PynSprintBar dialogs', () => {
     expect(document.activeElement).toBe(w.find('select').element)
   })
 })
+
+describe('sprint completion warning', () => {
+  it('names the sprint on open and warns with the counts loaded for it', async () => {
+    const w = board$({ canManage: true, sprint: 2 })
+    await w.find('[data-complete]').trigger('click')
+    await flushPromises()
+    expect(w.emitted('completeSprintOpen')).toEqual([[2]])
+    expect(dialog()!.querySelector('[data-warning]')).toBeNull()
+    await w.setProps({
+      sprintCompleteWarning: [
+        { status: 'Done', count: 2 },
+        { status: 'Released', count: 1 },
+        { status: 'Dropped', count: 0 },
+      ],
+    })
+    const shown = dialog()!.querySelector('[role="status"] [data-warning]')!
+    expect([...shown.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual([
+      'Done: 2 open issues',
+      'Released: 1 open issue',
+    ])
+    await w.setProps({ sprintCompleteWarning: 'Done still has open issues.' })
+    expect(dialog()!.textContent).toContain('Done still has open issues.')
+  })
+
+  it('neither asks nor warns when deleting', async () => {
+    const w = board$({ canManage: true, sprint: 2, sprintCompleteWarning: 'Open in Done.' })
+    await w.find('[data-delete-sprint]').trigger('click')
+    await flushPromises()
+    expect(w.emitted('completeSprintOpen')).toBeUndefined()
+    expect(dialog()!.querySelector('[data-warning]')).toBeNull()
+  })
+})
+
+describe('read-only board', () => {
+  it('offers no drag, card menu or adding, and cards still open', async () => {
+    const w = board$({ readonly: true, openable: true, reorderable: true })
+    const card = w.find('[data-card]')
+    expect(card.attributes('draggable')).toBe('false')
+    expect(card.find('button[aria-haspopup]').exists()).toBe(false)
+    expect(w.find('[data-add-to]').exists()).toBe(false)
+    expect(w.find('[data-add-issue]').exists()).toBe(false)
+    const title = card.find('a, button')
+    await title.trigger('click')
+    expect(w.emitted('open')).toHaveLength(1)
+  })
+})
