@@ -218,3 +218,7 @@ const showWarning = async (ctx: { canvasElement: HTMLElement }) => {
 }
 export const Warning: Story = { args: { admin: true, warning }, play: showWarning }
 export const NarrowWarning: Story = { ...Warning, parameters: narrow }
+export const NarrowWarningRepositoryPage: Story = {
+  ...NarrowWarning,
+  args: { admin: true, warning, currentOwner: 'studio', repo: 'castle-quest' },
+}

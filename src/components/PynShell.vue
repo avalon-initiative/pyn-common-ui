@@ -6,7 +6,7 @@ import PynPage from './PynPage.vue'
 import styles from '../styles/PynShell.module.scss'
 import { useT } from '../state/i18n.state'
 import { MAIN_ID } from '../state/top-bar.state'
-import { SHELL_DRAWER } from '../state/shell.state'
+import { SHELL_DRAWER, SHELL_DRAWER_CLOSE } from '../state/shell.state'
 import type { Crumb } from '../types/tree.types'
 
 withDefaults(
@@ -35,6 +35,7 @@ const drawerExtra = ref<HTMLElement | null>(null)
 provide(SHELL_DRAWER, drawerExtra)
 const openNav = () => (navOpen.value = true)
 const closeNav = () => (navOpen.value = false)
+provide(SHELL_DRAWER_CLOSE, closeNav)
 function onNavClick(e: MouseEvent) {
   if ((e.target as HTMLElement).closest('a')) closeNav()
 }

@@ -626,3 +626,25 @@ describe('top bar warning', () => {
     expect(tip(w).exists()).toBe(false)
   })
 })
+
+describe('top bar warning on phones', () => {
+  const warning = { title: 'Server update available' }
+
+  it('keeps Create reachable from the drawer', async () => {
+    const createItems = [{ id: 'new-team', label: 'New team' }]
+    const w = make({ warning, createItems })
+    await w.find('[data-menu-button]').trigger('click')
+    const item = () => document.querySelector<HTMLElement>('[data-drawer-create] button')
+    expect(item()?.textContent).toContain('New team')
+    item()!.click()
+    await tick()
+    await tick()
+    expect(w.emitted('create')).toEqual([['new-team']])
+  })
+
+  it('offers nothing to create in the drawer without a warning', async () => {
+    const w = make()
+    await w.find('[data-menu-button]').trigger('click')
+    expect(document.querySelector('[data-drawer-create]')).toBeNull()
+  })
+})

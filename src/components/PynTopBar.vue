@@ -13,7 +13,7 @@ import PynNotificationsBell from './PynNotificationsBell.vue'
 import PynTopBarWarning from './PynTopBarWarning.vue'
 import styles from '../styles/PynTopBar.module.scss'
 import { useT } from '../state/i18n.state'
-import { SHELL_DRAWER, matchRepos } from '../state/shell.state'
+import { SHELL_DRAWER, SHELL_DRAWER_CLOSE, matchRepos } from '../state/shell.state'
 import { initials } from '../state/profile.state'
 import { themeChoices } from '../state/theme.state'
 import {
@@ -221,6 +221,17 @@ const hostedItems = computed<MenuItem[]>(() => {
   ]
 })
 const shellDrawer = inject(SHELL_DRAWER, null)
+const closeShellDrawer = inject(SHELL_DRAWER_CLOSE, null)
+
+// A phone bar has no room for the warning sign and Create, so Create moves to the drawer.
+const moveCreate = computed(
+  () =>
+    !!props.warning &&
+    !props.signedOut &&
+    !props.hideSettings &&
+    !!create.value.length &&
+    (!props.externalMenu || !!shellDrawer),
+)
 
 const drawer = ref(false)
 function drawerClick(e: MouseEvent) {
@@ -232,6 +243,13 @@ async function drawerPick(id: string) {
   await nextTick()
   await nextTick()
   pick(id)
+}
+async function createPick(id: string) {
+  drawer.value = false
+  closeShellDrawer?.()
+  await nextTick()
+  await nextTick()
+  emit('create', id)
 }
 
 function pick(id: string) {
@@ -386,6 +404,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
         v-if="!hideSettings && create.length"
         label="Create"
         :items="create"
+        :class="moveCreate && styles.movedCreate"
         data-create
         @select="emit('create', $event)"
       >
@@ -434,6 +453,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
     </template>
     <Teleport v-if="externalMenu && shellDrawer" :to="shellDrawer">
       <PynDrawerLinks :items="hostedItems" :label="t('topBar.more')" @pick="pick" />
+      <div v-if="moveCreate" :class="styles.drawerCreate" data-drawer-create>
+        <hr :class="styles.drawerRule" />
+        <PynDrawerLinks :items="create" label="Create" @pick="createPick" />
+      </div>
       <div v-if="$slots.drawer" :class="styles.drawerExtra">
         <slot name="drawer" />
       </div>
@@ -442,6 +465,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', slash))
       <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- delegated: closes the drawer after a link inside is activated -->
       <div @click="drawerClick">
         <PynDrawerLinks :items="drawerItems" label="Main" @pick="drawerPick" />
+        <div v-if="moveCreate" :class="styles.drawerCreate" data-drawer-create>
+          <hr :class="styles.drawerRule" />
+          <PynDrawerLinks :items="create" label="Create" @pick="createPick" />
+        </div>
       </div>
       <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- delegated: closes the drawer after a link inside is activated -->
       <div v-if="$slots.drawer" :class="styles.drawerExtra" @click="drawerClick">
