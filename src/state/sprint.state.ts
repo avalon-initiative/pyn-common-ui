@@ -1,10 +1,10 @@
 import { watch } from 'vue'
+import { addDays, daysBetween } from '../utils/calendar'
 import { formatDate } from '../utils/datetime'
 import { translate } from './i18n.state'
-import type { Sprint, SprintState } from '../types/sprint.types'
+import type { Sprint, SprintDraft, SprintState } from '../types/sprint.types'
 
 export const MAX_SPRINT_TITLE = 256
-const DAY = 86_400_000
 
 const RANK = { running: 0, planned: 1, completed: 2 }
 
@@ -35,11 +35,8 @@ export const sprintDates = (s: Sprint, t = translate) =>
 export const localDay = (d: Date) =>
   [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
 
-const addDays = (iso: string, days: number) =>
-  new Date(Date.parse(iso) + days * DAY).toISOString().slice(0, 10)
-
 export function daysLeft(s: Sprint, now: Date, t = translate): string {
-  const left = Math.round((Date.parse(s.endsOn) - Date.parse(localDay(now))) / DAY)
+  const left = daysBetween(localDay(now), s.endsOn)
   if (left === 0) return t('sprint.endsToday')
   return left > 0 ? t('sprint.daysLeft', left) : t('sprint.daysOver', -left)
 }
@@ -53,6 +50,26 @@ export function nextSprint(sprints: Sprint[], now: Date, t = translate) {
     title: t('sprint.form.defaultName', { number }),
     startsOn,
     endsOn: addDays(startsOn, 13),
+  }
+}
+
+/** The sprint to follow `sprint`: dated as the next one, and as long as `sprint`. */
+export function followingSprint(sprint: Sprint, sprints: Sprint[], now: Date, t = translate) {
+  const next = nextSprint(sprints, now, t)
+  const length = daysBetween(sprint.startsOn, sprint.endsOn)
+  return { ...next, endsOn: addDays(next.startsOn, length) }
+}
+
+/** What is wrong with each field of a sprint about to be saved. */
+export function sprintProblems(draft: SprintDraft, t = translate) {
+  return {
+    title: draft.title.trim() ? undefined : t('sprint.form.nameProblem'),
+    start: draft.startsOn ? undefined : t('sprint.form.dateProblem'),
+    end: !draft.endsOn
+      ? t('sprint.form.dateProblem')
+      : draft.endsOn < draft.startsOn
+        ? t('sprint.form.orderProblem')
+        : undefined,
   }
 }
 

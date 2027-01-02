@@ -2,9 +2,10 @@
 import { computed, ref, watch } from 'vue'
 import PynConfirmDialog from './PynConfirmDialog.vue'
 import PynSelect from './PynSelect.vue'
+import PynSprintFields from './PynSprintFields.vue'
 import styles from '../styles/PynSprintEndDialog.module.scss'
 import { useT } from '../state/i18n.state'
-import { openSprints, stateLabel } from '../state/sprint.state'
+import { followingSprint, openSprints, sprintProblems, stateLabel } from '../state/sprint.state'
 import type { Sprint, SprintEnd } from '../types/sprint.types'
 
 const props = defineProps<{
@@ -13,6 +14,10 @@ const props = defineProps<{
   sprint: Sprint
   /** Every sprint of the board; the planned and running ones can take the open issues. */
   sprints: Sprint[]
+  /** Completing can also move the open issues into a sprint created with it. */
+  allowNew?: boolean
+  /** Used for the new sprint's suggested dates; defaults to the current time. */
+  now?: Date
   busy?: boolean
   error?: string
 }>()
@@ -20,7 +25,25 @@ const emit = defineEmits<{ close: []; confirm: [end: SprintEnd] }>()
 const { t } = useT()
 
 const picked = ref('backlog')
-watch([() => props.open, () => props.sprint.number], () => (picked.value = 'backlog'))
+const title = ref('')
+const startsOn = ref('')
+const endsOn = ref('')
+const tried = ref(false)
+function suggest() {
+  const next = followingSprint(props.sprint, props.sprints, props.now ?? new Date(), t)
+  title.value = next.title
+  startsOn.value = next.startsOn
+  endsOn.value = next.endsOn
+}
+watch(
+  [() => props.open, () => props.sprint.number],
+  () => {
+    picked.value = 'backlog'
+    tried.value = false
+    suggest()
+  },
+  { immediate: true },
+)
 const completed = computed(() => props.sprint.state === 'completed')
 /** A sprint completed by this dialog keeps its choice shown until it closes. */
 const ended = computed(() => props.kind === 'delete' && completed.value)
@@ -28,8 +51,25 @@ const hidden = computed(() => props.sprint.issues.hidden ?? 0)
 const others = computed(() =>
   openSprints(props.sprints).filter((s) => s.number !== props.sprint.number),
 )
+const offersNew = computed(() => !!props.allowNew && props.kind === 'complete')
+const creating = computed(() => offersNew.value && picked.value === 'new')
+const draft = computed(() => ({
+  title: title.value.trim(),
+  startsOn: startsOn.value,
+  endsOn: endsOn.value,
+}))
+const problems = computed(() => (tried.value ? sprintProblems(draft.value, t) : {}))
 watch(others, (list) => {
-  if (!list.some((s) => String(s.number) === picked.value)) picked.value = 'backlog'
+  // The asked-for sprint exists now, so a retry after a failed completion does not create it twice.
+  const made = list.find(
+    (s) =>
+      s.title === draft.value.title &&
+      s.startsOn === draft.value.startsOn &&
+      s.endsOn === draft.value.endsOn,
+  )
+  if (creating.value) {
+    if (made) picked.value = String(made.number)
+  } else if (!list.some((s) => String(s.number) === picked.value)) picked.value = 'backlog'
 })
 const options = computed(() => [
   { value: 'backlog', label: t('sprint.backlog') },
@@ -37,8 +77,14 @@ const options = computed(() => [
     value: String(s.number),
     label: t('sprint.option', { title: s.title, state: stateLabel(s.state, t) }),
   })),
+  ...(offersNew.value ? [{ value: 'new', label: t('sprint.end.newSprint') }] : []),
 ])
 function confirm() {
+  if (creating.value) {
+    tried.value = true
+    if (Object.values(problems.value).some(Boolean)) return
+    return emit('confirm', { number: props.sprint.number, moveTo: { new: draft.value } })
+  }
   const to = picked.value === 'backlog' ? 'backlog' : Number(picked.value)
   emit('confirm', { number: props.sprint.number, moveTo: ended.value ? null : to })
 }
@@ -74,6 +120,17 @@ const label = computed(() => {
       </ul>
       <p v-if="kind === 'delete'" :class="styles.text">{{ t('sprint.end.deleteKept') }}</p>
       <PynSelect v-model="picked" :label="t('sprint.end.destination')" :options="options" />
+      <form v-if="creating" :class="styles.fresh" novalidate @submit.prevent="confirm">
+        <PynSprintFields
+          v-model:title="title"
+          v-model:starts-on="startsOn"
+          v-model:ends-on="endsOn"
+          :problems="problems"
+          :now="now"
+        />
+        <!-- Lets Enter in a field submit. -->
+        <button type="submit" :disabled="busy" hidden />
+      </form>
     </template>
   </PynConfirmDialog>
 </template>

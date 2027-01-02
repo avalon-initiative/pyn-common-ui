@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import PynSprintEndDialog from '../components/PynSprintEndDialog.vue'
-import { sprints } from './board-data'
+import { sprintNow, sprints } from './board-data'
 
 const meta: Meta<typeof PynSprintEndDialog> = {
   title: 'Boards/PynSprintEndDialog',
@@ -11,6 +11,14 @@ export default meta
 type Story = StoryObj<typeof PynSprintEndDialog>
 
 export const Complete: Story = {}
+export const IntoNewSprint: Story = {
+  args: { allowNew: true, now: sprintNow },
+  play: async ({ canvasElement }) => {
+    const select = canvasElement.ownerDocument.querySelector('select')!
+    select.value = 'new'
+    select.dispatchEvent(new Event('change'))
+  },
+}
 export const Delete: Story = { args: { kind: 'delete' } }
 export const DeleteCompleted: Story = { args: { kind: 'delete', sprint: sprints[0] } }
 export const Refused: Story = { args: { error: 'That sprint is already completed.' } }

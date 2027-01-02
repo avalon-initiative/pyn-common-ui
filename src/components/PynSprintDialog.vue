@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
 import PynDialog from './PynDialog.vue'
-import PynTextField from './PynTextField.vue'
+import PynSprintFields from './PynSprintFields.vue'
 import styles from '../styles/PynSprintDialog.module.scss'
 import { useT } from '../state/i18n.state'
-import { closeWhenDone, MAX_SPRINT_TITLE, nextSprint } from '../state/sprint.state'
+import { closeWhenDone, nextSprint, sprintProblems } from '../state/sprint.state'
 import type { Sprint, SprintDraft, SprintEdit } from '../types/sprint.types'
 
 const props = defineProps<{
@@ -43,15 +43,8 @@ watch(
 )
 const problems = computed(() => {
   if (!tried.value) return {}
-  return {
-    title: title.value.trim() ? undefined : t('sprint.form.nameProblem'),
-    start: startsOn.value ? undefined : t('sprint.form.dateProblem'),
-    end: !endsOn.value
-      ? t('sprint.form.dateProblem')
-      : endsOn.value < startsOn.value
-        ? t('sprint.form.orderProblem')
-        : undefined,
-  }
+  const draft = { title: title.value, startsOn: startsOn.value, endsOn: endsOn.value }
+  return sprintProblems(draft, t)
 })
 function save() {
   tried.value = true
@@ -97,28 +90,12 @@ const label = computed(() => {
     @close="emit('close')"
   >
     <form :id="form" :class="styles.form" novalidate @submit.prevent="save">
-      <PynTextField
-        v-model="title"
-        :label="t('sprint.form.name')"
-        :error="problems.title"
-        :maxlength="MAX_SPRINT_TITLE"
-        :counter="false"
-        autocomplete="off"
-        required
-      />
-      <PynTextField
-        v-model="startsOn"
-        type="date"
-        :label="t('sprint.form.start')"
-        :error="problems.start"
-        required
-      />
-      <PynTextField
-        v-model="endsOn"
-        type="date"
-        :label="t('sprint.form.end')"
-        :error="problems.end"
-        required
+      <PynSprintFields
+        v-model:title="title"
+        v-model:starts-on="startsOn"
+        v-model:ends-on="endsOn"
+        :problems="problems"
+        :now="now"
       />
       <p v-if="error" :class="styles.error" role="alert">{{ error }}</p>
     </form>

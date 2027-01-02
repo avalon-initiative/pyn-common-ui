@@ -1,0 +1,12 @@
+{
+  "optional": "(optional)",
+  "format": "Format: year-month-day, YYYY-MM-DD",
+  "placeholder": "YYYY-MM-DD",
+  "open": "Choose date for {label}",
+  "calendar": "Choose a date",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "invalid": "Enter a date as YYYY-MM-DD.",
+  "early": "Choose {date} or later.",
+  "late": "Choose {date} or earlier."
+}

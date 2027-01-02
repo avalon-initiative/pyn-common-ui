@@ -29,6 +29,8 @@ const props = defineProps<{
   sprints: Sprint[]
   /** Offers Create, Edit, Start, Complete and Delete. */
   canManage?: boolean
+  /** Completing also offers a new sprint; `complete` then carries `moveTo: { new }`. */
+  completeIntoNew?: boolean
   loading?: boolean
   /** Why the sprints could not be loaded. */
   error?: string
@@ -328,6 +330,8 @@ watch(
       :kind="dialog?.kind === 'delete' ? 'delete' : 'complete'"
       :sprint="held"
       :sprints="sprints"
+      :allow-new="completeIntoNew"
+      :now="now"
       :busy="working"
       :error="sent ? refused : undefined"
       @close="close"
