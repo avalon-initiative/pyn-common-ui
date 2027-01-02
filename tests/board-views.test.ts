@@ -84,6 +84,29 @@ describe('PynBoardViewTabs', () => {
     expect(wrapper.emitted('rename')).toHaveLength(1)
   })
 
+  it('keeps an outside rename when an untouched field blurs', async () => {
+    tabs()
+    await pick('Rename View')
+    await wrapper.setProps({
+      views: boardViews.map((v) => (v.id === 'sprint' ? { ...v, name: 'Theirs' } : v)),
+    })
+    await wrapper.find('input').trigger('blur')
+    expect(wrapper.emitted('rename')).toBeUndefined()
+  })
+
+  it('leaves a touch swipe to scroll the strip', async () => {
+    tabs()
+    const down = Object.assign(new MouseEvent('pointerdown', { button: 0, clientX: 50 }), {
+      pointerType: 'touch',
+    })
+    tab(0).element.dispatchEvent(down)
+    window.dispatchEvent(new MouseEvent('pointermove', { clientX: 200 }))
+    window.dispatchEvent(new MouseEvent('pointerup', { clientX: 200 }))
+    await flushPromises()
+    expect(tab(0).attributes('style')).not.toContain('translateX')
+    expect(wrapper.emitted('reorder')).toBeUndefined()
+  })
+
   it('drops a rename when the app replaces the views', async () => {
     tabs()
     await pick('Rename View')
@@ -191,6 +214,23 @@ describe('PynBoardViewMenu', () => {
     await wrapper.setProps({ dirty: false })
     await flushPromises()
     expect(document.activeElement).toBe(button('View')!.element)
+  })
+
+  it('keeps focus and ignores clicks while saving, then after a failure', async () => {
+    menu({ dirty: true })
+    const save = button('Save View')!
+    ;(save.element as HTMLElement).focus()
+    await wrapper.setProps({ saving: true })
+    expect(save.attributes('aria-disabled')).toBe('true')
+    expect(save.attributes('disabled')).toBeUndefined()
+    await save.trigger('click')
+    await button('Discard')!.trigger('click')
+    expect(wrapper.emitted('save')).toBeUndefined()
+    expect(wrapper.emitted('discard')).toBeUndefined()
+    await wrapper.setProps({ saving: false })
+    await flushPromises()
+    expect(document.activeElement).toBe(save.element)
+    expect(save.attributes('aria-disabled')).toBeUndefined()
   })
 
   it('offers a reader Discard without Save', () => {

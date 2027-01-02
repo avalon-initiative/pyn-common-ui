@@ -39,7 +39,7 @@ export function tabSlide(drag: TabDrag, index: number): number {
   return 0
 }
 
-/** Pointer dragging along the x axis only; Escape cancels. */
+/** Mouse or pen dragging along the x axis only; Escape cancels. Touch scrolls. */
 export function useTabDrag(spans: () => TabSpan[], drop: (from: number, to: number) => void) {
   const drag = ref<TabDrag | null>(null)
   /** True for the click that ends a drag, which must not select. */
@@ -48,7 +48,7 @@ export function useTabDrag(spans: () => TabSpan[], drop: (from: number, to: numb
 
   function start(e: PointerEvent, from: number) {
     dragged = false
-    if (e.button !== 0) return
+    if (e.pointerType === 'touch' || e.button !== 0) return
     stop?.()
     const at = spans()
     const startX = e.clientX

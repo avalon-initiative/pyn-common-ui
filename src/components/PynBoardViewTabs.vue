@@ -96,11 +96,13 @@ function onTabKey(e: KeyboardEvent, index: number) {
 
 const renaming = ref<string | null>(null)
 const draft = ref('')
+// The name the field opened with; the app may rename the view while it is open.
+let opened = ''
 const field = ref<HTMLInputElement[]>([])
 async function startRename() {
   if (!current.value) return
   renaming.value = current.value.id
-  draft.value = current.value.name
+  draft.value = opened = current.value.name
   await nextTick()
   field.value[0]?.focus()
   field.value[0]?.select()
@@ -110,7 +112,7 @@ async function endRename(save: boolean, refocus: boolean) {
   if (!view) return
   renaming.value = null
   const name = draft.value.trim()
-  if (save && name && name !== view.name) emit('rename', { id: view.id, name })
+  if (save && name && name !== opened) emit('rename', { id: view.id, name })
   if (!refocus) return
   await nextTick()
   focusActive()

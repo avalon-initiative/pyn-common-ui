@@ -93,6 +93,13 @@ const unlisten = () => document.removeEventListener('click', away)
 watch(open, (o) => (o ? document.addEventListener('click', away) : unlisten()))
 onBeforeUnmount(unlisten)
 
+// aria-disabled keeps focus during the save, so the click still arrives.
+function act(action: 'save' | 'discard') {
+  if (props.saving) return
+  if (action === 'save') emit('save')
+  else emit('discard')
+}
+
 // Save View and Discard go away with the changes; focus moves to View.
 watch(
   () => props.dirty,
@@ -108,15 +115,20 @@ watch(
   <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- delegated Escape and focus leaving from the controls inside -->
   <div ref="root" :class="styles.bar" @keydown="onKey" @focusout="leave">
     <template v-if="dirty">
-      <button type="button" :class="styles.button" :disabled="saving" @click="emit('discard')">
+      <button
+        type="button"
+        :class="styles.button"
+        :aria-disabled="saving || undefined"
+        @click="act('discard')"
+      >
         {{ t('boardViews.discard') }}
       </button>
       <button
         v-if="canManage"
         type="button"
         :class="styles.save"
-        :disabled="saving"
-        @click="emit('save')"
+        :aria-disabled="saving || undefined"
+        @click="act('save')"
       >
         {{ saving ? t('boardViews.saving') : t('boardViews.save') }}
       </button>
