@@ -19,7 +19,7 @@ import {
   shownFields,
   sortRows,
 } from '../state/board-table.state'
-import { slideBy, useColumnDrag } from '../state/column-drag.state'
+import { slideBy, useRowDrag } from '../state/drag.state'
 import type { MenuItem } from '../types/shell.types'
 import type {
   BoardField,
@@ -126,7 +126,15 @@ function move(from: number, to: number) {
   })
   patch({ order: moveColumn(props.fields, view.value, from, to) })
 }
-const { drag, start } = useColumnDrag(move)
+const { drag, start } = useRowDrag(move)
+// A press on a header's buttons or menu is not a drag.
+function startDrag(e: PointerEvent, from: number) {
+  if ((e.target as HTMLElement).closest('button, [role="menu"]')) return
+  const row = (e.currentTarget as HTMLElement).parentElement!
+  start(e, from, () =>
+    Array.from(row.querySelectorAll<HTMLElement>('[data-col]'), (el) => el.getBoundingClientRect()),
+  )
+}
 function slide(index: number) {
   const d = drag.value
   if (!d) return undefined
@@ -254,7 +262,7 @@ function add() {
                 :data-col="i"
                 :data-head="f.key"
                 :aria-sort="ariaSort(f.key)"
-                @pointerdown="start($event, i)"
+                @pointerdown="startDrag($event, i)"
               >
                 <div :class="styles.head">
                   <span :class="styles.name">{{ f.name }}</span>

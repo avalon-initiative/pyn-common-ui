@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PynBoardTable } from '../src'
 import { moveColumn, sortRows } from '../src/state/board-table.state'
-import { dragTarget, slideBy } from '../src/state/column-drag.state'
+import { dragTarget, slideBy } from '../src/state/drag.state'
 import { tableFields, tableRows } from '../src/stories/board-table-data'
 import type { BoardTableRow, BoardTableView } from '../src'
 
