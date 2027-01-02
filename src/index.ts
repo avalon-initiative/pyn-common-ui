@@ -1075,6 +1075,15 @@ export * from './types/filter-bar.types'
 export { default as PynBoardEditDialog } from './components/PynBoardEditDialog.vue'
 export { default as PynBoardSettings } from './components/PynBoardSettings.vue'
 export { parseBoardIssue } from './state/board.state'
+export { default as PynBoardViewTabs } from './components/PynBoardViewTabs.vue'
+export { default as PynBoardViewMenu } from './components/PynBoardViewMenu.vue'
+export type {
+  BoardViewFieldChoice,
+  BoardViewLayout,
+  BoardViewSettings,
+  BoardViewSort,
+  BoardViewTab,
+} from './types/board-view.types'
 export { default as PynBoardTable } from './components/PynBoardTable.vue'
 export type {
   BoardField,

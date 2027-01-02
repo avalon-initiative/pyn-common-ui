@@ -72,6 +72,9 @@ import {
   ArrowDown,
   ArrowUp,
   SquareCheckBig,
+  ArrowRight,
+  ChartGantt,
+  Table2,
 } from '@lucide/icons'
 import type { IconNode, IconPack, IconSource } from '../types/icon.types'
 
@@ -150,6 +153,9 @@ export const lucideIcons: IconPack = {
   rows: Rows2,
   heart: Heart,
   coffee: Coffee,
+  'arrow-right': ArrowRight,
+  table: Table2,
+  roadmap: ChartGantt,
 }
 
 const escape = (v: unknown) =>

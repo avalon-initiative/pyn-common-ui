@@ -1,0 +1,80 @@
+@use 'mixins' as m;
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--pyn-space-2);
+}
+
+.anchor {
+  position: relative;
+}
+
+.button {
+  @include m.button;
+  gap: var(--pyn-space-2);
+}
+
+.save {
+  @include m.button-primary;
+  align-self: auto;
+}
+
+.button,
+.save {
+  &[aria-disabled='true'] {
+    cursor: progress;
+    opacity: 0.6;
+  }
+}
+
+.panel {
+  @include m.floating;
+  position: absolute;
+  top: calc(100% + var(--pyn-space-1));
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-3);
+  box-sizing: border-box;
+  width: min(18rem, calc(100vw - 2 * var(--pyn-space-4)));
+  max-height: min(32rem, 70vh);
+  overflow-y: auto;
+  padding: var(--pyn-space-4);
+  text-align: left;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rule {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--pyn-border);
+}
+
+.legend {
+  padding: 0 0 var(--pyn-space-2);
+  color: var(--pyn-text-muted);
+  font-size: var(--pyn-text-sm);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  min-height: var(--pyn-control-sm);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  @include m.touch-target;
+}
