@@ -108,6 +108,7 @@ defineExpose({ focus: () => input.value?.focus(), invalid })
         @input="type"
         @blur="leaveInput"
         @keydown.alt.down.prevent="show"
+        @keydown.enter="left = true"
       />
       <button
         ref="trigger"
@@ -117,6 +118,7 @@ defineExpose({ focus: () => input.value?.focus(), invalid })
         aria-haspopup="dialog"
         :aria-expanded="open"
         :disabled="disabled"
+        @mousedown.prevent
         @click="open ? close() : show()"
       >
         <PynIcon name="calendar" />
@@ -127,6 +129,7 @@ defineExpose({ focus: () => input.value?.focus(), invalid })
       <p v-if="problem" :id="`${id}-error`" :class="styles.error" role="alert">{{ problem }}</p>
       <p v-if="help" :id="`${id}-help`" :class="styles.help">{{ help }}</p>
     </div>
+    <!-- A press that moves no focus keeps a dialog around the field from taking it. -->
     <div
       v-if="open"
       ref="panel"
@@ -134,6 +137,7 @@ defineExpose({ focus: () => input.value?.focus(), invalid })
       :style="at"
       role="dialog"
       :aria-label="t('dateField.calendar')"
+      @mousedown.prevent
     >
       <div :class="styles.head">
         <button

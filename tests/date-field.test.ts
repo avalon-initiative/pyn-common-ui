@@ -67,6 +67,34 @@ describe('PynDateField', () => {
     expect(w.find('[role="alert"]').text()).toContain('YYYY-MM-DD')
   })
 
+  it('says why when Enter is pressed on text that is not a date', async () => {
+    const input = field({ modelValue: '' }).find('input')
+    await input.setValue('2026-13-01')
+    expect(input.attributes('aria-invalid')).toBeUndefined()
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(input.attributes('aria-invalid')).toBe('true')
+    expect(input.element.parentElement!.parentElement!.textContent).toContain('Enter a date as')
+  })
+
+  it('keeps Tab and Shift+Tab inside the calendar', async () => {
+    const w = field({ modelValue: '2027-01-15' })
+    await open(w)
+    await key('Tab')
+    expect(document.activeElement).toBe(w.find('[data-previous]').element)
+    await key('Tab', true)
+    expect(focused()).toBe('2027-01-15')
+  })
+
+  it('takes no focus away on a press in the calendar or on its button', async () => {
+    const w = field()
+    await open(w)
+    for (const target of [opener, 'h2', 'th', 'td', '[role="dialog"]', '[data-day="2027-01-05"]']) {
+      const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+      w.find(target).element.dispatchEvent(press)
+      expect(press.defaultPrevented, target).toBe(true)
+    }
+  })
+
   it('says when the date is outside min and max', () => {
     const w = field({ min: '2027-02-01' })
     expect(w.find('input').attributes('aria-invalid')).toBe('true')
