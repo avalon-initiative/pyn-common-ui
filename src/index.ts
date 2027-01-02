@@ -1120,6 +1120,7 @@ export type {
   BoardSettings,
   BoardIssueRef,
   BoardMove,
+  BoardReorder,
   BoardStatus,
   NewBoard,
   TeamBoard,

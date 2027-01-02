@@ -46,6 +46,8 @@ const props = defineProps<{
   adding?: boolean
   addError?: string
   addPlaceholder?: string
+  /** Every row of a group across pages, by its value (`''` for none); else the rows shown. */
+  groupCounts?: Record<string, number>
 }>()
 const view = defineModel<BoardTableView>('view', { default: emptyView })
 /** The row whose side panel is open. */
@@ -298,7 +300,9 @@ function add() {
             <tr v-if="g.name !== null" :class="styles.group">
               <th scope="rowgroup" :colspan="columns.length + 3">
                 {{ g.name }}
-                <span :class="styles.count">{{ t('boardTable.groupCount', g.rows.length) }}</span>
+                <span :class="styles.count">{{
+                  t('boardTable.groupCount', groupCounts?.[g.id] ?? g.rows.length)
+                }}</span>
               </th>
             </tr>
             <tr

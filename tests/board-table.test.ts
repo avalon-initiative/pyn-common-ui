@@ -335,3 +335,12 @@ describe('PynBoardTable while it changes', () => {
     expect(cell(w, 'web#12', 'estimate').find('[role="alert"]').exists()).toBe(false)
   })
 })
+
+it("heads a group with the app's count over all pages", () => {
+  const grouped = view({ group: 'status' })
+  const value = String(tableRows[0]!.values.status)
+  const w = table({ view: grouped, groupCounts: { [value]: 118 } })
+  expect(w.findAll('th[scope="rowgroup"]').map((h) => h.text())).toContainEqual(
+    expect.stringContaining('118 items'),
+  )
+})

@@ -21,6 +21,11 @@ const props = defineProps<{
   sprints?: Sprint[]
   /** Names the card's sprint on it. */
   showSprint?: boolean
+  /** The title emits `open`; a link still opens in a new tab. */
+  openable?: boolean
+  /** Offers Move Up and Move Down in the menu. */
+  up?: boolean
+  down?: boolean
 }>()
 const emit = defineEmits<{
   move: [status: number | null]
@@ -29,6 +34,8 @@ const emit = defineEmits<{
   removeFromSprint: [sprint: number]
   dragstart: []
   dragend: []
+  open: []
+  shift: [by: -1 | 1]
 }>()
 const { t } = useT()
 
@@ -55,7 +62,15 @@ const sprintItems = computed<MenuItem[]>(() => {
     ...(held ? [{ id: 'unsprint', label: t('boardCard.removeFromSprint'), icon: 'close' }] : []),
   ]
 })
+const shifts = computed<MenuItem[]>(() => {
+  const found: MenuItem[] = []
+  if (props.up) found.push({ id: 'up', label: t('boardCard.moveUp'), icon: 'arrow-up' })
+  if (props.down) found.push({ id: 'down', label: t('boardCard.moveDown'), icon: 'arrow-down' })
+  if (found.length) found.push({ id: 'shift-separator', label: '', separator: true })
+  return found
+})
 const items = computed<MenuItem[]>(() => [
+  ...shifts.value,
   { id: 'heading', label: t('boardCard.moveTo'), heading: true },
   ...[{ id: null, name: t('board.noStatus') }, ...props.statuses].map((s) => ({
     id: `status:${s.id ?? ''}`,
@@ -69,6 +84,7 @@ const items = computed<MenuItem[]>(() => [
 function select(id: string) {
   if (props.busy) return
   if (id === 'remove') return emit('remove')
+  if (id === 'up' || id === 'down') return emit('shift', id === 'up' ? -1 : 1)
   if (id === 'unsprint') return emit('removeFromSprint', props.card.sprint!)
   if (id.startsWith('sprint:')) {
     const to = Number(id.slice('sprint:'.length))
@@ -84,6 +100,11 @@ const assigned = computed(() =>
     names: (props.card.issue.assignees ?? []).map((a) => a.user).join(', '),
   }),
 )
+function openTitle(e: MouseEvent) {
+  if (!props.openable || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  emit('open')
+}
 function start(e: DragEvent) {
   // Firefox starts no drag without data.
   e.dataTransfer?.setData('text/plain', key.value)
@@ -116,9 +137,22 @@ function start(e: DragEvent) {
         <PynIcon name="more" />
       </PynMenu>
     </div>
-    <a v-if="card.issue.href" :href="card.issue.href" :class="styles.title" draggable="false">{{
-      card.issue.title
-    }}</a>
+    <a
+      v-if="card.issue.href"
+      :href="card.issue.href"
+      :class="styles.title"
+      draggable="false"
+      @click="openTitle"
+      >{{ card.issue.title }}</a
+    >
+    <button
+      v-else-if="openable"
+      type="button"
+      :class="[styles.title, styles.open]"
+      @click="emit('open')"
+    >
+      {{ card.issue.title }}
+    </button>
     <span v-else :class="styles.title">{{ card.issue.title }}</span>
     <div
       v-if="

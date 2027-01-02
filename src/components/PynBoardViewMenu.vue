@@ -162,7 +162,12 @@ watch(
         />
         <PynSelect v-model="group" :label="t('boardViews.groupBy')" :options="groups" />
         <PynSelect v-model="sort" :label="t('boardViews.sortBy')" :options="sorts" />
-        <PynSelect v-model="slice" :label="t('boardViews.sliceBy')" :options="slices" />
+        <PynSelect
+          v-if="slices.length > 1"
+          v-model="slice"
+          :label="t('boardViews.sliceBy')"
+          :options="slices"
+        />
         <hr v-if="fields.length" :class="styles.rule" />
         <fieldset v-if="fields.length" :class="styles.fields">
           <legend :class="styles.legend">{{ t('boardViews.shownFields') }}</legend>

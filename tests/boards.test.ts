@@ -108,6 +108,79 @@ describe('PynBoard', () => {
     expect(w.emitted('move')).toBeUndefined()
   })
 
+  const three = () => {
+    const first = columns[1]!.items[0]!
+    const items = [
+      first,
+      ...[101, 102].map((number) => ({ ...first, issue: { ...first.issue, number } })),
+    ]
+    return { columns: [{ status: 1, items, count: 3 }], reorderable: true }
+  }
+  const numbers = () => three().columns[0]!.items.map((c) => c.issue.number)
+
+  it('reorders a card from its menu and announces its place once it arrives', async () => {
+    const props = three()
+    const w = board$(props)
+    const [a, b, c] = props.columns[0]!.items
+    const card = w.find(`[data-column="1"] [data-card$="#${c!.issue.number}"]`)
+    await card.find('button[aria-haspopup]').trigger('click')
+    await flushPromises()
+    expect(card.text()).not.toContain('Move Down')
+    await card
+      .findAll('[role="menuitem"]')
+      .find((i) => i.text().includes('Move Up'))!
+      .trigger('click')
+    expect(w.emitted('reorder')![0]![0]).toMatchObject({
+      number: numbers()[2],
+      status: 1,
+      after: { number: numbers()[0] },
+    })
+    await w.setProps({ columns: [{ status: 1, items: [a!, c!, b!], count: 3 }] })
+    await flushPromises()
+    expect(w.find('[data-announcement]').text()).toContain('position 2 of 3')
+    expect(document.activeElement?.closest('[data-card]')).toBe(card.element)
+  })
+
+  it('reorders by drag to where the card is dropped, and not onto its own place', async () => {
+    const w = board$(three())
+    const cards = () => w.findAll('[data-column="1"] [data-card]')
+    cards().forEach((c, i) => {
+      c.element.getBoundingClientRect = () => ({ top: i * 100, height: 100 }) as DOMRect
+    })
+    const dropAt = async (card: number, clientY: number, column = '1') => {
+      await cards()[card]!.trigger('dragstart')
+      await w.find(`[data-column="${column}"]`).trigger('drop', { clientY })
+    }
+    await dropAt(2, 240)
+    await dropAt(2, 160)
+    expect(w.emitted('reorder')).toBeUndefined()
+    await dropAt(2, 10)
+    await dropAt(0, 500)
+    expect(w.emitted('reorder')!.map((e) => (e[0] as { after: unknown }).after)).toMatchObject([
+      null,
+      { number: numbers()[2] },
+    ])
+    await dropAt(0, 0, '2')
+    expect(w.emitted('move')![0]![0]).toMatchObject({ status: 2, after: null })
+  })
+
+  it('opens a card from its title, leaving modified clicks to the link', async () => {
+    const w = board$({ openable: true })
+    const title = w.find('[data-column="none"] [data-card] a')
+    await title.trigger('click', { ctrlKey: true })
+    expect(w.emitted('open')).toBeUndefined()
+    await title.trigger('click')
+    expect(w.emitted('open')![0]![0]).toMatchObject({ owner: 'acme', name: 'web' })
+  })
+
+  it('can leave out its header and the No status column', () => {
+    const w = board$({ hideHeader: true, hideNoStatus: true, canManage: true })
+    expect(w.find('h1').exists()).toBe(false)
+    expect(w.find('[data-manage]').exists()).toBe(false)
+    expect(w.find('[data-column="none"]').exists()).toBe(false)
+    expect(w.find('[data-column="1"]').exists()).toBe(true)
+  })
+
   it('asks for the next page of a column', async () => {
     const w = board$()
     await w.find('[data-column="1"] [data-load-more] button').trigger('click')

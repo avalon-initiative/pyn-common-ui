@@ -14,6 +14,19 @@ export const cardRef = (c: BoardCard): BoardIssueRef => ({
   number: c.issue.number,
 })
 
+/** Where a drop at `y` lands among cards with these vertical middles. */
+export function dropIndex(middles: number[], y: number): number {
+  const at = middles.findIndex((m) => y < m)
+  return at < 0 ? middles.length : at
+}
+
+/** The card a drop at `index` goes behind, ignoring the dragged one. */
+export const cardBefore = (items: BoardCard[], index: number, dragged: string): BoardCard | null =>
+  items
+    .slice(0, index)
+    .filter((c) => cardKey(c) !== dragged)
+    .at(-1) ?? null
+
 /** `repo#12` or `org/repo#12` of the organization `org`; null for anything else. */
 export function parseBoardIssue(text: string, org: string): BoardIssueRef | null {
   const full = /^[\w.-]+#/.test(text.trim()) ? `${org}/${text.trim()}` : text

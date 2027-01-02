@@ -13,7 +13,7 @@ import PynSprintBar from './PynSprintBar.vue'
 import PynTeamChip from './PynTeamChip.vue'
 import styles from '../styles/PynBoard.module.scss'
 import { useT } from '../state/i18n.state'
-import { cardKey, cardRef, closesLabel } from '../state/board.state'
+import { cardBefore, cardKey, cardRef, closesLabel, dropIndex } from '../state/board.state'
 import type {
   Board,
   BoardAdd,
@@ -22,6 +22,7 @@ import type {
   BoardEdit,
   BoardIssueRef,
   BoardMove,
+  BoardReorder,
   BoardSettings,
   BoardStatus,
 } from '../types/board.types'
@@ -80,6 +81,13 @@ const props = defineProps<{
   removeFromSprintError?: string
   /** For the days left and suggested dates; defaults to the current time. */
   now?: Date
+  /** Cards can be ordered within a column; leave off while the cards are sorted. */
+  reorderable?: boolean
+  /** Card titles emit `open`. */
+  openable?: boolean
+  hideNoStatus?: boolean
+  /** Leaves out the title and its buttons, for an app with its own above. */
+  hideHeader?: boolean
 }>()
 /** What the board shows; the app loads the columns to match. */
 const view = defineModel<SprintFilter>('sprint', { default: 'all' })
@@ -95,6 +103,8 @@ const emit = defineEmits<{
   setStatusCloses: [change: { id: number; closesAs: IssueStateReason | null }]
   add: [issue: BoardAdd]
   move: [move: BoardMove]
+  reorder: [reorder: BoardReorder]
+  open: [issue: BoardIssueRef]
   remove: [issue: BoardIssueRef]
   loadMore: [status: number | null]
   addStatus: [name: string]
@@ -111,13 +121,16 @@ const emit = defineEmits<{
 }>()
 const { t } = useT()
 
-const shown = computed<(BoardColumnData & Pick<BoardStatus, 'name' | 'closesAs'>)[]>(() =>
+const all = computed<(BoardColumnData & Pick<BoardStatus, 'name' | 'closesAs'>)[]>(() =>
   [{ id: null, name: t('board.noStatus') } as const, ...props.board.statuses].map((s) => ({
     ...(props.columns.find((c) => c.status === s.id) ?? { items: [], count: 0 }),
     status: s.id,
     name: s.name,
     closesAs: 'closesAs' in s ? s.closesAs : null,
   })),
+)
+const shown = computed(() =>
+  props.hideNoStatus ? all.value.filter((c) => c.status !== null) : all.value,
 )
 const root = ref<HTMLElement | null>(null)
 
@@ -182,20 +195,43 @@ watch(
 
 const dragged = ref<BoardCard | null>(null)
 const over = ref<number | null | undefined>(undefined)
+const dropAt = ref<{ status: number | null; index: number } | null>(null)
 /** The card last moved, to announce it and give it the focus back once it arrives. */
-const pending = ref<{ key: string; label: string; status: number | null } | null>(null)
-function move(card: BoardCard, status: number | null) {
-  if (props.busy || status === card.status) return
+const pending = ref<{
+  key: string
+  label: string
+  status: number | null
+  /** The key it should now follow, null for the start; absent for a move between columns. */
+  behind?: string | null
+} | null>(null)
+function remember(card: BoardCard, status: number | null, behind?: string | null) {
   announcement.value = ''
-  pending.value = { key: cardKey(card), label: `${card.name}#${card.issue.number}`, status }
-  emit('move', { ...cardRef(card), from: card.status, status })
+  const label = `${card.name}#${card.issue.number}`
+  pending.value = { key: cardKey(card), label, status, behind }
+}
+function move(card: BoardCard, status: number | null, after?: BoardCard | null) {
+  if (props.busy || status === card.status) return
+  remember(card, status)
+  const place = after === undefined ? {} : { after: after && cardRef(after) }
+  emit('move', { ...cardRef(card), from: card.status, status, ...place })
+}
+function reorder(card: BoardCard, after: BoardCard | null) {
+  if (props.busy) return
+  remember(card, card.status, after && cardKey(after))
+  emit('reorder', { ...cardRef(card), status: card.status, after: after && cardRef(after) })
+}
+function shift(card: BoardCard, items: BoardCard[], by: -1 | 1) {
+  const at = items.indexOf(card)
+  reorder(card, items[by < 0 ? at - 2 : at + 1] ?? null)
 }
 /** Moves the focus unless the user has taken it outside the board. */
 async function refocus(selector: string) {
   await nextTick()
   const active = document.activeElement
   if (active && active !== document.body && !root.value?.contains(active)) return
-  root.value?.querySelector<HTMLElement>(selector)?.focus()
+  const to = root.value?.querySelector<HTMLElement>(selector)
+  // A card moved into a hidden column leaves nothing of its own to focus.
+  ;(to ?? root.value?.querySelector<HTMLElement>('[data-columns]'))?.focus()
 }
 const menuOf = (key: string) => `[data-card="${key}"] button`
 const addTo = (status: number | null) => `[data-column="${status ?? 'none'}"] [data-add-to]`
@@ -223,20 +259,49 @@ function dragOver(e: DragEvent, status: number | null) {
   if (!dragged.value) return
   e.preventDefault()
   over.value = status
+  if (props.reorderable)
+    dropAt.value = { status, index: indexAt(e.currentTarget as HTMLElement, e.clientY) }
+}
+function indexAt(column: HTMLElement, y: number) {
+  const cards = Array.from(column.querySelectorAll('[data-card]'), (el) =>
+    el.getBoundingClientRect(),
+  )
+  return dropIndex(
+    cards.map((r) => r.top + r.height / 2),
+    y,
+  )
 }
 function dragLeave(e: DragEvent) {
   const column = e.currentTarget as HTMLElement
-  if (!column.contains(e.relatedTarget as Node | null)) over.value = undefined
+  if (column.contains(e.relatedTarget as Node | null)) return
+  over.value = undefined
+  dropAt.value = null
 }
 function drop(e: DragEvent, status: number | null) {
   if (!dragged.value) return
   e.preventDefault()
-  move(dragged.value, status)
+  place(dragged.value, status, e)
   dragEnd()
+}
+function place(card: BoardCard, status: number | null, e: DragEvent) {
+  if (!props.reorderable) return move(card, status)
+  const items = shown.value.find((c) => c.status === status)?.items ?? []
+  const key = cardKey(card)
+  const after = cardBefore(items, indexAt(e.currentTarget as HTMLElement, e.clientY), key)
+  if (status !== card.status) return move(card, status, after)
+  const at = items.findIndex((c) => cardKey(c) === key)
+  const now = cardBefore(items, at, key)
+  if ((after && cardKey(after)) !== (now && cardKey(now))) reorder(card, after)
 }
 function dragEnd() {
   dragged.value = null
   over.value = undefined
+  dropAt.value = null
+}
+const dropClass = (status: number | null, index: number, count: number) => {
+  if (dropAt.value?.status !== status) return undefined
+  if (dropAt.value.index === index) return styles.before
+  return index === count - 1 && dropAt.value.index === count ? styles.after : undefined
 }
 watch(
   () => [props.columns, props.moveError, props.busy] as const,
@@ -250,14 +315,24 @@ watch(
       await refocus(menuOf(last.key))
       return
     }
-    const column = shown.value.find((c) => c.status === last.status)
-    const arrived = !!column?.items.some((c) => cardKey(c) === last.key)
+    const column = all.value.find((c) => c.status === last.status)
+    const at = column?.items.findIndex((c) => cardKey(c) === last.key) ?? -1
+    const reordering = last.behind !== undefined
+    const before = at > 0 ? cardKey(column!.items[at - 1]!) : null
+    const arrived = at >= 0 && (!reordering || before === last.behind)
     // A finished move may leave the card on a page that is not loaded.
     if (!arrived && !wasBusy) return
     pending.value = null
     if (!column) return
-    announcement.value = t('board.moved', { issue: last.label, column: column.name })
-    await refocus(arrived ? menuOf(last.key) : addTo(last.status))
+    const named = { issue: last.label, column: column.name }
+    if (!reordering) announcement.value = t('board.moved', named)
+    else if (arrived)
+      announcement.value = t('board.reordered', {
+        ...named,
+        position: at + 1,
+        count: column.count,
+      })
+    await refocus(arrived || reordering ? menuOf(last.key) : addTo(last.status))
   },
   { deep: true },
 )
@@ -265,7 +340,7 @@ watch(
 
 <template>
   <div ref="root" :class="styles.page">
-    <header :class="styles.header">
+    <header v-if="!hideHeader" :class="styles.header">
       <div :class="styles.about">
         <h1 :class="styles.heading">{{ board.title }}</h1>
         <p v-if="board.description" :class="styles.description">{{ board.description }}</p>
@@ -349,6 +424,7 @@ watch(
         role="region"
         :aria-label="t('board.columns')"
         tabindex="0"
+        data-columns
       >
         <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- pointer drop target; the card menu moves from the keyboard -->
         <section
@@ -373,8 +449,14 @@ watch(
           <p v-else-if="c.error" :class="styles.error" role="alert">{{ c.error }}</p>
           <ul v-if="c.items.length" :class="styles.cards" :aria-label="c.name">
             <PynBoardCard
-              v-for="card in c.items"
+              v-for="(card, i) in c.items"
               :key="cardKey(card)"
+              :class="dropClass(c.status, i, c.items.length)"
+              :openable="openable"
+              :up="reorderable && i > 0"
+              :down="reorderable && i < c.items.length - 1"
+              @open="emit('open', cardRef(card))"
+              @shift="shift(card, c.items, $event)"
               :card="card"
               :statuses="board.statuses"
               :busy="busy"
