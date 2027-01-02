@@ -1,0 +1,106 @@
+@use 'mixins' as m;
+
+.page,
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pyn-space-4);
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pyn-space-3);
+}
+
+.titles {
+  min-width: 0;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--pyn-text-lg);
+  font-weight: 600;
+}
+
+.sub {
+  @include m.muted;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--pyn-space-1);
+  overflow-wrap: anywhere;
+}
+
+.link {
+  padding: 0;
+  color: var(--pyn-accent);
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  @include m.focus-ring;
+  @include m.touch-target;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  margin: 0;
+  font-weight: 600;
+
+  > svg {
+    flex: none;
+    color: var(--pyn-attention);
+  }
+}
+
+.error {
+  @include m.error;
+}
+
+.actions {
+  @include m.form-actions;
+  justify-content: flex-end;
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  gap: var(--pyn-space-2);
+  margin-inline-end: var(--pyn-space-3);
+
+  @include m.touch-target;
+
+  > input {
+    accent-color: var(--pyn-accent);
+  }
+}
+
+.cancel {
+  @include m.button;
+  text-decoration: none;
+}
+
+.submit {
+  @include m.button-primary;
+  align-self: auto;
+  gap: var(--pyn-space-2);
+}
+
+.kbd {
+  font-family: inherit;
+  font-size: var(--pyn-text-xs);
+  font-weight: 400;
+
+  @media (pointer: coarse) {
+    display: none;
+  }
+}

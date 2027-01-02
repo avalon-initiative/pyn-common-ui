@@ -1,0 +1,114 @@
+@use 'mixins' as m;
+
+@include m.text-field;
+
+.editor {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--pyn-bg);
+  border: 1px solid var(--pyn-border);
+  border-radius: var(--pyn-radius);
+}
+
+.invalid {
+  border-color: var(--pyn-danger);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0 var(--pyn-space-2);
+  padding-inline-end: var(--pyn-space-2);
+  background: var(--pyn-surface-raised);
+  border-bottom: 1px solid var(--pyn-border);
+}
+
+.tabs {
+  display: flex;
+  margin-bottom: -1px;
+}
+
+.tab {
+  @include m.control(var(--pyn-control-lg));
+  padding-inline: var(--pyn-space-4);
+  color: var(--pyn-text-muted);
+  background: none;
+  border: 1px solid transparent;
+  border-width: 0 1px 1px;
+  font: inherit;
+  cursor: pointer;
+
+  &[aria-selected='true'] {
+    color: var(--pyn-text);
+    background: var(--pyn-bg);
+    border-color: transparent var(--pyn-border) var(--pyn-bg);
+  }
+
+  &:first-child[aria-selected='true'] {
+    border-left-color: transparent;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--pyn-accent);
+    outline-offset: -2px;
+  }
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-inline-start: auto;
+  padding-block: var(--pyn-space-1);
+}
+
+.tool {
+  @include m.control;
+  min-width: var(--pyn-control-md);
+  padding: 0;
+  color: var(--pyn-text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--pyn-radius);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--pyn-text);
+    background: var(--pyn-hover);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  @include m.focus-ring;
+
+  // A gap sets the list buttons apart, as the inline marks and the block lists differ.
+  &[data-format='bulleted'] {
+    margin-inline-start: var(--pyn-space-3);
+  }
+}
+
+.pane {
+  padding: var(--pyn-space-2);
+}
+
+.input {
+  display: block;
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.preview {
+  min-height: 7rem;
+  padding: var(--pyn-space-3) var(--pyn-space-4);
+  overflow-wrap: anywhere;
+
+  &:focus-visible {
+    outline: 2px solid var(--pyn-accent);
+    outline-offset: -2px;
+  }
+}

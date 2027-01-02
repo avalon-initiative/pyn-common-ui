@@ -36,5 +36,9 @@
   "searchTeamsPlaceholder": "Filter people and teams",
   "searchTeamsLabel": "Filter people and teams to assign",
   "teamsListed": "{count} team listed | {count} teams listed",
-  "listedWithTeams": "{teams}, {people}"
+  "listedWithTeams": "{teams}, {people}",
+  "type": "Type",
+  "editType": "Edit type",
+  "noOne": "No one",
+  "assignYourself": "Assign yourself"
 }

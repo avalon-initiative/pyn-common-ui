@@ -329,6 +329,8 @@ watch(
           <template #editor>
             <PynCommentForm
               v-model="editDraft"
+              :owner="owner"
+              :name="name"
               :label="
                 editingId === DESCRIPTION
                   ? t('issuePage.description.label')
@@ -350,6 +352,8 @@ watch(
         </PynIssueTimeline>
         <PynCommentForm
           v-if="canComment"
+          :owner="owner"
+          :name="name"
           v-model="comment"
           v-model:internal="commentInternal"
           :internal-toggle="toggleInternal"

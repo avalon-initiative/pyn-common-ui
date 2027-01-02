@@ -82,6 +82,19 @@ a.milestone {
   }
 }
 
+.link {
+  padding: 0;
+  color: var(--pyn-accent);
+  background: none;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+
+  @include m.focus-ring;
+  @include m.touch-target;
+}
+
 .action {
   @include m.button;
   align-self: flex-start;
