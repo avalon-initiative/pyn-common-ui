@@ -83,6 +83,7 @@ closes when `busy` ends without an error.
 
 - `PynBoardList`: `boards`, `canCreate`, `teams`, `allowOrganization`, `loading`, `error`, `busy`, `createError`, `titleError`,
   `descriptionError`, `teamError`, `v-model:creating`; emits `create` (`title`, `description`, `team` slug or null) and `dirty`.
+- `PynTeamBoards`: a team's boards under a Boards heading (h2). `boards` (`TeamBoard`: a `Board` with `runningSprint` `{ number, title }` or null), `loading`, `error`; each row links to the board's `href`. No events.
 - `PynBoard`: `board`, `org`, `columns` (`status` id or null, `items`, `count`, `hasMore`, `loading`, `loadingMore`, `error`),
   `canManage`, `loading`, `error`, `busy`, `moveError`, `removeError`, `addError`, `statusAddError`, `statusRenameError`,
   `statusReorderError`, `statusDeleteError`, `v-model:managing`; emits `add`, `move` (`owner`, `name`, `number`, `from`,

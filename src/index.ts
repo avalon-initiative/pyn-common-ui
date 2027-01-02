@@ -1064,6 +1064,7 @@ export {
 } from './state/owner-admin.state'
 export type { AdminOwner, LimitKey, SetOwnerLimitsRequest } from './types/owner-admin.types'
 export { default as PynBoardList } from './components/PynBoardList.vue'
+export { default as PynTeamBoards } from './components/PynTeamBoards.vue'
 export { default as PynBoardForm } from './components/PynBoardForm.vue'
 export { default as PynBoard } from './components/PynBoard.vue'
 export { default as PynBoardCard } from './components/PynBoardCard.vue'
@@ -1096,6 +1097,7 @@ export type {
   BoardMove,
   BoardStatus,
   NewBoard,
+  TeamBoard,
 } from './types/board.types'
 export { default as PynDirectory } from './components/PynDirectory.vue'
 export { default as PynDirectoryTeam } from './components/PynDirectoryTeam.vue'
